@@ -168,7 +168,13 @@ impl Diagnosis<'_> {
         {
             if matches!(
                 code.as_str(),
-                "composition_total" | "composition_basis" | "empty_composition" | "ghs_conflict"
+                "composition_total"
+                    | "composition_basis"
+                    | "empty_composition"
+                    | "withheld_identity"
+                    | "ghs_conflict"
+                    | "ghs_qualifier_difference"
+                    | "ghs_comparison_undetermined"
             ) {
                 continue;
             }

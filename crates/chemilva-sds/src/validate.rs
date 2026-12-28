@@ -1,6 +1,7 @@
 use crate::*;
 use Severity::{Error, Warning};
 use chematic_resolver::{is_valid_cas, normalize_name};
+use chemilva_ghs::{Classification, Comparison, compare as compare_ghs, endpoint_key};
 use std::collections::{HashMap, HashSet};
 
 pub(crate) fn document(d: &Document) -> ValidationReport {
@@ -187,6 +188,14 @@ fn composition(d: &Document, r: &mut ValidationReport) {
                 "percent interval must be finite and within [0,100]",
             );
         }
+        if c.cas.is_none() && !c.identity_note.trim().is_empty() {
+            r.add(
+                Warning,
+                "withheld_identity",
+                &p,
+                "a component without a CAS number cannot be screened",
+            );
+        }
         refs(d, r, &p, &c.references, true);
     }
     composition_totals(d, r);
@@ -368,7 +377,6 @@ fn hazard_identity(d: &Document, h: &HazardEvidence, r: &mut ValidationReport, p
 }
 
 fn hazards(d: &Document, r: &mut ValidationReport) {
-    let mut endpoint_text: HashMap<(&Subject, &str), &str> = HashMap::new();
     for (i, h) in d.ghs.iter().enumerate() {
         let p = format!("ghs.{i}");
         if !d.sources.contains_key(&h.source_id) {
@@ -383,21 +391,8 @@ fn hazards(d: &Document, r: &mut ValidationReport) {
             r.add(Error, "invalid_ghs", &p, &e.to_string());
         }
         hazard_identity(d, h, r, &p);
-        for c in &h.record.classifications {
-            let key = (&h.subject, c.endpoint.as_str());
-            if endpoint_text
-                .insert(key, &c.raw)
-                .is_some_and(|raw| raw != c.raw)
-            {
-                r.add(
-                    Warning,
-                    "ghs_conflict",
-                    &p,
-                    "conflicting source classifications retained; author review required",
-                );
-            }
-        }
     }
+    ghs_conflicts(d, r);
     if !d.ghs.is_empty() && section_unreported(d, 2) {
         r.add(
             Error,
@@ -414,6 +409,56 @@ fn hazards(d: &Document, r: &mut ValidationReport) {
             "ingredient evidence alone is not the product classification",
         );
     }
+}
+
+/// Compare every pair of classifications for one subject and endpoint.
+fn ghs_conflicts(d: &Document, r: &mut ValidationReport) {
+    let mut seen: HashMap<(&Subject, &str), Vec<&Classification>> = HashMap::new();
+    for (i, h) in d.ghs.iter().enumerate() {
+        for c in &h.record.classifications {
+            let endpoint = endpoint_key(&c.endpoint).unwrap_or(&c.endpoint);
+            let earlier = seen.entry((&h.subject, endpoint)).or_default();
+            let mut found: Vec<_> = earlier
+                .iter()
+                .map(|old| (compare_ghs(&old.raw, &c.raw), old))
+                .filter(|(result, _)| *result != Comparison::Equivalent)
+                .collect();
+            found.sort_by_key(|(result, _)| *result != Comparison::Different);
+            if let Some((result, old)) = found.first() {
+                ghs_difference(*result, old, c, &format!("ghs.{i}"), r);
+            }
+            earlier.push(c);
+        }
+    }
+}
+
+fn ghs_difference(
+    result: Comparison,
+    old: &Classification,
+    new: &Classification,
+    path: &str,
+    r: &mut ValidationReport,
+) {
+    let (code, what) = match result {
+        Comparison::Different => ("ghs_conflict", "conflicting source classifications"),
+        Comparison::QualifierDiffers => (
+            "ghs_qualifier_difference",
+            "same categories with different qualifiers",
+        ),
+        _ => (
+            "ghs_comparison_undetermined",
+            "source classifications cannot be compared",
+        ),
+    };
+    let edition = |c: &Classification| c.classified_in.clone().unwrap_or_else(|| "?".into());
+    let message = format!(
+        "{what} retained; author review required: {} ({}) / {} ({})",
+        old.raw,
+        edition(old),
+        new.raw,
+        edition(new)
+    );
+    r.add(Warning, code, path, &message);
 }
 
 fn regulations(d: &Document, r: &mut ValidationReport) {

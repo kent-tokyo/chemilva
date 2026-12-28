@@ -4,16 +4,39 @@
 
 ## [Unreleased]
 
+### Added
+
+- SDS review status by area (`passed`, `needs_review`, `failed`,
+  `not_evaluated`) and `chemilva sds --strict`.
+- Comparison of two SDS revisions, with unit conversion for properties
+  (`chemilva sds old.json --compare new.json`, `sds.compare`, `sds.load`).
+- SDS schema version 2 with structured `details` for sections 1, 2, 3, 14 and
+  15 and checks across sections. Version 1 documents are read unchanged.
+- Identity cross-check, screening of all components against the Japanese lists
+  (`--screen`, `sds.screen`) and the effect of a revised list on stored
+  documents (`--impact`, `sds.assess_changes`).
+- Read and write the MHLW SDS data exchange format v1.0 (`--from-mhlw`,
+  `--to-mhlw`, `sds.from_mhlw`, `sds.to_mhlw`).
+- `chemilva-ghs`: endpoint keys and category comparison across Japanese,
+  English, Chinese and Korean notation.
+
 ### Changed
 
+- `chemilva sds`, the Rust JSON helper and the Python report now include
+  `status` and `checks`.
+- A component whose CAS number is withheld now produces the review warning
+  `withheld_identity`.
+- GHS conflicts are judged by meaning instead of exact text, in SDS validation
+  and in `ghs` lookup results. Qualifier-only differences and wording that
+  cannot be compared have their own codes (`ghs_qualifier_difference`,
+  `ghs_comparison_undetermined`).
 - Chemilva is developed in this repository. Versions up to 0.1.0 were released
   from [kent-tokyo/chematic](https://github.com/kent-tokyo/chematic), commit
-  `d59098a0`. The crates, their APIs, the commands and the Python package are
-  unchanged.
+  `d59098a0`. The move itself changed no API, command or Python module.
 - The name resolver that was at the root of this repository is now the
   `crates/chemilva-resolver` workspace member.
-- Internal refactoring of the regulatory, GHS, SDS and command-line code. No
-  change in behaviour or public API.
+- Internal refactoring of the regulatory, GHS, SDS and command-line code, with
+  no change in behaviour or public API of its own.
 
 ## [0.1.0] - 2026-12-28
 

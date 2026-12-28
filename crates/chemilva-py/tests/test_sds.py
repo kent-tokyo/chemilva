@@ -38,3 +38,43 @@ def test_concentration_precision_is_checked_before_rounding_and_small_values_rou
     d=sds.loads(text)
     d["composition"]["components"][0]["concentration"]["min"]=1e-9
     assert sds.loads(sds.dumps(d))["composition"]["components"][0]["concentration"]["min"]==1e-9
+
+
+def test_review_status_and_revision_comparison(tmp_path):
+    d = sds.load(FIXTURE)
+    report = sds.validate(d)
+    assert report.status == "needs_review"
+    assert report.checks["regulatory"] == "not_evaluated"
+    new = copy.deepcopy(d)
+    new["revision"] = "2"
+    new["composition"]["complete"] = False
+    new["composition"]["components"][0]["concentration"].update(min=50, max=60)
+    diff = sds.compare(d, new)
+    assert diff.requires_review
+    assert [c.code for c in diff.composition_changes] == [
+        "composition_completeness_changed",
+        "concentration_changed",
+    ]
+    assert not diff.hazard_changes and not diff.regulatory_changes
+    assert not diff.property_changes
+    assert [c.code for c in diff.administrative_changes] == ["revision_changed"]
+    assert not sds.compare(d, d).changes
+
+
+def test_screen_and_assess_changes():
+    d = sds.load(FIXTURE)
+    result = sds.screen(d, "2026-12-27")
+    assert result["identity"][0]["component_id"] == "a"
+    assert result["screening"]["unscreened"] == []
+    rules = FIXTURE.parents[3] / "chemilva-regulatory/data/registry/jp-cscl.json"
+    snapshots = "[" + rules.read_text(encoding="utf-8") + "]"
+    impact = sds.assess_changes([d], snapshots, snapshots)
+    assert impact == {"affected": [], "changes": [], "manual": []}
+
+
+def test_mhlw_conversion_reports_what_is_lost():
+    written = sds.to_mhlw(sds.load(FIXTURE))
+    assert written["mhlw"]["Datasheet"]["IssueDate"] == "2026-12-27"
+    assert written["not_written"]
+    read = sds.from_mhlw(written["mhlw"])
+    assert sds.to_mhlw(read["document"])["mhlw"] == written["mhlw"]
