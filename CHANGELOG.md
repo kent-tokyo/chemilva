@@ -4,6 +4,15 @@
 
 ## [Unreleased]
 
+### Added
+
+- `chemilva mhlw` reads CSV, TSV, Markdown, ODS, XLSB, DOCM, RTF, ODT, PPTX and
+  scanned images (PNG, JPEG, TIFF; needs `tesseract`), and text files in
+  Shift_JIS and other non-UTF-8 encodings.
+- `chemilva mhlw render --to` also writes Markdown, plain text and XLSX.
+- `to-json --input-dir` now converts every readable format, including TXT,
+  Markdown and HTML files, which sends them to the chosen LLM provider.
+
 ### Changed
 
 - Chemilva is developed in this repository. Versions up to 0.1.0 were released
