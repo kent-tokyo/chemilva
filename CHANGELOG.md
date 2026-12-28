@@ -43,6 +43,18 @@
   `crates/chemilva-resolver` workspace member.
 - Internal refactoring of the regulatory, GHS, SDS and command-line code, with
   no change in behaviour or public API of its own.
+- `chemilva-mhlw` draws PDF fields as tables (harumi 1.37.0, including fonts
+  with CFF outlines), and labels HTML and PDF fields in the output language.
+- Equal measured values in different units now count as conflicting evidence,
+  and only percentages are added up to the concentration total.
+
+### Fixed
+
+- DOCX input reads table rows, tabs, line breaks and tracked insertions.
+- URL input refuses error and redirect responses; URL and PDF vision results are
+  normalized like file input.
+- `render --to docx` keeps the requested `--lang`.
+- A template with an unclosed `{{` no longer loses the rest of the document.
 
 ## [0.1.0] - 2026-12-28
 
