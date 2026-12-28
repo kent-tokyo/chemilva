@@ -110,7 +110,17 @@ pub fn resolve(name: &str) -> Result<ResolveResult, ResolveError> {
     // Non-ASCII input (CJK, Greek) or structural normalization (fullwidth, prolonged mark).
     let was_normalized = !name.is_ascii() || name.to_ascii_lowercase() != normalized;
 
-    if let Some(entry) = dict::lookup_synonym(&normalized) {
+    if let Some(mut entry) = dict::lookup_synonym(&normalized) {
+        let mut canonical_name = normalized.clone();
+        // Some katakana names map to an English name that is itself a SMILES
+        // entry (e.g. benzene), which the parser cannot read.
+        if let dict::DictEntry::CanonicalName(canonical) = entry {
+            if let Some(direct @ dict::DictEntry::DirectSmiles(_)) = dict::lookup_synonym(canonical)
+            {
+                canonical_name = canonical.to_string();
+                entry = direct;
+            }
+        }
         return match entry {
             dict::DictEntry::CanonicalName(canonical) => from_graph(
                 &parser::parse_iupac(canonical)?,
@@ -120,7 +130,7 @@ pub fn resolve(name: &str) -> Result<ResolveResult, ResolveError> {
             ),
             dict::DictEntry::DirectSmiles(smiles) => Ok(ResolveResult {
                 smiles: smiles.to_string(),
-                canonical_name: normalized.clone(),
+                canonical_name,
                 source: ResolveSource::Dictionary,
                 molecular_formula: None,
                 molecular_weight: None,

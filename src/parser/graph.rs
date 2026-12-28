@@ -131,7 +131,10 @@ impl MolGraph {
 
     pub(super) fn fill_implicit_h(&mut self) {
         for i in 0..self.atoms.len() {
-            let used: u8 = self.bonds[i].iter().map(|b| b.order.degree()).sum();
+            // Saturating: a name can repeat a locant hundreds of times.
+            let used = self.bonds[i]
+                .iter()
+                .fold(0u8, |sum, b| sum.saturating_add(b.order.degree()));
             let valence = self.atoms[i].element.valence();
             self.atoms[i].implicit_h = valence.saturating_sub(used);
         }

@@ -13,6 +13,17 @@ pub(super) fn build_graph(
     name: &str,
     is_cyclic: bool,
 ) -> Result<MolGraph, ResolveError> {
+    // Locants are 1-based; 0 would underflow the index arithmetic below.
+    if prefix_suffix_locants.contains(&0)
+        || suffix_groups.iter().any(|sg| sg.locants.contains(&0))
+        || substituents.iter().any(|sub| sub.locants.contains(&0))
+    {
+        return Err(ResolveError::ParseError {
+            pos: 0,
+            msg: format!("locant 0 in {name:?}: locants start at 1"),
+        });
+    }
+
     let mut g = MolGraph::default();
 
     // Build carbon chain (C-1 = index 0)
