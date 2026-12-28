@@ -1,5 +1,6 @@
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
+use pyo3::types::PyDict;
 
 use crate::{normalize as normalize_rs, resolve as resolve_rs};
 
@@ -14,9 +15,9 @@ fn resolve_to_smiles(name: &str) -> PyResult<String> {
 /// Resolve a chemical name and return a dict with smiles, canonical_name, source,
 /// molecular_formula and molecular_weight fields.
 #[pyfunction]
-fn resolve_full(py: Python<'_>, name: &str) -> PyResult<PyObject> {
+fn resolve_full<'py>(py: Python<'py>, name: &str) -> PyResult<Bound<'py, PyDict>> {
     let r = resolve_rs(name).map_err(|e| PyValueError::new_err(e.to_string()))?;
-    let dict = pyo3::types::PyDict::new_bound(py);
+    let dict = PyDict::new(py);
     dict.set_item("smiles", &r.smiles)?;
     dict.set_item("canonical_name", &r.canonical_name)?;
     dict.set_item("source", format!("{:?}", r.source))?;
@@ -28,7 +29,7 @@ fn resolve_full(py: Python<'_>, name: &str) -> PyResult<PyObject> {
         Some(mw) => dict.set_item("molecular_weight", mw)?,
         None => dict.set_item("molecular_weight", py.None())?,
     }
-    Ok(dict.into())
+    Ok(dict)
 }
 
 /// Normalize a chemical name (CJK-safe).
@@ -40,15 +41,11 @@ fn normalize_name(name: &str) -> String {
 /// Resolve a list of names to SMILES strings.
 /// Returns a list where each element is the SMILES string or None if resolution failed.
 #[pyfunction]
-fn resolve_batch(py: Python<'_>, names: Vec<String>) -> PyObject {
-    let results: Vec<PyObject> = names
+fn resolve_batch(names: Vec<String>) -> Vec<Option<String>> {
+    names
         .iter()
-        .map(|n| match resolve_rs(n) {
-            Ok(r) => r.smiles.into_py(py),
-            Err(_) => py.None(),
-        })
-        .collect();
-    results.into_py(py)
+        .map(|n| resolve_rs(n).ok().map(|r| r.smiles))
+        .collect()
 }
 
 /// chemilva_resolver Python module.
