@@ -31,6 +31,20 @@ chemilva regulatory --cas 71-43-2 --as-of 2026-12-27
 
 该命令以 JSON 输出匹配的清单条目、法定指定和来源。GHS 分类查询、SDS 校验和混合物评估的示例见[文档](docs/chemilva/README.md)（英文）。
 
+Python 3.9 及以上：
+
+```bash
+pip install chemilva
+```
+
+```python
+from chemilva import regulatory
+
+assert regulatory.lookup(cas="71-43-2", as_of="2026-12-27").status == "needs_review"
+```
+
+已发布版本为 0.1.0。本仓库的文档还包含尚未发布的功能，列表见 [CHANGELOG 的 Unreleased](CHANGELOG.md#unreleased)。
+
 ## 功能
 
 | 领域 | 内容 | Crate |

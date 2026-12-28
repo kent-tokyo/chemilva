@@ -31,6 +31,20 @@ chemilva regulatory --cas 71-43-2 --as-of 2026-12-27
 
 コマンドは、一致したリストの項目、法令上の指定、出典を JSON で出力します。GHS 分類の検索、SDS の検証、混合物の評価の例は[ドキュメント](docs/chemilva/README.md)（英語）にあります。
 
+Python 3.9 以降：
+
+```bash
+pip install chemilva
+```
+
+```python
+from chemilva import regulatory
+
+assert regulatory.lookup(cas="71-43-2", as_of="2026-12-27").status == "needs_review"
+```
+
+公開中のバージョンは 0.1.0 です。このリポジトリの文書には、まだリリースしていない機能の説明も含まれます。一覧は [CHANGELOG の Unreleased](CHANGELOG.md#unreleased) にあります。
+
 ## できること
 
 | 分野 | 内容 | クレート |
