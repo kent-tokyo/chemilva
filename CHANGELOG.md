@@ -28,6 +28,10 @@
 - Equal measured values in different units now count as conflicting evidence,
   and only percentages are added up to the concentration total.
 
+- `chemilva-mhlw` reads spreadsheets with elixcee instead of calamine and needs
+  Rust 1.95. A time in an `.ods` file is written `hh:mm:ss`, and a chart sheet in
+  an `.xls` file no longer repeats another sheet's values.
+
 ### Fixed
 
 - DOCX input reads table rows, tabs, line breaks and tracked insertions.
