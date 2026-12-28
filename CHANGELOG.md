@@ -12,6 +12,8 @@
   unchanged.
 - The name resolver that was at the root of this repository is now the
   `crates/chemilva-resolver` workspace member.
+- Internal refactoring of the regulatory, GHS, SDS and command-line code. No
+  change in behaviour or public API.
 
 ## [0.1.0] - 2026-12-28
 
