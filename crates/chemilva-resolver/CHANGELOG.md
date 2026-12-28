@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Fixed
+- Names with a locant of 0 (e.g. `0-chlorobutane`) return an error instead of panicking.
+- ベンゼン, トルエン, クロロホルム and ジエチルエーテル now resolve.
+
 ### Documentation
 - The repository is now presented as Chemilva.
 
