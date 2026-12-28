@@ -43,7 +43,7 @@ from chemilva import regulatory
 assert regulatory.lookup(cas="71-43-2", as_of="2026-12-27").status == "needs_review"
 ```
 
-The published version is 0.1.0. This repository's documents also describe features that are not released yet, listed under [Unreleased](CHANGELOG.md#unreleased).
+The current version is 0.2.0. Changes are listed in the [changelog](CHANGELOG.md).
 
 ## What it does
 
@@ -54,9 +54,10 @@ The published version is 0.1.0. This repository's documents also describe featur
 | GHS | Published classifications and label evidence, compared by source | [`chemilva-ghs`](crates/chemilva-ghs/README.md) |
 | SDS | Structured 16-section JSON and consistency checks | [`chemilva-sds`](crates/chemilva-sds/README.md) |
 | Japanese MHLW-format SDS | Generate, convert, validate and render (opt-in; conversion uses an LLM you choose) | [`chemilva-mhlw`](crates/chemilva-mhlw/README.md) |
+| HS codes | HS chapters 28, 29 and 38 with Japan's statistical codes: lookup, search and candidates for review (opt-in) | [`chemilva-hs`](crates/chemilva-hs/README.md) |
 | Name resolution | IUPAC, Japanese and Chinese names ↔ SMILES (not on crates.io yet) | [`chemilva-resolver`](crates/chemilva-resolver/README.md) |
 
-`chemilva` re-exports the regulation, GHS and SDS crates. `chemilva-mhlw`, `chemilva-resolver`, the [command line](crates/chemilva-cli/README.md) and the [Python package](crates/chemilva-py/README.md) are separate.
+`chemilva` re-exports the regulation, GHS, SDS and (feature `hs`) HS crates. `chemilva-mhlw`, `chemilva-resolver`, the [command line](crates/chemilva-cli/README.md) the [Python package](crates/chemilva-py/README.md) and the [JavaScript package](crates/chemilva-wasm/README.md) are separate.
 
 ## Documentation
 

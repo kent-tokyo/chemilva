@@ -5,7 +5,11 @@ mixtures, GHS classifications, SDS documents and HS codes. Results carry their
 source, basis date and what is still unconfirmed. They do not certify legal
 compliance.
 
-The package is not on npm yet. Build it from the repository (needs
+```sh
+npm install @kent-tokyo/chemilva
+```
+
+To build it from the repository instead (needs
 [wasm-pack](https://github.com/wasm-bindgen/wasm-pack) except on x86_64 Linux):
 
 ```sh

@@ -382,7 +382,7 @@ dependencies = [
 
 [[package]]
 name = "chemilva"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "chemilva-core",
  "chemilva-ghs",
@@ -393,7 +393,7 @@ dependencies = [
 
 [[package]]
 name = "chemilva-cli"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "anyhow",
  "chemilva-ghs",
@@ -418,14 +418,14 @@ dependencies = [
 
 [[package]]
 name = "chemilva-core"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "serde",
 ]
 
 [[package]]
 name = "chemilva-ghs"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "chematic-resolver",
  "chemilva-core",
@@ -435,7 +435,7 @@ dependencies = [
 
 [[package]]
 name = "chemilva-hs"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "chematic-core",
  "chematic-smarts",
@@ -448,7 +448,7 @@ dependencies = [
 
 [[package]]
 name = "chemilva-mhlw"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "anyhow",
  "base64 0.22.1",
@@ -474,7 +474,7 @@ dependencies = [
 
 [[package]]
 name = "chemilva-py"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "chemilva-hs",
  "chemilva-mhlw",
@@ -487,7 +487,7 @@ dependencies = [
 
 [[package]]
 name = "chemilva-pybind"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "chemilva-ghs",
  "chemilva-regulatory",
@@ -498,7 +498,7 @@ dependencies = [
 
 [[package]]
 name = "chemilva-regulatory"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "chematic-resolver",
  "chemilva-core",
@@ -524,7 +524,7 @@ dependencies = [
 
 [[package]]
 name = "chemilva-sds"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "chematic-resolver",
  "chemilva-core",
@@ -536,7 +536,7 @@ dependencies = [
 
 [[package]]
 name = "chemilva-wasm"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "chemilva-ghs",
  "chemilva-hs",
