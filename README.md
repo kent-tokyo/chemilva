@@ -1,6 +1,13 @@
-# chem-name-resolver
+# Chemilva
 
-> **Looking for Chemilva?** This repository holds `chem-name-resolver`, a chemical-name ↔ SMILES library. It was renamed to `chemilva` on GitHub; the crate name is unchanged. The SDS, GHS and chemical-regulation library called Chemilva is developed in the [chematic repository](https://github.com/kent-tokyo/chematic/tree/main/docs/chemilva).
+Chemilva covers chemical name resolution, chemical regulation, SDS and GHS.
+
+| Area | Where it lives |
+|---|---|
+| Name ↔ SMILES resolution | this repository (`chem-name-resolver` crate, documented below) |
+| Regulation, SDS, GHS and mixture screening | [chematic repository, `docs/chemilva`](https://github.com/kent-tokyo/chematic/tree/main/docs/chemilva) |
+
+## chem-name-resolver
 
 A pure-Rust library for resolving IUPAC chemical names to SMILES strings, IUPAC names, InChI identifiers, and molecular properties. The Rust equivalent of Java's [OPSIN](https://opsin.ch.cam.ac.uk/), with WebAssembly support.
 

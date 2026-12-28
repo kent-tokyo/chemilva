@@ -1,6 +1,13 @@
-# chem-name-resolver
+# Chemilva
 
-> **在找 Chemilva？** 本仓库是化学名称与 SMILES 互转库 `chem-name-resolver`。GitHub 仓库名已改为 `chemilva`，crate 名称保持不变。用于 SDS、GHS 和化学品法规的 Chemilva 库在 [chematic 仓库](https://github.com/kent-tokyo/chematic/tree/main/docs/chemilva)中开发。
+Chemilva 除化学名称解析外，还处理化学品法规、SDS 和 GHS。
+
+| 范围 | 位置 |
+|---|---|
+| 化学名称 ↔ SMILES 解析 | 本仓库（`chem-name-resolver` crate，见下文） |
+| 法规、SDS、GHS 与混合物筛查 | [chematic 仓库的 `docs/chemilva`](https://github.com/kent-tokyo/chematic/tree/main/docs/chemilva) |
+
+## chem-name-resolver
 
 纯 Rust 编写的 IUPAC 化学名称解析库，可将化学名称解析为 SMILES 字符串、IUPAC 名称、InChI 标识符和分子属性。功能相当于 Java 的 [OPSIN](https://opsin.ch.cam.ac.uk/)，同时支持 Pure Rust + WebAssembly。
 

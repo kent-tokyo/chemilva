@@ -1,6 +1,13 @@
-# chem-name-resolver
+# Chemilva
 
-> **Chemilva をお探しですか？** このリポジトリにあるのは、化学名と SMILES を変換するライブラリ `chem-name-resolver` です。GitHub 上のリポジトリ名は `chemilva` に変わりましたが、クレート名は変わりません。SDS・GHS・化学物質規制のライブラリ Chemilva は、[chematic リポジトリ](https://github.com/kent-tokyo/chematic/tree/main/docs/chemilva)で開発しています。
+Chemilva（ケミルヴァ）は、化学名の解決に加えて、化学物質の法規制、SDS、GHS を扱います。
+
+| 対象 | 場所 |
+|---|---|
+| 化学名 ↔ SMILES の解決 | このリポジトリ（`chem-name-resolver` クレート。以下で説明） |
+| 法規制、SDS、GHS、混合物の判定支援 | [chematic リポジトリの `docs/chemilva`](https://github.com/kent-tokyo/chematic/tree/main/docs/chemilva) |
+
+## chem-name-resolver
 
 Pure Rust の IUPAC 化学名 → SMILES 変換ライブラリ。Java の [OPSIN](https://opsin.ch.cam.ac.uk/) に相当する機能を、Pure Rust + WebAssembly 対応で提供します。SMILES 文字列、IUPAC 名、InChI 識別子、分子特性の解決をサポートします。
 
