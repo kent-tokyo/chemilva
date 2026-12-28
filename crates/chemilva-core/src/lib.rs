@@ -2,7 +2,9 @@
 #![forbid(unsafe_code)]
 
 mod date;
+mod lang;
 pub use date::Date;
+pub use lang::Lang;
 use serde::{Deserialize, Serialize};
 use std::fmt;
 

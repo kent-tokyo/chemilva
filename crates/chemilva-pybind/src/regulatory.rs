@@ -68,7 +68,14 @@ impl PyRegulatoryCatalog {
     }
 }
 
+#[pyfunction]
+fn _label(code: &str, lang: &str) -> PyResult<Option<&'static str>> {
+    let lang = lang.parse().map_err(value_error)?;
+    Ok(chemilva_regulatory::label(code, lang))
+}
+
 pub(crate) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
+    m.add_function(wrap_pyfunction!(_label, m)?)?;
     m.add_class::<PyRegulatoryCatalog>()?;
     m.add_class::<PyRegulatoryRegistry>()
 }

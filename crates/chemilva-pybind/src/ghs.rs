@@ -61,6 +61,15 @@ impl PyGhsCatalog {
     }
 }
 
+#[pyfunction]
+fn _endpoint_label(key: &str, lang: &str) -> PyResult<Option<&'static str>> {
+    let lang = lang
+        .parse()
+        .map_err(|e: chemilva_ghs::Error| pyo3::exceptions::PyValueError::new_err(e.to_string()))?;
+    Ok(chemilva_ghs::endpoint_label(key, lang))
+}
+
 pub(crate) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
+    m.add_function(wrap_pyfunction!(_endpoint_label, m)?)?;
     m.add_class::<PyGhsCatalog>()
 }

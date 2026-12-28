@@ -1,5 +1,5 @@
 use chemilva_regulatory::{
-    Catalog, Date, Identifier,
+    Catalog, Date, Identifier, Lang, label,
     registry::{Law, Registry},
 };
 use clap::{ArgGroup, Args};
@@ -39,6 +39,9 @@ pub struct Options {
     /// Local JSON array of v2 regulatory snapshots; requires --law.
     #[arg(long, requires = "law", conflicts_with = "snapshot")]
     registry: Option<PathBuf>,
+    /// Add display labels: ja, en, zh-cn, zh-tw or ko.
+    #[arg(long)]
+    lang: Option<Lang>,
 }
 
 pub fn run(o: Options) -> Result<(), String> {
@@ -67,10 +70,14 @@ pub fn run(o: Options) -> Result<(), String> {
                     &o.as_of,
                 )
                 .map_err(|e| e.to_string())?;
-            return crate::write_output(
-                None,
-                &serde_json::to_string_pretty(&r).map_err(|e| e.to_string())?,
-            );
+            let text = if o.lang.is_none() {
+                serde_json::to_string_pretty(&r)
+            } else {
+                let mut value = serde_json::to_value(&r).map_err(|e| e.to_string())?;
+                add_labels(&mut value, o.lang);
+                serde_json::to_string_pretty(&value)
+            };
+            return crate::write_output(None, &text.map_err(|e| e.to_string())?);
         }
         return execute(&o, |q| {
             let r = registry
@@ -103,8 +110,29 @@ fn execute(
         o.cas.as_deref(),
         o.name.as_deref(),
         o.input.as_deref(),
-        lookup,
+        |q| {
+            let mut value = lookup(q)?;
+            add_labels(&mut value, o.lang);
+            Ok(value)
+        },
     )
+}
+
+/// `labels` beside the codes of a result; the codes themselves are unchanged.
+fn add_labels(result: &mut serde_json::Value, lang: Option<Lang>) {
+    let Some(lang) = lang else { return };
+    let of = |v: &serde_json::Value| v.as_str().and_then(|c| label(c, lang));
+    let reasons: Vec<_> = result["reasons"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .map(of)
+        .collect();
+    let mut labels = serde_json::json!({"status": of(&result["status"]), "reasons": reasons});
+    if let Some(law) = of(&result["law"]) {
+        labels["law"] = law.into();
+    }
+    result["labels"] = labels;
 }
 
 pub fn stream(

@@ -37,6 +37,7 @@ fn parse_lang(lang: Option<&str>) -> Option<Language> {
         "en" => Some(Language::English),
         "zh-cn" => Some(Language::ChineseSimplified),
         "zh-tw" => Some(Language::ChineseTraditional),
+        "ko" => Some(Language::Korean),
         _ => None,
     }
 }

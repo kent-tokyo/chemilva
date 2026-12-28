@@ -75,3 +75,23 @@ fn differences_qualifiers_and_unreadable_wording_stay_apart() {
     );
     assert_eq!(canonical("-").state, ClassificationState::NotProvided);
 }
+
+#[test]
+fn every_endpoint_label_is_read_back_as_its_key() {
+    use chemilva_ghs::{Lang, endpoint_key, endpoint_label};
+    for name in [
+        "爆発物",
+        "易燃液體",
+        "急毒性物質（吞食）",
+        "臭氧層危害物質",
+        "인화성 액체",
+    ] {
+        assert!(endpoint_key(name).is_some(), "{name}");
+    }
+    let key = endpoint_key("引火性液体").unwrap();
+    for lang in Lang::ALL {
+        assert_eq!(endpoint_key(endpoint_label(key, lang).unwrap()), Some(key));
+    }
+    assert_eq!(endpoint_label(key, Lang::ZhTw), Some("易燃液體"));
+    assert_eq!(endpoint_label("nope", Lang::En), None);
+}

@@ -48,3 +48,17 @@ fn legacy_behaviour_is_kept_without_detailed() {
     assert_eq!(status(&["sds", "synthetic-sds.json"], ""), 0);
     assert_eq!(status(&["sds", "-"], "{"), 2);
 }
+
+#[test]
+fn regulatory_labels_are_added_beside_the_codes() {
+    let out = std::process::Command::new(env!("CARGO_BIN_EXE_chemilva"))
+        .args(["regulatory", "--law", "jp_ishl", "--cas", "71-43-2"])
+        .args(["--as-of", "2026-12-27", "--lang", "zh-tw"])
+        .output()
+        .unwrap();
+    assert!(out.status.success());
+    let value: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
+    assert_eq!(value["status"], "needs_review");
+    assert_eq!(value["labels"]["status"], "需要複核");
+    assert_eq!(value["labels"]["reasons"].as_array().unwrap().len(), 2);
+}

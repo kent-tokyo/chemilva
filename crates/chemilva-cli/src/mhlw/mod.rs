@@ -49,6 +49,7 @@ pub enum CliLanguage {
     En,
     ZhCn,
     ZhTw,
+    Ko,
 }
 
 impl From<CliLanguage> for Language {
@@ -58,6 +59,7 @@ impl From<CliLanguage> for Language {
             CliLanguage::En => Language::English,
             CliLanguage::ZhCn => Language::ChineseSimplified,
             CliLanguage::ZhTw => Language::ChineseTraditional,
+            CliLanguage::Ko => Language::Korean,
         }
     }
 }
@@ -248,7 +250,7 @@ pub enum Commands {
         #[arg(long, value_enum)]
         lang: Option<CliLanguage>,
         /// Target country for country-specific extraction rules, validation, and compliance report.
-        /// Inferred from --lang when omitted (zh-cn → cn, zh-tw → tw, ja → jp).
+        /// Inferred from --lang when omitted (zh-cn → cn, zh-tw → tw, ko → kr, ja → jp).
         #[arg(long, value_enum)]
         country: Option<CliCountry>,
         #[arg(long)]

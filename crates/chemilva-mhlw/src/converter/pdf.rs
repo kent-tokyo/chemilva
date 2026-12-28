@@ -20,7 +20,7 @@ pub fn generate_pdf(sds: &SdsRoot, lang: Language) -> Result<Vec<u8>, SdsError> 
 /// none can be found.
 pub fn render_pdf(sds: &SdsRoot, lang: Language) -> Result<Vec<u8>, SdsError> {
     let html = jis_inequalities(&render_html(sds, lang)?);
-    let font_bytes = load_cjk_font()?;
+    let font_bytes = load_cjk_font(lang)?;
     let options = harumi::HtmlRenderOptions {
         font_bytes,
         // Nested tables need the smaller size to keep their keys on one line.
@@ -37,7 +37,23 @@ fn jis_inequalities(html: &str) -> String {
     html.replace('≤', "≦").replace('≥', "≧")
 }
 
-fn load_cjk_font() -> Result<Vec<u8>, SdsError> {
+fn load_cjk_font(lang: Language) -> Result<Vec<u8>, SdsError> {
+    // Japanese fonts have no Hangul, so Korean output needs its own candidates.
+    #[cfg(target_os = "macos")]
+    let korean: &[&str] = &[
+        "/System/Library/Fonts/AppleSDGothicNeo.ttc",
+        "/System/Library/Fonts/Supplemental/Arial Unicode.ttf",
+        "/Library/Fonts/Arial Unicode.ttf",
+    ];
+    #[cfg(target_os = "windows")]
+    let korean: &[&str] = &["C:/Windows/Fonts/malgun.ttf"];
+    #[cfg(not(any(target_os = "macos", target_os = "windows")))]
+    let korean: &[&str] = &[
+        "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
+        "/usr/share/fonts/noto-cjk/NotoSansCJKkr-Regular.otf",
+        "/usr/share/fonts/truetype/noto/NotoSansCJK-Regular.ttc",
+        "/usr/share/fonts/truetype/nanum/NanumGothic.ttf",
+    ];
     #[cfg(target_os = "macos")]
     let candidates: &[&str] = &[
         "/System/Library/Fonts/ヒラギノ角ゴシック W4.ttc",
@@ -59,6 +75,11 @@ fn load_cjk_font() -> Result<Vec<u8>, SdsError> {
         "/usr/share/fonts/truetype/noto/NotoSansCJK-Regular.ttc",
         "/usr/share/fonts/truetype/fonts-japanese-gothic.ttf",
     ];
+    let candidates = if lang == Language::Korean {
+        korean
+    } else {
+        candidates
+    };
     for path in candidates {
         if let Ok(data) = std::fs::read(path) {
             return Ok(data);
@@ -87,7 +108,7 @@ mod tests {
     /// Skipped where no CJK font is installed.
     #[test]
     fn nested_tables_render() {
-        if load_cjk_font().is_err() {
+        if load_cjk_font(Language::Japanese).is_err() {
             return;
         }
         let sds: SdsRoot = serde_json::from_str(include_str!(

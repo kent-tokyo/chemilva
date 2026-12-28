@@ -52,8 +52,18 @@ fn endpoint_form(text: &str) -> String {
     fold(text).chars().filter(|c| c.is_alphanumeric()).collect()
 }
 
-/// Stable key of a GHS hazard endpoint written in Japanese, English, Chinese or
-/// Korean. Unknown wording returns `None`; no fuzzy matching occurs.
+/// The display name of an endpoint key in one language, for reading. The names
+/// are those [`endpoint_key`] recognises.
+pub fn endpoint_label(key: &str, lang: chemilva_core::Lang) -> Option<&'static str> {
+    crate::endpoints::LABELS
+        .iter()
+        .find(|(k, _)| *k == key)
+        .map(|(_, table)| lang.pick(table))
+}
+
+/// Stable key of a GHS hazard endpoint written in Japanese, English, Simplified
+/// or Traditional Chinese, or Korean. Unknown wording returns `None`; no fuzzy
+/// matching occurs.
 pub fn endpoint_key(name: &str) -> Option<&'static str> {
     let wanted = endpoint_form(name);
     crate::endpoints::ENDPOINTS

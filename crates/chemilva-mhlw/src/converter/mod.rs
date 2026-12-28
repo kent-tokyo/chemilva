@@ -169,6 +169,10 @@ impl ConversionReport {
                 vec!["Section headings follow GB/T 16483-2012.".to_string()]
             }
             Language::ChineseTraditional => vec!["Section headings follow CNS 15030.".to_string()],
+            Language::Korean => vec![
+                "Section headings follow the Korean MOEL notice on GHS classification and MSDS."
+                    .to_string(),
+            ],
         };
 
         Self {

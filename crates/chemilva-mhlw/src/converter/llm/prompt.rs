@@ -259,7 +259,7 @@ pub(super) fn system_prompt(
             l.name_en(),
             l.bcp47()
         ),
-        None => "The source document may be in Japanese, English, Simplified Chinese, or Traditional Chinese — detect the language automatically.\n".to_string(),
+        None => "The source document may be in Japanese, English, Simplified Chinese, Traditional Chinese, or Korean — detect the language automatically.\n".to_string(),
     };
 
     let section_hint = match lang {
@@ -271,6 +271,7 @@ pub(super) fn system_prompt(
         Some(Language::ChineseTraditional) => {
             "Section headings follow CNS 15030 (第1節〜第16節).\n"
         }
+        Some(Language::Korean) => "Section headings follow the Korean MSDS order (1.~16.).\n",
     };
 
     let country_rules = country_rules(pdf, country);

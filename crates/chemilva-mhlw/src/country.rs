@@ -27,6 +27,7 @@ impl SourceCountry {
             Language::Japanese => Some(Self::Japan),
             Language::ChineseSimplified => Some(Self::China),
             Language::ChineseTraditional => Some(Self::Taiwan),
+            Language::Korean => Some(Self::Korea),
             Language::English => None,
         }
     }

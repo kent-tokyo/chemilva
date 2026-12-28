@@ -13,7 +13,7 @@ from typing import Any, Iterable, Literal
 
 from . import _native as _ext
 
-__all__ = ["Catalog", "LookupResult", "LookupError", "lookup", "lookup_many", "Registry", "Screening", "screen", "screen_many", "evaluate_mixture"]
+__all__ = ["Catalog", "LookupResult", "LookupError", "lookup", "lookup_many", "Registry", "Screening", "screen", "screen_many", "evaluate_mixture", "label"]
 
 
 @dataclass(frozen=True)
@@ -156,3 +156,11 @@ def evaluate_mixture(mixture: str | dict, *, as_of: str, rules: str | dict | Non
     m = mixture if isinstance(mixture, str) else json.dumps(mixture, ensure_ascii=False, allow_nan=False)
     r = rules if isinstance(rules, str) or rules is None else json.dumps(rules, ensure_ascii=False, allow_nan=False)
     return json.loads(_ext._mixture_evaluate_json(m, as_of, r))
+
+
+def label(code: str, lang: str = "ja") -> str | None:
+    """Display name of a law, status or reason code (ja, en, zh-cn, zh-tw, ko).
+
+    A translation for reading, not official legal wording. Unknown codes give None.
+    """
+    return _ext._label(code, lang)

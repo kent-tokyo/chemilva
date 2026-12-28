@@ -20,6 +20,10 @@ pub struct Options {
     /// Date for --screen, YYYY-MM-DD.
     #[arg(long, requires = "screen")]
     as_of: Option<String>,
+    /// Add display names of the laws to the --screen report: ja, en, zh-cn,
+    /// zh-tw or ko.
+    #[arg(long, requires = "screen")]
+    lang: Option<chemilva_regulatory::Lang>,
     /// Previous and current registry snapshot files. The input is then JSONL,
     /// one document per line.
     #[arg(long, num_args = 2, value_names = ["PREVIOUS", "CURRENT"],
@@ -108,6 +112,29 @@ fn to_mhlw(input: &Path) -> Result<(), String> {
     crate::write_output(None, &written.json)
 }
 
+/// `law_labels`: the display name of every law the screening report mentions.
+fn add_law_labels(text: &str, lang: chemilva_regulatory::Lang) -> Result<String, String> {
+    let mut report: serde_json::Value = serde_json::from_str(text).map_err(|e| e.to_string())?;
+    let mut names = serde_json::Map::new();
+    let mut stack = vec![&report];
+    while let Some(value) = stack.pop() {
+        match value {
+            serde_json::Value::Object(map) => {
+                if let Some(code) = map.get("law").and_then(|v| v.as_str())
+                    && let Some(name) = chemilva_regulatory::label(code, lang)
+                {
+                    names.insert(code.into(), name.into());
+                }
+                stack.extend(map.values());
+            }
+            serde_json::Value::Array(items) => stack.extend(items),
+            _ => {}
+        }
+    }
+    report["law_labels"] = names.into();
+    serde_json::to_string_pretty(&report).map_err(|e| e.to_string())
+}
+
 pub fn run(o: Options) -> Result<(), String> {
     if let Some([previous, current]) = o.impact.as_deref() {
         return impact(&o.input, previous, current);
@@ -115,6 +142,10 @@ pub fn run(o: Options) -> Result<(), String> {
     if o.screen {
         let as_of = o.as_of.as_deref().unwrap_or_default();
         let text = chemilva_sds::screen_json(&read(&o.input)?, as_of).map_err(|e| e.to_string())?;
+        let text = match o.lang {
+            Some(lang) => add_law_labels(&text, lang)?,
+            None => text,
+        };
         return crate::write_output(None, &text);
     }
     if o.from_mhlw {
