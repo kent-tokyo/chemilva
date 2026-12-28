@@ -31,6 +31,20 @@ chemilva regulatory --cas 71-43-2 --as-of 2026-12-27
 
 The command prints JSON with the matching list entries, their legal designations and the source. The code to look up GHS classifications, validate SDS documents and evaluate mixtures is in [the documentation](docs/chemilva/README.md).
 
+Python 3.9 or later:
+
+```bash
+pip install chemilva
+```
+
+```python
+from chemilva import regulatory
+
+assert regulatory.lookup(cas="71-43-2", as_of="2026-12-27").status == "needs_review"
+```
+
+The published version is 0.1.0. This repository's documents also describe features that are not released yet, listed under [Unreleased](CHANGELOG.md#unreleased).
+
 ## What it does
 
 | Area | What you get | Crate |
