@@ -270,7 +270,7 @@ fn render_object_fields(doc: Docx, val: &Value, indent: usize, lang: Language) -
         }
 
         // Transparent wrapper keys: render children directly without a label
-        if TRANSPARENT_KEYS.iter().any(|&k| k == key.as_str()) {
+        if TRANSPARENT_KEYS.contains(&key.as_str()) {
             d = render_value(d, child, indent, lang);
             continue;
         }
@@ -411,11 +411,8 @@ fn render_section2_hp_table(doc: Docx, val: &Value, lang: Language) -> Docx {
             if key == "HazardLabelling" {
                 d = render_hazard_labelling_tables(d, child, lang);
             } else {
-                {
-                    let mut m = serde_json::Map::new();
-                    m.insert(key.clone(), child.clone());
-                    d = render_value(d, &Value::Object(m), 0, lang);
-                }
+                let field = serde_json::Map::from_iter([(key.clone(), child.clone())]);
+                d = render_value(d, &Value::Object(field), 0, lang);
             }
         }
     }
@@ -433,64 +430,19 @@ fn render_hazard_labelling_tables(doc: Docx, val: &Value, lang: Language) -> Doc
         }
     }
 
-    let (col_code, col_desc) = match lang {
-        Language::Japanese => ("コード", "説明"),
-        Language::English => ("Code", "Description"),
-        Language::ChineseSimplified => ("代码", "说明"),
-        Language::ChineseTraditional => ("代碼", "說明"),
-    };
-
-    // H-code table
     if let Some(stmts) = val.get("HazardStatement").and_then(|v| v.as_array()) {
-        let h_label = translate_key("HazardStatement", lang);
-        d = add_label(d, &h_label, 0);
-        let w_code = 1200usize;
-        let w_desc = PAGE_WIDTH - w_code;
-        let header = TableRow::new(vec![
-            cell_bold(col_code, w_code),
-            cell_bold(col_desc, w_desc),
-        ]);
-        let rows: Vec<TableRow> = std::iter::once(header)
-            .chain(stmts.iter().map(|s| {
-                let code = s
-                    .get("HazardStatementCode")
-                    .map(value_to_text)
-                    .unwrap_or_default();
-                let desc = s.get("FullText").map(value_to_text).unwrap_or_default();
-                TableRow::new(vec![cell_text(&code, w_code), cell_text(&desc, w_desc)])
-            }))
-            .collect();
-        d = d.add_table(Table::new(rows));
+        d = add_label(d, &translate_key("HazardStatement", lang), 0);
+        d = d.add_table(statement_table(stmts, "HazardStatementCode", lang));
     }
 
     // P-code tables by category
     if let Some(ps) = val.get("PrecautionaryStatements") {
-        let p_label = translate_key("PrecautionaryStatements", lang);
-        d = add_label(d, &p_label, 0);
-        let w_code = 1200usize;
-        let w_desc = PAGE_WIDTH - w_code;
-        for cat in &["Prevention", "Response", "Storage", "Disposal"] {
-            if let Some(stmts) = ps.get(cat).and_then(|v| v.as_array()) {
-                if stmts.is_empty() {
-                    continue;
-                }
-                let cat_label = translate_key(cat, lang);
-                d = add_label(d, &cat_label, 1);
-                let header = TableRow::new(vec![
-                    cell_bold(col_code, w_code),
-                    cell_bold(col_desc, w_desc),
-                ]);
-                let rows: Vec<TableRow> = std::iter::once(header)
-                    .chain(stmts.iter().map(|s| {
-                        let code = s
-                            .get("PrecautionaryStatementCode")
-                            .map(value_to_text)
-                            .unwrap_or_default();
-                        let desc = s.get("FullText").map(value_to_text).unwrap_or_default();
-                        TableRow::new(vec![cell_text(&code, w_code), cell_text(&desc, w_desc)])
-                    }))
-                    .collect();
-                d = d.add_table(Table::new(rows));
+        d = add_label(d, &translate_key("PrecautionaryStatements", lang), 0);
+        for cat in ["Prevention", "Response", "Storage", "Disposal"] {
+            let stmts = ps.get(cat).and_then(|v| v.as_array());
+            if let Some(stmts) = stmts.filter(|s| !s.is_empty()) {
+                d = add_label(d, &translate_key(cat, lang), 1);
+                d = d.add_table(statement_table(stmts, "PrecautionaryStatementCode", lang));
             }
         }
     }
@@ -503,6 +455,30 @@ fn render_hazard_labelling_tables(doc: Docx, val: &Value, lang: Language) -> Doc
         }
     }
     d
+}
+
+/// Two columns: the statement code and its text.
+fn statement_table(statements: &[Value], code_key: &str, lang: Language) -> Table {
+    let (code, description) = match lang {
+        Language::Japanese => ("コード", "説明"),
+        Language::English => ("Code", "Description"),
+        Language::ChineseSimplified => ("代码", "说明"),
+        Language::ChineseTraditional => ("代碼", "說明"),
+    };
+    let w_code = 1200;
+    let w_desc = PAGE_WIDTH - w_code;
+    let header = TableRow::new(vec![
+        cell_bold(code, w_code),
+        cell_bold(description, w_desc),
+    ]);
+    let text = |s: &Value, key| s.get(key).map(value_to_text).unwrap_or_default();
+    let rows = statements.iter().map(|s| {
+        TableRow::new(vec![
+            cell_text(&text(s, code_key), w_code),
+            cell_text(&text(s, "FullText"), w_desc),
+        ])
+    });
+    Table::new(std::iter::once(header).chain(rows).collect())
 }
 
 // ---------------------------------------------------------------------------
@@ -614,11 +590,8 @@ fn render_section9_properties_table(doc: Docx, val: &Value, lang: Language) -> D
             if key == "BasePhysicalChemicalProperties" {
                 d = render_properties_table(d, child, lang);
             } else {
-                {
-                    let mut m = serde_json::Map::new();
-                    m.insert(key.clone(), child.clone());
-                    d = render_value(d, &Value::Object(m), 0, lang);
-                }
+                let field = serde_json::Map::from_iter([(key.clone(), child.clone())]);
+                d = render_value(d, &Value::Object(field), 0, lang);
             }
         }
     }
@@ -666,7 +639,7 @@ fn render_properties_table(doc: Docx, val: &Value, lang: Language) -> Docx {
 
 /// The number with its comparison symbol and qualifier, or the two ends of a
 /// range, followed by the unit.
-fn numeric_range_text(range: &Value) -> String {
+pub(super) fn numeric_range_text(range: &Value) -> String {
     let text = |v: &Value, key: &str| v.get(key).map(value_to_text).unwrap_or_default();
     let bound = |key: &str| {
         range.get(key).and_then(|v| {
