@@ -87,14 +87,12 @@ published names. The library never substitutes one representative CAS.
 
 ## WASM / Node
 
-`chematic-wasm` features `ghs` and `regulatory` are explicit opt-ins.
+The JavaScript package is [`chemilva-wasm`](https://github.com/kent-tokyo/chemilva/tree/master/crates/chemilva-wasm).
 `new GhsCatalog(datasets_json)` builds a reusable local index; `.lookup(query_json,
 jurisdiction, as_of)` returns the same JSON schema as Rust/Python/CLI.
 The one-shot `ghs_lookup_json` requires the local datasets argument. Missing
-data produce an error, and no network request. Optional regulatory exports
-are `regulatory_lookup_json` and `regulatory_screen_json`. These bindings
-were checked on an actual wasm-bindgen Node artifact, not a published npm
-package or physical device.
+data produce an error, and no network request. The regulatory exports
+are `regulatory_lookup_json` and `regulatory_screen_json`.
 
 ## Source acquisition, terms and updates
 

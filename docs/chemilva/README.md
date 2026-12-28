@@ -37,6 +37,7 @@ to use them.
 | `chemilva-cli` | the `chemilva` command |
 | `chemilva-resolver` | IUPAC and CJK name ↔ SMILES resolution (independent of the crates above) |
 | `chemilva-py` | the `chemilva` Python package (`chemilva-pybind`: shared bindings) |
+| `chemilva-wasm` | the `@kent-tokyo/chemilva` JavaScript package (not on npm yet) |
 
 Except `chemilva-mhlw` and `chemilva-resolver`, they depend on `chematic-resolver` for CAS and name normalization and on
 no molecular computation crate.
@@ -91,6 +92,11 @@ rules = (inputs / "synthetic-rules.json").read_text(encoding="utf-8")
 assert evaluate_mixture(mixture, as_of="2026-12-27", rules=rules)["assessments"][0]["status"] == "applicable"
 ```
 
+## JavaScript
+
+The package is not on npm yet. [Its README](../../crates/chemilva-wasm/README.md)
+has the build command, examples and the list of functions.
+
 ## More
 
 - [Migration from chematic](migration.md)
@@ -112,4 +118,4 @@ assert evaluate_mixture(mixture, as_of="2026-12-27", rules=rules)["assessments"]
   CAS, name and structure matching, list matching and list-revision impact;
   MHLW JSON read and write.
 - Re-evaluation across data versions, multilingual identification, PDF/Excel
-  import into the `chemilva-sds` model, and a standalone WASM package.
+  import into the `chemilva-sds` model.

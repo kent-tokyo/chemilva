@@ -13,7 +13,7 @@ and WASM exports remain, and old and new Rust paths name the same types.
 | `chematic sds` / `ghs` / `regulatory` / `mixture` | `chemilva sds` / `ghs` / `regulatory` / `mixture` |
 | `from chematic import sds, ghs, regulatory` | `from chemilva import sds, ghs, regulatory` |
 | `chematic.regulatory.evaluate_mixture` | `chemilva.evaluate_mixture` (also `chemilva.regulatory.evaluate_mixture`) |
-| WASM `sds_*`, `ghs_*`, `regulatory_*`, `mixture_evaluate_json` | unchanged; no separate Chemilva WASM package yet |
+| `chematic-wasm` built with `sds`, `ghs` or `regulatory`: `sds_*`, `ghs_*`, `regulatory_*`, `mixture_evaluate_json`, `GhsCatalog`, `RegulatoryRegistry` | the same names and arguments in [`chemilva-wasm`](../../crates/chemilva-wasm/README.md) (not on npm yet) |
 
 New only in Chemilva: `chemilva sds --detailed` and
 `chemilva.sds.validate_detailed`. `Document::validate_detailed()` in Rust is

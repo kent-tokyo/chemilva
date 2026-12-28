@@ -1,0 +1,68 @@
+name: Publish Chemilva to npm
+
+# A `chemilva-vX.Y.Z` tag builds, tests and publishes `@kent-tokyo/chemilva`
+# with npm trusted publishing. A manual run only builds the package.
+on:
+  push:
+    tags: ['chemilva-v[0-9]*.[0-9]*.[0-9]*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build the package
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@4360b52568e2003a75bf9bc1d59f33a8e3fc893c # stable
+        with:
+          toolchain: stable
+          targets: wasm32-unknown-unknown
+      - name: Build and test
+        run: |
+          scripts/release/build_npm.sh
+          node --test crates/chemilva-wasm/tests/chemilva.test.mjs
+          npm pack ./crates/chemilva-wasm/pkg
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: chemilva-npm
+          path: kent-tokyo-chemilva-*.tgz
+          if-no-files-found: error
+
+  publish:
+    name: Publish to npm
+    if: startsWith(github.ref, 'refs/tags/chemilva-v')
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: npm
+      url: https://www.npmjs.com/package/@kent-tokyo/chemilva
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: chemilva-npm
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '24'
+          registry-url: https://registry.npmjs.org
+      # Trusted publishing needs npm 11.5.1 or later. A version that is already
+      # there, such as the first one published by hand, is skipped.
+      - name: Publish
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version="${TAG#chemilva-v}"
+          test -f "kent-tokyo-chemilva-$version.tgz"
+          if npm view "@kent-tokyo/chemilva@$version" version 2>/dev/null | grep -q .; then
+            echo "$version is already published"
+          else
+            npm publish "./kent-tokyo-chemilva-$version.tgz" --access public
+          fi

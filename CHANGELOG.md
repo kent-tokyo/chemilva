@@ -6,6 +6,9 @@
 
 ### Added
 
+- `chemilva-wasm`: a JavaScript package with the regulation, mixture, GHS, SDS
+  and HS functions. It has every function that `chematic-wasm` offered through
+  its `regulatory`, `ghs` and `sds` features, with the same names.
 - Three ISHL obligation lists from MHLW: concentration standard values
   (`jp_ishl_exposure_limit`), carcinogens with 30-year work records
   (`jp_ishl_carcinogen`) and skin-hazardous chemicals (`jp_ishl_skin`), with
