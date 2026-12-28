@@ -5,7 +5,7 @@ Chemilva 除化学名称解析外，还处理化学品法规、SDS 和 GHS。
 | 范围 | 位置 |
 |---|---|
 | 化学名称 ↔ SMILES 解析 | 本仓库（`chem-name-resolver` crate，见下文） |
-| 法规、SDS、GHS 与混合物筛查 | [chematic 仓库的 `docs/chemilva`](https://github.com/kent-tokyo/chematic/tree/main/docs/chemilva) |
+| 法规、SDS、GHS 与混合物筛查 | [chematic 仓库](https://github.com/kent-tokyo/chematic)，发布准备中（[PR 2602](https://github.com/kent-tokyo/chematic/pull/2602)） |
 
 ## chem-name-resolver
 

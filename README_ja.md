@@ -5,7 +5,7 @@ Chemilva（ケミルヴァ）は、化学名の解決に加えて、化学物質
 | 対象 | 場所 |
 |---|---|
 | 化学名 ↔ SMILES の解決 | このリポジトリ（`chem-name-resolver` クレート。以下で説明） |
-| 法規制、SDS、GHS、混合物の判定支援 | [chematic リポジトリの `docs/chemilva`](https://github.com/kent-tokyo/chematic/tree/main/docs/chemilva) |
+| 法規制、SDS、GHS、混合物の判定支援 | [chematic リポジトリ](https://github.com/kent-tokyo/chematic)で公開準備中（[PR 2602](https://github.com/kent-tokyo/chematic/pull/2602)） |
 
 ## chem-name-resolver
 

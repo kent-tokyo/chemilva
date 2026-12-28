@@ -5,7 +5,7 @@ Chemilva covers chemical name resolution, chemical regulation, SDS and GHS.
 | Area | Where it lives |
 |---|---|
 | Name ↔ SMILES resolution | this repository (`chem-name-resolver` crate, documented below) |
-| Regulation, SDS, GHS and mixture screening | [chematic repository, `docs/chemilva`](https://github.com/kent-tokyo/chematic/tree/main/docs/chemilva) |
+| Regulation, SDS, GHS and mixture screening | [chematic repository](https://github.com/kent-tokyo/chematic), release in preparation ([PR 2602](https://github.com/kent-tokyo/chematic/pull/2602)) |
 
 ## chem-name-resolver
 
