@@ -2,14 +2,14 @@
 
 [![CI](https://github.com/kent-tokyo/chemilva/actions/workflows/ci.yml/badge.svg)](https://github.com/kent-tokyo/chemilva/actions/workflows/ci.yml)
 [![codecov](https://codecov.io/gh/kent-tokyo/chemilva/branch/master/graph/badge.svg)](https://app.codecov.io/github/kent-tokyo/chemilva)
-[![Chemilva 0.1.0](https://img.shields.io/badge/Chemilva-0.1.0%20in%20preparation-orange)](https://github.com/kent-tokyo/chematic/pull/2602)
+[![Chemilva on crates.io](https://img.shields.io/crates/v/chemilva.svg?label=Chemilva)](https://crates.io/crates/chemilva)
 
 Chemilva covers chemical name resolution, chemical regulation, SDS and GHS.
 
 | Area | Where it lives |
 |---|---|
 | Name ↔ SMILES resolution | this repository (documented below) |
-| Regulation, SDS, GHS and mixture screening | [chematic repository](https://github.com/kent-tokyo/chematic), release in preparation ([PR 2602](https://github.com/kent-tokyo/chematic/pull/2602)) |
+| Regulation, SDS, GHS and mixture screening | [chematic repository, `docs/chemilva`](https://github.com/kent-tokyo/chematic/tree/main/docs/chemilva) (`cargo add chemilva`) |
 
 ## Name resolution
 
