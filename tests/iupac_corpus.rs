@@ -577,3 +577,41 @@ fn resolve_result_serializable_with_new_fields() {
     assert!(json.contains("inchi"));
     assert!(json.contains("inchi_key"));
 }
+
+// ── Regressions ───────────────────────────────────────────────────────────────
+
+#[test]
+fn zero_locant_is_an_error_not_a_panic() {
+    for name in [
+        "0-chlorobutane",
+        "but-0-ene",
+        "but-0-yne",
+        "hexane-0-ol",
+        "0,1-pentanedione",
+        "0-methylpentane",
+    ] {
+        assert!(chemilva_resolver::resolve(name).is_err(), "{name}");
+    }
+}
+
+#[test]
+fn very_many_substituents_do_not_panic() {
+    let name = format!("{}-chloromethane", vec!["1"; 300].join(","));
+    let _ = chemilva_resolver::resolve(&name);
+}
+
+#[test]
+fn katakana_names_without_a_systematic_parse_resolve() {
+    for (name, smiles) in [
+        ("ベンゼン", "c1ccccc1"),
+        ("トルエン", "Cc1ccccc1"),
+        ("クロロホルム", "C(Cl)(Cl)Cl"),
+        ("ジエチルエーテル", "CCOCC"),
+    ] {
+        assert_eq!(
+            chemilva_resolver::resolve(name).unwrap().smiles,
+            smiles,
+            "{name}"
+        );
+    }
+}

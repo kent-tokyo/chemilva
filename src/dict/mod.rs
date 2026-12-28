@@ -134,3 +134,24 @@ mod tests {
         );
     }
 }
+
+#[cfg(test)]
+mod resolvable_tests {
+    use super::{synonyms, word_map};
+
+    #[test]
+    fn every_dictionary_entry_resolves() {
+        let keys = synonyms::SYNONYM_TO_IUPAC
+            .keys()
+            .chain(synonyms::SYNONYM_TO_SMILES.keys())
+            .chain(word_map::KATAKANA_TO_IUPAC.keys())
+            .chain(word_map::HANZI_TO_IUPAC.keys())
+            .chain(word_map::HANZI_TO_SMILES.keys());
+        let mut failed: Vec<_> = keys.filter(|k| crate::resolve(k).is_err()).collect();
+        failed.sort();
+        assert!(
+            failed.is_empty(),
+            "unresolvable dictionary entries: {failed:?}"
+        );
+    }
+}
