@@ -1,12 +1,16 @@
 pub mod compliance;
 pub mod corrector;
+mod decode;
 mod docx_text;
 mod docx_write;
+pub mod export;
 pub mod extractor;
 pub mod generator;
 pub mod html;
 pub mod llm;
+mod office;
 pub mod pdf;
+mod rtf;
 pub mod template;
 pub mod validator;
 
@@ -181,7 +185,8 @@ impl ConversionReport {
 
 pub use compliance::{generate_compliance_diff, ComplianceDiffReport, ComplianceGap};
 pub use corrector::{CorrectionConfig, CorrectionResult};
-pub use extractor::InputFormat;
+pub use export::{render_markdown, render_text, render_xlsx};
+pub use extractor::{InputFormat, SUPPORTED_EXTENSIONS};
 #[allow(deprecated)]
 pub use generator::generate_docx;
 pub use generator::render_docx;
@@ -233,6 +238,49 @@ impl Default for ConvertConfig {
     }
 }
 
+/// The configured country, else the one implied by the configured or detected
+/// language of `text`.
+fn effective_country(config: &ConvertConfig, text: &str) -> Option<SourceCountry> {
+    config.source_country.or_else(|| {
+        let language = config
+            .source_language
+            .unwrap_or_else(|| crate::language::detect_language(text));
+        SourceCountry::infer_from_language(language)
+    })
+}
+
+/// Repairs what the model commonly gets wrong about the structure.
+fn normalize_structure(sds: &mut SdsRoot) {
+    // Several CAS numbers may arrive concatenated in one string.
+    normalize_cas_full_text(sds);
+    // Non-hazardous products (HDPE, inert gases, food grades) often come
+    // without the section; downstream tools and the QC checker expect it.
+    ensure_hazard_identification(sds);
+}
+
+/// Normalizes and validates an extraction that has no source text to verify
+/// against (URL and PDF vision input).
+fn finish_extraction(
+    (mut sds, mut warnings): (SdsRoot, Vec<String>),
+    country: Option<SourceCountry>,
+) -> (SdsRoot, Vec<String>) {
+    normalize_structure(&mut sds);
+    add_validation_warnings(&sds, country, &mut warnings);
+    (sds, warnings)
+}
+
+/// Structural checks, then the country's own when it is known.
+fn add_validation_warnings(
+    sds: &SdsRoot,
+    country: Option<SourceCountry>,
+    warnings: &mut Vec<String>,
+) {
+    warnings.extend(validator::validate(sds));
+    if let Some(c) = country {
+        warnings.extend(validator::validate_country(sds, c));
+    }
+}
+
 /// Extract text from a PDF or DOCX file and convert it to [`SdsRoot`] via LLM.
 ///
 /// Returns `(SdsRoot, [`ConversionReport`])` with full extraction metadata.
@@ -250,27 +298,12 @@ pub async fn convert_to_json_with_report<B: LlmBackend + Sync>(
     }
     let language_auto_detected = config.source_language.is_none();
 
-    // Resolve the effective source country: explicit override → inferred from language → None.
-    let effective_lang_for_country = config
-        .source_language
-        .unwrap_or_else(|| crate::language::detect_language(&text));
-    let country = config
-        .source_country
-        .or_else(|| SourceCountry::infer_from_language(effective_lang_for_country));
+    let country = effective_country(config, &text);
 
     let (mut sds, mut warnings) =
         llm::extract_sds_from_text(backend, &text, config.source_language, country).await?;
 
-    // ── Structural normalization ──────────────────────────────────────────────
-    // CAS numbers: split entries that contain embedded newlines (LLM sometimes
-    // concatenates multiple CAS numbers into one string with newlines instead
-    // of using separate list entries).
-    normalize_cas_full_text(&mut sds);
-
-    // HazardIdentification: always present, even for non-hazardous products.
-    // The LLM sometimes omits it entirely for HDPE/inert gas/food-grade substances;
-    // insert a minimal stub so downstream tools and the QC checker see a valid section.
-    ensure_hazard_identification(&mut sds);
+    normalize_structure(&mut sds);
 
     // ── Optional correction pass (opt-in via ConvertConfig::correction) ───────
     let mut corrected_cas_values: Vec<String> = Vec::new();
@@ -286,13 +319,7 @@ pub async fn convert_to_json_with_report<B: LlmBackend + Sync>(
         }
     }
 
-    let validation_warnings = validator::validate(&sds);
-    warnings.extend(validation_warnings);
-
-    // Country-specific validation (always-on when country is known).
-    if let Some(c) = country {
-        warnings.extend(validator::validate_country(&sds, c));
-    }
+    add_validation_warnings(&sds, country, &mut warnings);
 
     // Phase 2: deterministic source-text verification (zero extra API calls).
     let source_warnings = validator::verify_against_source(&sds, &text, &corrected_cas_values);
@@ -417,7 +444,7 @@ fn normalize_cas_full_text(sds: &mut SdsRoot) {
         let expanded: Vec<String> = texts
             .drain(..)
             .flat_map(|s| {
-                s.split(|c: char| c == '\n' || c == '\r' || c == ',' || c == ';')
+                s.split(['\n', '\r', ',', ';'])
                     .map(str::trim)
                     .filter(|t| !t.is_empty())
                     .map(str::to_string)
@@ -470,20 +497,10 @@ pub async fn convert_url_to_json<B: LlmBackend + Sync>(
             "No text extracted from URL — page may be empty or JavaScript-rendered".into(),
         ));
     }
-    let effective_lang_for_country = config
-        .source_language
-        .unwrap_or_else(|| crate::language::detect_language(&text));
-    let country = config
-        .source_country
-        .or_else(|| SourceCountry::infer_from_language(effective_lang_for_country));
-    let (sds, mut warnings) =
+    let country = effective_country(config, &text);
+    let extracted =
         llm::extract_sds_from_text(backend, &text, config.source_language, country).await?;
-    let validation_warnings = validator::validate(&sds);
-    warnings.extend(validation_warnings);
-    if let Some(c) = country {
-        warnings.extend(validator::validate_country(&sds, c));
-    }
-    Ok((sds, warnings))
+    Ok(finish_extraction(extracted, country))
 }
 
 /// Read a PDF file and extract SDS data using Anthropic's native PDF document API.
@@ -505,13 +522,8 @@ pub async fn convert_pdf_to_json_vision(
         .await
         .map_err(|e| SdsError::Extract(format!("spawn_blocking panicked: {e}")))?
         .map_err(|e| SdsError::Extract(format!("reading PDF: {e}")))?;
-    let effective_lang_for_country = config
-        .source_language
-        .unwrap_or_else(|| crate::language::detect_language(&String::from_utf8_lossy(&bytes)));
-    let country = config
-        .source_country
-        .or_else(|| SourceCountry::infer_from_language(effective_lang_for_country));
-    let (sds, mut warnings) = llm::extract_sds_from_pdf_vision(
+    let country = effective_country(config, &String::from_utf8_lossy(&bytes));
+    let extracted = llm::extract_sds_from_pdf_vision(
         api_key,
         llm_config,
         &bytes,
@@ -519,12 +531,7 @@ pub async fn convert_pdf_to_json_vision(
         country,
     )
     .await?;
-    let validation_warnings = validator::validate(&sds);
-    warnings.extend(validation_warnings);
-    if let Some(c) = country {
-        warnings.extend(validator::validate_country(&sds, c));
-    }
-    Ok((sds, warnings))
+    Ok(finish_extraction(extracted, country))
 }
 
 /// Fill a Word template (`.docx`) with data from an [`SdsRoot`].
@@ -539,4 +546,28 @@ pub fn convert_from_template(
     output_path: &Path,
 ) -> Result<(), SdsError> {
     fill_template(sds, template_path, output_path)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn url_and_vision_extractions_are_normalized() {
+        let sds: SdsRoot = serde_json::from_value(serde_json::json!({
+            "Composition": {"CompositionAndConcentration": [
+                {"SubstanceIdentifiers": {"SubstanceIdentity": {
+                    "CASno": {"FullText": ["64-17-5, 7732-18-5"]}
+                }}}
+            ]}
+        }))
+        .unwrap();
+        let (sds, _) = finish_extraction((sds, Vec::new()), None);
+        assert!(sds.hazard_identification.is_some());
+        let value = serde_json::to_value(&sds).unwrap();
+        assert_eq!(
+            value.pointer("/Composition/CompositionAndConcentration/0/SubstanceIdentifiers/SubstanceIdentity/CASno/FullText"),
+            Some(&serde_json::json!(["64-17-5", "7732-18-5"]))
+        );
+    }
 }

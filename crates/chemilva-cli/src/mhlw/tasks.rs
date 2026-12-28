@@ -209,7 +209,8 @@ pub struct ToJsonParams {
 pub struct ToDocxParams {
     pub input: PathBuf,
     pub output: PathBuf,
-    pub lang: Language,
+    /// `None` follows the language of the input.
+    pub lang: Option<Language>,
     pub template: Option<PathBuf>,
 }
 
@@ -233,12 +234,29 @@ pub enum RenderFormat {
     Docx,
     Html,
     Pdf,
+    Markdown,
+    Text,
+    Xlsx,
+}
+
+impl RenderFormat {
+    pub fn extension(self) -> &'static str {
+        match self {
+            RenderFormat::Docx => "docx",
+            RenderFormat::Html => "html",
+            RenderFormat::Pdf => "pdf",
+            RenderFormat::Markdown => "md",
+            RenderFormat::Text => "txt",
+            RenderFormat::Xlsx => "xlsx",
+        }
+    }
 }
 
 pub struct RenderParams {
     pub input: PathBuf,
     pub output: PathBuf,
-    pub lang: Language,
+    /// `None` is Japanese, except that DOCX follows the language of the input.
+    pub lang: Option<Language>,
     pub format: RenderFormat,
     /// Only meaningful when `format == RenderFormat::Docx`.
     pub template: Option<PathBuf>,
@@ -481,9 +499,7 @@ pub async fn run_to_docx(params: ToDocxParams, log: LogFn) -> anyhow::Result<()>
             .with_context(|| format!("reading {}", input.display()))?;
         let sds: SdsRoot = serde_json::from_str(&json)?;
 
-        // If the caller left the language at the default (Japanese), auto-detect
-        // from the JSON content so that Chinese/English SDS get correct headings.
-        let lang = if explicit_lang == Language::default() {
+        let lang = explicit_lang.unwrap_or_else(|| {
             let detected = detect_language(&json);
             if detected != Language::default() {
                 tracing::info!(
@@ -492,9 +508,7 @@ pub async fn run_to_docx(params: ToDocxParams, log: LogFn) -> anyhow::Result<()>
                 );
             }
             detected
-        } else {
-            explicit_lang
-        };
+        });
 
         let config = ConvertConfig {
             source_language: None,
@@ -604,7 +618,7 @@ pub async fn run_render(params: RenderParams, log: LogFn) -> anyhow::Result<()> 
                 ToHtmlParams {
                     input: params.input,
                     output: params.output,
-                    lang: params.lang,
+                    lang: params.lang.unwrap_or_default(),
                 },
                 log,
             )
@@ -615,13 +629,50 @@ pub async fn run_render(params: RenderParams, log: LogFn) -> anyhow::Result<()> 
                 ToPdfParams {
                     input: params.input,
                     output: params.output,
-                    lang: params.lang,
+                    lang: params.lang.unwrap_or_default(),
                 },
                 log,
             )
             .await
         }
+        format @ (RenderFormat::Markdown | RenderFormat::Text | RenderFormat::Xlsx) => {
+            let output = params.output.clone();
+            tokio::task::spawn_blocking(move || {
+                let lang = params.lang.unwrap_or_default();
+                export_file(&params.input, &params.output, lang, format)
+            })
+            .await
+            .unwrap_or_else(|e| Err(anyhow::anyhow!("task panicked: {e}")))?;
+            log(format!(
+                "Saved {} to {}",
+                format.extension().to_uppercase(),
+                output.display()
+            ));
+            Ok(())
+        }
     }
+}
+
+/// Write an SDS JSON file as Markdown, plain text or XLSX.
+pub fn export_file(
+    input: &Path,
+    output: &Path,
+    lang: Language,
+    format: RenderFormat,
+) -> anyhow::Result<()> {
+    use chemilva_mhlw::converter::{render_markdown, render_text, render_xlsx};
+
+    check_json_file_size(input)?;
+    let json =
+        std::fs::read_to_string(input).with_context(|| format!("reading {}", input.display()))?;
+    let sds: SdsRoot = serde_json::from_str(&json)?;
+    let bytes = match format {
+        RenderFormat::Markdown => render_markdown(&sds, lang)?.into_bytes(),
+        RenderFormat::Text => render_text(&sds, lang)?.into_bytes(),
+        RenderFormat::Xlsx => render_xlsx(&sds, lang)?,
+        other => anyhow::bail!("{} is not an export format", other.extension()),
+    };
+    std::fs::write(output, bytes).with_context(|| format!("writing {}", output.display()))
 }
 
 // ---------------------------------------------------------------------------
@@ -1036,6 +1087,65 @@ pub fn collect_files(dir: &Path, extensions: &[&str]) -> Vec<PathBuf> {
         .collect();
     files.sort();
     files
+}
+
+/// Every readable document under `dir`, each with the stem of its output files.
+///
+/// Stems are unique, so that `a.pdf` and `a.txt` do not overwrite each other's
+/// results. The formats of earlier releases keep the plain stem.
+pub fn collect_documents(dir: &Path) -> Vec<(PathBuf, String)> {
+    name_documents(collect_files(dir, chemilva_mhlw::SUPPORTED_EXTENSIONS))
+}
+
+fn name_documents(mut files: Vec<PathBuf>) -> Vec<(PathBuf, String)> {
+    let extension = |p: &Path| {
+        p.extension()
+            .and_then(|e| e.to_str())
+            .unwrap_or_default()
+            .to_ascii_lowercase()
+    };
+    // Name in order of priority; the result keeps the path order.
+    files.sort();
+    let mut order: Vec<usize> = (0..files.len()).collect();
+    order
+        .sort_by_key(|&i| !["pdf", "docx", "xlsx", "xls"].contains(&extension(&files[i]).as_str()));
+    let mut used = std::collections::HashSet::new();
+    let mut names = vec![None; files.len()];
+    for i in order {
+        let Some(stem) = files[i].file_stem().and_then(|s| s.to_str()) else {
+            continue;
+        };
+        let mut name = stem.to_string();
+        let mut number = 1;
+        while !used.insert(name.to_lowercase()) {
+            number += 1;
+            name = match number {
+                2 => format!("{stem}_{}", extension(&files[i])),
+                _ => format!("{stem}_{}_{number}", extension(&files[i])),
+            };
+        }
+        names[i] = Some(name);
+    }
+    files
+        .into_iter()
+        .zip(names)
+        .filter_map(|(path, name)| Some((path, name?)))
+        .collect()
+}
+
+#[cfg(test)]
+mod name_documents_tests {
+    use super::*;
+
+    #[test]
+    fn stems_stay_unique_and_earlier_formats_keep_theirs() {
+        let files = ["d/a.csv", "d/a.pdf", "d/sub/a.csv", "d/b.md"];
+        let names: Vec<String> = name_documents(files.iter().map(PathBuf::from).collect())
+            .into_iter()
+            .map(|(_, name)| name)
+            .collect();
+        assert_eq!(names, ["a_csv", "a", "b", "a_csv_3"]);
+    }
 }
 
 // Unix-only: makes the output directory non-writable so

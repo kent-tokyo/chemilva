@@ -1,8 +1,8 @@
 # chemilva-sds
 
 Offline interchange and consistency validation for sixteen-section SDS data.
-This is a **chematic JSON schema**, not an official government submission
-format or a complete JIS/GHS conformity validator. It does not generate safety
+The document model is a **chematic JSON schema**, not an official government
+submission format or a complete JIS/GHS conformity validator. It does not generate safety
 advice, classify mixtures, certify compliance or author/publish an SDS.
 
 The document retains product/supplier/emergency-contact information,
@@ -53,8 +53,84 @@ reference identifiers may be used for internal reports: no source is fetched.
 Free text is preserved rather than interpreted as toxicological or legal fact.
 There is no PDF parser/writer, document management, signature verification or
 national subsection-completeness assessment. Units/condition strings are
-retained without converting quantities. JSON formatting/number notation may
+retained in the document; conversion happens only inside comparisons. JSON formatting/number notation may
 be canonicalized, while field values and source wording remain intact.
+
+## Review status
+
+`consistent` only says that no check failed. `Document::review()` adds a status
+for each area (document structure, substance identity, composition, properties,
+GHS classification, regulatory, provenance) with `passed`, `needs_review`,
+`failed` or `not_evaluated`, and an overall status that is `passed` only when
+every area passed. The JSON report of the CLI, Python and WASM carries `status`
+and `checks` beside `consistent` and `issues`.
+
+## Structured details (schema version 2)
+
+`StructuredDocument` reads version 1 unchanged and version 2, which adds an
+optional `details` object: `identification` (section 1), `hazard_summary`
+(section 2: classifications, pictograms, signal word, H/P codes, other
+hazards), `composition` (section 3: substance or mixture, EC and gazette
+numbers, SMILES, InChIKey), `transport` (section 14) and `designations`
+(section 15). The CLI, Python and WASM accept both versions.
+
+Checks across sections are warnings and name both sides: flash point against the
+flammable liquid category, H codes and label elements against classifications,
+transport class against physical hazards, and section 15 against the listed
+components. No code, pictogram or classification is derived from another.
+Section 9 names are recognised across Japanese, English, Chinese and Korean
+(`property_key`). Sections 8, 11 and 12 remain free text and `properties`.
+
+## Comparing revisions
+
+`compare(&old, &new)` reports changes by area with an impact of `review`,
+`administrative` or `equivalent`. Components are paired by CAS number, then id,
+then name, only where the pairing is unique. GHS categories are read across
+Japanese, English, Chinese and Korean notation. Property values are converted
+between units (`1.20 g/cm³` equals `1200 kg/m3`). Wording or units that cannot
+be judged are reported for review. Section text is not compared between
+documents in different languages, and no translation is performed.
+
+## Matching and list revisions
+
+`check_identity` asks whether the CAS number, name and InChIKey of each
+component point to one substance, using the bundled Japanese lists and a
+caller's dictionary: `consistent`, `conflict`, `ambiguous` or `undetermined`.
+`screen` looks every CAS number up in the 化管法, 安衛法, 毒劇法 and 化審法
+lists, places the concentration range against a published threshold, and names
+differences from the section 15 statements. Group designations, salts and
+exemptions are not evaluated, and an absent hit is not a clearance.
+`RuleChanges::between` compares two list editions and names the documents that
+hold a changed substance; group changes without a CAS number are listed for
+manual review.
+
+## MHLW data exchange format
+
+`from_mhlw` reads the SDS data exchange format published by the Japanese
+Ministry of Health, Labour and Welfare (schema version 1.0) and `to_mhlw` writes
+it. Field names follow the
+[item definition sheet](https://www.mhlw.go.jp/stf/newpage_56484.html)
+(出典：厚生労働省, Public Data License 1.0), spellings included. This crate is
+not produced or endorsed by MHLW.
+
+- Each imported section keeps the source JSON as its text, so an imported
+  document is written back with the same items and values.
+- Identification, classifications and label elements, composition, numeric
+  section 9 values, transport, and PRTR/ISHA/PDSCA statements naming a listed
+  CAS number are structured. Everything else is listed in `text_only`.
+- Nothing missing is filled in. A concentration that cannot be read is recorded
+  as 0 to 100, completeness of the composition is never claimed, and readings
+  the source does not state (such as `%` as mass percent) are listed in
+  `assumed`.
+- The format does not say whether a property value was measured, calculated or
+  predicted, so imported values are kept in `details.unclassified_values`
+  without a kind, and validation marks each for review.
+- `IssueDate` is required. Pass a source record to attribute the facts;
+  otherwise validation reports them as unsourced.
+- Writing lists in `not_written` whatever the format has no place for, and
+  edits to an imported document that its source text does not carry.
+
+PDF, Word and spreadsheet SDS are not read.
 
 ## Bindings
 
@@ -63,12 +139,20 @@ from chemilva import sds
 with open("local-sds.json") as f:
     document = sds.loads(f.read())
 report = sds.validate(document)
+diff = sds.compare(sds.load("old.json"), sds.load("new.json"))
+print(diff.composition_changes, diff.requires_review)
 text = sds.dumps(document)
 ```
 
 ```sh
 chemilva sds local-sds.json
 chemilva sds local-sds.json --roundtrip
+chemilva sds local-sds.json --strict
+chemilva sds old.json --compare new.json
+chemilva sds local-sds.json --screen --as-of 2026-12-27
+chemilva sds documents.jsonl --impact previous.json current.json
+chemilva sds supplier.json --from-mhlw --source source.json
+chemilva sds local-sds.json --to-mhlw
 ```
 
 CLI validation emits all structured issues and exits unsuccessfully on errors;
@@ -76,7 +160,9 @@ warnings alone do not fail. Roundtrip mode preserves drafts with consistency
 errors. Invalid schema/JSON still fails. Input is bounded to 64 MiB.
 
 `chematic-wasm --features sds` exposes `sds_validate_json` and
-`sds_roundtrip_json`. The `chematic` facade has an optional `sds` feature,
+`sds_roundtrip_json`, plus `sds_compare_json`,
+`sds_screen_json`, `sds_assess_changes_json`, `sds_from_mhlw_json` and
+`sds_to_mhlw_json`. The `chematic` facade has an optional `sds` feature,
 also included in `full`. All these operations are offline.
 
 ## Sources and tests

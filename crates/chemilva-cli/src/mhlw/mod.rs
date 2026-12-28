@@ -111,13 +111,16 @@ impl From<CliProvider> for Provider {
     }
 }
 
-/// `--to` value for `sdsforge render`. Kebab-case values (`docx`/`html`/`pdf`)
-/// come from clap's default `ValueEnum` naming.
+/// `--to` value for `chemilva mhlw render`, named by clap's default
+/// `ValueEnum` naming.
 #[derive(Clone, Copy, Debug, ValueEnum)]
 pub enum CliRenderFormat {
     Docx,
     Html,
     Pdf,
+    Md,
+    Txt,
+    Xlsx,
 }
 
 impl From<CliRenderFormat> for RenderFormat {
@@ -126,6 +129,9 @@ impl From<CliRenderFormat> for RenderFormat {
             CliRenderFormat::Docx => RenderFormat::Docx,
             CliRenderFormat::Html => RenderFormat::Html,
             CliRenderFormat::Pdf => RenderFormat::Pdf,
+            CliRenderFormat::Md => RenderFormat::Markdown,
+            CliRenderFormat::Txt => RenderFormat::Text,
+            CliRenderFormat::Xlsx => RenderFormat::Xlsx,
         }
     }
 }
@@ -155,7 +161,7 @@ pub enum CliGenerationProfile {
 
 #[derive(clap::Args, Debug)]
 pub struct EvalCorpusArgs {
-    /// Directory containing SDS files (PDF/DOCX/XLSX/HTML/TXT)
+    /// Directory containing SDS files (any `extract-text` file format)
     #[arg(long)]
     input_dir: PathBuf,
     /// Output directory for all reports and generated JSON
@@ -220,7 +226,7 @@ pub enum Commands {
         force: bool,
     },
 
-    /// Convert a PDF, Word document, HTML file, or URL to MHLW standard JSON
+    /// Convert a document, spreadsheet, scanned image or URL to MHLW standard JSON
     ToJson {
         #[arg(short, long, conflicts_with = "input_dir")]
         input: Option<String>,
@@ -266,7 +272,7 @@ pub enum Commands {
     /// for a human to review. Writes exactly one JSON proposal file — never touches
     /// official_sds.json, generation artifacts, or any ProductInput file.
     Assist {
-        /// Supplier SDS document (PDF/DOCX/XLSX/HTML/TXT) — assist v1 accepts exactly one.
+        /// Supplier SDS document (any `extract-text` file format) — assist v1 accepts exactly one.
         #[arg(long)]
         source: PathBuf,
         /// What kind of document `--source` is. Assist v1 only accepts supplier-sds.
@@ -288,7 +294,7 @@ pub enum Commands {
         base_url: Option<String>,
     },
 
-    /// Render a structured SDS/JSON document as DOCX, HTML, or PDF
+    /// Render a structured SDS/JSON document as DOCX, HTML, PDF, Markdown, text or XLSX
     Render {
         #[arg(short, long, conflicts_with = "input_dir")]
         input: Option<PathBuf>,
@@ -301,8 +307,10 @@ pub enum Commands {
         /// Output format
         #[arg(long, value_enum)]
         to: CliRenderFormat,
-        #[arg(long, value_enum, default_value = "ja")]
-        lang: CliLanguage,
+        /// Output language. Default: ja, except that DOCX follows the input's
+        /// language.
+        #[arg(long, value_enum)]
+        lang: Option<CliLanguage>,
         /// Word template (.docx) — only used with `--to docx`
         #[arg(long)]
         template: Option<PathBuf>,
@@ -661,11 +669,12 @@ async fn exec_render(
     output: Option<PathBuf>,
     output_dir: Option<PathBuf>,
     to: CliRenderFormat,
-    lang: CliLanguage,
+    lang: Option<CliLanguage>,
     template: Option<PathBuf>,
 ) -> anyhow::Result<()> {
     let log: LogFn = tasks::stdout_log();
-    let lang = Language::from(lang);
+    let requested = lang.map(Language::from);
+    let lang = requested.unwrap_or_default();
     let format = RenderFormat::from(to);
     match (input, input_dir) {
         (Some(input), None) => {
@@ -674,7 +683,7 @@ async fn exec_render(
                 RenderParams {
                     input,
                     output,
-                    lang,
+                    lang: requested,
                     format,
                     template,
                 },
@@ -686,9 +695,14 @@ async fn exec_render(
             let out_dir = output_dir.ok_or_else(|| anyhow::anyhow!("--output-dir required"))?;
             std::fs::create_dir_all(&out_dir)?;
             match format {
-                RenderFormat::Docx => batch_to_docx(&dir, &out_dir, lang, template.as_deref())?,
+                RenderFormat::Docx => {
+                    batch_to_docx(&dir, &out_dir, requested, template.as_deref())?
+                }
                 RenderFormat::Html => batch_to_html(&dir, &out_dir, lang)?,
                 RenderFormat::Pdf => batch_to_pdf(&dir, &out_dir, lang)?,
+                RenderFormat::Markdown | RenderFormat::Text | RenderFormat::Xlsx => {
+                    batch_export(&dir, &out_dir, lang, format)?
+                }
             }
         }
         _ => anyhow::bail!("Specify either --input or --input-dir"),
@@ -730,7 +744,7 @@ async fn batch_to_json(
     correct: bool,
     use_suggested_filename: bool,
 ) {
-    let files = collect_files(input_dir, &["pdf", "docx", "xlsx", "xls"]);
+    let files = tasks::collect_documents(input_dir);
     let total = files.len();
     if total == 0 {
         eprintln!("No files found in {}", input_dir.display());
@@ -741,7 +755,7 @@ async fn batch_to_json(
     let failed = Arc::new(std::sync::atomic::AtomicUsize::new(0));
 
     stream::iter(files)
-        .map(|path| {
+        .map(|(path, stem)| {
             let output_dir = Arc::clone(&output_dir);
             let ok = Arc::clone(&ok);
             let failed = Arc::clone(&failed);
@@ -749,18 +763,6 @@ async fn batch_to_json(
             let model = model.clone();
             let base_url = base_url.clone();
             async move {
-                let stem = match path
-                    .file_stem()
-                    .and_then(|s| s.to_str())
-                    .filter(|s| !s.is_empty())
-                {
-                    Some(s) => s.to_string(),
-                    None => {
-                        eprintln!("[SKIP] {}: no file stem", path.display());
-                        failed.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-                        return;
-                    }
-                };
                 let out_path = output_dir.join(format!("{stem}.json"));
                 let log = tasks::stdout_log();
                 let result = tasks::run_to_json(
@@ -804,7 +806,7 @@ async fn batch_to_json(
 fn batch_to_docx(
     input_dir: &Path,
     output_dir: &Path,
-    lang: Language,
+    lang: Option<Language>,
     template: Option<&Path>,
 ) -> anyhow::Result<()> {
     use chemilva_mhlw::{ConvertConfig, convert_from_json, convert_from_template};
@@ -831,12 +833,8 @@ fn batch_to_docx(
         let result = check_json_file_size(path)
             .and_then(|_| std::fs::read_to_string(path).map_err(anyhow::Error::from))
             .and_then(|raw| {
-                // Auto-detect lang per file when the default (Japanese) was not explicitly set.
-                let effective_lang = if lang == Language::default() {
-                    chemilva_mhlw::detect_language(&raw)
-                } else {
-                    lang
-                };
+                // Auto-detect the language of each file when none was requested.
+                let effective_lang = lang.unwrap_or_else(|| chemilva_mhlw::detect_language(&raw));
                 let file_config = ConvertConfig {
                     source_language: None,
                     output_language: effective_lang,
@@ -941,6 +939,33 @@ fn batch_to_pdf(input_dir: &Path, output_dir: &Path, lang: Language) -> anyhow::
             });
         match result {
             Ok(_) => ok += 1,
+            Err(e) => {
+                eprintln!("[ERROR] {}: {e}", path.display());
+                failed += 1;
+            }
+        }
+    }
+    eprintln!("Done: {ok} ok, {failed} failed");
+    Ok(())
+}
+
+fn batch_export(
+    input_dir: &Path,
+    output_dir: &Path,
+    lang: Language,
+    format: RenderFormat,
+) -> anyhow::Result<()> {
+    let files = collect_files(input_dir, &["json"]);
+    if files.is_empty() {
+        eprintln!("No .json files found");
+        return Ok(());
+    }
+    let (mut ok, mut failed) = (0usize, 0usize);
+    for path in &files {
+        let stem = path.file_stem().and_then(|s| s.to_str()).unwrap_or("sds");
+        let out_path = output_dir.join(format!("{stem}.{}", format.extension()));
+        match tasks::export_file(path, &out_path, lang, format) {
+            Ok(()) => ok += 1,
             Err(e) => {
                 eprintln!("[ERROR] {}: {e}", path.display());
                 failed += 1;

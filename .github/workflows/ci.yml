@@ -142,11 +142,11 @@ jobs:
       - uses: dtolnay/rust-toolchain@6c977a6ca4077a0ceb28ffbe03f59d46e9ac8772 # master
         with:
           toolchain: '1.88'
-      # chemilva-mhlw needs 1.89, and so do the `mhlw` features that enable it.
+      # chemilva-mhlw needs 1.95, and so do the `mhlw` features that enable it.
       - run: cargo check --locked --workspace --exclude chemilva-mhlw
       - uses: dtolnay/rust-toolchain@6c977a6ca4077a0ceb28ffbe03f59d46e9ac8772 # master
         with:
-          toolchain: '1.89'
+          toolchain: '1.95'
       - run: cargo check --locked -p chemilva-mhlw -p chemilva-cli -p chemilva-py --all-features
 
   deny:

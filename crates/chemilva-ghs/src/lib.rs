@@ -2,9 +2,12 @@
 //! automatic hazard generation, or network access are part of this crate.
 #![forbid(unsafe_code)]
 
+mod canonical;
+mod endpoints;
 mod model;
 mod normalize;
 mod validate;
+pub use canonical::{Canonical, Category, Comparison, canonical, compare, endpoint_key};
 use chematic_resolver::{is_valid_cas, normalize_name};
 pub use chemilva_core::{Date, Error, Identifier, Source};
 pub use model::*;
@@ -68,29 +71,8 @@ impl Catalog {
         jurisdiction: &str,
         day: &Date,
     ) -> Result<LookupResult, Error> {
-        let positions = match query {
-            Identifier::Cas(s) if is_valid_cas(s) => self.cas.get(s),
-            Identifier::Cas(_) => return Err(Error("invalid CAS registry number".into())),
-            Identifier::Name(s) => {
-                let key = normalize_name(s);
-                if key.is_empty() {
-                    return Err(Error("empty substance name".into()));
-                }
-                self.names.get(&key)
-            }
-        };
-        let selected: HashSet<_> = self
-            .datasets
-            .iter()
-            .enumerate()
-            .filter(|(_, d)| {
-                d.jurisdiction == jurisdiction
-                    && day >= &d.available_from
-                    && day < &d.available_until
-                    && day <= &d.source.retrieved_on
-            })
-            .map(|(i, _)| i)
-            .collect();
+        let positions = self.positions(query)?;
+        let selected = self.editions(jurisdiction, day);
         let mut result = LookupResult {
             jurisdiction: jurisdiction.into(),
             as_of: day.clone(),
@@ -128,22 +110,52 @@ impl Catalog {
         result.conflicting_endpoints = conflicts(&result.matches);
         Ok(result)
     }
+
+    fn positions(&self, query: &Identifier) -> Result<Option<&Positions>, Error> {
+        match query {
+            Identifier::Cas(s) if is_valid_cas(s) => Ok(self.cas.get(s)),
+            Identifier::Cas(_) => Err(Error("invalid CAS registry number".into())),
+            Identifier::Name(s) => {
+                let key = normalize_name(s);
+                if key.is_empty() {
+                    Err(Error("empty substance name".into()))
+                } else {
+                    Ok(self.names.get(&key))
+                }
+            }
+        }
+    }
+
+    /// Datasets of this jurisdiction that were available on `day`.
+    fn editions(&self, jurisdiction: &str, day: &Date) -> HashSet<usize> {
+        self.datasets
+            .iter()
+            .enumerate()
+            .filter(|(_, d)| {
+                d.jurisdiction == jurisdiction
+                    && day >= &d.available_from
+                    && day < &d.available_until
+                    && day <= &d.source.retrieved_on
+            })
+            .map(|(i, _)| i)
+            .collect()
+    }
 }
 
 fn conflicts(evidence: &[Evidence]) -> Vec<String> {
-    let mut seen = HashMap::new();
+    let mut seen: HashMap<String, Vec<&str>> = HashMap::new();
     let mut result = Vec::new();
-    for m in evidence {
-        for c in &m.record.classifications {
-            let value = c.raw.split_whitespace().collect::<String>();
-            if seen
-                .insert(&c.endpoint, value.clone())
-                .is_some_and(|old| old != value)
-                && !result.contains(&c.endpoint)
-            {
-                result.push(c.endpoint.clone());
-            }
+    for c in evidence.iter().flat_map(|m| &m.record.classifications) {
+        let key = endpoint_key(&c.endpoint).map_or_else(|| c.endpoint.clone(), str::to_string);
+        let values = seen.entry(key).or_default();
+        if values
+            .iter()
+            .any(|old| compare(old, &c.raw) != Comparison::Equivalent)
+            && !result.contains(&c.endpoint)
+        {
+            result.push(c.endpoint.clone());
         }
+        values.push(&c.raw);
     }
     result.sort();
     result

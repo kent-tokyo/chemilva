@@ -36,9 +36,10 @@ the draft lacks most sections.
 
 ## Different from sdsforge
 
+- More input formats and `render --to md|txt|xlsx`; see the
+  [crate README](https://github.com/kent-tokyo/chemilva/blob/master/crates/chemilva-mhlw/README.md#file-formats).
 - PDF output and PDF text extraction use `harumi` 1.x instead of `harumi` 0.4
-  and `pdf-extract`. Tables are written as `key: value` lines, and fonts need
-  TrueType outlines (Arial Unicode, Meiryo, IPA Gothic; not Hiragino or Noto CJK).
+  and `pdf-extract`.
 - DOCX is read and written by local code instead of `docx-rust` and `docx-rs`;
   HTML is read with `html5ever` instead of `scraper`.
 - `eval-corpus` falls back to a bundled copy of the quality-check script (it
@@ -48,9 +49,18 @@ the draft lacks most sections.
   `/tmp`; private IPv6 URL hosts are blocked; deleting two invalid H/P codes in
   `--correct` no longer removes a valid one. `SdsError`, `InputFormat`,
   `SourceCountry` and `Language` are `#[non_exhaustive]`.
-- `render` differs on purpose: HTML and PDF show nested table values and every
-  column, DOCX keeps line breaks and comparison symbols, and PDF writes ≤ ≥ as
-  ≦ ≧ so that Japanese fonts do not drop them.
+- Rendered output keeps what `sdsforge` dropped or changed: nested values such
+  as CAS numbers and concentrations in HTML and PDF, several CAS numbers and
+  comparison symbols in DOCX, and a requested `--lang` for DOCX. HTML and PDF
+  label fields in the output language, and a template with an unclosed `{{` is
+  left as it is. PDF writes ≤ ≥ as ≦ ≧ so that Japanese fonts do not drop
+  them.
+- DOCX input also reads table rows (as tab-separated lines), tabs, line breaks,
+  simple fields, tracked insertions and every run of a hyperlink, which
+  `sdsforge` skipped.
+- A correction excerpt is no longer cut inside a character. URL input refuses
+  error and redirect responses, and URL and PDF vision results are normalized
+  like file input (CAS lists split, Section 2 always present).
 - Only the wording of the ZIP error for a damaged file differs otherwise.
 
 ## Not ported

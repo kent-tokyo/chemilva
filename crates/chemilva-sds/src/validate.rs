@@ -1,6 +1,7 @@
 use crate::*;
 use Severity::{Error, Warning};
 use chematic_resolver::{is_valid_cas, normalize_name};
+use chemilva_ghs::{Classification, Comparison, compare as compare_ghs, endpoint_key};
 use std::collections::{HashMap, HashSet};
 
 pub(crate) fn document(d: &Document) -> ValidationReport {
@@ -187,6 +188,14 @@ fn composition(d: &Document, r: &mut ValidationReport) {
                 "percent interval must be finite and within [0,100]",
             );
         }
+        if c.cas.is_none() && !c.identity_note.trim().is_empty() {
+            r.add(
+                Warning,
+                "withheld_identity",
+                &p,
+                "a component without a CAS number cannot be screened",
+            );
+        }
         refs(d, r, &p, &c.references, true);
     }
     composition_totals(d, r);
@@ -294,10 +303,7 @@ fn properties(d: &Document, r: &mut ValidationReport) {
             );
         }
         refs(d, r, &p, &v.references, true);
-        if d.sections
-            .iter()
-            .any(|s| s.number == v.section && s.state != InformationState::Reported)
-        {
+        if section_unreported(d, v.section) {
             r.add(
                 Error,
                 "property_section_state",
@@ -331,8 +337,46 @@ fn subject<'a>(
     }
 }
 
+/// Section `number` is present and marked unavailable or inapplicable.
+fn section_unreported(d: &Document, number: u8) -> bool {
+    d.sections
+        .iter()
+        .any(|s| s.number == number && s.state != InformationState::Reported)
+}
+
+/// The evidence must name the product or component it is attached to.
+fn hazard_identity(d: &Document, h: &HazardEvidence, r: &mut ValidationReport, p: &str) {
+    let Some((name, cas)) = subject(d, &h.subject, r, p) else {
+        return;
+    };
+    let matches = cas.map_or_else(
+        || {
+            h.record
+                .names
+                .iter()
+                .any(|n| normalize_name(n) == normalize_name(name))
+        },
+        |c| h.record.cas_numbers.iter().any(|v| v == c),
+    );
+    if !matches {
+        r.add(
+            Error,
+            "ghs_identity",
+            p,
+            "GHS evidence does not identify the declared subject",
+        );
+    }
+    if h.record.cas_numbers.len() > 1 {
+        r.add(
+            Warning,
+            "ghs_group",
+            p,
+            "group evidence does not establish individual or mixture classification",
+        );
+    }
+}
+
 fn hazards(d: &Document, r: &mut ValidationReport) {
-    let mut endpoint_text: HashMap<(&Subject, &str), &str> = HashMap::new();
     for (i, h) in d.ghs.iter().enumerate() {
         let p = format!("ghs.{i}");
         if !d.sources.contains_key(&h.source_id) {
@@ -346,53 +390,10 @@ fn hazards(d: &Document, r: &mut ValidationReport) {
         if let Err(e) = chemilva_ghs::validate_record(&h.record) {
             r.add(Error, "invalid_ghs", &p, &e.to_string());
         }
-        if let Some((name, cas)) = subject(d, &h.subject, r, &p) {
-            let matches = cas.map_or_else(
-                || {
-                    h.record
-                        .names
-                        .iter()
-                        .any(|n| normalize_name(n) == normalize_name(name))
-                },
-                |c| h.record.cas_numbers.iter().any(|v| v == c),
-            );
-            if !matches {
-                r.add(
-                    Error,
-                    "ghs_identity",
-                    &p,
-                    "GHS evidence does not identify the declared subject",
-                );
-            }
-            if h.record.cas_numbers.len() > 1 {
-                r.add(
-                    Warning,
-                    "ghs_group",
-                    &p,
-                    "group evidence does not establish individual or mixture classification",
-                );
-            }
-        }
-        for c in &h.record.classifications {
-            let key = (&h.subject, c.endpoint.as_str());
-            if endpoint_text
-                .insert(key, &c.raw)
-                .is_some_and(|raw| raw != c.raw)
-            {
-                r.add(
-                    Warning,
-                    "ghs_conflict",
-                    &p,
-                    "conflicting source classifications retained; author review required",
-                );
-            }
-        }
+        hazard_identity(d, h, r, &p);
     }
-    if !d.ghs.is_empty()
-        && d.sections
-            .iter()
-            .any(|s| s.number == 2 && s.state != InformationState::Reported)
-    {
+    ghs_conflicts(d, r);
+    if !d.ghs.is_empty() && section_unreported(d, 2) {
         r.add(
             Error,
             "ghs_section_state",
@@ -408,6 +409,56 @@ fn hazards(d: &Document, r: &mut ValidationReport) {
             "ingredient evidence alone is not the product classification",
         );
     }
+}
+
+/// Compare every pair of classifications for one subject and endpoint.
+fn ghs_conflicts(d: &Document, r: &mut ValidationReport) {
+    let mut seen: HashMap<(&Subject, &str), Vec<&Classification>> = HashMap::new();
+    for (i, h) in d.ghs.iter().enumerate() {
+        for c in &h.record.classifications {
+            let endpoint = endpoint_key(&c.endpoint).unwrap_or(&c.endpoint);
+            let earlier = seen.entry((&h.subject, endpoint)).or_default();
+            let mut found: Vec<_> = earlier
+                .iter()
+                .map(|old| (compare_ghs(&old.raw, &c.raw), old))
+                .filter(|(result, _)| *result != Comparison::Equivalent)
+                .collect();
+            found.sort_by_key(|(result, _)| *result != Comparison::Different);
+            if let Some((result, old)) = found.first() {
+                ghs_difference(*result, old, c, &format!("ghs.{i}"), r);
+            }
+            earlier.push(c);
+        }
+    }
+}
+
+fn ghs_difference(
+    result: Comparison,
+    old: &Classification,
+    new: &Classification,
+    path: &str,
+    r: &mut ValidationReport,
+) {
+    let (code, what) = match result {
+        Comparison::Different => ("ghs_conflict", "conflicting source classifications"),
+        Comparison::QualifierDiffers => (
+            "ghs_qualifier_difference",
+            "same categories with different qualifiers",
+        ),
+        _ => (
+            "ghs_comparison_undetermined",
+            "source classifications cannot be compared",
+        ),
+    };
+    let edition = |c: &Classification| c.classified_in.clone().unwrap_or_else(|| "?".into());
+    let message = format!(
+        "{what} retained; author review required: {} ({}) / {} ({})",
+        old.raw,
+        edition(old),
+        new.raw,
+        edition(new)
+    );
+    r.add(Warning, code, path, &message);
 }
 
 fn regulations(d: &Document, r: &mut ValidationReport) {
@@ -444,10 +495,7 @@ fn regulations(d: &Document, r: &mut ValidationReport) {
                 "definitive claim requires explicitly reviewed conditions",
             );
         }
-        if d.sections
-            .iter()
-            .any(|s| s.number == 15 && s.state != InformationState::Reported)
-        {
+        if section_unreported(d, 15) {
             r.add(
                 Error,
                 "regulatory_section_state",

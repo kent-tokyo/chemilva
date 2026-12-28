@@ -56,7 +56,8 @@ pub fn run(command: Command) -> Result<(), String> {
         }
         Command::Suggest { input } => {
             let path = (input.as_os_str() != "-").then_some(&input);
-            let json = crate::read_limited_input(path, crate::MAX_INPUT_BYTES)?;
+            let json =
+                crate::read_limited_input(path.map(|p| p.as_path()), crate::MAX_INPUT_BYTES)?;
             let product: Product = serde_json::from_str(&json).map_err(|e| e.to_string())?;
             let estimator = Table::japan(product.direction)
                 .and_then(Estimator::new)
