@@ -13,6 +13,13 @@
   `registry::Law` has three new variants, which breaks exhaustive matches.
 - `chemilva mhlw` checks SDS against EU (REACH Annex II) and US (OSHA) points:
   `--country eu` and `--country us`.
+- Display labels in Japanese, English, Simplified and Traditional Chinese and
+  Korean for laws, statuses, reasons and GHS endpoints (`Lang`, `label`,
+  `endpoint_label`, `regulatory.label`, `ghs.endpoint_label`), with
+  `chemilva regulatory --lang` and `sds --screen --lang`. Traditional Chinese
+  endpoint names are also recognised.
+- `chemilva mhlw` detects, reads and renders Korean (`--lang ko`). PDF output
+  in Korean needs a font with Hangul, such as Noto Sans CJK.
 - `chemilva-hs`: HS chapters 28, 29 and 38 with Japan's import and export
   statistical codes, lookup and Japanese/English search, `chemilva hs`,
   `chemilva.hs` and the facade's `hs` feature. It does not classify goods.

@@ -40,7 +40,7 @@
 //!   standard JSON via LLM (parallel extraction, automatic retry, JSON repair).
 //! - **JSON → documents**: DOCX, HTML, PDF, Markdown, plain text and XLSX with localized
 //!   headings.
-//! - **Multilingual**: `ja` / `en` / `zh-CN` / `zh-TW` source documents and output headings.
+//! - **Multilingual**: `ja` / `en` / `zh-CN` / `zh-TW` / `ko` source documents and output headings.
 //! - **Pluggable LLM**: Ships with [`AnthropicBackend`] and [`OpenAiCompatBackend`].
 //!   Implement [`converter::LlmBackend`] to bring your own.
 

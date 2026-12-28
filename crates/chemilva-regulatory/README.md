@@ -63,6 +63,18 @@ object per line. Output contains the physical `line` and either `result` or
 1 MiB line limit; single-query failures return a nonzero exit status.
 Batch record failures are explicit in the output, and do not stop other rows.
 
+## Labels in five languages
+
+`--lang ja|en|zh-cn|zh-tw|ko` adds `labels` beside the status, reason and law
+codes of a result; the codes do not change. In Rust use `Law::label`,
+`Status::label` or `label(code, Lang::Ko)`, in Python `regulatory.label(code, "ko")`.
+These are translations for reading, not official legal wording, and legal names
+stay as the source publishes them.
+
+```sh
+chemilva regulatory --law jp_ishl --cas 71-43-2 --as-of 2026-12-28 --lang zh-cn
+```
+
 ## Meaning and limits
 
 | Status | Meaning |

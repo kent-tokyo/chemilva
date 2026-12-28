@@ -11,6 +11,8 @@ pub enum Language {
     ChineseSimplified,
     /// Traditional Chinese (繁體中文)
     ChineseTraditional,
+    /// Korean (한국어)
+    Korean,
 }
 
 impl Language {
@@ -21,6 +23,7 @@ impl Language {
             Self::English => "en",
             Self::ChineseSimplified => "zh-CN",
             Self::ChineseTraditional => "zh-TW",
+            Self::Korean => "ko",
         }
     }
 
@@ -31,6 +34,7 @@ impl Language {
             Self::English => "English",
             Self::ChineseSimplified => "Simplified Chinese",
             Self::ChineseTraditional => "Traditional Chinese",
+            Self::Korean => "Korean",
         }
     }
 }
@@ -39,7 +43,7 @@ impl Language {
 ///
 /// Detection order:
 /// 0. Fewer than 30 non-whitespace characters → [`Language::Japanese`] (default, not enough text)
-/// 1. Hiragana or katakana present → [`Language::Japanese`]
+/// 1. Hiragana or katakana present → [`Language::Japanese`], else Hangul → [`Language::Korean`]
 /// 2. No CJK ideographs AND text is substantially Latin (≥ 30 % of meaningful chars are
 ///    ASCII printable a-z/A-Z/0-9) → [`Language::English`]
 ///    This avoids misclassifying Japanese PDFs whose pdftotext output contains only garbage
@@ -64,6 +68,16 @@ pub fn detect_language(text: &str) -> Language {
         .count();
     if japanese_kana > 5 {
         return Language::Japanese;
+    }
+
+    // Hangul syllables are unique to Korean.
+    if text
+        .chars()
+        .filter(|&c| matches!(c, '\u{AC00}'..='\u{D7A3}'))
+        .count()
+        > 5
+    {
+        return Language::Korean;
     }
 
     // Count CJK unified ideographs.
@@ -134,6 +148,12 @@ mod tests {
     fn japanese_kana_detected() {
         let text = "安全データシート\n製品名：テストシリカ\nSection 1 化学品及び会社情報";
         assert_eq!(detect_language(text), Language::Japanese);
+    }
+
+    #[test]
+    fn korean_sds_detected() {
+        let text = "물질안전보건자료\n제품명: 에탄올\n유해성 위험성: 고인화성 액체 및 증기\n";
+        assert_eq!(detect_language(text), Language::Korean);
     }
 
     #[test]

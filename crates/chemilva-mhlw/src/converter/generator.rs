@@ -101,6 +101,25 @@ pub(crate) const SECTION_NAMES: &[(&str, &str, &str, &str)] = &[
     ("その他の情報", "Other Information", "其他信息", "其他資料"),
 ];
 
+const KOREAN_SECTION_NAMES: [&str; 16] = [
+    "화학제품과 회사에 관한 정보",
+    "유해성·위험성",
+    "구성성분의 명칭 및 함유량",
+    "응급조치 요령",
+    "폭발·화재 시 대처방법",
+    "누출 사고 시 대처방법",
+    "취급 및 저장방법",
+    "노출방지 및 개인보호구",
+    "물리화학적 특성",
+    "안정성 및 반응성",
+    "독성에 관한 정보",
+    "환경에 미치는 영향",
+    "폐기 시 주의사항",
+    "운송에 필요한 정보",
+    "법적 규제현황",
+    "그 밖의 참고사항",
+];
+
 // Mapping: SdsRoot JSON key → section index (0-based matching SECTION_NAMES)
 pub(crate) const SECTION_KEYS: &[&str] = &[
     "Identification",
@@ -126,6 +145,7 @@ pub(crate) const DOCUMENT_TITLE: &[&str] = &[
     "Safety Data Sheet", // English (GHS/ISO 11014)
     "安全技术说明书",    // ChineseSimplified (GB/T 16483)
     "安全資料表",        // ChineseTraditional (CNS 15030)
+    "물질안전보건자료",  // Korean (MOEL)
 ];
 
 pub(crate) fn lang_index(lang: Language) -> usize {
@@ -134,6 +154,7 @@ pub(crate) fn lang_index(lang: Language) -> usize {
         Language::English => 1,
         Language::ChineseSimplified => 2,
         Language::ChineseTraditional => 3,
+        Language::Korean => 4,
     }
 }
 
@@ -144,6 +165,7 @@ pub(crate) fn section_name(section_idx: usize, lang: Language) -> &'static str {
         Language::English => row.1,
         Language::ChineseSimplified => row.2,
         Language::ChineseTraditional => row.3,
+        Language::Korean => KOREAN_SECTION_NAMES[section_idx],
     }
 }
 
@@ -464,6 +486,7 @@ fn statement_table(statements: &[Value], code_key: &str, lang: Language) -> Tabl
         Language::English => ("Code", "Description"),
         Language::ChineseSimplified => ("代码", "说明"),
         Language::ChineseTraditional => ("代碼", "說明"),
+        Language::Korean => ("코드", "설명"),
     };
     let w_code = 1200;
     let w_desc = PAGE_WIDTH - w_code;
@@ -513,6 +536,7 @@ fn render_composition_table(doc: Docx, val: &Value, lang: Language) -> Docx {
         Language::English => ("Substance Name", "CAS No.", "Concentration", "Note"),
         Language::ChineseSimplified => ("成分名", "CAS号", "浓度", "备注"),
         Language::ChineseTraditional => ("成分名", "CAS號", "濃度", "備註"),
+        Language::Korean => ("성분명", "CAS 번호", "함유량", "비고"),
     };
 
     let w = [3000usize, 1800, 1200, PAGE_WIDTH - 3000 - 1800 - 1200];
@@ -611,6 +635,7 @@ fn render_properties_table(doc: Docx, val: &Value, lang: Language) -> Docx {
         Language::English => ("Property", "Value"),
         Language::ChineseSimplified => ("项目", "值"),
         Language::ChineseTraditional => ("項目", "值"),
+        Language::Korean => ("항목", "값"),
     };
 
     let w_prop = 3000usize;

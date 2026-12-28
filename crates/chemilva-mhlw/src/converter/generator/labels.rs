@@ -6,6 +6,7 @@ use crate::language::Language;
 // ---------------------------------------------------------------------------
 
 /// Structural wrapper keys whose children are rendered directly without a label.
+mod ko;
 mod more;
 
 pub(crate) const TRANSPARENT_KEYS: &[&str] = &[
@@ -1388,6 +1389,11 @@ const KEY_LABELS: &[(&str, &str, &str, &str, &str)] = &[
 /// Falls back to the raw key name if no translation is registered.
 pub(crate) fn translate_key(key: &str, lang: Language) -> String {
     let li = lang_index(lang);
+    if lang == Language::Korean {
+        if let Some((_, label)) = ko::KOREAN_LABELS.iter().find(|(k, _)| *k == key) {
+            return (*label).to_string();
+        }
+    }
     for &(k, ja, en, zh_cn, zh_tw) in KEY_LABELS.iter().chain(more::MORE_LABELS) {
         if k == key {
             return match li {
@@ -1400,4 +1406,19 @@ pub(crate) fn translate_key(key: &str, lang: Language) -> String {
         }
     }
     key.to_string()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_key_has_a_korean_label() {
+        for (key, ..) in KEY_LABELS.iter().chain(more::MORE_LABELS) {
+            assert!(
+                ko::KOREAN_LABELS.iter().any(|(k, _)| k == key),
+                "no Korean label for {key}"
+            );
+        }
+    }
 }

@@ -135,6 +135,7 @@ fn lang_attr(lang: Language) -> &'static str {
         Language::English => "en",
         Language::ChineseSimplified => "zh-Hans",
         Language::ChineseTraditional => "zh-Hant",
+        Language::Korean => "ko",
     }
 }
 
