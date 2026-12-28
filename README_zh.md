@@ -2,14 +2,13 @@
 
 [![CI](https://github.com/kent-tokyo/chemilva/actions/workflows/ci.yml/badge.svg)](https://github.com/kent-tokyo/chemilva/actions/workflows/ci.yml)
 [![codecov](https://codecov.io/gh/kent-tokyo/chemilva/branch/master/graph/badge.svg)](https://app.codecov.io/github/kent-tokyo/chemilva)
-[![crates.io](https://img.shields.io/crates/v/chem-name-resolver.svg?label=crates.io)](https://crates.io/crates/chem-name-resolver)
 [![Chemilva 0.1.0](https://img.shields.io/badge/Chemilva-0.1.0%20in%20preparation-orange)](https://github.com/kent-tokyo/chematic/pull/2602)
 
 Chemilva 除化学名称解析外，还处理化学品法规、SDS 和 GHS。
 
 | 范围 | 位置 |
 |---|---|
-| 化学名称 ↔ SMILES 解析 | 本仓库（crate 名称为 `chem-name-resolver`，见下文） |
+| 化学名称 ↔ SMILES 解析 | 本仓库（见下文） |
 | 法规、SDS、GHS 与混合物筛查 | [chematic 仓库](https://github.com/kent-tokyo/chematic)，发布准备中（[PR 2602](https://github.com/kent-tokyo/chematic/pull/2602)） |
 
 ## 化学名称解析
@@ -56,7 +55,7 @@ Chemilva 除化学名称解析外，还处理化学品法规、SDS 和 GHS。
 ## 快速开始
 
 ```rust
-use chem_name_resolver::{resolve, smiles_to_iupac, smiles_to_inchi, smiles_to_inchikey};
+use chemilva_resolver::{resolve, smiles_to_iupac, smiles_to_inchi, smiles_to_inchikey};
 
 // IUPAC 系统名 → SMILES
 let r = resolve("propan-2-one").unwrap();
@@ -207,13 +206,11 @@ pub struct ResolveResult {
 
 ## 安装
 
-本 README 描述的是 0.2.0 版本，该版本尚未发布到 crates.io（已发布的 0.1.0 不包含 SMILES → IUPAC、InChI 和置信度评分）。请直接依赖本仓库：
+请直接依赖本仓库：
 
 ```toml
 [dependencies]
-chem-name-resolver = { git = "https://github.com/kent-tokyo/chemilva" }
-# 或使用已发布的 0.1.0：
-# chem-name-resolver = "0.1"
+chemilva-resolver = { git = "https://github.com/kent-tokyo/chemilva" }
 
 # 需要 JSON 输出时
 serde_json = "1"
@@ -239,7 +236,7 @@ cargo bench
 ## WASM 使用示例
 
 ```javascript
-import init, { resolve_to_smiles, resolve_full, normalize_name } from './chem_name_resolver.js';
+import init, { resolve_to_smiles, resolve_full, normalize_name } from './chemilva_resolver.js';
 
 await init();
 console.log(resolve_to_smiles("propan-2-one")); // "CC(=O)C"

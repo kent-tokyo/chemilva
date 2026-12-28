@@ -23,7 +23,7 @@ fn main() {
 }
 
 fn run_resolve(name: &str, smiles_only: bool) {
-    match chem_name_resolver::resolve(name) {
+    match chemilva_resolver::resolve(name) {
         Ok(result) => {
             if smiles_only {
                 println!("{}", result.smiles);

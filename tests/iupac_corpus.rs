@@ -1,4 +1,4 @@
-use chem_name_resolver::{resolve, resolve_batch, smiles_to_iupac, smiles_to_inchi, smiles_to_inchikey};
+use chemilva_resolver::{resolve, resolve_batch, smiles_to_iupac, smiles_to_inchi, smiles_to_inchikey};
 use serde_json;
 
 const CORPUS: &[(&str, &str)] = &[

@@ -2,14 +2,13 @@
 
 [![CI](https://github.com/kent-tokyo/chemilva/actions/workflows/ci.yml/badge.svg)](https://github.com/kent-tokyo/chemilva/actions/workflows/ci.yml)
 [![codecov](https://codecov.io/gh/kent-tokyo/chemilva/branch/master/graph/badge.svg)](https://app.codecov.io/github/kent-tokyo/chemilva)
-[![crates.io](https://img.shields.io/crates/v/chem-name-resolver.svg?label=crates.io)](https://crates.io/crates/chem-name-resolver)
 [![Chemilva 0.1.0](https://img.shields.io/badge/Chemilva-0.1.0%20in%20preparation-orange)](https://github.com/kent-tokyo/chematic/pull/2602)
 
 Chemilva（ケミルヴァ）は、化学名の解決に加えて、化学物質の法規制、SDS、GHS を扱います。
 
 | 対象 | 場所 |
 |---|---|
-| 化学名 ↔ SMILES の解決 | このリポジトリ（クレート名は `chem-name-resolver`。以下で説明） |
+| 化学名 ↔ SMILES の解決 | このリポジトリ（以下で説明） |
 | 法規制、SDS、GHS、混合物の判定支援 | [chematic リポジトリ](https://github.com/kent-tokyo/chematic)で公開準備中（[PR 2602](https://github.com/kent-tokyo/chematic/pull/2602)） |
 
 ## 化学名の解決
@@ -56,7 +55,7 @@ Pure Rust の IUPAC 化学名 → SMILES 変換ライブラリ。Java の [OPSIN
 ## クイックスタート
 
 ```rust
-use chem_name_resolver::{resolve, smiles_to_iupac, smiles_to_inchi, smiles_to_inchikey};
+use chemilva_resolver::{resolve, smiles_to_iupac, smiles_to_inchi, smiles_to_inchikey};
 
 // IUPAC 系統名 → SMILES
 let r = resolve("propan-2-one").unwrap();
@@ -207,13 +206,11 @@ pub struct ResolveResult {
 
 ## インストール
 
-この README はバージョン 0.2.0 の説明です。0.2.0 は crates.io に未公開です（公開中の 0.1.0 には SMILES → IUPAC 変換、InChI、信頼度スコアがありません）。リポジトリを指定してください。
+リポジトリを指定して追加します。
 
 ```toml
 [dependencies]
-chem-name-resolver = { git = "https://github.com/kent-tokyo/chemilva" }
-# 公開中の 0.1.0 を使う場合:
-# chem-name-resolver = "0.1"
+chemilva-resolver = { git = "https://github.com/kent-tokyo/chemilva" }
 
 # JSON 出力が必要な場合
 serde_json = "1"
@@ -239,7 +236,7 @@ cargo bench
 ## WASM 使用例
 
 ```javascript
-import init, { resolve_to_smiles, resolve_full, normalize_name } from './chem_name_resolver.js';
+import init, { resolve_to_smiles, resolve_full, normalize_name } from './chemilva_resolver.js';
 
 await init();
 console.log(resolve_to_smiles("propan-2-one")); // "CC(=O)C"

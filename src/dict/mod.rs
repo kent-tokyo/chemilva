@@ -37,7 +37,7 @@ pub enum DictEntry<'a> {
 /// # Examples
 ///
 /// ```rust
-/// use chem_name_resolver::dict::{lookup_synonym, DictEntry};
+/// use chemilva_resolver::dict::{lookup_synonym, DictEntry};
 ///
 /// assert!(matches!(lookup_synonym("benzene"), Some(DictEntry::DirectSmiles(_))));
 /// assert!(matches!(lookup_synonym("acetone"), Some(DictEntry::CanonicalName(_))));

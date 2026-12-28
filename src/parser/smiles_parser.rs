@@ -25,7 +25,7 @@ use super::{Atom, Bond, BondOrder, Element, MolGraph};
 /// # Examples
 ///
 /// ```rust
-/// use chem_name_resolver::parser::smiles_parser::parse_smiles;
+/// use chemilva_resolver::parser::smiles_parser::parse_smiles;
 ///
 /// let g = parse_smiles("CCO").unwrap();
 /// assert_eq!(g.atoms.len(), 3); // 2 C + 1 O

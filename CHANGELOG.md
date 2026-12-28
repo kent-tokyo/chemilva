@@ -5,7 +5,10 @@ All notable changes to this project will be documented in this file.
 ## [Unreleased]
 
 ### Documentation
-- The repository is now presented as Chemilva; the crate name stays `chem-name-resolver`.
+- The repository is now presented as Chemilva.
+
+### Changed
+- **Breaking:** the crate, Rust library and Python module are now `chemilva-resolver` / `chemilva_resolver`.
 - Clarified that the InChIKey returned by this crate is not the IUPAC standard InChIKey.
 
 ---
