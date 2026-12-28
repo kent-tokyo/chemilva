@@ -6,6 +6,9 @@
 
 ### Added
 
+- `chemilva-hs`: HS chapters 28, 29 and 38 with Japan's import and export
+  statistical codes, lookup and Japanese/English search, `chemilva hs`,
+  `chemilva.hs` and the facade's `hs` feature. It does not classify goods.
 - SDS review status by area (`passed`, `needs_review`, `failed`,
   `not_evaluated`) and `chemilva sds --strict`.
 - Comparison of two SDS revisions, with unit conversion for properties

@@ -16,6 +16,7 @@ The current version is 0.1.0.
 | `chemilva-ghs` | published classifications and label evidence (no regulatory engine) |
 | `chemilva-sds` | document model, validation, mixture export |
 | `chemilva-mhlw` | MHLW-format SDS generation, conversion and rendering (from sdsforge; opt-in) |
+| `chemilva-hs` | HS and Japanese statistical code tables for chapters 28, 29 and 38 (facade feature `hs`, not a default) |
 | `chemilva` | re-exports of the above |
 | `chemilva-cli` | the `chemilva` command |
 | `chemilva-resolver` | IUPAC and CJK name ↔ SMILES resolution (independent of the crates above) |
@@ -48,6 +49,12 @@ cargo run -p chemilva-cli -- mixture tests/chemilva/inputs/synthetic-mixture.jso
 
 The `--detailed` example exits with status 3: the synthetic document has no
 regulatory claim, so not every area could be evaluated.
+
+```bash
+cargo run -p chemilva-cli -- hs search methanol --as-of 2026-12-28
+```
+
+See [the crate README](https://github.com/kent-tokyo/chematic/blob/main/crates/chemilva-hs/README.md) for what a result means.
 
 ## Python
 

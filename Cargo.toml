@@ -4,6 +4,7 @@ members = [
     "crates/chemilva-cli",
     "crates/chemilva-core",
     "crates/chemilva-ghs",
+    "crates/chemilva-hs",
     "crates/chemilva-mhlw",
     "crates/chemilva-py",
     "crates/chemilva-pybind",
