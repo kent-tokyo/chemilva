@@ -41,6 +41,13 @@ pub struct National {
 }
 
 #[derive(Debug, Clone, Serialize)]
+pub struct Subheading {
+    pub code: Code,
+    pub name: String,
+    pub name_en: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize)]
 pub struct Candidate {
     pub code: Code,
     pub level: Level,
@@ -49,6 +56,8 @@ pub struct Candidate {
     /// Japanese nine-digit lines under this code. With more than one, the
     /// description of each has to be checked.
     pub national: Vec<National>,
+    /// The six-digit lines to choose between when `code` is only a heading.
+    pub subheadings: Vec<Subheading>,
     pub evidence: Vec<Evidence>,
 }
 

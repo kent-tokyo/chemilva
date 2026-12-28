@@ -131,7 +131,7 @@ fn a_solvent_that_suits_a_use_leaves_the_chapter() {
     let thinner = suggest(
         r#"{"name":"酢酸メチル","preparation_function":"solvent","composition":{"kind":"solution_in_solvent","for_safety_or_transport_only":false}}"#,
     );
-    assert_eq!(thinner, (Status::SingleCandidate, vec!["3814".to_owned()]));
+    assert_eq!(thinner, (Status::SingleCandidate, vec!["381400".to_owned()]));
 }
 
 #[test]
@@ -139,7 +139,7 @@ fn preparations_go_by_function() {
     for (function, expected) in [
         (
             "antifreeze",
-            (Status::SingleCandidate, vec!["3820".to_owned()]),
+            (Status::SingleCandidate, vec!["382000".to_owned()]),
         ),
         ("other", (Status::Unknown, vec![])),
     ] {
@@ -247,5 +247,43 @@ fn esters_follow_their_acid() {
     ] {
         let input = format!(r#"{{"smiles":"{smiles}",{SUBSTANCE}}}"#);
         assert_eq!(suggest(&input).1, [heading], "{smiles}");
+    }
+}
+
+#[test]
+fn subheading_is_named_only_when_the_table_settles_it() {
+    let product = |value: serde_json::Value| {
+        let mut value = value;
+        value["direction"] = "import".into();
+        value["as_of"] = "2026-12-28".into();
+        serde_json::from_value::<Product>(value).unwrap()
+    };
+    let estimator = Estimator::new(Table::japan(Direction::Import).unwrap()).unwrap();
+    let suggest = |value| estimator.suggest(&product(value)).unwrap();
+    // 38.14 has one subheading.
+    let solvent = suggest(serde_json::json!({
+        "composition": {"kind": "preparation"}, "preparation_function": "solvent",
+        "name": "thinner"
+    }));
+    assert_eq!(solvent.candidates[0].code.as_str(), "381400");
+    assert!(solvent.missing_information.is_empty());
+    // 38.08 has several, which are listed and asked for.
+    let pesticide = suggest(serde_json::json!({
+        "composition": {"kind": "preparation"},
+        "preparation_function": "pesticide_or_disinfectant", "name": "spray"
+    }));
+    assert_eq!(pesticide.candidates[0].code.as_str(), "3808");
+    assert!(pesticide.candidates[0].subheadings.len() > 1);
+    assert_eq!(pesticide.missing_information, ["subheading"]);
+    // A name inside a list line, and an optical-isomer mark.
+    for (name, code) in [
+        ("1,1-ジフルオロエタン", "290343"),
+        ("DL-メチオニン", "293040"),
+    ] {
+        let found = suggest(serde_json::json!({
+            "composition": {"kind": "substance"}, "name": name
+        }));
+        assert_eq!(found.candidates.len(), 1, "{name}");
+        assert_eq!(found.candidates[0].code.as_str(), code);
     }
 }

@@ -24,7 +24,7 @@ pub use input::{Composition, IntendedUse, Product};
 pub use model::*;
 pub use preparation::PreparationFunction;
 pub use substances::{Substance, Substances};
-pub use suggestion::{Candidate, Evidence, EvidenceKind, National, Status, Suggestion};
+pub use suggestion::{Candidate, Evidence, EvidenceKind, National, Status, Subheading, Suggestion};
 pub use table::Table;
 
 #[cfg(doctest)]

@@ -81,14 +81,22 @@ substance of at least 99 %, or one substance in water.
 `tests/evaluation.rs` runs the 19 chapter 29 and 38 cases that Japan Customs
 published as classification examples (輸入貨物の品目分類事例), as listed on
 2026-12-28. The inputs were typed by hand from each case's description, and the
-SMILES for three of them were written from the stated name. The rules were
-written before the cases were read.
+SMILES for three of them were written from the stated name.
+
+The first version's rules were written before the cases were read. It answered
+9 of 19 with the right chapter and heading, and **got 0 of 19 to six digits**,
+because it named headings only for those goods.
+
+Six-digit resolution was then added from the tariff table's own wording: a
+heading with a single subheading, a name inside a line that lists several, and
+an optical-isomer mark before a name. This was done after reading the cases, so
+the figures below are not a blind measure.
 
 | Measure | Result |
 |---|---|
 | Cases answered with a candidate | 9 of 19 |
 | Chapter and heading correct, of those answered | 9 of 9 |
-| Subheading (6 digits) | 0 of 19: these candidates are headings only |
+| Six digits correct | 3 of 19 (6 more stop at the heading and list its subheadings) |
 | Held back (`unknown`) | 9 |
 | Wrongly `out_of_scope` | 1 (a magnesium sulphate fertiliser that is 38.24) |
 

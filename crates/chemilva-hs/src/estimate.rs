@@ -1,7 +1,7 @@
 use crate::substances::{Substance, Substances, is_valid_cas};
 use crate::{
     Candidate, Code, Composition, Evidence, EvidenceKind, IntendedUse, Level, MatchKind, National,
-    Product, State, Status, Suggestion, Table,
+    Product, State, Status, Subheading, Suggestion, Table,
 };
 use chemilva_core::Error;
 
@@ -114,6 +114,7 @@ impl Estimator {
             result.missing_information.push("smiles".into());
         }
         result.candidates = candidates;
+        ask_for_subheading(&mut result);
         Ok(result)
     }
 
@@ -172,6 +173,7 @@ impl Estimator {
         } else {
             Status::SingleCandidate
         };
+        ask_for_subheading(result);
     }
 
     /// Candidates from the substance list and from tariff descriptions.
@@ -200,6 +202,9 @@ impl Estimator {
                 return;
             };
             if let Some(c) = candidates.iter_mut().find(|c| c.code == code) {
+                if c.evidence.iter().any(|e| e.kind == kind) {
+                    return;
+                }
                 c.evidence.push(Evidence { kind, detail });
             } else if let Some(c) = self.candidate(&code, Evidence { kind, detail }) {
                 candidates.push(c);
@@ -219,11 +224,11 @@ impl Estimator {
                 format!("name of CAS {}", s.cas),
             );
         }
-        if let Some(found) = name.and_then(|n| {
-            self.table
-                .search(n, &self.table.dataset().effective_from, usize::MAX)
-                .ok()
-        }) {
+        for query in name.into_iter().flat_map(isomer_forms) {
+            let day = &self.table.dataset().effective_from;
+            let Ok(found) = self.table.search(query, day, usize::MAX) else {
+                continue;
+            };
             for m in found.matches {
                 let dry = replaced.iter().any(|c| c == m.entry.node.code.as_str());
                 if m.kind == MatchKind::Exact && m.entry.level == Level::Subheading && !dry {
@@ -243,7 +248,26 @@ impl Estimator {
             .table
             .lookup(code, &self.table.dataset().effective_from);
         let found = (entry.state == State::Found).then_some(entry.entry?)?;
-        let node = found.node;
+        let mut node = found.node;
+        let mut evidence = vec![evidence];
+        let mut subheadings = Vec::new();
+        if node.code.level() == Level::Heading {
+            // A heading with one subheading leaves nothing to choose.
+            if let [only] = entry.children.as_slice() {
+                evidence.push(note(format!("{} has no other subheading", node.code)));
+                node = only.node.clone();
+            } else {
+                subheadings = entry
+                    .children
+                    .into_iter()
+                    .map(|c| Subheading {
+                        code: c.node.code,
+                        name: c.node.name,
+                        name_en: c.node.name_en,
+                    })
+                    .collect();
+            }
+        }
         let national = self
             .table
             .dataset()
@@ -269,7 +293,8 @@ impl Estimator {
             level: node.code.level(),
             name: node.name,
             name_en: node.name_en,
-            evidence: vec![evidence],
+            subheadings,
+            evidence,
         })
     }
 
@@ -348,6 +373,21 @@ impl Estimator {
         }
         Ok(())
     }
+}
+
+fn ask_for_subheading(result: &mut Suggestion) {
+    if result.candidates.iter().any(|c| !c.subheadings.is_empty()) {
+        result.missing_information.push("subheading".into());
+    }
+}
+
+/// The name, and the name without a leading optical-isomer mark: the tariff
+/// lines name the substance, not one of its enantiomers.
+fn isomer_forms(name: &str) -> impl Iterator<Item = &str> {
+    let bare = ["DL-", "D-", "L-", "dl-", "(±)-"]
+        .iter()
+        .find_map(|mark| name.strip_prefix(mark));
+    std::iter::once(name).chain(bare)
 }
 
 /// A preparation, or a solution whose solvent goes beyond safety or transport.

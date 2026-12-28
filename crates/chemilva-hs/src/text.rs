@@ -21,14 +21,31 @@ fn variants(description: &str) -> Vec<String> {
         _ => description,
     };
     let folded = fold(text);
-    let synonym = folded
+    let mut result: Vec<String> = synonyms(&folded).into_iter().flatten().collect();
+    result.extend(listed(&folded).into_iter().flat_map(|name| {
+        let parts = synonyms(name).into_iter().flatten();
+        parts.chain([name.to_owned()]).collect::<Vec<_>>()
+    }));
+    result.push(folded);
+    result
+}
+
+fn synonyms(folded: &str) -> Option<[String; 2]> {
+    folded
         .strip_suffix(')')
         .and_then(|s| s.split_once('('))
         .filter(|(head, inner)| !head.is_empty() && !inner.contains(['(', ')']))
-        .map(|(head, inner)| [head.to_owned(), inner.to_owned()]);
-    let mut result: Vec<String> = synonym.into_iter().flatten().collect();
-    result.push(folded);
-    result
+        .map(|(head, inner)| [head.to_owned(), inner.to_owned()])
+}
+
+/// The names of a line that only lists substances ("A、B及びC"). Wording that
+/// covers more than the names themselves is left whole.
+fn listed(folded: &str) -> Vec<&str> {
+    let qualified = ["並びに", "その他", "これら", "その塩", "のもの", "もの（"];
+    if !folded.contains("及び") || qualified.iter().any(|w| folded.contains(w)) {
+        return Vec::new();
+    }
+    folded.split('、').flat_map(|p| p.split("及び")).collect()
 }
 
 /// `query` must already be folded.
