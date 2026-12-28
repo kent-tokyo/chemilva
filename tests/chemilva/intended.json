@@ -117,6 +117,39 @@
    "stderr": "",
    "stdout": "{\"as_of\":\"2026-12-27\",\"editions\":[{\"basis\":\"verified_edition\",\"coverage\":{\"from\":\"2025-11-01\",\"until\":null},\"snapshot_id\":\"jp_pdscl-2026-12-27-9dd465f2d0c6-198a0efc0cf1\"},{\"basis\":\"verified_edition\",\"coverage\":{\"from\":\"2025-06-01\",\"until\":null},\"snapshot_id\":\"jp_pdscl-2026-12-27-debf2748cccb-5bcb8eb32053\"}],\"inactive_matches\":[],\"jurisdiction\":\"JP\",\"law\":\"jp_pdscl\",\"matches\":[],\"reasons\":[\"not_in_source_list\"],\"snapshot_ids\":[\"jp_pdscl-2026-12-27-9dd465f2d0c6-198a0efc0cf1\",\"jp_pdscl-2026-12-27-debf2748cccb-5bcb8eb32053\"],\"sources\":[{\"attribution\":\"Source: e-Gov / Digital Agency; 毒物及び劇物指定令\",\"download_url\":\"https://laws.e-gov.go.jp/api/2/law_data/340CO0000000002_20251101_507CO0000000358\",\"publisher\":\"e-Gov / Digital Agency\",\"retrieved_on\":\"2026-12-27\",\"sha256\":\"9dd465f2d0c672997482f983ad1f137d49fb581e610c67a638eecdfe679de338\",\"terms_url\":\"https://laws.e-gov.go.jp/terms\",\"title\":\"毒物及び劇物指定令\",\"transformation\":\"Edited by chematic, not endorsed by the source publisher. Selected statutory substance lists only; all item/subitem/paragraph conditions retained; furigana removed from names; no CAS mappings inferred. Source edition dates retained.\",\"url\":\"https://laws.e-gov.go.jp/api/2/law_data/340CO0000000002_20251101_507CO0000000358\"},{\"attribution\":\"Source: e-Gov / Digital Agency; 毒物及び劇物取締法\",\"download_url\":\"https://laws.e-gov.go.jp/api/2/law_data/325AC0000000303_20250601_504AC0000000068\",\"publisher\":\"e-Gov / Digital Agency\",\"retrieved_on\":\"2026-12-27\",\"sha256\":\"debf2748cccb476fbc0bfab80aba87b4490a064e83e87d6883d28dca5028d0fd\",\"terms_url\":\"https://laws.e-gov.go.jp/terms\",\"title\":\"毒物及び劇物取締法\",\"transformation\":\"Edited by chematic, not endorsed by the source publisher. Selected statutory substance lists only; all item/subitem/paragraph conditions retained; furigana removed from names; no CAS mappings inferred. Source edition dates retained.\",\"url\":\"https://laws.e-gov.go.jp/api/2/law_data/325AC0000000303_20250601_504AC0000000068\"}],\"status\":\"insufficient_information\"}"
   },
+  "sds/bad-cas": {
+   "argv": [
+    "sds",
+    "-"
+   ],
+   "exit": 2,
+   "input_sha256": {},
+   "stderr": "chematic: SDS consistency errors; inspect JSON report\n",
+   "stdin_sha256": "244478e465ddae09cba0ab47ba035a646850ace539531036a511b98f2010bdc8",
+   "stdout": "{\"checks\":{\"composition\":\"passed\",\"document_structure\":\"passed\",\"ghs_classification\":\"passed\",\"properties\":\"passed\",\"provenance\":\"passed\",\"regulatory\":\"not_evaluated\",\"substance_identity\":\"failed\"},\"consistent\":false,\"issues\":[{\"code\":\"invalid_cas\",\"message\":\"invalid CAS syntax/check digit\",\"path\":\"composition.components.a\",\"severity\":\"error\"}],\"status\":\"failed\"}"
+  },
+  "sds/broken-ref": {
+   "argv": [
+    "sds",
+    "-"
+   ],
+   "exit": 2,
+   "input_sha256": {},
+   "stderr": "chematic: SDS consistency errors; inspect JSON report\n",
+   "stdin_sha256": "e56c97da3a6c97d3e03999566d165b129335e038dcb12c78aa24baafeed576f0",
+   "stdout": "{\"checks\":{\"composition\":\"passed\",\"document_structure\":\"passed\",\"ghs_classification\":\"passed\",\"properties\":\"passed\",\"provenance\":\"failed\",\"regulatory\":\"not_evaluated\",\"substance_identity\":\"passed\"},\"consistent\":false,\"issues\":[{\"code\":\"broken_reference\",\"message\":\"source id must exist and locator must be nonempty\",\"path\":\"sections.1\",\"severity\":\"error\"}],\"status\":\"failed\"}"
+  },
+  "sds/claim-date": {
+   "argv": [
+    "sds",
+    "-"
+   ],
+   "exit": 0,
+   "input_sha256": {},
+   "stderr": "",
+   "stdin_sha256": "569a705aa84c31cca31d30cbb8329f57ce0d10217135bd0160ab59b257c37bfc",
+   "stdout": "{\"checks\":{\"composition\":\"passed\",\"document_structure\":\"passed\",\"ghs_classification\":\"passed\",\"properties\":\"passed\",\"provenance\":\"passed\",\"regulatory\":\"needs_review\",\"substance_identity\":\"passed\"},\"consistent\":true,\"issues\":[{\"code\":\"regulatory_jurisdiction\",\"message\":\"claim jurisdiction differs from document\",\"path\":\"regulations.0\",\"severity\":\"warning\"},{\"code\":\"regulatory_date\",\"message\":\"claim date differs from document issue date\",\"path\":\"regulations.0\",\"severity\":\"warning\"}],\"status\":\"needs_review\"}"
+  },
   "sds/complete-empty": {
    "argv": [
     "sds",
@@ -126,7 +159,51 @@
    "input_sha256": {},
    "stderr": "chematic: SDS consistency errors; inspect JSON report\n",
    "stdin_sha256": "003efdb1cec35ad98d3e14bc9b93bcedce0204bacf814944a4633b7c4873427b",
-   "stdout": "{\"consistent\":false,\"issues\":[{\"code\":\"empty_composition\",\"message\":\"no component is listed; the product composition cannot be checked\",\"path\":\"composition.components\",\"severity\":\"error\"}]}"
+   "stdout": "{\"checks\":{\"composition\":\"failed\",\"document_structure\":\"passed\",\"ghs_classification\":\"passed\",\"properties\":\"passed\",\"provenance\":\"passed\",\"regulatory\":\"not_evaluated\",\"substance_identity\":\"not_evaluated\"},\"consistent\":false,\"issues\":[{\"code\":\"empty_composition\",\"message\":\"no component is listed; the product composition cannot be checked\",\"path\":\"composition.components\",\"severity\":\"error\"}],\"status\":\"failed\"}"
+  },
+  "sds/duplicate-section": {
+   "argv": [
+    "sds",
+    "-"
+   ],
+   "exit": 2,
+   "input_sha256": {},
+   "stderr": "chematic: SDS consistency errors; inspect JSON report\n",
+   "stdin_sha256": "4d94eaa9f9754c98fca7edd7fcf9173a5868815980bbfcf9e0580bc0e90e31f7",
+   "stdout": "{\"checks\":{\"composition\":\"passed\",\"document_structure\":\"failed\",\"ghs_classification\":\"passed\",\"properties\":\"passed\",\"provenance\":\"passed\",\"regulatory\":\"not_evaluated\",\"substance_identity\":\"passed\"},\"consistent\":false,\"issues\":[{\"code\":\"section_sequence\",\"message\":\"exactly sections 1 through 16 are required in order\",\"path\":\"sections\",\"severity\":\"error\"}],\"status\":\"failed\"}"
+  },
+  "sds/empty-text": {
+   "argv": [
+    "sds",
+    "-"
+   ],
+   "exit": 2,
+   "input_sha256": {},
+   "stderr": "chematic: SDS consistency errors; inspect JSON report\n",
+   "stdin_sha256": "f809bc4249bbbf81f6a68340f168e6f0637f8dd0dabcb3a099ca895c2f9e0183",
+   "stdout": "{\"checks\":{\"composition\":\"passed\",\"document_structure\":\"failed\",\"ghs_classification\":\"passed\",\"properties\":\"passed\",\"provenance\":\"passed\",\"regulatory\":\"not_evaluated\",\"substance_identity\":\"passed\"},\"consistent\":false,\"issues\":[{\"code\":\"required\",\"message\":\"nonempty value required\",\"path\":\"sections.1\",\"severity\":\"error\"}],\"status\":\"failed\"}"
+  },
+  "sds/exponent": {
+   "argv": [
+    "sds",
+    "-"
+   ],
+   "exit": 0,
+   "input_sha256": {},
+   "stderr": "",
+   "stdin_sha256": "d1e3ca9f19e4a9cc03e610ae61ab6bdea6b6a564bc004b244e8cde30bb3ad1eb",
+   "stdout": "{\"checks\":{\"composition\":\"passed\",\"document_structure\":\"passed\",\"ghs_classification\":\"passed\",\"properties\":\"passed\",\"provenance\":\"passed\",\"regulatory\":\"not_evaluated\",\"substance_identity\":\"passed\"},\"consistent\":true,\"issues\":[],\"status\":\"needs_review\"}"
+  },
+  "sds/ghs-only-component": {
+   "argv": [
+    "sds",
+    "-"
+   ],
+   "exit": 0,
+   "input_sha256": {},
+   "stderr": "",
+   "stdin_sha256": "e870df6d1992859f3e8508c49c82647767ea289ac8b5ed0b5592e168f3e32d2b",
+   "stdout": "{\"checks\":{\"composition\":\"passed\",\"document_structure\":\"passed\",\"ghs_classification\":\"needs_review\",\"properties\":\"passed\",\"provenance\":\"passed\",\"regulatory\":\"not_evaluated\",\"substance_identity\":\"passed\"},\"consistent\":true,\"issues\":[{\"code\":\"product_classification_unverified\",\"message\":\"ingredient evidence alone is not the product classification\",\"path\":\"ghs\",\"severity\":\"warning\"}],\"status\":\"needs_review\"}"
   },
   "sds/incomplete-empty": {
    "argv": [
@@ -137,7 +214,18 @@
    "input_sha256": {},
    "stderr": "",
    "stdin_sha256": "ed23409ab25c8414a2210f57823eae509de91d820230e76020542f4dd32b66be",
-   "stdout": "{\"consistent\":true,\"issues\":[{\"code\":\"empty_composition\",\"message\":\"no component is listed; the product composition cannot be checked\",\"path\":\"composition.components\",\"severity\":\"warning\"},{\"code\":\"incomplete_composition\",\"message\":\"unlisted material cannot be treated as nonhazardous\",\"path\":\"composition\",\"severity\":\"warning\"}]}"
+   "stdout": "{\"checks\":{\"composition\":\"not_evaluated\",\"document_structure\":\"passed\",\"ghs_classification\":\"passed\",\"properties\":\"passed\",\"provenance\":\"passed\",\"regulatory\":\"not_evaluated\",\"substance_identity\":\"not_evaluated\"},\"consistent\":true,\"issues\":[{\"code\":\"empty_composition\",\"message\":\"no component is listed; the product composition cannot be checked\",\"path\":\"composition.components\",\"severity\":\"warning\"},{\"code\":\"incomplete_composition\",\"message\":\"unlisted material cannot be treated as nonhazardous\",\"path\":\"composition\",\"severity\":\"warning\"}],\"status\":\"needs_review\"}"
+  },
+  "sds/missing-section": {
+   "argv": [
+    "sds",
+    "-"
+   ],
+   "exit": 2,
+   "input_sha256": {},
+   "stderr": "chematic: SDS consistency errors; inspect JSON report\n",
+   "stdin_sha256": "9e37b9c741d4c7a94fe3607aadff03375042e67b22a314b477c536c892f7a313",
+   "stdout": "{\"checks\":{\"composition\":\"passed\",\"document_structure\":\"failed\",\"ghs_classification\":\"passed\",\"properties\":\"passed\",\"provenance\":\"passed\",\"regulatory\":\"not_evaluated\",\"substance_identity\":\"passed\"},\"consistent\":false,\"issues\":[{\"code\":\"section_sequence\",\"message\":\"exactly sections 1 through 16 are required in order\",\"path\":\"sections\",\"severity\":\"error\"}],\"status\":\"failed\"}"
   },
   "sds/mixed-basis": {
    "argv": [
@@ -148,7 +236,107 @@
    "input_sha256": {},
    "stderr": "",
    "stdin_sha256": "518d50f0808a99ad9ac8c3fd65003b48018dff1477abcbdf3c5322252b4c5d1d",
-   "stdout": "{\"consistent\":true,\"issues\":[{\"code\":\"composition_basis\",\"message\":\"invalid or mixed-basis composition cannot be summed\",\"path\":\"composition\",\"severity\":\"warning\"}]}"
+   "stdout": "{\"checks\":{\"composition\":\"not_evaluated\",\"document_structure\":\"passed\",\"ghs_classification\":\"passed\",\"properties\":\"passed\",\"provenance\":\"passed\",\"regulatory\":\"not_evaluated\",\"substance_identity\":\"passed\"},\"consistent\":true,\"issues\":[{\"code\":\"composition_basis\",\"message\":\"invalid or mixed-basis composition cannot be summed\",\"path\":\"composition\",\"severity\":\"warning\"}],\"status\":\"needs_review\"}"
+  },
+  "sds/ninth-decimal": {
+   "argv": [
+    "sds",
+    "-"
+   ],
+   "exit": 0,
+   "input_sha256": {},
+   "stderr": "",
+   "stdin_sha256": "17eebeb8f535fbcefefa5d7b9cec25f7b8a1a482b4acd7a579e2b423d3718d14",
+   "stdout": "{\"checks\":{\"composition\":\"passed\",\"document_structure\":\"passed\",\"ghs_classification\":\"passed\",\"properties\":\"passed\",\"provenance\":\"passed\",\"regulatory\":\"not_evaluated\",\"substance_identity\":\"passed\"},\"consistent\":true,\"issues\":[],\"status\":\"needs_review\"}"
+  },
+  "sds/ok": {
+   "argv": [
+    "sds",
+    "synthetic-sds.json"
+   ],
+   "exit": 0,
+   "input_sha256": {
+    "synthetic-sds.json": "8f57ba2e12a0ef869c9d8bd0d4b7eab8a83df69fb1636e9fc20dbb4ea6025e58"
+   },
+   "stderr": "",
+   "stdout": "{\"checks\":{\"composition\":\"passed\",\"document_structure\":\"passed\",\"ghs_classification\":\"passed\",\"properties\":\"passed\",\"provenance\":\"passed\",\"regulatory\":\"not_evaluated\",\"substance_identity\":\"passed\"},\"consistent\":true,\"issues\":[],\"status\":\"needs_review\"}"
+  },
+  "sds/over-100": {
+   "argv": [
+    "sds",
+    "-"
+   ],
+   "exit": 0,
+   "input_sha256": {},
+   "stderr": "",
+   "stdin_sha256": "c0ba59a07127e0703e5e192b64341e11f39f36feade74647b9a8101afa4fda9a",
+   "stdout": "{\"checks\":{\"composition\":\"passed\",\"document_structure\":\"passed\",\"ghs_classification\":\"passed\",\"properties\":\"passed\",\"provenance\":\"passed\",\"regulatory\":\"not_evaluated\",\"substance_identity\":\"needs_review\"},\"consistent\":true,\"issues\":[{\"code\":\"product_cas_mixture\",\"message\":\"a multi-component product CAS does not identify every ingredient\",\"path\":\"product.cas\",\"severity\":\"warning\"}],\"status\":\"needs_review\"}"
+  },
+  "sds/schema-99": {
+   "argv": [
+    "sds",
+    "-"
+   ],
+   "exit": 2,
+   "input_sha256": {},
+   "stderr": "chematic: SDS consistency errors; inspect JSON report\n",
+   "stdin_sha256": "7ce84a6cf5f7ac279825e556458d11d09c44e493550d3d3743a47ae779bf6ac6",
+   "stdout": "{\"checks\":{\"composition\":\"passed\",\"document_structure\":\"failed\",\"ghs_classification\":\"passed\",\"properties\":\"passed\",\"provenance\":\"passed\",\"regulatory\":\"not_evaluated\",\"substance_identity\":\"passed\"},\"consistent\":false,\"issues\":[{\"code\":\"schema_version\",\"message\":\"unsupported SDS schema\",\"path\":\"schema_version\",\"severity\":\"error\"}],\"status\":\"failed\"}"
+  },
+  "sds/swapped-sections": {
+   "argv": [
+    "sds",
+    "-"
+   ],
+   "exit": 2,
+   "input_sha256": {},
+   "stderr": "chematic: SDS consistency errors; inspect JSON report\n",
+   "stdin_sha256": "5cf8fa2777aae6981c483e69ed373fc15a9e1c5572733c22689b71e44f563300",
+   "stdout": "{\"checks\":{\"composition\":\"passed\",\"document_structure\":\"failed\",\"ghs_classification\":\"passed\",\"properties\":\"passed\",\"provenance\":\"passed\",\"regulatory\":\"not_evaluated\",\"substance_identity\":\"passed\"},\"consistent\":false,\"issues\":[{\"code\":\"section_sequence\",\"message\":\"exactly sections 1 through 16 are required in order\",\"path\":\"sections\",\"severity\":\"error\"}],\"status\":\"failed\"}"
+  },
+  "sds/under-100": {
+   "argv": [
+    "sds",
+    "-"
+   ],
+   "exit": 0,
+   "input_sha256": {},
+   "stderr": "",
+   "stdin_sha256": "4ad7d8b158d40f1b1517f798b020fea438a9ebf1f2c7a94f21737c98033677e4",
+   "stdout": "{\"checks\":{\"composition\":\"passed\",\"document_structure\":\"passed\",\"ghs_classification\":\"passed\",\"properties\":\"passed\",\"provenance\":\"passed\",\"regulatory\":\"not_evaluated\",\"substance_identity\":\"passed\"},\"consistent\":true,\"issues\":[],\"status\":\"needs_review\"}"
+  },
+  "sds/unverified-claim": {
+   "argv": [
+    "sds",
+    "-"
+   ],
+   "exit": 2,
+   "input_sha256": {},
+   "stderr": "chematic: SDS consistency errors; inspect JSON report\n",
+   "stdin_sha256": "20403d53a97763f57ae196c4e494bca35e29f6a5616b5d0a21c774188ef0ca2a",
+   "stdout": "{\"checks\":{\"composition\":\"passed\",\"document_structure\":\"passed\",\"ghs_classification\":\"passed\",\"properties\":\"passed\",\"provenance\":\"passed\",\"regulatory\":\"failed\",\"substance_identity\":\"passed\"},\"consistent\":false,\"issues\":[{\"code\":\"regulatory_jurisdiction\",\"message\":\"claim jurisdiction differs from document\",\"path\":\"regulations.0\",\"severity\":\"warning\"},{\"code\":\"unverified_regulatory_claim\",\"message\":\"definitive claim requires explicitly reviewed conditions\",\"path\":\"regulations.0\",\"severity\":\"error\"}],\"status\":\"failed\"}"
+  },
+  "sds/withheld-identity": {
+   "argv": [
+    "sds",
+    "-"
+   ],
+   "exit": 0,
+   "input_sha256": {},
+   "stderr": "",
+   "stdin_sha256": "1b9fd3de282b4f55056e019724cedfa9416ed6baff6dd0c5bddf27ebcc05803f",
+   "stdout": "{\"checks\":{\"composition\":\"passed\",\"document_structure\":\"passed\",\"ghs_classification\":\"passed\",\"properties\":\"passed\",\"provenance\":\"passed\",\"regulatory\":\"not_evaluated\",\"substance_identity\":\"needs_review\"},\"consistent\":true,\"issues\":[{\"code\":\"unresolved_identity\",\"message\":\"explain missing or withheld component identity\",\"path\":\"composition.components.a\",\"severity\":\"warning\"}],\"status\":\"needs_review\"}"
+  },
+  "sds/zero": {
+   "argv": [
+    "sds",
+    "-"
+   ],
+   "exit": 0,
+   "input_sha256": {},
+   "stderr": "",
+   "stdin_sha256": "34cda8943a024ce932bc861dd31c0349032e74e2a36dcae3ac53649b1be1e9f5",
+   "stdout": "{\"checks\":{\"composition\":\"passed\",\"document_structure\":\"passed\",\"ghs_classification\":\"passed\",\"properties\":\"passed\",\"provenance\":\"passed\",\"regulatory\":\"not_evaluated\",\"substance_identity\":\"passed\"},\"consistent\":true,\"issues\":[],\"status\":\"needs_review\"}"
   }
  },
  "data_sha256": {
