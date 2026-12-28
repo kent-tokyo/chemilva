@@ -1,3 +1,5 @@
+use std::cmp::Reverse;
+
 use super::{BondOrder, Element, MolGraph};
 
 /// Convert a MolGraph to a canonical SMILES string.
@@ -41,6 +43,14 @@ pub fn to_smiles(graph: &MolGraph) -> String {
     }
 }
 
+fn bond_symbol(order: &BondOrder) -> &'static str {
+    match order {
+        BondOrder::Single => "",
+        BondOrder::Double => "=",
+        BondOrder::Triple => "#",
+    }
+}
+
 // ── Ring-closure pre-pass ─────────────────────────────────────────────────────
 
 fn find_ring_closures(graph: &MolGraph, start: usize, n: usize) -> Vec<Vec<(u8, usize)>> {
@@ -71,12 +81,12 @@ fn find_rc_dfs(
 ) {
     visited[idx] = true;
     let mut neighbors: Vec<_> = graph.bonds[idx].iter().filter(|b| b.to != parent).collect();
-    neighbors.sort_by(|a, b| b.to.cmp(&a.to));
+    neighbors.sort_by_key(|b| Reverse(b.to));
 
     for bond in neighbors {
         let to = bond.to;
         let pair = if idx < to { (idx, to) } else { (to, idx) };
-        if seen.iter().any(|&p| p == pair) {
+        if seen.contains(&pair) {
             continue;
         }
         seen.push(pair);
@@ -178,11 +188,7 @@ fn write_atom_canonical(
         if is_branch {
             out.push('(');
         }
-        match bond.order {
-            BondOrder::Double => out.push('='),
-            BondOrder::Triple => out.push('#'),
-            BondOrder::Single => {}
-        }
+        out.push_str(bond_symbol(&bond.order));
         write_atom_canonical(graph, bond.to, idx, visited, out, rc);
         if is_branch {
             out.push(')');
@@ -200,11 +206,7 @@ fn subtree_sig(
     bond_order: BondOrder,
     visited: &[bool],
 ) -> String {
-    let bond_prefix = match bond_order {
-        BondOrder::Double => "=",
-        BondOrder::Triple => "#",
-        BondOrder::Single => "",
-    };
+    let bond_prefix = bond_symbol(&bond_order);
     let symbol = graph.atoms[idx].element.symbol();
 
     let children: Vec<_> = graph.bonds[idx]
@@ -255,18 +257,14 @@ fn write_atom_indexed(
         .iter()
         .filter(|b| b.to != parent && !visited[b.to] && !rc_targets.contains(&b.to))
         .collect();
-    children.sort_by(|a, b| b.to.cmp(&a.to)); // descending index — lowest last (main chain)
+    children.sort_by_key(|b| Reverse(b.to)); // descending index — lowest last (main chain)
 
     for (i, bond) in children.iter().enumerate() {
         let is_branch = i < children.len() - 1;
         if is_branch {
             out.push('(');
         }
-        match bond.order {
-            BondOrder::Double => out.push('='),
-            BondOrder::Triple => out.push('#'),
-            BondOrder::Single => {}
-        }
+        out.push_str(bond_symbol(&bond.order));
         write_atom_indexed(graph, bond.to, idx, visited, out, rc);
         if is_branch {
             out.push(')');

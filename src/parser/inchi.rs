@@ -65,6 +65,23 @@ pub fn inchi_to_key(inchi: &str) -> String {
     format!("{}-{}-N", block1, block2)
 }
 
+// ── Atom numbering ────────────────────────────────────────────────────────────
+
+fn non_h_atoms(graph: &MolGraph) -> Vec<usize> {
+    (0..graph.atoms.len())
+        .filter(|&i| graph.atoms[i].element != Element::H)
+        .collect()
+}
+
+/// atom index → InChI number (1-based among non-H atoms).
+fn inchi_numbers(graph: &MolGraph, non_h: &[usize]) -> Vec<Option<usize>> {
+    let mut numbers = vec![None; graph.atoms.len()];
+    for (rank, &idx) in non_h.iter().enumerate() {
+        numbers[idx] = Some(rank + 1);
+    }
+    numbers
+}
+
 // ── Connection layer ──────────────────────────────────────────────────────────
 
 /// Generate the `/c` connection layer.
@@ -77,22 +94,13 @@ fn connection_layer(graph: &MolGraph) -> String {
     }
 
     // Number only non-H atoms
-    let non_h: Vec<usize> = (0..graph.atoms.len())
-        .filter(|&i| graph.atoms[i].element != Element::H)
-        .collect();
+    let non_h = non_h_atoms(graph);
 
     if non_h.len() <= 1 {
         return String::new();
     }
 
-    // Build a position map: atom_idx → inchi_number (1-based among non-H atoms)
-    let pos: Vec<Option<usize>> = {
-        let mut p = vec![None; graph.atoms.len()];
-        for (rank, &idx) in non_h.iter().enumerate() {
-            p[idx] = Some(rank + 1);
-        }
-        p
-    };
+    let pos = inchi_numbers(graph, &non_h);
 
     // Collect all bonds as (min_num, max_num) pairs, deduplicate
     let mut pairs: Vec<(usize, usize)> = Vec::new();
@@ -131,17 +139,9 @@ fn hydrogen_layer(graph: &MolGraph) -> String {
     }
 
     // Atom numbers (1-based among non-H atoms, same as connection layer)
-    let non_h: Vec<usize> = (0..graph.atoms.len())
-        .filter(|&i| graph.atoms[i].element != Element::H)
-        .collect();
+    let non_h = non_h_atoms(graph);
 
-    let pos: Vec<Option<usize>> = {
-        let mut p = vec![None; graph.atoms.len()];
-        for (rank, &idx) in non_h.iter().enumerate() {
-            p[idx] = Some(rank + 1);
-        }
-        p
-    };
+    let pos = inchi_numbers(graph, &non_h);
 
     // Mobile H: atoms that have OH, NH, SH (single bond to electronegative atom with H)
     let mut mobile: Vec<usize> = Vec::new();
@@ -292,7 +292,6 @@ mod tests {
     #[test]
     fn different_molecules_different_keys() {
         let k_ethanol = key("ethanol");
-        let k_methanol = key("methanol");
         // "methanol" goes through dict then parser → different formula
         let k_propanol = key("propan-1-ol");
         // All three should be distinct

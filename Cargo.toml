@@ -16,19 +16,16 @@ crate-type = ["cdylib", "rlib"]
 
 [features]
 default = []
-wasm = ["dep:wasm-bindgen", "dep:serde-wasm-bindgen"]
+wasm = ["dep:wasm-bindgen"]
 python = ["dep:pyo3"]
 
 [dependencies]
-winnow = "0.6"
-unicode-segmentation = "1"
 phf = { version = "0.11", features = ["macros"] }
 thiserror = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", default-features = false, features = ["alloc"] }
 sha2 = { version = "0.10", default-features = false, features = ["force-soft"] }
 wasm-bindgen = { version = "0.2", optional = true }
-serde-wasm-bindgen = { version = "0.6", optional = true }
 pyo3 = { version = "0.22", features = ["extension-module"], optional = true }
 
 [dev-dependencies]

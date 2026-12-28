@@ -60,10 +60,7 @@ fn needs_normalization(input: &str) -> bool {
         }
     }
     // trailing space check
-    if prev_was_space && !input.is_empty() {
-        return true;
-    }
-    false
+    prev_was_space && !input.is_empty()
 }
 
 fn normalize_to_string(input: &str) -> String {

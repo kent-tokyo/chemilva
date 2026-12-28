@@ -8,7 +8,7 @@
 //! - Cyclic molecules are not supported.
 //! - No stereochemistry.
 
-use super::{BondOrder, Element, MolGraph};
+use super::{alkane, BondOrder, Element, MolGraph};
 use crate::error::ResolveError;
 
 /// Convert a [`MolGraph`] into a systematic IUPAC name.
@@ -95,7 +95,7 @@ pub fn mol_to_iupac(graph: &MolGraph) -> Result<String, ResolveError> {
     // Choose direction: lower locant set for PCG first, then for substituents
     let chosen = choose_direction(fwd, rev);
 
-    assemble_name(graph, &chosen, chain_len)
+    assemble_name(&chosen, chain_len)
 }
 
 // ── Chain tracing ─────────────────────────────────────────────────────────────
@@ -126,12 +126,6 @@ fn trace_chain(graph: &MolGraph, start: usize) -> Vec<usize> {
 
 #[derive(Debug, Clone)]
 struct ChainInfo {
-    /// Chain atoms in order (index 0 = C-1)
-    #[allow(dead_code)]
-    chain: Vec<usize>,
-    /// Principal characteristic group suffix (highest-priority)
-    #[allow(dead_code)]
-    pcg: Option<PcgKind>,
     /// Locant(s) of PCG (1-based)
     pcg_locants: Vec<usize>,
     /// Suffix string for the PCG (e.g. "-ol", "-one")
@@ -289,7 +283,7 @@ fn analyze_chain(graph: &MolGraph, chain: &[usize]) -> Result<ChainInfo, Resolve
     }
 
     // Build suffix string
-    let suffix = build_suffix(graph, chain, &pcg, &pcg_locants, n, &unsat)?;
+    let suffix = build_suffix(&pcg, &pcg_locants, n, &unsat);
 
     // Build prefix list
     let mut prefixes: Vec<PrefixEntry> = prefix_map
@@ -305,9 +299,7 @@ fn analyze_chain(graph: &MolGraph, chain: &[usize]) -> Result<ChainInfo, Resolve
     prefixes.sort_by(|a, b| a.name.cmp(&b.name));
 
     Ok(ChainInfo {
-        chain: chain.to_vec(),
-        pcg,
-        pcg_locants: pcg_locants.clone(),
+        pcg_locants,
         suffix,
         prefixes,
         unsat,
@@ -379,21 +371,18 @@ fn alkyl_prefix(len: usize) -> String {
 // Unsaturation infix uses "en"/"yn" (without trailing 'e') when followed by PCG.
 
 fn build_suffix(
-    _graph: &MolGraph,
-    chain: &[usize],
     pcg: &Option<PcgKind>,
     pcg_locants: &[usize],
     n: usize,
     unsat: &[(usize, char)],
-) -> Result<String, ResolveError> {
-    let _ = chain;
-    let suffix = match pcg {
+) -> String {
+    match pcg {
         None => {
             if unsat.is_empty() {
                 "ane".to_string()
             } else {
                 // Pure ene/yne: "-2-ene" or "-2-yne"
-                unsat_pure_suffix(unsat)
+                unsat_suffix(unsat, "ene", "yne")
             }
         }
         Some(kind) => {
@@ -401,66 +390,30 @@ fn build_suffix(
             let unsat_part = if unsat.is_empty() {
                 "an".to_string()
             } else {
-                unsat_infix_for_pcg(unsat)
+                unsat_suffix(unsat, "en", "yn")
             };
             let pcg_part = pcg_suffix_part(kind, pcg_locants, n);
             format!("{}{}", unsat_part, pcg_part)
         }
-    };
-    let _ = n;
-    Ok(suffix)
+    }
 }
 
-/// For pure unsaturation (no PCG): "-2-ene", "-3-yne", "-1,3-diene"
-fn unsat_pure_suffix(unsat: &[(usize, char)]) -> String {
-    let enes: Vec<usize> = unsat
-        .iter()
-        .filter(|&&(_, t)| t == 'e')
-        .map(|&(l, _)| l)
-        .collect();
-    let ynes: Vec<usize> = unsat
-        .iter()
-        .filter(|&&(_, t)| t == 'y')
-        .map(|&(l, _)| l)
-        .collect();
-    let mut parts = Vec::new();
-    if !enes.is_empty() {
-        let lstr = locs_str(&enes);
-        let mul = multiplier_prefix(enes.len());
-        parts.push(format!("-{}-{}ene", lstr, mul));
+/// Double- and triple-bond parts, e.g. "-2-ene" or "-1,3-diene". `ene`/`yne`
+/// are elided to "en"/"yn" when a characteristic group follows.
+fn unsat_suffix(unsat: &[(usize, char)], ene: &str, yne: &str) -> String {
+    let mut out = String::new();
+    for (tag, ending) in [('e', ene), ('y', yne)] {
+        let locs: Vec<usize> = unsat
+            .iter()
+            .filter(|&&(_, t)| t == tag)
+            .map(|&(l, _)| l)
+            .collect();
+        if !locs.is_empty() {
+            let mul = multiplier_prefix(locs.len());
+            out.push_str(&format!("-{}-{mul}{ending}", locs_str(&locs)));
+        }
     }
-    if !ynes.is_empty() {
-        let lstr = locs_str(&ynes);
-        let mul = multiplier_prefix(ynes.len());
-        parts.push(format!("-{}-{}yne", lstr, mul));
-    }
-    parts.join("")
-}
-
-/// For unsaturation when followed by a PCG: "-2-en" (no trailing 'e')
-fn unsat_infix_for_pcg(unsat: &[(usize, char)]) -> String {
-    let enes: Vec<usize> = unsat
-        .iter()
-        .filter(|&&(_, t)| t == 'e')
-        .map(|&(l, _)| l)
-        .collect();
-    let ynes: Vec<usize> = unsat
-        .iter()
-        .filter(|&&(_, t)| t == 'y')
-        .map(|&(l, _)| l)
-        .collect();
-    let mut parts = Vec::new();
-    if !enes.is_empty() {
-        let lstr = locs_str(&enes);
-        let mul = multiplier_prefix(enes.len());
-        parts.push(format!("-{}-{}en", lstr, mul));
-    }
-    if !ynes.is_empty() {
-        let lstr = locs_str(&ynes);
-        let mul = multiplier_prefix(ynes.len());
-        parts.push(format!("-{}-{}yn", lstr, mul));
-    }
-    parts.join("")
+    out
 }
 
 /// The PCG part of the suffix after the "an"/unsat connector.
@@ -603,11 +556,7 @@ fn compare_locant_sets(a: &[usize], b: &[usize]) -> std::cmp::Ordering {
 
 // ── Name assembler ────────────────────────────────────────────────────────────
 
-fn assemble_name(
-    _graph: &MolGraph,
-    info: &ChainInfo,
-    chain_len: usize,
-) -> Result<String, ResolveError> {
+fn assemble_name(info: &ChainInfo, chain_len: usize) -> Result<String, ResolveError> {
     let stem = chain_stem(chain_len)?;
     let mut name = String::new();
 
@@ -630,32 +579,10 @@ fn assemble_name(
 
 /// Reverse lookup: chain length → IUPAC stem.
 fn chain_stem(n: usize) -> Result<&'static str, ResolveError> {
-    match n {
-        1 => Ok("meth"),
-        2 => Ok("eth"),
-        3 => Ok("prop"),
-        4 => Ok("but"),
-        5 => Ok("pent"),
-        6 => Ok("hex"),
-        7 => Ok("hept"),
-        8 => Ok("oct"),
-        9 => Ok("non"),
-        10 => Ok("dec"),
-        11 => Ok("undec"),
-        12 => Ok("dodec"),
-        13 => Ok("tridec"),
-        14 => Ok("tetradec"),
-        15 => Ok("pentadec"),
-        16 => Ok("hexadec"),
-        17 => Ok("heptadec"),
-        18 => Ok("octadec"),
-        19 => Ok("nonadec"),
-        20 => Ok("icos"),
-        _ => Err(ResolveError::ParseError {
-            pos: 0,
-            msg: format!("chain length {n} out of supported range (1-20)"),
-        }),
-    }
+    alkane::stem_for(n).ok_or_else(|| ResolveError::ParseError {
+        pos: 0,
+        msg: format!("chain length {n} out of supported range (1-20)"),
+    })
 }
 
 #[cfg(test)]

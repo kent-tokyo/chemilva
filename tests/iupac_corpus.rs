@@ -1,7 +1,6 @@
 use chemilva_resolver::{
     resolve, resolve_batch, smiles_to_inchi, smiles_to_inchikey, smiles_to_iupac,
 };
-use serde_json;
 
 const CORPUS: &[(&str, &str)] = &[
     // Alkanes C1-C10

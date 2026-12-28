@@ -114,7 +114,7 @@ pub fn parse_smiles(smiles: &str) -> Result<MolGraph, ResolveError> {
 
             // ── Bracketed atom [X] ─────────────────────────────────────────
             '[' => {
-                let elem = parse_bracket_atom(smiles, pos, &mut chars)?;
+                let elem = parse_bracket_atom(pos, &mut chars)?;
                 let idx = add_atom_to_graph(&mut graph, &mut prev, &next_bond, elem);
                 prev = Some(idx);
                 next_bond = BondOrder::Single;
@@ -207,7 +207,6 @@ fn char_to_element(c: char, pos: usize) -> Result<Element, ResolveError> {
 /// Parse a bracketed atom `[...]`, consuming chars up through `]`.
 /// Returns the element parsed.
 fn parse_bracket_atom(
-    _smiles: &str,
     open_pos: usize,
     chars: &mut std::iter::Peekable<std::str::CharIndices<'_>>,
 ) -> Result<Element, ResolveError> {

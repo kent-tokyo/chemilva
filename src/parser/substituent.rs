@@ -61,15 +61,10 @@ const SUBSTITUENTS: &[(&str, SubstituentKind)] = &[
 /// Strip an optional di/tri/tetra multiplier prefix (e.g. "di" from "dichloro").
 /// The multiplier count is implicit in the locant list; we only need the root name.
 fn strip_substituent_multiplier(s: &str) -> &str {
-    if s.starts_with("tetra") {
-        &s[5..]
-    } else if s.starts_with("tri") {
-        &s[3..]
-    } else if s.starts_with("di") {
-        &s[2..]
-    } else {
-        s
-    }
+    ["tetra", "tri", "di"]
+        .iter()
+        .find_map(|m| s.strip_prefix(m))
+        .unwrap_or(s)
 }
 
 /// Parse one substituent prefix like "2-chloro-" from `input`.
@@ -83,8 +78,7 @@ pub fn parse_one_substituent(input: &str) -> Option<(Substituent, &str)> {
     let name_part = strip_substituent_multiplier(rest);
 
     for (name, kind) in SUBSTITUENTS {
-        if name_part.starts_with(name) {
-            let after = &name_part[name.len()..];
+        if let Some(after) = name_part.strip_prefix(name) {
             let after = after.strip_prefix('-').unwrap_or(after);
             return Some((
                 Substituent {
