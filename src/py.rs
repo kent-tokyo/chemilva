@@ -49,9 +49,9 @@ fn resolve_batch(py: Python<'_>, names: Vec<String>) -> PyObject {
     results.into_py(py)
 }
 
-/// chem_name_resolver Python module.
+/// chemilva_resolver Python module.
 #[pymodule]
-fn chem_name_resolver(m: &Bound<'_, PyModule>) -> PyResult<()> {
+fn chemilva_resolver(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(resolve_to_smiles, m)?)?;
     m.add_function(wrap_pyfunction!(resolve_full, m)?)?;
     m.add_function(wrap_pyfunction!(normalize_name, m)?)?;

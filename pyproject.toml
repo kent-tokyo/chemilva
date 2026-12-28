@@ -3,7 +3,7 @@ requires = ["maturin>=1.5,<2.0"]
 build-backend = "maturin"
 
 [project]
-name = "chem-name-resolver"
+name = "chemilva-resolver"
 version = "0.1.0"
 description = "Pure-Rust IUPAC chemical name resolver — Python bindings"
 requires-python = ">=3.8"
@@ -16,4 +16,4 @@ classifiers = [
 
 [tool.maturin]
 features = ["python"]
-module-name = "chem_name_resolver"
+module-name = "chemilva_resolver"

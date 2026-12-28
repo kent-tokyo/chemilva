@@ -1,4 +1,4 @@
-//! # chem-name-resolver
+//! # chemilva-resolver
 //!
 //! Pure-Rust library for resolving chemical names → SMILES, IUPAC names, InChI identifiers,
 //! and molecular properties. Supports CJK (Japanese Katakana, Chinese Hanzi) synonyms,
@@ -7,7 +7,7 @@
 //! ## Quick start
 //!
 //! ```rust
-//! use chem_name_resolver::resolve;
+//! use chemilva_resolver::resolve;
 //!
 //! let r = resolve("ethanol").unwrap();
 //! assert_eq!(r.smiles, "CCO");
@@ -97,7 +97,7 @@ pub struct ResolveResult {
 /// # Examples
 ///
 /// ```rust
-/// use chem_name_resolver::resolve;
+/// use chemilva_resolver::resolve;
 ///
 /// let r = resolve("propan-2-one").unwrap();
 /// assert_eq!(r.smiles, "CC(=O)C");
@@ -171,7 +171,7 @@ pub fn resolve(name: &str) -> Result<ResolveResult, ResolveError> {
 /// # Examples
 ///
 /// ```rust
-/// use chem_name_resolver::resolve_batch;
+/// use chemilva_resolver::resolve_batch;
 ///
 /// let results = resolve_batch(&["methane", "ethanol", "water"]);
 /// assert_eq!(results.len(), 3);
@@ -189,7 +189,7 @@ pub fn resolve_batch(names: &[&str]) -> Vec<Result<ResolveResult, ResolveError>>
 /// # Examples
 ///
 /// ```rust
-/// use chem_name_resolver::normalize;
+/// use chemilva_resolver::normalize;
 ///
 /// assert_eq!(normalize("α-D-glucose"), "alpha-D-glucose");
 /// assert_eq!(normalize("ethanol"), "ethanol"); // zero-copy
@@ -206,7 +206,7 @@ pub fn normalize(name: &str) -> Cow<'_, str> {
 /// # Examples
 ///
 /// ```rust
-/// use chem_name_resolver::lookup;
+/// use chemilva_resolver::lookup;
 ///
 /// assert!(lookup("benzene").is_some());
 /// assert!(lookup("xyzzy").is_none());
@@ -231,7 +231,7 @@ pub fn lookup(name: &str) -> Option<dict::DictEntry<'static>> {
 /// # Examples
 ///
 /// ```rust
-/// use chem_name_resolver::smiles_to_iupac;
+/// use chemilva_resolver::smiles_to_iupac;
 ///
 /// assert_eq!(smiles_to_iupac("CCCCO").unwrap(), "butan-1-ol");
 /// assert_eq!(smiles_to_iupac("CCCC").unwrap(), "butane");
@@ -254,7 +254,7 @@ pub fn smiles_to_iupac(smiles: &str) -> Result<String, ResolveError> {
 /// # Examples
 ///
 /// ```rust
-/// use chem_name_resolver::smiles_to_inchi;
+/// use chemilva_resolver::smiles_to_inchi;
 ///
 /// let inchi = smiles_to_inchi("CCO").unwrap();
 /// assert!(inchi.starts_with("InChI=1S/C2H6O/"));
@@ -273,7 +273,7 @@ pub fn smiles_to_inchi(smiles: &str) -> Result<String, ResolveError> {
 /// # Examples
 ///
 /// ```rust
-/// use chem_name_resolver::smiles_to_inchikey;
+/// use chemilva_resolver::smiles_to_inchikey;
 ///
 /// let key = smiles_to_inchikey("CCO").unwrap();
 /// assert_eq!(key.len(), 27);

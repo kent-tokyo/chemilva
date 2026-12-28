@@ -2,14 +2,13 @@
 
 [![CI](https://github.com/kent-tokyo/chemilva/actions/workflows/ci.yml/badge.svg)](https://github.com/kent-tokyo/chemilva/actions/workflows/ci.yml)
 [![codecov](https://codecov.io/gh/kent-tokyo/chemilva/branch/master/graph/badge.svg)](https://app.codecov.io/github/kent-tokyo/chemilva)
-[![crates.io](https://img.shields.io/crates/v/chem-name-resolver.svg?label=crates.io)](https://crates.io/crates/chem-name-resolver)
 [![Chemilva 0.1.0](https://img.shields.io/badge/Chemilva-0.1.0%20in%20preparation-orange)](https://github.com/kent-tokyo/chematic/pull/2602)
 
 Chemilva covers chemical name resolution, chemical regulation, SDS and GHS.
 
 | Area | Where it lives |
 |---|---|
-| Name ↔ SMILES resolution | this repository (crate name `chem-name-resolver`, documented below) |
+| Name ↔ SMILES resolution | this repository (documented below) |
 | Regulation, SDS, GHS and mixture screening | [chematic repository](https://github.com/kent-tokyo/chematic), release in preparation ([PR 2602](https://github.com/kent-tokyo/chematic/pull/2602)) |
 
 ## Name resolution
@@ -54,7 +53,7 @@ Converting an IUPAC name like `"2,4-pentanedione"` to its SMILES representation 
 ## Quick Start
 
 ```rust
-use chem_name_resolver::{resolve, smiles_to_iupac, smiles_to_inchi, smiles_to_inchikey};
+use chemilva_resolver::{resolve, smiles_to_iupac, smiles_to_inchi, smiles_to_inchikey};
 
 // Systematic IUPAC name → SMILES
 let r = resolve("propan-2-one").unwrap();
@@ -205,13 +204,11 @@ pub struct ResolveResult {
 
 ## Installation
 
-This README describes version 0.2.0, which is not on crates.io yet (the published 0.1.0 has no SMILES → IUPAC, InChI or confidence score). Depend on the repository:
+Depend on the repository:
 
 ```toml
 [dependencies]
-chem-name-resolver = { git = "https://github.com/kent-tokyo/chemilva" }
-# or the published 0.1.0:
-# chem-name-resolver = "0.1"
+chemilva-resolver = { git = "https://github.com/kent-tokyo/chemilva" }
 
 # for JSON output
 serde_json = "1"
@@ -237,7 +234,7 @@ cargo bench
 ## WASM Usage
 
 ```javascript
-import init, { resolve_to_smiles, resolve_full, normalize_name } from './chem_name_resolver.js';
+import init, { resolve_to_smiles, resolve_full, normalize_name } from './chemilva_resolver.js';
 
 await init();
 console.log(resolve_to_smiles("propan-2-one")); // "CC(=O)C"

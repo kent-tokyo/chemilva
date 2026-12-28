@@ -1,5 +1,5 @@
 [package]
-name = "chem-name-resolver"
+name = "chemilva-resolver"
 version = "0.2.0"
 edition = "2021"
 rust-version = "1.75"
@@ -8,7 +8,7 @@ license = "MIT OR Apache-2.0"
 keywords = ["chemistry", "iupac", "smiles", "cheminformatics", "wasm"]
 categories = ["science", "parsing", "text-processing"]
 repository = "https://github.com/kent-tokyo/chemilva"
-documentation = "https://docs.rs/chem-name-resolver"
+documentation = "https://docs.rs/chemilva-resolver"
 readme = "README.md"
 
 [lib]
