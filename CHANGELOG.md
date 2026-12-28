@@ -4,16 +4,23 @@
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-29
+
+### Breaking changes
+
+- `registry::Law` has three new variants, which breaks exhaustive matches.
+- `chemilva-mhlw`, and the `mhlw` features that enable it, need Rust 1.95. The
+  other crates still need 1.88.
+
 ### Added
 
-- `chemilva-wasm`: a JavaScript package with the regulation, mixture, GHS, SDS
-  and HS functions. It has every function that `chematic-wasm` offered through
+- `@kent-tokyo/chemilva` on npm (`chemilva-wasm`): a JavaScript package with the
+  regulation, mixture, GHS, SDS and HS functions. It has every function that `chematic-wasm` offered through
   its `regulatory`, `ghs` and `sds` features, with the same names.
 - Three ISHL obligation lists from MHLW: concentration standard values
   (`jp_ishl_exposure_limit`), carcinogens with 30-year work records
   (`jp_ishl_carcinogen`) and skin-hazardous chemicals (`jp_ishl_skin`), with
   dates of application. `sds --screen` reports them, with `values` on each hit.
-  `registry::Law` has three new variants, which breaks exhaustive matches.
 - `chemilva mhlw` checks SDS against EU (REACH Annex II) and US (OSHA) points:
   `--country eu` and `--country us`.
 - Display labels in Japanese, English, Simplified and Traditional Chinese and
@@ -67,9 +74,7 @@
   with CFF outlines), and labels HTML and PDF fields in the output language.
 - Equal measured values in different units now count as conflicting evidence,
   and only percentages are added up to the concentration total.
-
-- `chemilva-mhlw` reads spreadsheets with elixcee instead of calamine and needs
-  Rust 1.95. A time in an `.ods` file is written `hh:mm:ss`, and a chart sheet in
+- `chemilva-mhlw` reads spreadsheets with elixcee instead of calamine. A time in an `.ods` file is written `hh:mm:ss`, and a chart sheet in
   an `.xls` file no longer repeats another sheet's values.
 
 ### Fixed

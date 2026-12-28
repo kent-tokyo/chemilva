@@ -1,14 +1,12 @@
 # chemilva (Python)
 
-`import chemilva` gives `sds`, `ghs`, `regulatory` and `evaluate_mixture`. See [the Chemilva documentation](https://github.com/kent-tokyo/chemilva/blob/master/docs/chemilva/README.md).
+`import chemilva` gives `sds`, `ghs`, `regulatory`, `hs` and `evaluate_mixture`. See [the Chemilva documentation](https://github.com/kent-tokyo/chemilva/blob/master/docs/chemilva/README.md).
 
 ```sh
 pip install chemilva
 ```
 
-Version 0.1.0 is on PyPI (Python 3.9 or later). Features listed under
-[Unreleased](https://github.com/kent-tokyo/chemilva/blob/master/CHANGELOG.md#unreleased)
-need a source build.
+It needs Python 3.9 or later.
 
 ## `chemilva.mhlw`
 

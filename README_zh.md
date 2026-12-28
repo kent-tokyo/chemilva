@@ -43,7 +43,7 @@ from chemilva import regulatory
 assert regulatory.lookup(cas="71-43-2", as_of="2026-12-27").status == "needs_review"
 ```
 
-已发布版本为 0.1.0。本仓库的文档还包含尚未发布的功能，列表见 [CHANGELOG 的 Unreleased](CHANGELOG.md#unreleased)。
+当前版本为 0.2.0。变更内容见 [CHANGELOG](CHANGELOG.md)。
 
 ## 功能
 
@@ -54,9 +54,10 @@ assert regulatory.lookup(cas="71-43-2", as_of="2026-12-27").status == "needs_rev
 | GHS | 查询已公布的分类和标签信息，并按来源比较 | [`chemilva-ghs`](crates/chemilva-ghs/README.md) |
 | SDS | 16 部分结构化 JSON 与一致性校验 | [`chemilva-sds`](crates/chemilva-sds/README.md) |
 | 日本厚生劳动省格式 SDS | 生成、转换、校验和输出（可选；转换使用您选择的 LLM） | [`chemilva-mhlw`](crates/chemilva-mhlw/README.md) |
+| HS 编码 | HS 第 28、29、38 章及日本统计品目编号的查询、检索和供审核的候选（可选） | [`chemilva-hs`](crates/chemilva-hs/README.md) |
 | 化学名称解析 | IUPAC、日文、中文名称 ↔ SMILES（尚未发布到 crates.io） | [`chemilva-resolver`](crates/chemilva-resolver/README_zh.md) |
 
-`chemilva` 统一再导出法规、GHS 和 SDS 各 crate。`chemilva-mhlw`、`chemilva-resolver`、[命令行](crates/chemilva-cli/README.md)和 [Python 包](crates/chemilva-py/README.md)是独立的。
+`chemilva` 统一再导出法规、GHS、SDS 以及（`hs` feature）HS 各 crate。`chemilva-mhlw`、`chemilva-resolver`、[命令行](crates/chemilva-cli/README.md)、[Python 包](crates/chemilva-py/README.md)和 [JavaScript 包](crates/chemilva-wasm/README.md)是独立的。
 
 ## 文档（英文）
 

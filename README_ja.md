@@ -43,7 +43,7 @@ from chemilva import regulatory
 assert regulatory.lookup(cas="71-43-2", as_of="2026-12-27").status == "needs_review"
 ```
 
-公開中のバージョンは 0.1.0 です。このリポジトリの文書には、まだリリースしていない機能の説明も含まれます。一覧は [CHANGELOG の Unreleased](CHANGELOG.md#unreleased) にあります。
+現在のバージョンは 0.2.0 です。変更点は [CHANGELOG](CHANGELOG.md) にあります。
 
 ## できること
 
@@ -54,9 +54,10 @@ assert regulatory.lookup(cas="71-43-2", as_of="2026-12-27").status == "needs_rev
 | GHS | 公表された分類とラベル情報の検索と、出典ごとの比較 | [`chemilva-ghs`](crates/chemilva-ghs/README.md) |
 | SDS | 16 項目の構造化 JSON と整合性の検証 | [`chemilva-sds`](crates/chemilva-sds/README.md) |
 | 厚労省形式の SDS | 作成、変換、検証、出力（選択制。変換には利用者が選ぶ LLM を使用） | [`chemilva-mhlw`](crates/chemilva-mhlw/README.md) |
+| HS コード | HS 第 28・29・38 類と日本の統計品目番号の参照、検索、確認用の候補の提示（選択制） | [`chemilva-hs`](crates/chemilva-hs/README.md) |
 | 化学名の解決 | IUPAC 名、日本語名、中国語名 ↔ SMILES（crates.io には未公開） | [`chemilva-resolver`](crates/chemilva-resolver/README_ja.md) |
 
-`chemilva` は、法規制、GHS、SDS のクレートをまとめて再公開します。`chemilva-mhlw`、`chemilva-resolver`、[コマンドライン](crates/chemilva-cli/README.md)、[Python パッケージ](crates/chemilva-py/README.md)は独立しています。
+`chemilva` は、法規制、GHS、SDS と、`hs` feature による HS のクレートをまとめて再公開します。`chemilva-mhlw`、`chemilva-resolver`、[コマンドライン](crates/chemilva-cli/README.md)、[Python パッケージ](crates/chemilva-py/README.md)、[JavaScript パッケージ](crates/chemilva-wasm/README.md)は独立しています。
 
 ## ドキュメント（英語）
 

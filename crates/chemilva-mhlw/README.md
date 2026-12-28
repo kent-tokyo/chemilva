@@ -8,9 +8,7 @@ classification; review every generated or extracted document.
 This is a different document model from `chemilva-sds`: `SdsRoot` here follows
 the MHLW item definitions, and the two validators are independent.
 
-The repository version needs Rust 1.95 (the rest of Chemilva needs 1.88). Some
-file formats and output options below are newer than the published 0.1.0; see
-[Unreleased](https://github.com/kent-tokyo/chemilva/blob/master/CHANGELOG.md#unreleased).
+It needs Rust 1.95 (the rest of Chemilva needs 1.88).
 
 ## File formats
 

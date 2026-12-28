@@ -36,7 +36,7 @@ the draft lacks most sections.
 
 ## Different from sdsforge
 
-- More input formats and `render --to md|txt|xlsx` (not in 0.1.0); see the
+- More input formats and `render --to md|txt|xlsx`; see the
   [crate README](https://github.com/kent-tokyo/chemilva/blob/master/crates/chemilva-mhlw/README.md#file-formats).
 - PDF output and PDF text extraction use `harumi` 1.x instead of `harumi` 0.4
   and `pdf-extract`.
