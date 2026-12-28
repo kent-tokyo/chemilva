@@ -366,6 +366,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "chematic-core"
+version = "1.3.16"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6cceec702a5948dfeee635af63995727736741ffb72072a318f15d5da567cd32"
+
+[[package]]
+name = "chematic-perception"
+version = "1.3.16"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "74630e4ccbf7101f18c09f7d9cda3d3b5e5a630d7e94fea1206f427af9c17110"
+dependencies = [
+ "chematic-core",
+ "rustc-hash",
+ "smallvec",
+]
+
+[[package]]
 name = "chematic-resolver"
 version = "1.3.16"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -375,11 +392,35 @@ dependencies = [
 ]
 
 [[package]]
+name = "chematic-smarts"
+version = "1.3.16"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "2439efc9e7bd1c75f29250815ab7adc008e0c4afd267c9927acbfc1b9064ecde"
+dependencies = [
+ "chematic-core",
+ "chematic-perception",
+ "rustc-hash",
+ "web-time",
+]
+
+[[package]]
+name = "chematic-smiles"
+version = "1.3.16"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "ccaed810a2bb52badcd0bef3f1294b5c036f2b9bf2d50125b6325aa84022c14a"
+dependencies = [
+ "chematic-core",
+ "chematic-perception",
+ "smallvec",
+]
+
+[[package]]
 name = "chemilva"
 version = "0.1.0"
 dependencies = [
  "chemilva-core",
  "chemilva-ghs",
+ "chemilva-hs",
  "chemilva-regulatory",
  "chemilva-sds",
 ]
@@ -390,6 +431,7 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "chemilva-ghs",
+ "chemilva-hs",
  "chemilva-mhlw",
  "chemilva-regulatory",
  "chemilva-sds",
@@ -426,6 +468,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "chemilva-hs"
+version = "0.1.0"
+dependencies = [
+ "chematic-core",
+ "chematic-smarts",
+ "chematic-smiles",
+ "chemilva-core",
+ "chemilva-sds",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "chemilva-mhlw"
 version = "0.1.0"
 dependencies = [
@@ -452,6 +507,7 @@ dependencies = [
 name = "chemilva-py"
 version = "0.1.0"
 dependencies = [
+ "chemilva-hs",
  "chemilva-mhlw",
  "chemilva-pybind",
  "pyo3",
