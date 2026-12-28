@@ -1,5 +1,7 @@
 # chem-name-resolver
 
+> **Looking for Chemilva?** This repository holds `chem-name-resolver`, a chemical-name ↔ SMILES library. It was renamed to `chemilva` on GitHub; the crate name is unchanged. The SDS, GHS and chemical-regulation library called Chemilva is developed in the [chematic repository](https://github.com/kent-tokyo/chematic/tree/main/docs/chemilva).
+
 A pure-Rust library for resolving IUPAC chemical names to SMILES strings, IUPAC names, InChI identifiers, and molecular properties. The Rust equivalent of Java's [OPSIN](https://opsin.ch.cam.ac.uk/), with WebAssembly support.
 
 ## Why chem-name-resolver?
@@ -191,9 +193,13 @@ pub struct ResolveResult {
 
 ## Installation
 
+This README describes version 0.2.0, which is not on crates.io yet (the published 0.1.0 has no SMILES → IUPAC, InChI or confidence score). Depend on the repository:
+
 ```toml
 [dependencies]
-chem-name-resolver = "0.1"
+chem-name-resolver = { git = "https://github.com/kent-tokyo/chemilva" }
+# or the published 0.1.0:
+# chem-name-resolver = "0.1"
 
 # for JSON output
 serde_json = "1"
@@ -235,7 +241,7 @@ const json = resolve_full("ethanol");
 ## CLI Usage
 
 ```bash
-cargo install chem-name-resolver --features cli
+cargo install --git https://github.com/kent-tokyo/chemilva
 
 chem resolve ethanol
 # {

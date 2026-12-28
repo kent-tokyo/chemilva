@@ -1,5 +1,7 @@
 # chem-name-resolver
 
+> **Chemilva をお探しですか？** このリポジトリにあるのは、化学名と SMILES を変換するライブラリ `chem-name-resolver` です。GitHub 上のリポジトリ名は `chemilva` に変わりましたが、クレート名は変わりません。SDS・GHS・化学物質規制のライブラリ Chemilva は、[chematic リポジトリ](https://github.com/kent-tokyo/chematic/tree/main/docs/chemilva)で開発しています。
+
 Pure Rust の IUPAC 化学名 → SMILES 変換ライブラリ。Java の [OPSIN](https://opsin.ch.cam.ac.uk/) に相当する機能を、Pure Rust + WebAssembly 対応で提供します。SMILES 文字列、IUPAC 名、InChI 識別子、分子特性の解決をサポートします。
 
 ## なぜ chem-name-resolver が必要か
@@ -193,9 +195,13 @@ pub struct ResolveResult {
 
 ## インストール
 
+この README はバージョン 0.2.0 の説明です。0.2.0 は crates.io に未公開です（公開中の 0.1.0 には SMILES → IUPAC 変換、InChI、信頼度スコアがありません）。リポジトリを指定してください。
+
 ```toml
 [dependencies]
-chem-name-resolver = "0.1"
+chem-name-resolver = { git = "https://github.com/kent-tokyo/chemilva" }
+# 公開中の 0.1.0 を使う場合:
+# chem-name-resolver = "0.1"
 
 # JSON 出力が必要な場合
 serde_json = "1"
@@ -237,7 +243,7 @@ const json = resolve_full("ethanol");
 ## CLI 使用例
 
 ```bash
-cargo install chem-name-resolver --features cli
+cargo install --git https://github.com/kent-tokyo/chemilva
 
 chem resolve ethanol
 # {

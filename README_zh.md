@@ -1,5 +1,7 @@
 # chem-name-resolver
 
+> **在找 Chemilva？** 本仓库是化学名称与 SMILES 互转库 `chem-name-resolver`。GitHub 仓库名已改为 `chemilva`，crate 名称保持不变。用于 SDS、GHS 和化学品法规的 Chemilva 库在 [chematic 仓库](https://github.com/kent-tokyo/chematic/tree/main/docs/chemilva)中开发。
+
 纯 Rust 编写的 IUPAC 化学名称解析库，可将化学名称解析为 SMILES 字符串、IUPAC 名称、InChI 标识符和分子属性。功能相当于 Java 的 [OPSIN](https://opsin.ch.cam.ac.uk/)，同时支持 Pure Rust + WebAssembly。
 
 ## 为何选择 chem-name-resolver？
@@ -193,9 +195,13 @@ pub struct ResolveResult {
 
 ## 安装
 
+本 README 描述的是 0.2.0 版本，该版本尚未发布到 crates.io（已发布的 0.1.0 不包含 SMILES → IUPAC、InChI 和置信度评分）。请直接依赖本仓库：
+
 ```toml
 [dependencies]
-chem-name-resolver = "0.1"
+chem-name-resolver = { git = "https://github.com/kent-tokyo/chemilva" }
+# 或使用已发布的 0.1.0：
+# chem-name-resolver = "0.1"
 
 # 需要 JSON 输出时
 serde_json = "1"
@@ -237,7 +243,7 @@ const json = resolve_full("ethanol");
 ## CLI 使用示例
 
 ```bash
-cargo install chem-name-resolver --features cli
+cargo install --git https://github.com/kent-tokyo/chemilva
 
 chem resolve ethanol
 # {
