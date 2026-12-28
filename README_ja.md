@@ -2,14 +2,14 @@
 
 [![CI](https://github.com/kent-tokyo/chemilva/actions/workflows/ci.yml/badge.svg)](https://github.com/kent-tokyo/chemilva/actions/workflows/ci.yml)
 [![codecov](https://codecov.io/gh/kent-tokyo/chemilva/branch/master/graph/badge.svg)](https://app.codecov.io/github/kent-tokyo/chemilva)
-[![Chemilva 0.1.0](https://img.shields.io/badge/Chemilva-0.1.0%20in%20preparation-orange)](https://github.com/kent-tokyo/chematic/pull/2602)
+[![Chemilva on crates.io](https://img.shields.io/crates/v/chemilva.svg?label=Chemilva)](https://crates.io/crates/chemilva)
 
 Chemilva（ケミルヴァ）は、化学名の解決に加えて、化学物質の法規制、SDS、GHS を扱います。
 
 | 対象 | 場所 |
 |---|---|
 | 化学名 ↔ SMILES の解決 | このリポジトリ（以下で説明） |
-| 法規制、SDS、GHS、混合物の判定支援 | [chematic リポジトリ](https://github.com/kent-tokyo/chematic)で公開準備中（[PR 2602](https://github.com/kent-tokyo/chematic/pull/2602)） |
+| 法規制、SDS、GHS、混合物の判定支援 | [chematic リポジトリの `docs/chemilva`](https://github.com/kent-tokyo/chematic/tree/main/docs/chemilva)（`cargo add chemilva`） |
 
 ## 化学名の解決
 

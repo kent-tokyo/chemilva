@@ -2,14 +2,14 @@
 
 [![CI](https://github.com/kent-tokyo/chemilva/actions/workflows/ci.yml/badge.svg)](https://github.com/kent-tokyo/chemilva/actions/workflows/ci.yml)
 [![codecov](https://codecov.io/gh/kent-tokyo/chemilva/branch/master/graph/badge.svg)](https://app.codecov.io/github/kent-tokyo/chemilva)
-[![Chemilva 0.1.0](https://img.shields.io/badge/Chemilva-0.1.0%20in%20preparation-orange)](https://github.com/kent-tokyo/chematic/pull/2602)
+[![Chemilva on crates.io](https://img.shields.io/crates/v/chemilva.svg?label=Chemilva)](https://crates.io/crates/chemilva)
 
 Chemilva 除化学名称解析外，还处理化学品法规、SDS 和 GHS。
 
 | 范围 | 位置 |
 |---|---|
 | 化学名称 ↔ SMILES 解析 | 本仓库（见下文） |
-| 法规、SDS、GHS 与混合物筛查 | [chematic 仓库](https://github.com/kent-tokyo/chematic)，发布准备中（[PR 2602](https://github.com/kent-tokyo/chematic/pull/2602)） |
+| 法规、SDS、GHS 与混合物筛查 | [chematic 仓库的 `docs/chemilva`](https://github.com/kent-tokyo/chematic/tree/main/docs/chemilva)（`cargo add chemilva`） |
 
 ## 化学名称解析
 
