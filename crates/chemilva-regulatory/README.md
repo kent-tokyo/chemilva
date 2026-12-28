@@ -20,8 +20,8 @@ assert_eq!(result.matches[0].designations[0].management_number, "400");
 ```
 
 The optional facade feature is `chemilva = "0.1"`, exposing `chemilva::regulatory`. No network feature is
-enabled. The crate also compiles for `wasm32-unknown-unknown`; there is no JS
-wrapper in this first phase.
+enabled. The crate also compiles for `wasm32-unknown-unknown`;
+the JavaScript package is `chemilva-wasm`.
 
 ## Python
 
@@ -339,7 +339,7 @@ chemilva mixture reviewed-mixture.json --as-of 2026-12-27
 chemilva mixture reviewed-mixture.json --rules reviewed-rules.json --as-of 2026-12-27
 ```
 
-Opt-in WASM `regulatory` exposes `mixture_evaluate_json(mixture_json, as_of,
+The JavaScript package (`chemilva-wasm`) exposes `mixture_evaluate_json(mixture_json, as_of,
 rules_json?)`. `chemilva-sds::Document::mixture_input()` exports composition for
 subsequent review with unknown forms and empty group/relationship/factor/fact
 collections. It does not invent these inputs and rejects precision beyond the

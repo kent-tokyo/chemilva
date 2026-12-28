@@ -107,7 +107,7 @@ are never inferred from their spelling. Multi-values in normalized identifier
 fields use `|`; original publisher fields remain separate. All candidates and
 conflicts survive, including identical source IDs in differing editions.
 
-Opt-in WASM `regulatory` provides
+The JavaScript package (`chemilva-wasm`) provides
 `regulatory_code_lookup_json(namespace, value, law, as_of, snapshots_json)`.
 CAS/name screening also uses the existing `regulatory_screen_json` export.
 `new RegulatoryRegistry(snapshots_json)` reuses the local index through

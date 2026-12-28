@@ -160,7 +160,7 @@ CLI validation emits all structured issues and exits unsuccessfully on errors;
 warnings alone do not fail. Roundtrip mode preserves drafts with consistency
 errors. Invalid schema/JSON still fails. Input is bounded to 64 MiB.
 
-`chematic-wasm --features sds` exposes `sds_validate_json` and
+The JavaScript package (`chemilva-wasm`) exposes `sds_validate_json` and
 `sds_roundtrip_json`, plus `sds_compare_json`,
 `sds_screen_json`, `sds_assess_changes_json`, `sds_from_mhlw_json` and
 `sds_to_mhlw_json`. The `chematic` facade has an optional `sds` feature,

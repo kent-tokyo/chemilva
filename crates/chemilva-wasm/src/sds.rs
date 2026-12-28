@@ -1,0 +1,57 @@
+use crate::{JsResult, error, json};
+use wasm_bindgen::prelude::*;
+
+/// Check a structured SDS for consistency; not legal approval.
+#[wasm_bindgen]
+pub fn sds_validate_json(document_json: &str) -> JsResult {
+    chemilva_sds::validate_json(document_json).map_err(error)
+}
+
+/// The same checks with an outcome for each area.
+#[wasm_bindgen]
+pub fn sds_validate_detailed_json(document_json: &str) -> JsResult {
+    let document = chemilva_sds::Document::from_json(document_json).map_err(error)?;
+    json(&document.validate_detailed())
+}
+
+/// Read and write back a document without adding missing information.
+#[wasm_bindgen]
+pub fn sds_roundtrip_json(document_json: &str) -> JsResult {
+    chemilva_sds::StructuredDocument::from_json(document_json)
+        .and_then(|d| d.to_json())
+        .map_err(error)
+}
+
+/// Differences between two revisions.
+#[wasm_bindgen]
+pub fn sds_compare_json(old_json: &str, new_json: &str) -> JsResult {
+    chemilva_sds::compare_json(old_json, new_json).map_err(error)
+}
+
+/// Check identities and screen every component against the Japanese lists.
+#[wasm_bindgen]
+pub fn sds_screen_json(document_json: &str, as_of: &str) -> JsResult {
+    chemilva_sds::screen_json(document_json, as_of).map_err(error)
+}
+
+/// Effect of a revised list on a JSON array of documents.
+#[wasm_bindgen]
+pub fn sds_assess_changes_json(
+    documents_json: &str,
+    previous_json: &str,
+    current_json: &str,
+) -> JsResult {
+    chemilva_sds::assess_changes_json(documents_json, previous_json, current_json).map_err(error)
+}
+
+/// Read MHLW SDS exchange-format JSON, with an optional source record.
+#[wasm_bindgen]
+pub fn sds_from_mhlw_json(mhlw_json: &str, source_json: Option<String>) -> JsResult {
+    chemilva_sds::from_mhlw_json(mhlw_json, source_json.as_deref()).map_err(error)
+}
+
+/// Write MHLW SDS exchange-format JSON and list what it cannot carry.
+#[wasm_bindgen]
+pub fn sds_to_mhlw_json(document_json: &str) -> JsResult {
+    chemilva_sds::to_mhlw_json(document_json).map_err(error)
+}

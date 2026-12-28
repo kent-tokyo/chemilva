@@ -11,6 +11,7 @@ members = [
     "crates/chemilva-regulatory",
     "crates/chemilva-resolver",
     "crates/chemilva-sds",
+    "crates/chemilva-wasm",
 ]
 resolver = "2"
 

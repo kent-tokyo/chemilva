@@ -1,0 +1,144 @@
+// Runs on the package built by scripts/release/build_npm.sh:
+// node --test crates/chemilva-wasm/tests/chemilva.test.mjs
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { readFileSync } from 'node:fs';
+
+const pkg = new URL('../pkg/', import.meta.url);
+const w = await import(new URL('chemilva_wasm.js', pkg));
+w.initSync({ module: readFileSync(new URL('chemilva_wasm_bg.wasm', pkg)) });
+
+const input = name =>
+  readFileSync(new URL(`../../../tests/chemilva/inputs/${name}`, import.meta.url), 'utf8');
+const day = '2026-12-27';
+
+// The first tests cover what chematic-wasm offered, with the same calls.
+
+test('regulatory lookups select the edition in force on the date', () => {
+  const r = JSON.parse(w.regulatory_screen_json('{"cas":"108-10-1"}', 'jp_ishl', '2027-04-01'));
+  assert.equal(r.status, 'needs_review');
+  assert.equal(r.matches[0].entry.codes.label_threshold_percent_raw, '0.1');
+  const listed = JSON.parse(w.regulatory_lookup_json('{"cas":"71-43-2"}', 'JP', day));
+  assert.equal(listed.matches[0].cas, '71-43-2');
+});
+
+test('GHS lookups need local data and keep qualifiers', () => {
+  const data = input('synthetic-catalog.json');
+  const query = '{"name":"Synthetic QA material"}';
+  assert.throws(() => w.ghs_lookup_json('{"cas":"71-43-2"}', 'JP', day));
+  const r = JSON.parse(w.ghs_lookup_json(query, 'TEST', day, data));
+  assert.equal(r.state, 'found');
+  const published = r.matches.find(m => m.record.classifications[0].label_elements_reported);
+  const liquid = published.record.classifications[0];
+  assert.ok(liquid.hazard_statements.some(s => s.code === 'H225'));
+  assert.deepEqual(liquid.signal_words, ['危険', '警告']);
+  const catalog = new w.GhsCatalog(data);
+  assert.deepEqual(JSON.parse(catalog.lookup(query, 'TEST', day)), r);
+  assert.equal(JSON.parse(catalog.lookup(query, 'TEST', '2026-12-28')).state, 'outside_source_period');
+  catalog.free();
+});
+
+test('SDS roundtrip and checks do not fill in missing text', () => {
+  const text = input('synthetic-sds.json');
+  assert.deepEqual(JSON.parse(w.sds_roundtrip_json(text)), JSON.parse(text));
+  assert.equal(JSON.parse(w.sds_validate_json(text)).consistent, true);
+  assert.throws(() => w.sds_roundtrip_json(text.replace('"min": 100', '"min": 0.099999999999999999999')));
+  const draft = JSON.parse(text);
+  draft.sections[0].text = '';
+  const report = JSON.parse(w.sds_validate_json(JSON.stringify(draft)));
+  assert.equal(report.consistent, false);
+  assert.ok(report.issues.some(i => i.code === 'required'));
+});
+
+test('mixture rules keep exact decimal boundaries and unknown exclusions', () => {
+  const rules = JSON.parse(input('synthetic-rules.json'));
+  const mixture = JSON.parse(input('synthetic-mixture.json'));
+  const assess = () =>
+    JSON.parse(w.mixture_evaluate_json(JSON.stringify(mixture), day, JSON.stringify(rules))).assessments[0];
+  assert.equal(assess().status, 'applicable');
+  assert.equal(assess().total.min, '0.3');
+  rules.rules[0].threshold.inclusive = false;
+  assert.equal(assess().status, 'not_applicable');
+  mixture.facts = [];
+  rules.rules[0].threshold.inclusive = true;
+  assert.equal(assess().status, 'insufficient_information');
+  const bundled = JSON.parse(w.mixture_evaluate_json(JSON.stringify(mixture), day));
+  assert.equal(bundled.assessments.length, 649);
+});
+
+test('source identifiers stay distinct from CAS numbers', () => {
+  const data = input('synthetic-international.json');
+  const code = ['accession_number', 'QA-ACCESSION', 'us_tsca', day];
+  const r = JSON.parse(w.regulatory_code_lookup_json(...code, data));
+  assert.equal(r.status, 'needs_review');
+  assert.deepEqual(r.matches[0].entry.cas_numbers, []);
+  const registry = new w.RegulatoryRegistry(data);
+  assert.deepEqual(JSON.parse(registry.screen_code(...code)), r);
+  const named = registry.screen('{"name":"Original synthetic QA only"}', 'us_tsca', day);
+  assert.equal(JSON.parse(named).matches.length, 1);
+  registry.free();
+  assert.throws(() => w.regulatory_code_lookup_json('CAS', ...code.slice(1), data));
+});
+
+// New in this package.
+
+test('a registry without an argument uses the bundled Japanese lists', () => {
+  const registry = new w.RegulatoryRegistry();
+  const query = '{"cas":"108-10-1"}';
+  assert.equal(registry.screen(query, 'jp_ishl', day), w.regulatory_screen_json(query, 'jp_ishl', day));
+  registry.free();
+});
+
+test('errors are thrown as strings', () => {
+  const thrown = call => {
+    try { call(); } catch (e) { return e; }
+    assert.fail('nothing was thrown');
+  };
+  assert.match(thrown(() => w.regulatory_screen_json('{"cas":"bad"}', 'jp_ishl', day)), /cas/i);
+  assert.equal(
+    thrown(() => w.regulatory_lookup_json(JSON.stringify({ name: 'x'.repeat(5000) }), 'JP', day)),
+    'query exceeds 4096 bytes');
+  assert.equal(typeof thrown(() => w.sds_validate_json('{"schema_version":99}')), 'string');
+});
+
+test('SDS review, comparison, screening and list changes', () => {
+  const text = input('synthetic-sds.json');
+  assert.equal(JSON.parse(w.sds_validate_detailed_json(text)).outcome, 'needs_review');
+  const same = w.sds_compare_json(text, text);
+  const newer = JSON.parse(text);
+  newer.sections[3].text += ' Revised.';
+  assert.notEqual(w.sds_compare_json(text, JSON.stringify(newer)), same);
+  assert.equal(typeof JSON.parse(w.sds_screen_json(text, day)), 'object');
+  const lists = input('synthetic-international.json');
+  assert.equal(typeof JSON.parse(w.sds_assess_changes_json(`[${text}]`, lists, lists)), 'object');
+});
+
+test('MHLW exchange format in both directions', () => {
+  const { mhlw, not_written } = JSON.parse(w.sds_to_mhlw_json(input('synthetic-sds.json')));
+  assert.ok(Array.isArray(not_written));
+  assert.equal(JSON.parse(w.sds_from_mhlw_json(JSON.stringify(mhlw))).document.sections.length, 16);
+});
+
+test('labels', () => {
+  assert.equal(typeof w.regulatory_label('jp_ishl', 'ja'), 'string');
+  assert.notEqual(w.regulatory_label('jp_ishl', 'ja'), w.regulatory_label('jp_ishl', 'en'));
+  assert.equal(w.regulatory_label('no_such_code', 'ja'), undefined);
+  assert.throws(() => w.regulatory_label('jp_ishl', 'xx'));
+  assert.equal(w.ghs_endpoint_label('flammable_liquid', 'ko'), '인화성 액체');
+});
+
+test('HS lookup, search and suggestions', () => {
+  const table = new w.HsTable('import');
+  assert.equal(JSON.parse(table.lookup('2914.11', '2026-12-28')).entry.name, 'アセトン');
+  assert.equal(JSON.parse(table.search('methanol', '2026-12-28', 1)).matches[0].code, '290511');
+  const product = {
+    smiles: 'CC(C)=O', composition: { kind: 'substance' }, direction: 'import', as_of: '2026-12-28',
+  };
+  // A structure alone gives the heading; a listed CAS number gives the line.
+  const first = p => JSON.parse(table.suggest(JSON.stringify(p))).candidates[0].code;
+  assert.equal(first(product), '2914');
+  assert.equal(first({ ...product, smiles: undefined, cas: '67-64-1' }), '291411');
+  assert.throws(() => table.suggest(JSON.stringify({ ...product, direction: 'export' })));
+  table.free();
+  assert.throws(() => new w.HsTable('transit'));
+});
