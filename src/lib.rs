@@ -74,7 +74,7 @@ pub struct ResolveResult {
     /// | Dict match after normalization  | 0.90 |
     /// | IUPAC parser                   | 0.85 |
     pub confidence: f64,
-    /// Standard InChI identifier (e.g. `"InChI=1S/C2H6O/c1-2-3/h3H,2H2,1H3"`).
+    /// Simplified InChI identifier (e.g. `"InChI=1S/C2H6O/c1-2-3/h3H,2H2,1H3"`).
     /// `None` for DirectSmiles dictionary entries.
     pub inchi: Option<String>,
     /// 27-character InChIKey (SHA-256-based hash of the InChI).
@@ -242,7 +242,7 @@ pub fn smiles_to_iupac(smiles: &str) -> Result<String, ResolveError> {
     parser::iupac_namer::mol_to_iupac(&graph)
 }
 
-/// Generate a Standard InChI identifier from a SMILES string.
+/// Generate a simplified InChI identifier from a SMILES string.
 ///
 /// Scope matches [`smiles_to_iupac`]: non-aromatic acyclic molecules with
 /// C, H, N, O, S, F, Cl, Br, I atoms.

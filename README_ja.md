@@ -1,21 +1,26 @@
 # Chemilva
 
+[![CI](https://github.com/kent-tokyo/chemilva/actions/workflows/ci.yml/badge.svg)](https://github.com/kent-tokyo/chemilva/actions/workflows/ci.yml)
+[![codecov](https://codecov.io/gh/kent-tokyo/chemilva/branch/master/graph/badge.svg)](https://app.codecov.io/github/kent-tokyo/chemilva)
+[![crates.io](https://img.shields.io/crates/v/chem-name-resolver.svg?label=crates.io)](https://crates.io/crates/chem-name-resolver)
+[![Chemilva 0.1.0](https://img.shields.io/badge/Chemilva-0.1.0%20in%20preparation-orange)](https://github.com/kent-tokyo/chematic/pull/2602)
+
 Chemilva（ケミルヴァ）は、化学名の解決に加えて、化学物質の法規制、SDS、GHS を扱います。
 
 | 対象 | 場所 |
 |---|---|
-| 化学名 ↔ SMILES の解決 | このリポジトリ（`chem-name-resolver` クレート。以下で説明） |
+| 化学名 ↔ SMILES の解決 | このリポジトリ（クレート名は `chem-name-resolver`。以下で説明） |
 | 法規制、SDS、GHS、混合物の判定支援 | [chematic リポジトリ](https://github.com/kent-tokyo/chematic)で公開準備中（[PR 2602](https://github.com/kent-tokyo/chematic/pull/2602)） |
 
-## chem-name-resolver
+## 化学名の解決
 
 Pure Rust の IUPAC 化学名 → SMILES 変換ライブラリ。Java の [OPSIN](https://opsin.ch.cam.ac.uk/) に相当する機能を、Pure Rust + WebAssembly 対応で提供します。SMILES 文字列、IUPAC 名、InChI 識別子、分子特性の解決をサポートします。
 
-## なぜ chem-name-resolver が必要か
+## このライブラリが必要な理由
 
 `"2,4-pentanedione"` のような IUPAC 名を SMILES `"CC(=O)CC(=O)C"` に変換する機能は単純に見えますが、既存のツールにはそれぞれ大きなトレードオフがあります。
 
-| | [OPSIN](https://opsin.ch.cam.ac.uk/) | [RDKit](https://www.rdkit.org/) | [OpenBabel](https://openbabel.org/) | [CDK](https://cdk.github.io/) | [Indigo](https://lifescience.opensource.epam.com/indigo/) | [PubChem API](https://pubchem.ncbi.nlm.nih.gov/) | [PubChemPy](https://github.com/mcs07/PubChemPy) | [STOUT v2](https://github.com/Kohulan/STOUT) | [ChemCore](https://crates.io/crates/chemcore) | **chem-name-resolver** |
+| | [OPSIN](https://opsin.ch.cam.ac.uk/) | [RDKit](https://www.rdkit.org/) | [OpenBabel](https://openbabel.org/) | [CDK](https://cdk.github.io/) | [Indigo](https://lifescience.opensource.epam.com/indigo/) | [PubChem API](https://pubchem.ncbi.nlm.nih.gov/) | [PubChemPy](https://github.com/mcs07/PubChemPy) | [STOUT v2](https://github.com/Kohulan/STOUT) | [ChemCore](https://crates.io/crates/chemcore) | **Chemilva** |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 言語 | Java | Python/C++ | C++ | Java | C++ | REST | Python | Python/ML | Rust | **Rust** |
 | WASM | ✗ | △ | △ | ✗ | ✓ | ✗ | ✗ | ✗ | △ | **✓** |
@@ -172,7 +177,7 @@ smiles_to_inchi("CCO")    // → "InChI=1S/C2H6O/c1-2-3/h3H,2H2,1H3"
 smiles_to_inchikey("CCO") // → "XXXXXXXXXXXXXX-XXXXXXXXXX-N" (27 文字)
 ```
 
-> **注意**: 生成される InChI は簡略化された canonical アルゴリズムを使用しており、すべての分子で IUPAC 標準 InChI と一致するとは限りません。
+> **注意**: InChI は簡略化したアルゴリズムで生成するため、IUPAC 標準 InChI と異なる場合があります。InChIKey は標準の InChIKey では**ありません**（エタノールは `LFQSCWFLJHTTHZ-UHFFFAOYSA-N` ではなく `VEORAAOGUKQEMM-PQGCLZBTCP-N` になります）。外部データベースの検索には使わないでください。
 
 ### 出力フィールド
 
@@ -184,7 +189,7 @@ pub struct ResolveResult {
     pub molecular_formula: Option<String>, // Hill 記法 (例: "C2H6O")
     pub molecular_weight: Option<f64>,     // g/mol
     pub confidence: f64,                   // 0.0..=1.0
-    pub inchi: Option<String>,             // 標準 InChI 文字列
+    pub inchi: Option<String>,             // InChI 文字列（簡略版）
     pub inchi_key: Option<String>,         // 27 文字の InChIKey
 }
 ```
@@ -217,7 +222,7 @@ serde_json = "1"
 ## ビルド & テスト
 
 ```bash
-# テスト 133 件をすべて実行
+# すべてのテストを実行
 cargo test
 
 # doctest のみ
@@ -270,10 +275,10 @@ chem resolve --smiles "propan-2-one"
 
 ## 既知の制限
 
-- 環状・芳香族化合物はパーサー未対応 (辞書引きのみ)
+- パーサーが扱う環状化合物は `cyclo-` 形式のみ。芳香族の名称は辞書引きのみ
 - 立体化学 (R/S, E/Z) は未対応
 - `smiles_to_iupac` は直鎖分子のみ対応 (分岐鎖はエラー)
-- 生成される InChI/InChIKey は IUPAC 標準値と異なる場合があります
+- InChI は標準値と異なる場合があり、InChIKey は標準の InChIKey ではありません
 
 ## ロードマップ
 

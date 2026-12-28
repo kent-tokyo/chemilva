@@ -1,21 +1,26 @@
 # Chemilva
 
+[![CI](https://github.com/kent-tokyo/chemilva/actions/workflows/ci.yml/badge.svg)](https://github.com/kent-tokyo/chemilva/actions/workflows/ci.yml)
+[![codecov](https://codecov.io/gh/kent-tokyo/chemilva/branch/master/graph/badge.svg)](https://app.codecov.io/github/kent-tokyo/chemilva)
+[![crates.io](https://img.shields.io/crates/v/chem-name-resolver.svg?label=crates.io)](https://crates.io/crates/chem-name-resolver)
+[![Chemilva 0.1.0](https://img.shields.io/badge/Chemilva-0.1.0%20in%20preparation-orange)](https://github.com/kent-tokyo/chematic/pull/2602)
+
 Chemilva 除化学名称解析外，还处理化学品法规、SDS 和 GHS。
 
 | 范围 | 位置 |
 |---|---|
-| 化学名称 ↔ SMILES 解析 | 本仓库（`chem-name-resolver` crate，见下文） |
+| 化学名称 ↔ SMILES 解析 | 本仓库（crate 名称为 `chem-name-resolver`，见下文） |
 | 法规、SDS、GHS 与混合物筛查 | [chematic 仓库](https://github.com/kent-tokyo/chematic)，发布准备中（[PR 2602](https://github.com/kent-tokyo/chematic/pull/2602)） |
 
-## chem-name-resolver
+## 化学名称解析
 
 纯 Rust 编写的 IUPAC 化学名称解析库，可将化学名称解析为 SMILES 字符串、IUPAC 名称、InChI 标识符和分子属性。功能相当于 Java 的 [OPSIN](https://opsin.ch.cam.ac.uk/)，同时支持 Pure Rust + WebAssembly。
 
-## 为何选择 chem-name-resolver？
+## 为何选择本库？
 
 将 `"2,4-pentanedione"` 这样的 IUPAC 名称转换为 SMILES `"CC(=O)CC(=O)C"` 看似简单，但现有工具各有明显的取舍。
 
-| | [OPSIN](https://opsin.ch.cam.ac.uk/) | [RDKit](https://www.rdkit.org/) | [OpenBabel](https://openbabel.org/) | [CDK](https://cdk.github.io/) | [Indigo](https://lifescience.opensource.epam.com/indigo/) | [PubChem API](https://pubchem.ncbi.nlm.nih.gov/) | [PubChemPy](https://github.com/mcs07/PubChemPy) | [STOUT v2](https://github.com/Kohulan/STOUT) | [ChemCore](https://crates.io/crates/chemcore) | **chem-name-resolver** |
+| | [OPSIN](https://opsin.ch.cam.ac.uk/) | [RDKit](https://www.rdkit.org/) | [OpenBabel](https://openbabel.org/) | [CDK](https://cdk.github.io/) | [Indigo](https://lifescience.opensource.epam.com/indigo/) | [PubChem API](https://pubchem.ncbi.nlm.nih.gov/) | [PubChemPy](https://github.com/mcs07/PubChemPy) | [STOUT v2](https://github.com/Kohulan/STOUT) | [ChemCore](https://crates.io/crates/chemcore) | **Chemilva** |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 语言 | Java | Python/C++ | C++ | Java | C++ | REST | Python | Python/ML | Rust | **Rust** |
 | WASM | ✗ | △ | △ | ✗ | ✓ | ✗ | ✗ | ✗ | △ | **✓** |
@@ -172,7 +177,7 @@ smiles_to_inchi("CCO")    // → "InChI=1S/C2H6O/c1-2-3/h3H,2H2,1H3"
 smiles_to_inchikey("CCO") // → "XXXXXXXXXXXXXX-XXXXXXXXXX-N"（27 个字符）
 ```
 
-> **注意**：生成的 InChI 使用简化的规范化算法，对于所有分子可能与 IUPAC 标准 InChI 不完全一致。
+> **注意**：InChI 由简化算法生成，可能与 IUPAC 标准 InChI 不同。InChIKey **并非**标准 InChIKey（乙醇得到 `VEORAAOGUKQEMM-PQGCLZBTCP-N`，而不是 `LFQSCWFLJHTTHZ-UHFFFAOYSA-N`），请勿用于查询外部数据库。
 
 ### 输出字段
 
@@ -184,7 +189,7 @@ pub struct ResolveResult {
     pub molecular_formula: Option<String>, // Hill 表示法（例："C2H6O"）
     pub molecular_weight: Option<f64>,     // g/mol
     pub confidence: f64,                   // 0.0..=1.0
-    pub inchi: Option<String>,             // 标准 InChI 字符串
+    pub inchi: Option<String>,             // InChI 字符串（简化版）
     pub inchi_key: Option<String>,         // 27 字符 InChIKey
 }
 ```
@@ -217,7 +222,7 @@ serde_json = "1"
 ## 构建与测试
 
 ```bash
-# 运行全部 133 个测试
+# 运行全部测试
 cargo test
 
 # 仅运行 doctest
@@ -270,10 +275,10 @@ chem resolve --smiles "propan-2-one"
 
 ## 已知限制
 
-- 环状与芳香族化合物不支持解析器（仅词典查询）
+- 解析器仅支持 `cyclo-` 形式的环状化合物；芳香族名称仅支持词典查询
 - 不支持立体化学（R/S、E/Z）
 - `smiles_to_iupac` 仅支持直链分子（支链 → 错误）
-- 生成的 InChI/InChIKey 可能与 IUPAC 标准值不同
+- InChI 可能与标准值不同，InChIKey 并非标准 InChIKey
 
 ## 路线图
 

@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Documentation
+- The repository is now presented as Chemilva; the crate name stays `chem-name-resolver`.
+- Clarified that the InChIKey returned by this crate is not the IUPAC standard InChIKey.
+
 ---
 
 ## [0.2.0] — 2026-05-24
