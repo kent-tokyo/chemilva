@@ -53,6 +53,12 @@ the draft lacks most sections.
 - `render` differs on purpose: HTML and PDF show nested table values and every
   column, DOCX keeps line breaks and comparison symbols, and PDF writes ≤ ≥ as
   ≦ ≧ so that Japanese fonts do not drop them.
+- DOCX input also reads table rows (as tab-separated lines), tabs, line breaks,
+  simple fields, tracked insertions and every run of a hyperlink, which
+  `sdsforge` skipped.
+- A correction excerpt is no longer cut inside a character. URL input refuses
+  error and redirect responses, and URL and PDF vision results are normalized
+  like file input (CAS lists split, Section 2 always present).
 - Only the wording of the ZIP error for a damaged file differs otherwise.
 
 ## Not ported
