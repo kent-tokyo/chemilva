@@ -15,12 +15,14 @@
 #![forbid(unsafe_code)]
 
 mod check;
+mod labels;
 pub mod mixture;
 mod model;
 pub mod registry;
 mod validate;
 use check::Key;
-pub use chemilva_core::{Date, Error, Identifier, Source};
+pub use chemilva_core::{Date, Error, Identifier, Lang, Source};
+pub use labels::label;
 pub use model::*;
 use std::{collections::HashMap, sync::OnceLock};
 

@@ -7,9 +7,11 @@ mod endpoints;
 mod model;
 mod normalize;
 mod validate;
-pub use canonical::{Canonical, Category, Comparison, canonical, compare, endpoint_key};
+pub use canonical::{
+    Canonical, Category, Comparison, canonical, compare, endpoint_key, endpoint_label,
+};
 use chematic_resolver::{is_valid_cas, normalize_name};
-pub use chemilva_core::{Date, Error, Identifier, Source};
+pub use chemilva_core::{Date, Error, Identifier, Lang, Source};
 pub use model::*;
 pub use normalize::normalize;
 use std::collections::{BTreeMap, HashMap, HashSet};

@@ -12,7 +12,7 @@ from typing import Any, Iterable
 from . import _native as _ext
 from .regulatory import LookupError
 
-__all__ = ["Catalog", "LookupResult", "LookupError", "lookup", "lookup_many"]
+__all__ = ["Catalog", "LookupResult", "LookupError", "lookup", "lookup_many", "endpoint_label"]
 
 
 @dataclass(frozen=True)
@@ -57,3 +57,8 @@ def lookup(*, as_of: str, name: str | None = None, cas: str | None = None,
 def lookup_many(queries: Iterable[dict[str, str]], *, as_of: str,
                 jurisdiction: str = "JP", catalog: Catalog | None = None) -> list[LookupResult | LookupError]:
     return (catalog or _default()).lookup_many(queries, jurisdiction=jurisdiction, as_of=as_of)
+
+
+def endpoint_label(key: str, lang: str = "ja") -> str | None:
+    """Display name of a hazard endpoint key (ja, en, zh-cn, zh-tw, ko)."""
+    return _ext._endpoint_label(key, lang)
