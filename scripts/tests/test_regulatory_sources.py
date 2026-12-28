@@ -2,7 +2,7 @@ import copy
 import json
 import unittest
 
-from scripts.checks.check_regulatory_sources import DATA, verify_egov, verify_ishl
+from scripts.checks.check_regulatory_sources import DATA, verify_egov, verify_ishl, verify_list
 from scripts.generators.regulatory_source_common import stamp_snapshot
 
 
@@ -37,6 +37,17 @@ class RegulatorySourceTests(unittest.TestCase):
         data["entries"].pop(child)
         with self.assertRaisesRegex(ValueError, "rows lost"):
             verify_ishl(data, DATA / "ishl-20260605.xlsx")
+
+    def test_ishl_lists_reject_changed_limit_or_missing_row(self):
+        data = self.load("jp-ishl-exposure-limits.json")
+        source = DATA / "ishl-exposure-limits-20261210.xlsx"
+        damaged = copy.deepcopy(data)
+        damaged["entries"][0]["codes"]["twa_limit_raw"] = "999 ppm"
+        with self.assertRaisesRegex(ValueError, "source cell differs"):
+            verify_list(damaged, source, 3, "B")
+        data["entries"].pop()
+        with self.assertRaisesRegex(ValueError, "rows lost"):
+            verify_list(data, source, 3, "B")
 
     def test_snapshot_identity_binds_transformation_and_coverage(self):
         data = self.load("jp-cscl.json")

@@ -97,7 +97,8 @@ documents in different languages, and no translation is performed.
 component point to one substance, using the bundled Japanese lists and a
 caller's dictionary: `consistent`, `conflict`, `ambiguous` or `undetermined`.
 `screen` looks every CAS number up in the 化管法, 安衛法, 毒劇法 and 化審法
-lists, places the concentration range against a published threshold, and names
+lists (including the ISHL concentration standard, carcinogen and skin lists,
+whose hits carry the published values and are not compared with section 15), places the concentration range against a published threshold, and names
 differences from the section 15 statements. Group designations, salts and
 exemptions are not evaluated, and an absent hit is not a clearance.
 `RuleChanges::between` compares two list editions and names the documents that

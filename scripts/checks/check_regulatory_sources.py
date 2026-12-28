@@ -149,6 +149,65 @@ def verify_ishl(snapshot, raw):
         raise ValueError(f"source substance rows lost/added: missing {len(expected-seen)}, extra {len(seen-expected)}")
 
 
+LISTS = {"jp-ishl-exposure-limits.json": ("ishl-exposure-limits-20261210.xlsx", 3, "B"),
+         "jp-ishl-carcinogens.json": ("ishl-carcinogens-20260605.xlsx", 8, "F"),
+         "jp-ishl-skin.json": ("ishl-skin-20260401.xlsx", 8, "A")}
+
+
+def merged_values(raw, rows):
+    """Repeat the first cell of each merged area, as the list is read."""
+    with zipfile.ZipFile(raw) as z:
+        areas = ET.fromstring(z.read("xl/worksheets/sheet1.xml")).findall("s:mergeCells/s:mergeCell", NS)
+    for area in areas:
+        first, last = area.attrib["ref"].split(":")
+        column = first.rstrip("0123456789")
+        top, bottom = int(first[len(column):]), int(last.lstrip("ABCDEFGHIJKLMNOPQRSTUVWXYZ"))
+        for n in range(top + 1, bottom + 1):
+            if column in rows.get(top, {}):
+                rows.setdefault(n, {})[column] = rows[top][column]
+
+
+def compact(value):
+    return "".join(value.split())
+
+
+def verify_list(snapshot, raw, header_row, key_column):
+    (rows,) = workbook_rows(raw).values()
+    merged_values(raw, rows)
+    seen = set()
+    for e in snapshot["entries"]:
+        row = int(e["source_locator"].rsplit("!row", 1)[1])
+        cells = rows[row]
+        values = compact("".join(cells.values()))
+        codes = e["codes"]
+        expected = [codes["representative_cas_raw"].replace("－", "")]
+        if snapshot["law"] == "jp_ishl_exposure_limit":
+            expected += [codes["twa_limit_raw"], codes["stel_limit_raw"]]
+        elif snapshot["law"] == "jp_ishl_carcinogen":
+            expected += [codes["carcinogenicity_category_raw"], e["legal_name"]]
+        else:
+            expected += [codes["cutoff_percent_raw"], e["legal_name"]]
+        for value in expected:
+            # Excel stores 0.1 as 0.10000000000000001.
+            if compact(value) not in values and not any(equal_cell(value, c) for c in cells.values()):
+                raise ValueError(f"source cell differs: {e['source_locator']}: {value}")
+        cas = cells.get("B" if snapshot["law"] == "jp_ishl_exposure_limit" else "A", "")
+        if any(number not in cas for number in e["cas_numbers"]):
+            raise ValueError(f"CAS not in source row: {e['source_locator']}")
+        seen.add(row)
+    expected = set()
+    for n, cells in rows.items():
+        value = cells.get(key_column, "").strip()
+        if n <= header_row or not value or value.startswith(("※", "注")):
+            continue
+        if snapshot["law"] == "jp_ishl_exposure_limit":
+            if n >= min(r for r, c in rows.items() if c.get("A", "").strip() == "備考"):
+                continue
+        expected.add(n)
+    if seen != expected:
+        raise ValueError(f"source substance rows lost/added: missing {sorted(expected-seen)[:5]}, extra {sorted(seen-expected)[:5]}")
+
+
 def check():
     total = 0
     for normalized, original in FILES.items():
@@ -158,7 +217,14 @@ def check():
             raise ValueError("source archive hash mismatch")
         (verify_ishl if original.endswith("xlsx") else verify_egov)(snapshot, raw)
         total += len(snapshot["entries"])
-    print(f"Japanese regulatory source fidelity OK: {total} entries/revisions across {len(FILES)} archived sources")
+    for normalized, (original, header_row, key_column) in LISTS.items():
+        snapshot = json.loads((DATA / normalized).read_text())
+        raw = DATA / original
+        if hashlib.sha256(raw.read_bytes()).hexdigest() != snapshot["source"]["sha256"]:
+            raise ValueError("source archive hash mismatch")
+        verify_list(snapshot, raw, header_row, key_column)
+        total += len(snapshot["entries"])
+    print(f"Japanese regulatory source fidelity OK: {total} entries/revisions across {len(FILES) + len(LISTS)} archived sources")
 
 
 if __name__ == "__main__":

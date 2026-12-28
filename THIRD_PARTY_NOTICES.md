@@ -40,6 +40,15 @@ https://www.mhlw.go.jp/chosakuken/index.html and https://laws.e-gov.go.jp/terms 
 Legal definitions and conditions are retained; no CAS mappings are inferred
 from e-Gov statutory text. Details: `crates/chemilva-regulatory/README.md`.
 
+## MHLW ISHL obligation lists
+
+The same directory archives MHLW's workbooks for concentration standard values
+(updated 2026-12-10), carcinogens with 30-year work records (2026-06-05) and
+skin-hazardous chemicals (2026-04-01), retrieved 2026-12-28 from
+https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000099121_00005.html and
+converted to JSON by chemilva. 出典：厚生労働省ホームページを加工して作成.
+Terms: https://www.mhlw.go.jp/chosakuken/index.html . Not endorsed by MHLW.
+
 ## e-Gov PRTR/SDS mixture product rules
 
 `crates/chemilva-regulatory/data/mixture/` archives official e-Gov PRTR Act

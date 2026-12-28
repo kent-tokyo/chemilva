@@ -159,6 +159,24 @@ An SDS authoring/management application remains a separate project.
 official source editions for 安衛法 (`jp_ishl`), 毒劇法 (`jp_pdscl`) and
 化審法 (`jp_cscl`). The v1 API and its source snapshot are unchanged.
 
+Three ISHL obligations have lists of their own, beside `jp_ishl` (label and SDS
+notification):
+
+| Law key | List | Values kept |
+|---|---|---|
+| `jp_ishl_exposure_limit` | 濃度基準値 (concentration standards, from 2026-10-01) | `twa_limit_raw`, `stel_limit_raw` |
+| `jp_ishl_carcinogen` | がん原性物質 (work records kept for 30 years, from 2026-04-01) | `carcinogenicity_category_raw` |
+| `jp_ishl_skin` | 皮膚等障害化学物質 (impervious protective equipment, from 2026-04-01) | `cutoff_percent_raw` |
+
+Each entry starts on its own date of application, including dates after the
+retrieval. Queries before a list's start or after its last enacted date return
+`outside_snapshot_period`. Values are kept as published; check the legal name
+and notes, because a CAS number is only a reference.
+
+```sh
+chemilva regulatory --law jp_ishl_exposure_limit --cas 105-46-4 --as-of 2026-12-28
+```
+
 ```python
 from chemilva import regulatory
 

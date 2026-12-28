@@ -6,6 +6,13 @@
 
 ### Added
 
+- Three ISHL obligation lists from MHLW: concentration standard values
+  (`jp_ishl_exposure_limit`), carcinogens with 30-year work records
+  (`jp_ishl_carcinogen`) and skin-hazardous chemicals (`jp_ishl_skin`), with
+  dates of application. `sds --screen` reports them, with `values` on each hit.
+  `registry::Law` has three new variants, which breaks exhaustive matches.
+- `chemilva mhlw` checks SDS against EU (REACH Annex II) and US (OSHA) points:
+  `--country eu` and `--country us`.
 - `chemilva-hs`: HS chapters 28, 29 and 38 with Japan's import and export
   statistical codes, lookup and Japanese/English search, `chemilva hs`,
   `chemilva.hs` and the facade's `hs` feature. It does not classify goods.
