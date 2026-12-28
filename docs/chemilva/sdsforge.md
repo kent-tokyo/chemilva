@@ -52,6 +52,11 @@ the draft lacks most sections.
 - `render` differs on purpose: HTML and PDF show nested table values and every
   column, DOCX keeps line breaks and comparison symbols, and PDF writes ≤ ≥ as
   ≦ ≧ so that Japanese fonts do not drop them.
+- Rendered output keeps what `sdsforge` dropped or changed: nested values such
+  as CAS numbers and concentrations in HTML and PDF, several CAS numbers and
+  comparison symbols in DOCX, and a requested `--lang` for DOCX. HTML and PDF
+  label fields in the output language, and a template with an unclosed `{{` is
+  left as it is.
 - DOCX input also reads table rows (as tab-separated lines), tabs, line breaks,
   simple fields, tracked insertions and every run of a hyperlink, which
   `sdsforge` skipped.
