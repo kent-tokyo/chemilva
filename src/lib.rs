@@ -22,9 +22,9 @@
 //! 3. **IUPAC parser** — Recursive-descent parser for systematic names (C1-C20, basic func. groups)
 
 pub mod dict;
+mod error;
 pub mod normalizer;
 pub mod parser;
-mod error;
 
 #[cfg(feature = "wasm")]
 mod wasm;
@@ -108,57 +108,48 @@ pub fn resolve(name: &str) -> Result<ResolveResult, ResolveError> {
     let normalized = normalizer::normalize_lowercase(name);
     // Was non-trivial normalization needed?
     // Non-ASCII input (CJK, Greek) or structural normalization (fullwidth, prolonged mark).
-    let was_normalized = name.chars().any(|c| !c.is_ascii())
-        || name.to_ascii_lowercase() != normalized;
+    let was_normalized = !name.is_ascii() || name.to_ascii_lowercase() != normalized;
 
     if let Some(entry) = dict::lookup_synonym(&normalized) {
-        match entry {
-            dict::DictEntry::CanonicalName(canonical) => {
-                let graph = parser::parse_iupac(canonical)?;
-                let smiles = parser::smiles::to_smiles(&graph);
-                let molecular_formula = Some(parser::formula::molecular_formula(&graph));
-                let molecular_weight = Some(parser::formula::molecular_weight(&graph));
-                let (inchi, inchi_key) = parser::inchi::mol_to_inchi_pair(&graph);
-                let confidence = if was_normalized { 0.90 } else { 0.95 };
-                return Ok(ResolveResult {
-                    smiles,
-                    canonical_name: canonical.to_string(),
-                    source: ResolveSource::Dictionary,
-                    molecular_formula,
-                    molecular_weight,
-                    confidence,
-                    inchi: Some(inchi),
-                    inchi_key: Some(inchi_key),
-                });
-            }
-            dict::DictEntry::DirectSmiles(smiles) => {
-                let confidence = if was_normalized { 0.90 } else { 1.00 };
-                return Ok(ResolveResult {
-                    smiles: smiles.to_string(),
-                    canonical_name: normalized.clone(),
-                    source: ResolveSource::Dictionary,
-                    molecular_formula: None,
-                    molecular_weight: None,
-                    confidence,
-                    inchi: None,
-                    inchi_key: None,
-                });
-            }
-        }
+        return match entry {
+            dict::DictEntry::CanonicalName(canonical) => from_graph(
+                &parser::parse_iupac(canonical)?,
+                canonical.to_string(),
+                ResolveSource::Dictionary,
+                if was_normalized { 0.90 } else { 0.95 },
+            ),
+            dict::DictEntry::DirectSmiles(smiles) => Ok(ResolveResult {
+                smiles: smiles.to_string(),
+                canonical_name: normalized.clone(),
+                source: ResolveSource::Dictionary,
+                molecular_formula: None,
+                molecular_weight: None,
+                confidence: if was_normalized { 0.90 } else { 1.00 },
+                inchi: None,
+                inchi_key: None,
+            }),
+        };
     }
 
     let graph = parser::parse_iupac(&normalized)?;
-    let smiles = parser::smiles::to_smiles(&graph);
-    let molecular_formula = Some(parser::formula::molecular_formula(&graph));
-    let molecular_weight = Some(parser::formula::molecular_weight(&graph));
-    let (inchi, inchi_key) = parser::inchi::mol_to_inchi_pair(&graph);
+    from_graph(&graph, normalized, ResolveSource::Parser, 0.85)
+}
+
+/// A result with every field derived from the molecular graph.
+fn from_graph(
+    graph: &MolGraph,
+    canonical_name: String,
+    source: ResolveSource,
+    confidence: f64,
+) -> Result<ResolveResult, ResolveError> {
+    let (inchi, inchi_key) = parser::inchi::mol_to_inchi_pair(graph);
     Ok(ResolveResult {
-        smiles,
-        canonical_name: normalized,
-        source: ResolveSource::Parser,
-        molecular_formula,
-        molecular_weight,
-        confidence: 0.85,
+        smiles: parser::smiles::to_smiles(graph),
+        canonical_name,
+        source,
+        molecular_formula: Some(parser::formula::molecular_formula(graph)),
+        molecular_weight: Some(parser::formula::molecular_weight(graph)),
+        confidence,
         inchi: Some(inchi),
         inchi_key: Some(inchi_key),
     })

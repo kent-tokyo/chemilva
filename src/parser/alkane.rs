@@ -1,38 +1,47 @@
+// IMPORTANT: longer stems must appear before any stem that is a prefix of them.
+// e.g. "pentadec" before "pent", "hexadec" before "hex", etc.
+// Otherwise "pentadecane" would match "pent" (C5) instead of "pentadec" (C15).
+const STEMS: &[(&str, u8)] = &[
+    // C11-C20 (all before their conflicting C1-C10 counterparts)
+    ("nonadec", 19),
+    ("octadec", 18),
+    ("heptadec", 17),
+    ("hexadec", 16),
+    ("pentadec", 15),
+    ("tetradec", 14),
+    ("tridec", 13),
+    ("dodec", 12),
+    ("undec", 11),
+    ("eicos", 20), // alternative form (eicosane)
+    ("icos", 20),  // IUPAC preferred form (icosane)
+    // C1-C10
+    ("meth", 1),
+    ("eth", 2),
+    ("prop", 3),
+    ("but", 4),
+    ("pent", 5),
+    ("hex", 6),
+    ("hept", 7),
+    ("oct", 8),
+    ("non", 9),
+    ("dec", 10),
+];
+
+/// Chain length → preferred stem (the last table entry, so "icos" over "eicos").
+pub fn stem_for(len: usize) -> Option<&'static str> {
+    STEMS
+        .iter()
+        .rev()
+        .find(|(_, n)| usize::from(*n) == len)
+        .map(|(stem, _)| *stem)
+}
+
 /// Parse an alkane chain-length stem from the beginning of `input`.
 /// Returns (chain_length, remaining_str) on success.
 pub fn parse_stem(input: &str) -> Option<(u8, &str)> {
-    // IMPORTANT: longer stems must appear before any stem that is a prefix of them.
-    // e.g. "pentadec" before "pent", "hexadec" before "hex", etc.
-    // Otherwise "pentadecane" would match "pent" (C5) instead of "pentadec" (C15).
-    const STEMS: &[(&str, u8)] = &[
-        // C11-C20 (all before their conflicting C1-C10 counterparts)
-        ("nonadec", 19),
-        ("octadec", 18),
-        ("heptadec", 17),
-        ("hexadec", 16),
-        ("pentadec", 15),
-        ("tetradec", 14),
-        ("tridec", 13),
-        ("dodec", 12),
-        ("undec", 11),
-        ("eicos", 20), // alternative form (eicosane)
-        ("icos", 20),  // IUPAC preferred form (icosane)
-        // C1-C10
-        ("meth", 1),
-        ("eth", 2),
-        ("prop", 3),
-        ("but", 4),
-        ("pent", 5),
-        ("hex", 6),
-        ("hept", 7),
-        ("oct", 8),
-        ("non", 9),
-        ("dec", 10),
-    ];
-
     for (stem, n) in STEMS {
-        if input.starts_with(stem) {
-            return Some((*n, &input[stem.len()..]));
+        if let Some(rest) = input.strip_prefix(stem) {
+            return Some((*n, rest));
         }
     }
     None

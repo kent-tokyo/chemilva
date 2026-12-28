@@ -46,7 +46,10 @@ mod tests {
     #[test]
     fn multiple_locants() {
         assert_eq!(parse_locant_list("2,4-dione"), Some((vec![2, 4], "dione")));
-        assert_eq!(parse_locant_list("1,3,5-triol"), Some((vec![1, 3, 5], "triol")));
+        assert_eq!(
+            parse_locant_list("1,3,5-triol"),
+            Some((vec![1, 3, 5], "triol"))
+        );
     }
 
     #[test]

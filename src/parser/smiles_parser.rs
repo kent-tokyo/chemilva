@@ -13,8 +13,8 @@
 
 use std::collections::HashMap;
 
-use crate::error::ResolveError;
 use super::{Atom, Bond, BondOrder, Element, MolGraph};
+use crate::error::ResolveError;
 
 /// Parse a SMILES string into a [`MolGraph`].
 ///
@@ -46,9 +46,18 @@ pub fn parse_smiles(smiles: &str) -> Result<MolGraph, ResolveError> {
     while let Some((pos, c)) = chars.next() {
         match c {
             // ── Bonds ──────────────────────────────────────────────────────
-            '=' => { next_bond = BondOrder::Double; continue; }
-            '#' => { next_bond = BondOrder::Triple; continue; }
-            '-' => { next_bond = BondOrder::Single; continue; }
+            '=' => {
+                next_bond = BondOrder::Double;
+                continue;
+            }
+            '#' => {
+                next_bond = BondOrder::Triple;
+                continue;
+            }
+            '-' => {
+                next_bond = BondOrder::Single;
+                continue;
+            }
 
             // ── Branches ───────────────────────────────────────────────────
             '(' => {
@@ -66,26 +75,46 @@ pub fn parse_smiles(smiles: &str) -> Result<MolGraph, ResolveError> {
             // ── Ring closures ──────────────────────────────────────────────
             '%' => {
                 // %nn two-digit ring closure
-                let d1 = chars.next().ok_or_else(|| err(pos, "expected digit after %"))?.1;
-                let d2 = chars.next().ok_or_else(|| err(pos, "expected two digits after %"))?.1;
+                let d1 = chars
+                    .next()
+                    .ok_or_else(|| err(pos, "expected digit after %"))?
+                    .1;
+                let d2 = chars
+                    .next()
+                    .ok_or_else(|| err(pos, "expected two digits after %"))?
+                    .1;
                 if !d1.is_ascii_digit() || !d2.is_ascii_digit() {
                     return Err(err(pos, "non-digit in %nn ring closure"));
                 }
                 let num = (d1 as u32 - b'0' as u32) * 10 + (d2 as u32 - b'0' as u32);
-                close_ring(&mut graph, &mut ring_open, prev, num, next_bond.clone(), pos)?;
+                close_ring(
+                    &mut graph,
+                    &mut ring_open,
+                    prev,
+                    num,
+                    next_bond.clone(),
+                    pos,
+                )?;
                 next_bond = BondOrder::Single;
                 continue;
             }
             '0'..='9' => {
                 let num = c as u32 - b'0' as u32;
-                close_ring(&mut graph, &mut ring_open, prev, num, next_bond.clone(), pos)?;
+                close_ring(
+                    &mut graph,
+                    &mut ring_open,
+                    prev,
+                    num,
+                    next_bond.clone(),
+                    pos,
+                )?;
                 next_bond = BondOrder::Single;
                 continue;
             }
 
             // ── Bracketed atom [X] ─────────────────────────────────────────
             '[' => {
-                let elem = parse_bracket_atom(smiles, pos, &mut chars)?;
+                let elem = parse_bracket_atom(pos, &mut chars)?;
                 let idx = add_atom_to_graph(&mut graph, &mut prev, &next_bond, elem);
                 prev = Some(idx);
                 next_bond = BondOrder::Single;
@@ -156,7 +185,10 @@ pub fn parse_smiles(smiles: &str) -> Result<MolGraph, ResolveError> {
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
 fn err(pos: usize, msg: &str) -> ResolveError {
-    ResolveError::ParseError { pos, msg: msg.to_string() }
+    ResolveError::ParseError {
+        pos,
+        msg: msg.to_string(),
+    }
 }
 
 fn char_to_element(c: char, pos: usize) -> Result<Element, ResolveError> {
@@ -175,7 +207,6 @@ fn char_to_element(c: char, pos: usize) -> Result<Element, ResolveError> {
 /// Parse a bracketed atom `[...]`, consuming chars up through `]`.
 /// Returns the element parsed.
 fn parse_bracket_atom(
-    _smiles: &str,
     open_pos: usize,
     chars: &mut std::iter::Peekable<std::str::CharIndices<'_>>,
 ) -> Result<Element, ResolveError> {
@@ -203,7 +234,10 @@ fn parse_bracket_atom(
             Some((_, c)) if c.is_ascii_digit() => { /* count, skip */ }
             Some((_, '@')) => { /* stereo, skip */ }
             Some((_, other)) => {
-                return Err(err(open_pos, &format!("unexpected char {other:?} in bracket atom")));
+                return Err(err(
+                    open_pos,
+                    &format!("unexpected char {other:?} in bracket atom"),
+                ));
             }
         }
     }
@@ -219,7 +253,10 @@ fn parse_bracket_atom(
         "Br" => Ok(Element::Br),
         "I" => Ok(Element::I),
         "H" => Ok(Element::H),
-        other => Err(err(open_pos, &format!("unsupported element in brackets: {other:?}"))),
+        other => Err(err(
+            open_pos,
+            &format!("unsupported element in brackets: {other:?}"),
+        )),
     }
 }
 
@@ -230,11 +267,21 @@ fn add_atom_to_graph(
     elem: Element,
 ) -> usize {
     let idx = graph.atoms.len();
-    graph.atoms.push(Atom { element: elem, charge: 0, implicit_h: 0 });
+    graph.atoms.push(Atom {
+        element: elem,
+        charge: 0,
+        implicit_h: 0,
+    });
     graph.bonds.push(Vec::new());
     if let Some(p) = *prev {
-        graph.bonds[p].push(Bond { to: idx, order: bond.clone() });
-        graph.bonds[idx].push(Bond { to: p, order: bond.clone() });
+        graph.bonds[p].push(Bond {
+            to: idx,
+            order: bond.clone(),
+        });
+        graph.bonds[idx].push(Bond {
+            to: p,
+            order: bond.clone(),
+        });
     }
     idx
 }
@@ -250,9 +297,19 @@ fn close_ring(
     let cur = current.ok_or_else(|| err(pos, "ring closure with no current atom"))?;
     if let Some((open_idx, open_bond)) = ring_open.remove(&num) {
         // Use the higher-order bond if two are specified
-        let order = if bond != BondOrder::Single { bond } else { open_bond };
-        graph.bonds[open_idx].push(Bond { to: cur, order: order.clone() });
-        graph.bonds[cur].push(Bond { to: open_idx, order });
+        let order = if bond != BondOrder::Single {
+            bond
+        } else {
+            open_bond
+        };
+        graph.bonds[open_idx].push(Bond {
+            to: cur,
+            order: order.clone(),
+        });
+        graph.bonds[cur].push(Bond {
+            to: open_idx,
+            order,
+        });
     } else {
         ring_open.insert(num, (cur, bond));
     }

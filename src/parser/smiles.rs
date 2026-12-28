@@ -1,3 +1,5 @@
+use std::cmp::Reverse;
+
 use super::{BondOrder, Element, MolGraph};
 
 /// Convert a MolGraph to a canonical SMILES string.
@@ -41,6 +43,14 @@ pub fn to_smiles(graph: &MolGraph) -> String {
     }
 }
 
+fn bond_symbol(order: &BondOrder) -> &'static str {
+    match order {
+        BondOrder::Single => "",
+        BondOrder::Double => "=",
+        BondOrder::Triple => "#",
+    }
+}
+
 // ── Ring-closure pre-pass ─────────────────────────────────────────────────────
 
 fn find_ring_closures(graph: &MolGraph, start: usize, n: usize) -> Vec<Vec<(u8, usize)>> {
@@ -48,7 +58,15 @@ fn find_ring_closures(graph: &MolGraph, start: usize, n: usize) -> Vec<Vec<(u8, 
     let mut visited = vec![false; n];
     let mut counter = 1u8;
     let mut seen: Vec<(usize, usize)> = Vec::new();
-    find_rc_dfs(graph, start, usize::MAX, &mut visited, &mut rc, &mut counter, &mut seen);
+    find_rc_dfs(
+        graph,
+        start,
+        usize::MAX,
+        &mut visited,
+        &mut rc,
+        &mut counter,
+        &mut seen,
+    );
     rc
 }
 
@@ -63,12 +81,14 @@ fn find_rc_dfs(
 ) {
     visited[idx] = true;
     let mut neighbors: Vec<_> = graph.bonds[idx].iter().filter(|b| b.to != parent).collect();
-    neighbors.sort_by(|a, b| b.to.cmp(&a.to));
+    neighbors.sort_by_key(|b| Reverse(b.to));
 
     for bond in neighbors {
         let to = bond.to;
         let pair = if idx < to { (idx, to) } else { (to, idx) };
-        if seen.iter().any(|&p| p == pair) { continue; }
+        if seen.contains(&pair) {
+            continue;
+        }
         seen.push(pair);
 
         if visited[to] {
@@ -88,12 +108,18 @@ fn terminal_carbons(graph: &MolGraph) -> Vec<usize> {
     let terms: Vec<usize> = (0..graph.atoms.len())
         .filter(|&i| {
             graph.atoms[i].element == Element::C
-                && graph.bonds[i].iter()
+                && graph.bonds[i]
+                    .iter()
                     .filter(|b| graph.atoms[b.to].element == Element::C)
-                    .count() <= 1
+                    .count()
+                    <= 1
         })
         .collect();
-    if terms.is_empty() { vec![0] } else { terms }
+    if terms.is_empty() {
+        vec![0]
+    } else {
+        terms
+    }
 }
 
 /// For acyclic molecules: prefer a terminal carbon with no heteroatom bonds
@@ -112,7 +138,8 @@ fn find_acyclic_start(graph: &MolGraph) -> usize {
     }
 
     // All terminals have heteroatoms — pick the one with fewest
-    terms.into_iter()
+    terms
+        .into_iter()
         .min_by_key(|&tc| {
             graph.bonds[tc]
                 .iter()
@@ -158,14 +185,14 @@ fn write_atom_canonical(
 
     for (i, bond) in children.iter().enumerate() {
         let is_branch = i < children.len() - 1;
-        if is_branch { out.push('('); }
-        match bond.order {
-            BondOrder::Double => out.push('='),
-            BondOrder::Triple => out.push('#'),
-            BondOrder::Single => {}
+        if is_branch {
+            out.push('(');
         }
+        out.push_str(bond_symbol(&bond.order));
         write_atom_canonical(graph, bond.to, idx, visited, out, rc);
-        if is_branch { out.push(')'); }
+        if is_branch {
+            out.push(')');
+        }
     }
 }
 
@@ -179,11 +206,7 @@ fn subtree_sig(
     bond_order: BondOrder,
     visited: &[bool],
 ) -> String {
-    let bond_prefix = match bond_order {
-        BondOrder::Double => "=",
-        BondOrder::Triple => "#",
-        BondOrder::Single => "",
-    };
+    let bond_prefix = bond_symbol(&bond_order);
     let symbol = graph.atoms[idx].element.symbol();
 
     let children: Vec<_> = graph.bonds[idx]
@@ -195,7 +218,8 @@ fn subtree_sig(
         return format!("{}{}", bond_prefix, symbol);
     }
 
-    let mut child_sigs: Vec<String> = children.iter()
+    let mut child_sigs: Vec<String> = children
+        .iter()
         .map(|b| subtree_sig(graph, b.to, idx, b.order.clone(), visited))
         .collect();
     child_sigs.sort();
@@ -233,18 +257,18 @@ fn write_atom_indexed(
         .iter()
         .filter(|b| b.to != parent && !visited[b.to] && !rc_targets.contains(&b.to))
         .collect();
-    children.sort_by(|a, b| b.to.cmp(&a.to)); // descending index — lowest last (main chain)
+    children.sort_by_key(|b| Reverse(b.to)); // descending index — lowest last (main chain)
 
     for (i, bond) in children.iter().enumerate() {
         let is_branch = i < children.len() - 1;
-        if is_branch { out.push('('); }
-        match bond.order {
-            BondOrder::Double => out.push('='),
-            BondOrder::Triple => out.push('#'),
-            BondOrder::Single => {}
+        if is_branch {
+            out.push('(');
         }
+        out.push_str(bond_symbol(&bond.order));
         write_atom_indexed(graph, bond.to, idx, visited, out, rc);
-        if is_branch { out.push(')'); }
+        if is_branch {
+            out.push(')');
+        }
     }
 }
 
@@ -265,12 +289,26 @@ mod tests {
 
     fn make_ethane() -> MolGraph {
         let atoms = vec![
-            Atom { element: Element::C, charge: 0, implicit_h: 3 },
-            Atom { element: Element::C, charge: 0, implicit_h: 3 },
+            Atom {
+                element: Element::C,
+                charge: 0,
+                implicit_h: 3,
+            },
+            Atom {
+                element: Element::C,
+                charge: 0,
+                implicit_h: 3,
+            },
         ];
         let bonds = vec![
-            vec![Bond { to: 1, order: BondOrder::Single }],
-            vec![Bond { to: 0, order: BondOrder::Single }],
+            vec![Bond {
+                to: 1,
+                order: BondOrder::Single,
+            }],
+            vec![Bond {
+                to: 0,
+                order: BondOrder::Single,
+            }],
         ];
         MolGraph { atoms, bonds }
     }

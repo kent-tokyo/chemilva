@@ -60,10 +60,7 @@ fn needs_normalization(input: &str) -> bool {
         }
     }
     // trailing space check
-    if prev_was_space && !input.is_empty() {
-        return true;
-    }
-    false
+    prev_was_space && !input.is_empty()
 }
 
 fn normalize_to_string(input: &str) -> String {
@@ -136,7 +133,12 @@ mod tests {
 
     #[test]
     fn idempotent() {
-        let cases = ["α-D-glucose", "ジエチルエーテル", "２－ペンタノン", "propan-2-one"];
+        let cases = [
+            "α-D-glucose",
+            "ジエチルエーテル",
+            "２－ペンタノン",
+            "propan-2-one",
+        ];
         for s in cases {
             let once = normalize(s).into_owned();
             let twice = normalize(&once).into_owned();

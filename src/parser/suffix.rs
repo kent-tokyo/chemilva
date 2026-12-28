@@ -72,8 +72,7 @@ pub fn parse_suffix(input: &str) -> Option<(SuffixGroup, &str)> {
     ];
 
     for (tag, suf) in suffixes {
-        if rest.starts_with(tag) {
-            let remaining = &rest[tag.len()..];
+        if let Some(remaining) = rest.strip_prefix(tag) {
             return Some((
                 SuffixGroup {
                     multiplier,
@@ -94,14 +93,14 @@ fn try_infix_locant(input: &str) -> Option<(Vec<u8>, &str)> {
 }
 
 fn parse_multiplier(input: &str) -> (Option<Multiplier>, &str) {
-    if input.starts_with("tetra") {
-        return (Some(Multiplier::Tetra), &input[5..]);
-    }
-    if input.starts_with("tri") {
-        return (Some(Multiplier::Tri), &input[3..]);
-    }
-    if input.starts_with("di") {
-        return (Some(Multiplier::Di), &input[2..]);
+    for (tag, multiplier) in [
+        ("tetra", Multiplier::Tetra),
+        ("tri", Multiplier::Tri),
+        ("di", Multiplier::Di),
+    ] {
+        if let Some(rest) = input.strip_prefix(tag) {
+            return (Some(multiplier), rest);
+        }
     }
     (None, input)
 }
