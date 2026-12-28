@@ -8,6 +8,12 @@ use std::collections::BTreeMap;
 pub enum Law {
     JpPrtr,
     JpIshl,
+    /// ISHL concentration standard values (濃度基準値).
+    JpIshlExposureLimit,
+    /// ISHL carcinogens whose work records are kept for 30 years (がん原性物質).
+    JpIshlCarcinogen,
+    /// ISHL skin-hazardous chemicals (皮膚等障害化学物質).
+    JpIshlSkin,
     JpPdscl,
     JpCscl,
     EuReach,
@@ -20,7 +26,13 @@ pub enum Law {
 impl Law {
     pub fn jurisdiction(self) -> &'static str {
         match self {
-            Self::JpPrtr | Self::JpIshl | Self::JpPdscl | Self::JpCscl => "JP",
+            Self::JpPrtr
+            | Self::JpIshl
+            | Self::JpIshlExposureLimit
+            | Self::JpIshlCarcinogen
+            | Self::JpIshlSkin
+            | Self::JpPdscl
+            | Self::JpCscl => "JP",
             Self::EuReach | Self::EuClp => "EU",
             Self::UsTsca => "US",
             Self::CnIecsc => "CN",

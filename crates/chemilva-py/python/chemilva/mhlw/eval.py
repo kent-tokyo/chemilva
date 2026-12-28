@@ -272,7 +272,7 @@ def eval_corpus(
         backend:    LLM backend ("anthropic", "openai", "gemini", …).
         model:      Model name.
         lang:       Source language code ("ja", "en", "zh-cn", "zh-tw") or None for auto.
-        country:    Regulatory country ("jp", "cn", "tw", "kr") or None for auto.
+        country:    Regulatory country ("jp", "cn", "tw", "kr", "eu", "us") or None for auto.
         correct:    Run validation-driven correction pass.
         enrich:     Enrich CAS numbers via PubChem.
         jobs:       Parallel worker threads.

@@ -47,6 +47,8 @@ fn parse_country(country: Option<&str>) -> Option<SourceCountry> {
         "cn" => Some(SourceCountry::China),
         "tw" => Some(SourceCountry::Taiwan),
         "kr" => Some(SourceCountry::Korea),
+        "eu" => Some(SourceCountry::Eu),
+        "us" => Some(SourceCountry::UnitedStates),
         _ => None,
     }
 }

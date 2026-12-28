@@ -33,6 +33,9 @@ impl Registry {
                 include_str!("../../data/registry/jp-cscl-previous.json"),
                 include_str!("../../data/registry/jp-pdscl-order.json"),
                 include_str!("../../data/registry/jp-pdscl-act.json"),
+                include_str!("../../data/registry/jp-ishl-exposure-limits.json"),
+                include_str!("../../data/registry/jp-ishl-carcinogens.json"),
+                include_str!("../../data/registry/jp-ishl-skin.json"),
             ];
             let snapshots = sources
                 .iter()

@@ -46,6 +46,24 @@ pub fn validate_country(sds: &SdsRoot, country: SourceCountry) -> Vec<String> {
             }
         }
         SourceCountry::Japan => {}
+        SourceCountry::Eu => {
+            if !has_emergency_contact(sds) {
+                w.push(
+                    "WARN: [EU] Section 1: emergency telephone number is required by \
+                     REACH Annex II 1.4 but was not found."
+                        .into(),
+                );
+            }
+        }
+        SourceCountry::UnitedStates => {
+            if !has_emergency_contact(sds) {
+                w.push(
+                    "WARN: [US] Section 1: an emergency phone number is required by \
+                     29 CFR 1910.1200 Appendix D but was not found."
+                        .into(),
+                );
+            }
+        }
     }
     w
 }

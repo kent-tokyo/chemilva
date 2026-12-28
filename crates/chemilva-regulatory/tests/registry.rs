@@ -57,7 +57,7 @@ fn source_intervals_and_provenance_are_validated_before_indexing() {
 #[test]
 fn japanese_official_sources_load_without_prtr_category_coercion() {
     let r = Registry::japan().unwrap();
-    assert_eq!(r.snapshots().len(), 5);
+    assert_eq!(r.snapshots().len(), 8);
     let benzene = r
         .lookup(&cas("71-43-2"), Law::JpIshl, &day("2026-12-27"))
         .unwrap();
@@ -241,4 +241,44 @@ fn malformed_projection_and_duplicate_identifiers_are_rejected() {
     let mut invalid_cas = s;
     invalid_cas.entries[0].cas_numbers = vec!["71-43-3".into()];
     assert!(Registry::new(vec![invalid_cas]).is_err());
+}
+
+#[test]
+fn ishl_obligation_lists_are_separate_dated_regimes() {
+    let r = Registry::japan().unwrap();
+    let hit = |number: &str, law, date: &str| r.lookup(&cas(number), law, &day(date)).unwrap();
+    // Sec-butyl acetate joined the concentration standards on 2026-10-01.
+    let limit = hit("105-46-4", Law::JpIshlExposureLimit, "2026-12-28");
+    assert_eq!(limit.matches[0].entry.codes["twa_limit_raw"], "20 ppm");
+    assert_eq!(limit.matches[0].entry.codes["stel_limit_raw"], "150 ppm");
+    assert!(
+        hit("16871-71-9", Law::JpIshlExposureLimit, "2027-09-30")
+            .matches
+            .is_empty()
+    );
+    assert_eq!(
+        hit("16871-71-9", Law::JpIshlExposureLimit, "2027-10-01")
+            .matches
+            .len(),
+        1
+    );
+    let carcinogen = hit("50-32-8", Law::JpIshlCarcinogen, "2026-12-28");
+    assert_eq!(carcinogen.status, Status::NeedsReview);
+    // Skin absorption of acetylsalicylic acid applies from 2027-04-01.
+    let designations = |date: &str| -> Vec<String> {
+        hit("50-78-2", Law::JpIshlSkin, date)
+            .matches
+            .iter()
+            .map(|m| m.entry.designation.clone())
+            .collect()
+    };
+    assert_eq!(designations("2027-03-31"), ["skin_irritant"]);
+    assert_eq!(
+        designations("2027-04-01"),
+        ["skin_irritant", "skin_absorption"]
+    );
+    assert_eq!(
+        hit("50-78-2", Law::JpIshlSkin, "2027-04-02").reasons,
+        [Reason::OutsideSnapshotPeriod]
+    );
 }

@@ -60,6 +60,8 @@ pub fn generate_compliance_diff(sds: &SdsRoot, country: SourceCountry) -> Compli
         SourceCountry::Korea => check_korea(sds, &mut gaps),
         SourceCountry::Taiwan => check_taiwan(sds, &mut gaps),
         SourceCountry::Japan => check_japan(sds, &mut gaps),
+        SourceCountry::Eu => check_eu(sds, &mut gaps),
+        SourceCountry::UnitedStates => check_us(sds, &mut gaps),
     }
 
     let gap_count = gaps.len();
@@ -226,6 +228,84 @@ fn check_japan(sds: &SdsRoot, gaps: &mut Vec<ComplianceGap>) {
     }
 }
 
+fn gap(
+    section: u8,
+    field: &str,
+    severity: &str,
+    requirement: &str,
+    recommendation: &str,
+) -> ComplianceGap {
+    ComplianceGap {
+        section,
+        field: field.into(),
+        severity: severity.into(),
+        requirement: requirement.into(),
+        recommendation: recommendation.into(),
+    }
+}
+
+fn check_eu(sds: &SdsRoot, gaps: &mut Vec<ComplianceGap>) {
+    if !has_supplier_email(sds) {
+        gaps.push(gap(
+            1,
+            "Identification.SupplierInformation.Email",
+            "Major",
+            "REACH Annex II 1.3 requires an e-mail address for a competent person \
+             responsible for the safety data sheet.",
+            "Set SupplierInformation.Email.",
+        ));
+    }
+    if !has_emergency_contact(sds) {
+        gaps.push(gap(
+            1,
+            "Identification.SupplierInformation.EmergencyContact",
+            "Critical",
+            "REACH Annex II 1.4 requires an emergency telephone number.",
+            "Add an EmergencyContact entry with a Phone.",
+        ));
+    }
+    if !regulatory_mentions_keyword(sds, &["REACH", "1907/2006", "CLP", "1272/2008"]) {
+        gaps.push(gap(
+            15,
+            "RegulatoryInformation.OtherLegislation",
+            "Advisory",
+            "REACH Annex II 15.1 asks for the Union provisions that apply to the product.",
+            "Name the applicable EU provisions, such as REACH and CLP.",
+        ));
+    }
+}
+
+fn check_us(sds: &SdsRoot, gaps: &mut Vec<ComplianceGap>) {
+    if !has_emergency_contact(sds) {
+        gaps.push(gap(
+            1,
+            "Identification.SupplierInformation.EmergencyContact",
+            "Critical",
+            "29 CFR 1910.1200 Appendix D requires an emergency phone number in Section 1.",
+            "Add an EmergencyContact entry with a Phone.",
+        ));
+    }
+    if !has_exposure_limit_reference(sds, &["OSHA", "ACGIH", "PEL", "TLV"]) {
+        gaps.push(gap(
+            8,
+            "ExposureControlPersonalProtection",
+            "Advisory",
+            "29 CFR 1910.1200 Appendix D lists the OSHA permissible exposure limit and the \
+             ACGIH Threshold Limit Value in Section 8, where they exist.",
+            "State the OSHA PEL and ACGIH TLV, or that none is established.",
+        ));
+    }
+    // Sections 12 to 15 are not mandatory under OSHA.
+}
+
+fn has_supplier_email(sds: &SdsRoot) -> bool {
+    sds.identification
+        .as_ref()
+        .and_then(|id| id.supplier_information.as_ref())
+        .and_then(|s| s.email.as_deref())
+        .is_some_and(|e| !e.trim().is_empty())
+}
+
 // ---------------------------------------------------------------------------
 // Field-presence helpers (shared across country checks)
 // ---------------------------------------------------------------------------
@@ -330,6 +410,30 @@ mod tests {
         assert_eq!(
             report.gap_count, 0,
             "Japan with RegulatoryInformation should have 0 gaps"
+        );
+    }
+
+    #[test]
+    fn eu_and_us_report_their_own_requirements() {
+        let empty = SdsRoot::default();
+        let fields = |country| -> Vec<(u8, String)> {
+            generate_compliance_diff(&empty, country)
+                .gaps
+                .into_iter()
+                .map(|g| (g.section, g.severity))
+                .collect()
+        };
+        assert_eq!(
+            fields(SourceCountry::Eu),
+            [
+                (1, "Major".into()),
+                (1, "Critical".into()),
+                (15, "Advisory".into())
+            ]
+        );
+        assert_eq!(
+            fields(SourceCountry::UnitedStates),
+            [(1, "Critical".into()), (8, "Advisory".into())]
         );
     }
 

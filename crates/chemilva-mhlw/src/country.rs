@@ -11,6 +11,10 @@ pub enum SourceCountry {
     China,
     Taiwan,
     Korea,
+    /// European Union (REACH Annex II).
+    Eu,
+    /// United States (OSHA Hazard Communication Standard).
+    UnitedStates,
 }
 
 impl SourceCountry {
@@ -34,6 +38,8 @@ impl SourceCountry {
             Self::China => "China",
             Self::Taiwan => "Taiwan",
             Self::Korea => "Korea",
+            Self::Eu => "EU",
+            Self::UnitedStates => "United States",
         }
     }
 
@@ -44,6 +50,8 @@ impl SourceCountry {
             Self::China => "GB/T 16483-2008 / GB/T 17519-2013",
             Self::Taiwan => "CNS 15030",
             Self::Korea => "K-GHS Rev.6 (산업안전보건법)",
+            Self::Eu => "Regulation (EC) 1907/2006 Annex II (as amended by (EU) 2020/878)",
+            Self::UnitedStates => "29 CFR 1910.1200 Appendix D",
         }
     }
 
@@ -54,6 +62,8 @@ impl SourceCountry {
             Self::China => "cn",
             Self::Taiwan => "tw",
             Self::Korea => "kr",
+            Self::Eu => "eu",
+            Self::UnitedStates => "us",
         }
     }
 }

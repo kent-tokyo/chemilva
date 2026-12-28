@@ -117,6 +117,21 @@
    "stderr": "",
    "stdout": "{\"as_of\":\"2026-12-27\",\"editions\":[{\"basis\":\"verified_edition\",\"coverage\":{\"from\":\"2025-11-01\",\"until\":null},\"snapshot_id\":\"jp_pdscl-2026-12-27-9dd465f2d0c6-198a0efc0cf1\"},{\"basis\":\"verified_edition\",\"coverage\":{\"from\":\"2025-06-01\",\"until\":null},\"snapshot_id\":\"jp_pdscl-2026-12-27-debf2748cccb-5bcb8eb32053\"}],\"inactive_matches\":[],\"jurisdiction\":\"JP\",\"law\":\"jp_pdscl\",\"matches\":[],\"reasons\":[\"not_in_source_list\"],\"snapshot_ids\":[\"jp_pdscl-2026-12-27-9dd465f2d0c6-198a0efc0cf1\",\"jp_pdscl-2026-12-27-debf2748cccb-5bcb8eb32053\"],\"sources\":[{\"attribution\":\"Source: e-Gov / Digital Agency; 毒物及び劇物指定令\",\"download_url\":\"https://laws.e-gov.go.jp/api/2/law_data/340CO0000000002_20251101_507CO0000000358\",\"publisher\":\"e-Gov / Digital Agency\",\"retrieved_on\":\"2026-12-27\",\"sha256\":\"9dd465f2d0c672997482f983ad1f137d49fb581e610c67a638eecdfe679de338\",\"terms_url\":\"https://laws.e-gov.go.jp/terms\",\"title\":\"毒物及び劇物指定令\",\"transformation\":\"Edited by chematic, not endorsed by the source publisher. Selected statutory substance lists only; all item/subitem/paragraph conditions retained; furigana removed from names; no CAS mappings inferred. Source edition dates retained.\",\"url\":\"https://laws.e-gov.go.jp/api/2/law_data/340CO0000000002_20251101_507CO0000000358\"},{\"attribution\":\"Source: e-Gov / Digital Agency; 毒物及び劇物取締法\",\"download_url\":\"https://laws.e-gov.go.jp/api/2/law_data/325AC0000000303_20250601_504AC0000000068\",\"publisher\":\"e-Gov / Digital Agency\",\"retrieved_on\":\"2026-12-27\",\"sha256\":\"debf2748cccb476fbc0bfab80aba87b4490a064e83e87d6883d28dca5028d0fd\",\"terms_url\":\"https://laws.e-gov.go.jp/terms\",\"title\":\"毒物及び劇物取締法\",\"transformation\":\"Edited by chematic, not endorsed by the source publisher. Selected statutory substance lists only; all item/subitem/paragraph conditions retained; furigana removed from names; no CAS mappings inferred. Source edition dates retained.\",\"url\":\"https://laws.e-gov.go.jp/api/2/law_data/325AC0000000303_20250601_504AC0000000068\"}],\"status\":\"insufficient_information\"}"
   },
+  "regulatory/unknown-law": {
+   "argv": [
+    "regulatory",
+    "--law",
+    "nope",
+    "--cas",
+    "71-43-2",
+    "--as-of",
+    "2026-12-27"
+   ],
+   "exit": 2,
+   "input_sha256": {},
+   "stderr": "chematic: unknown variant `nope`, expected one of `jp_prtr`, `jp_ishl`, `jp_ishl_exposure_limit`, `jp_ishl_carcinogen`, `jp_ishl_skin`, `jp_pdscl`, `jp_cscl`, `eu_reach`, `eu_clp`, `us_tsca`, `cn_iecsc`, `kr_kreach`\n",
+   "stdout": ""
+  },
   "sds/bad-cas": {
    "argv": [
     "sds",

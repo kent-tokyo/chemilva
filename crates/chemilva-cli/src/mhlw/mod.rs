@@ -72,6 +72,10 @@ pub enum CliCountry {
     Tw,
     /// Korea (K-GHS Rev.6)
     Kr,
+    /// European Union (REACH Annex II)
+    Eu,
+    /// United States (OSHA HazCom)
+    Us,
 }
 
 impl From<CliCountry> for SourceCountry {
@@ -81,6 +85,8 @@ impl From<CliCountry> for SourceCountry {
             CliCountry::Cn => SourceCountry::China,
             CliCountry::Tw => SourceCountry::Taiwan,
             CliCountry::Kr => SourceCountry::Korea,
+            CliCountry::Eu => SourceCountry::Eu,
+            CliCountry::Us => SourceCountry::UnitedStates,
         }
     }
 }

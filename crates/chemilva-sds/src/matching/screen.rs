@@ -4,7 +4,7 @@ use crate::{Basis, Component, Designation, Error, StructuredDocument};
 use chemilva_regulatory::mixture::{RuleSet, Target};
 use chemilva_regulatory::{Catalog, Date, Identifier, registry::Law, registry::Registry};
 use serde::{Deserialize, Serialize};
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::sync::OnceLock;
 
 /// Where the concentration range lies against a published threshold.
@@ -23,6 +23,10 @@ pub enum ThresholdResult {
 #[non_exhaustive]
 pub struct Hit {
     pub component_id: String,
+    /// Values the list publishes for this entry, verbatim: exposure limits,
+    /// carcinogenicity category.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub values: BTreeMap<String, String>,
     pub law: Law,
     pub legal_name: String,
     pub designation: String,
@@ -113,6 +117,7 @@ fn prtr(c: &Component, cas: &str, out: &mut ScreeningReport) -> Result<(), Error
             });
             out.hits.push(Hit {
                 component_id: c.id.clone(),
+                values: BTreeMap::new(),
                 law: Law::JpPrtr,
                 legal_name: d.legal_name,
                 designation: format!("{:?} {}", d.category, d.management_number),
@@ -124,15 +129,38 @@ fn prtr(c: &Component, cas: &str, out: &mut ScreeningReport) -> Result<(), Error
     Ok(())
 }
 
+/// ISHL lists screened besides the notification lists. Section 15 is not
+/// required to name them, so a missing statement is not a finding.
+const EXTRA_LAWS: [Law; 3] = [
+    Law::JpIshlExposureLimit,
+    Law::JpIshlCarcinogen,
+    Law::JpIshlSkin,
+];
+
+const VALUE_KEYS: [&str; 3] = [
+    "twa_limit_raw",
+    "stel_limit_raw",
+    "carcinogenicity_category_raw",
+];
+
 fn registry(c: &Component, cas: &str, out: &mut ScreeningReport) -> Result<(), Error> {
-    for law in LAWS {
+    for law in LAWS.into_iter().chain(EXTRA_LAWS) {
         let query = Identifier::Cas(cas.into());
         let result = Registry::japan()?.lookup(&query, law, &out.as_of)?;
         note(law, &result.reasons, out);
         for m in result.matches {
-            let raw = m.entry.codes.get("sds_threshold_percent_raw");
+            let raw = m
+                .entry
+                .codes
+                .get("sds_threshold_percent_raw")
+                .or_else(|| m.entry.codes.get("cutoff_percent_raw"));
+            let values = VALUE_KEYS
+                .iter()
+                .filter_map(|&k| Some((k.to_string(), m.entry.codes.get(k)?.clone())))
+                .collect();
             out.hits.push(Hit {
                 component_id: c.id.clone(),
+                values,
                 law,
                 legal_name: m.entry.legal_name,
                 designation: m.entry.designation,
@@ -166,7 +194,7 @@ fn section_15(d: &StructuredDocument, out: &mut ScreeningReport) {
     for hit in out
         .hits
         .iter()
-        .filter(|h| h.threshold != ThresholdResult::Below)
+        .filter(|h| h.threshold != ThresholdResult::Below && !EXTRA_LAWS.contains(&h.law))
     {
         let id = &hit.component_id;
         if !seen.insert((id, format!("{:?}", hit.law))) {
@@ -204,8 +232,8 @@ fn section_15(d: &StructuredDocument, out: &mut ScreeningReport) {
     out.findings = findings;
 }
 
-/// Screen every component against 化管法, 安衛法, 毒劇法 and 化審法 by CAS
-/// number. Group designations, salts and exemptions are not evaluated, and an
+/// Screen every component against 化管法, 安衛法 (notification, concentration
+/// standard, carcinogen and skin lists), 毒劇法 and 化審法 by CAS number. Group designations, salts and exemptions are not evaluated, and an
 /// absent hit does not mean that a law does not apply.
 pub fn screen(document: &StructuredDocument, as_of: &Date) -> Result<ScreeningReport, Error> {
     let mut out = ScreeningReport {

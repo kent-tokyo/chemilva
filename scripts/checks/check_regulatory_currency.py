@@ -22,6 +22,7 @@ DATA = ROOT / "crates/chemilva-regulatory/data"
 MAX_AGE_DAYS, WARN_DAYS, FAIL_DAYS = 90, 30, 7
 ATTEMPTS = 3
 MAX_SHOWN = 40
+PAGE = "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000099121_00005.html"
 
 
 def fetch(url: str) -> bytes:
@@ -91,6 +92,21 @@ def workbook_change(snapshot: Path, importer: str, key: str):
                 f"{len(gone)} archived records gone or changed, {len(added)} new or changed")
 
 
+def ishl_list_changes():
+    """The three ISHL obligation lists: same bytes, and still linked by MHLW."""
+    names = {"exposure": "exposure-limits", "carcinogen": "carcinogens", "skin": "skin"}
+    page = fetch(PAGE).decode("utf-8", "replace")
+    for name in names.values():
+        data = load(DATA / f"registry/jp-ishl-{name}.json")
+        url = data["source"]["download_url"]
+        if url.removeprefix("https://www.mhlw.go.jp") not in page:
+            yield f"MHLW {name}", "the list page no longer links the archived file"
+        elif hashlib.sha256(fetch(url)).hexdigest() != data["source"]["sha256"]:
+            yield f"MHLW {name}", "the published workbook changed"
+        else:
+            yield f"MHLW {name}", None
+
+
 def verified_dates():
     for path in [DATA / "jp-kakanho.json", *DATA.glob("registry/jp-*.json")]:
         data = load(path)
@@ -127,6 +143,7 @@ def main() -> int:
                 DATA / "jp-kakanho.json", "import_jp_regulatory.py", "substances"))]),
             ("MHLW ISHL list", lambda: [("MHLW ISHL list", workbook_change(
                 DATA / "registry/jp-ishl.json", "import_regulatory_ishl.py", "entries"))]),
+            ("MHLW ISHL obligation lists", lambda: list(ishl_list_changes())),
             ("e-Gov", lambda: list(egov_changes())),
         ]
         for name, check in checks:
