@@ -1,4 +1,5 @@
-//! MolGraph → Standard InChI / InChIKey generation.
+//! MolGraph → simplified InChI / InChIKey-like hash generation.
+//! The key is not the IUPAC standard InChIKey.
 //!
 //! Implements a simplified InChI for the acyclic subset supported by this library.
 //!
@@ -18,7 +19,7 @@ use super::formula::molecular_formula;
 
 // ── Public functions ───────────────────────────────────────────────────────────
 
-/// Compute the Standard InChI string for a [`MolGraph`].
+/// Compute the simplified InChI string for a [`MolGraph`].
 ///
 /// Returns the full InChI (e.g. `"InChI=1S/C2H6O/c1-2-3/h3H,2H2,1H3"`).
 pub fn mol_to_inchi(graph: &MolGraph) -> String {

@@ -1,21 +1,26 @@
 # Chemilva
 
+[![CI](https://github.com/kent-tokyo/chemilva/actions/workflows/ci.yml/badge.svg)](https://github.com/kent-tokyo/chemilva/actions/workflows/ci.yml)
+[![codecov](https://codecov.io/gh/kent-tokyo/chemilva/branch/master/graph/badge.svg)](https://app.codecov.io/github/kent-tokyo/chemilva)
+[![crates.io](https://img.shields.io/crates/v/chem-name-resolver.svg?label=crates.io)](https://crates.io/crates/chem-name-resolver)
+[![Chemilva 0.1.0](https://img.shields.io/badge/Chemilva-0.1.0%20in%20preparation-orange)](https://github.com/kent-tokyo/chematic/pull/2602)
+
 Chemilva covers chemical name resolution, chemical regulation, SDS and GHS.
 
 | Area | Where it lives |
 |---|---|
-| Name ↔ SMILES resolution | this repository (`chem-name-resolver` crate, documented below) |
+| Name ↔ SMILES resolution | this repository (crate name `chem-name-resolver`, documented below) |
 | Regulation, SDS, GHS and mixture screening | [chematic repository](https://github.com/kent-tokyo/chematic), release in preparation ([PR 2602](https://github.com/kent-tokyo/chematic/pull/2602)) |
 
-## chem-name-resolver
+## Name resolution
 
 A pure-Rust library for resolving IUPAC chemical names to SMILES strings, IUPAC names, InChI identifiers, and molecular properties. The Rust equivalent of Java's [OPSIN](https://opsin.ch.cam.ac.uk/), with WebAssembly support.
 
-## Why chem-name-resolver?
+## Why this library?
 
 Converting an IUPAC name like `"2,4-pentanedione"` to its SMILES representation `"CC(=O)CC(=O)C"` sounds simple, but every existing solution comes with a significant trade-off:
 
-| | [OPSIN](https://opsin.ch.cam.ac.uk/) | [RDKit](https://www.rdkit.org/) | [OpenBabel](https://openbabel.org/) | [CDK](https://cdk.github.io/) | [Indigo](https://lifescience.opensource.epam.com/indigo/) | [PubChem API](https://pubchem.ncbi.nlm.nih.gov/) | [PubChemPy](https://github.com/mcs07/PubChemPy) | [STOUT v2](https://github.com/Kohulan/STOUT) | [ChemCore](https://crates.io/crates/chemcore) | **chem-name-resolver** |
+| | [OPSIN](https://opsin.ch.cam.ac.uk/) | [RDKit](https://www.rdkit.org/) | [OpenBabel](https://openbabel.org/) | [CDK](https://cdk.github.io/) | [Indigo](https://lifescience.opensource.epam.com/indigo/) | [PubChem API](https://pubchem.ncbi.nlm.nih.gov/) | [PubChemPy](https://github.com/mcs07/PubChemPy) | [STOUT v2](https://github.com/Kohulan/STOUT) | [ChemCore](https://crates.io/crates/chemcore) | **Chemilva** |
 |---|---|---|---|---|---|---|---|---|---|---|
 | Language | Java | Python/C++ | C++ | Java | C++ | REST | Python | Python/ML | Rust | **Rust** |
 | WASM | ✗ | △ | △ | ✗ | ✓ | ✗ | ✗ | ✗ | △ | **✓** |
@@ -170,7 +175,7 @@ smiles_to_inchi("CCO")    // → "InChI=1S/C2H6O/c1-2-3/h3H,2H2,1H3"
 smiles_to_inchikey("CCO") // → "XXXXXXXXXXXXXX-XXXXXXXXXX-N" (27 chars)
 ```
 
-> **Note**: the generated InChI uses a simplified canonical algorithm and may not match the IUPAC-standard InChI for all molecules.
+> **Note**: the InChI uses a simplified algorithm and may differ from the IUPAC standard InChI. The InChIKey is **not** the standard InChIKey (ethanol gives `VEORAAOGUKQEMM-PQGCLZBTCP-N`, not `LFQSCWFLJHTTHZ-UHFFFAOYSA-N`), so do not use it to look up external databases.
 
 ### Output
 
@@ -182,7 +187,7 @@ pub struct ResolveResult {
     pub molecular_formula: Option<String>, // Hill notation, e.g. "C2H6O"
     pub molecular_weight: Option<f64>,     // g/mol
     pub confidence: f64,                   // 0.0..=1.0
-    pub inchi: Option<String>,             // Standard InChI string
+    pub inchi: Option<String>,             // InChI string (simplified)
     pub inchi_key: Option<String>,         // 27-char InChIKey
 }
 ```
@@ -215,7 +220,7 @@ serde_json = "1"
 ## Building & Testing
 
 ```bash
-# run all 133 tests
+# run all tests
 cargo test
 
 # doctests only
@@ -268,10 +273,10 @@ chem resolve --smiles "propan-2-one"
 
 ## Known Limitations
 
-- Cyclic and aromatic compounds are not parsed (dictionary lookup only)
+- The parser handles cyclic compounds only in the `cyclo-` form; aromatic names are dictionary lookup only
 - Stereochemistry (R/S, E/Z) is not supported
 - `smiles_to_iupac` supports straight-chain molecules only (branched → error)
-- The generated InChI/InChIKey may differ from the IUPAC-standard values
+- The InChI may differ from the standard one, and the InChIKey is not the standard InChIKey
 
 ## Roadmap
 
