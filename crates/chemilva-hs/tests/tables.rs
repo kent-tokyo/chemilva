@@ -107,7 +107,8 @@ fn search_in_both_languages_ignores_width_case_and_synonym_position() {
         first("メチルアルコール"),
         (MatchKind::Exact, "290511".into())
     );
-    assert_eq!(first("イソプレン"), (MatchKind::Exact, "290124020".into()));
+    // A subheading that lists isoprene matches before its statistical line.
+    assert_eq!(first("イソプレン"), (MatchKind::Exact, "290124".into()));
     assert_eq!(
         t.search("存在しない物質", &today, 3).unwrap().state,
         State::NotFound

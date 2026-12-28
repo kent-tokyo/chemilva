@@ -131,7 +131,10 @@ fn a_solvent_that_suits_a_use_leaves_the_chapter() {
     let thinner = suggest(
         r#"{"name":"酢酸メチル","preparation_function":"solvent","composition":{"kind":"solution_in_solvent","for_safety_or_transport_only":false}}"#,
     );
-    assert_eq!(thinner, (Status::SingleCandidate, vec!["381400".to_owned()]));
+    assert_eq!(
+        thinner,
+        (Status::SingleCandidate, vec!["381400".to_owned()])
+    );
 }
 
 #[test]

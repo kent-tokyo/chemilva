@@ -57,7 +57,8 @@ assert_eq!(estimator.suggest(&product)?.candidates[0].code.as_str(), "281512");
 Candidates come from a list of about 90 substances that tariff lines name (CAS
 numbers added by chematic), from exact matches of a name with a tariff line,
 and, with the `structure` feature, from functional groups read out of a SMILES.
-Structure alone gives a four-digit heading of chapter 29, not a subheading. A
+Structure alone gives a four-digit heading of chapter 29 (with its subheadings
+listed), not a subheading, unless the heading has only one. A
 group or element the rules do not recognise gives no heading. Uses that belong to
 chapters 30 to 33 are `out_of_scope`. A preparation, or a solution whose solvent
 suits it to a use, is not a chapter 28 or 29 product: its chapter 38 heading

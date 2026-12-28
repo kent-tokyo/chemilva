@@ -1,3 +1,4 @@
+use crate::Level;
 use crate::{Basis, Code, Dataset, Direction, Entry, Lookup, Match, Node, Search, State, text};
 use chemilva_core::{Date, Error};
 use std::collections::BTreeMap;
@@ -163,8 +164,13 @@ impl Table {
             .nodes
             .iter()
             .filter_map(|node| {
-                let ja = text::rank(&folded, &node.name);
-                let en = node.name_en.as_deref().and_then(|n| text::rank(&folded, n));
+                // A heading covers more than any one name it lists.
+                let split = node.code.level() != Level::Heading;
+                let ja = text::rank(&folded, &node.name, split);
+                let en = node
+                    .name_en
+                    .as_deref()
+                    .and_then(|n| text::rank(&folded, n, split));
                 let kind = ja.into_iter().chain(en).min()?;
                 Some((kind, node))
             })
