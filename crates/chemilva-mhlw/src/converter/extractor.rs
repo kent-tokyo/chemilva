@@ -300,31 +300,92 @@ pub fn extract_text_from_docx(path: &Path) -> Result<String, SdsError> {
 }
 
 pub fn extract_text_from_xlsx(path: &Path) -> Result<String, SdsError> {
-    use calamine::{open_workbook_auto, Reader};
-    let mut wb = open_workbook_auto(path)
-        .map_err(|e| SdsError::Extract(format!("xlsx open failed: {e}")))?;
+    use elixcee::reader::{read_workbook, SheetCell};
+    let path = path
+        .to_str()
+        .ok_or_else(|| SdsError::Extract("xlsx path is not UTF-8".into()))?;
+    let sheets =
+        read_workbook(path).map_err(|e| SdsError::Extract(format!("xlsx open failed: {e}")))?;
+    // Only an `.ods` cell says itself that it is a date; in the other formats a
+    // date stays the serial number it is stored as.
+    let ods = path.to_ascii_lowercase().ends_with(".ods");
     let mut out = String::new();
-    for sheet_name in wb.sheet_names().to_owned() {
-        if let Ok(range) = wb.worksheet_range(&sheet_name) {
-            for row in range.rows() {
-                let cells: Vec<String> = row
-                    .iter()
-                    .map(|c| c.to_string())
-                    .filter(|s| !s.is_empty())
-                    .collect();
-                if !cells.is_empty() {
-                    out.push_str(&cells.join("\t"));
-                    out.push('\n');
-                }
+    for sheet in sheets {
+        let formats = sheet.cell_number_formats;
+        let mut cells: Vec<_> = sheet.cells.into_iter().collect();
+        cells.sort_unstable_by_key(|(position, _)| *position);
+        for row in cells.chunk_by(|a, b| a.0 .0 == b.0 .0) {
+            let texts: Vec<String> = row
+                .iter()
+                .map(|(position, cell)| {
+                    let date = formats.get(position).filter(|_| ods);
+                    match cell {
+                        SheetCell::Integer(n) => {
+                            date_text(*n as f64, date).unwrap_or_else(|| n.to_string())
+                        }
+                        SheetCell::Float(v) => date_text(*v, date).unwrap_or_else(|| v.to_string()),
+                        SheetCell::Str(s) => s.to_string(),
+                        SheetCell::Bool(b) => b.to_string(),
+                        SheetCell::Error(e) => e.to_string(),
+                    }
+                })
+                .filter(|s| !s.is_empty())
+                .collect();
+            if !texts.is_empty() {
+                out.push_str(&texts.join("\t"));
+                out.push('\n');
             }
         }
     }
     Ok(out)
 }
 
+/// An Excel serial number as the date or time that `format`, one of those
+/// elixcee gives an `.ods` cell, says it is.
+fn date_text(serial: f64, format: Option<&String>) -> Option<String> {
+    let seconds = (serial * 86_400.0).round() as i64;
+    let (days, time) = (seconds.div_euclid(86_400), seconds.rem_euclid(86_400));
+    let clock = |hours| format!("{hours:02}:{:02}:{:02}", time / 60 % 60, time % 60);
+    match format?.as_str() {
+        "yyyy-mm-dd" => Some(date_of_serial(days)),
+        "yyyy-mm-dd hh:mm:ss" => Some(format!("{}T{}", date_of_serial(days), clock(time / 3600))),
+        "hh:mm:ss" => Some(clock(time / 3600)),
+        "[h]:mm:ss" => Some(clock(seconds / 3600)),
+        _ => None,
+    }
+}
+
+/// The date of a serial in the 1900 system, which counts a 1900-02-29.
+fn date_of_serial(serial: i64) -> String {
+    // Howard Hinnant's `civil_from_days`; serial 25569 is 1970-01-01.
+    let z = serial + i64::from(serial < 61) - 25_569 + 719_468;
+    let (era, doe) = (z.div_euclid(146_097), z.rem_euclid(146_097));
+    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let day = doy - (153 * mp + 2) / 5 + 1;
+    let month = if mp < 10 { mp + 3 } else { mp - 9 };
+    let year = yoe + era * 400 + i64::from(month <= 2);
+    format!("{year:04}-{month:02}-{day:02}")
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn ods_serials_are_written_as_dates_and_times() {
+        let text = |serial, format: &str| date_text(serial, Some(&format.to_string()));
+        assert_eq!(text(45322.0, "yyyy-mm-dd").unwrap(), "2024-01-31");
+        assert_eq!(text(1.0, "yyyy-mm-dd").unwrap(), "1900-01-01");
+        assert_eq!(
+            text(45_322.545_138_888_89, "yyyy-mm-dd hh:mm:ss").unwrap(),
+            "2024-01-31T13:05:00"
+        );
+        assert_eq!(text(8.5 / 24.0, "hh:mm:ss").unwrap(), "08:30:00");
+        assert_eq!(text(1.5, "[h]:mm:ss").unwrap(), "36:00:00");
+        assert_eq!(text(0.25, "0%"), None);
+    }
 
     #[test]
     fn separator_lines_are_dropped() {
