@@ -4,15 +4,15 @@ Before publishing:
 
 1. Licences of the code, and the redistribution terms of every bundled file in
    [data sources](data-sources.md).
-2. `cargo package` of all seven crates from a clean checkout:
+2. `cargo package` of all eight crates from a clean checkout:
 
 ```bash
-cargo package -p chemilva-core -p chemilva-regulatory -p chemilva-ghs -p chemilva-sds -p chemilva-mhlw -p chemilva -p chemilva-cli
+cargo package -p chemilva-core -p chemilva-regulatory -p chemilva-ghs -p chemilva-sds -p chemilva-hs -p chemilva-mhlw -p chemilva -p chemilva-cli
 ```
 
 Publish order (each needs the previous ones on the registry):
 `chemilva-core`, `chemilva-regulatory`, `chemilva-ghs`, `chemilva-sds`,
-`chemilva-mhlw`, `chemilva`, `chemilva-cli`.
+`chemilva-hs`, `chemilva-mhlw`, `chemilva`, `chemilva-cli`.
 
 When a crate changes after publication, bump its version and the requirement in
 every crate that depends on it. The chematic facades (`chematic-regulatory`,

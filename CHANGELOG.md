@@ -4,6 +4,12 @@
 
 ## [Unreleased]
 
+### Added
+
+- `chemilva-hs`: HS chapters 28, 29 and 38 with Japan's import and export
+  statistical codes, lookup and Japanese/English search, `chemilva hs`,
+  `chemilva.hs` and the facade's `hs` feature. It does not classify goods.
+
 ### Changed
 
 - Chemilva is developed in this repository. Versions up to 0.1.0 were released
