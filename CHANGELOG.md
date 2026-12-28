@@ -19,6 +19,12 @@
   `--to-mhlw`, `sds.from_mhlw`, `sds.to_mhlw`).
 - `chemilva-ghs`: endpoint keys and category comparison across Japanese,
   English, Chinese and Korean notation.
+- `chemilva mhlw` reads CSV, TSV, Markdown, ODS, XLSB, DOCM, RTF, ODT, PPTX and
+  scanned images (PNG, JPEG, TIFF; needs `tesseract`), and text files in
+  Shift_JIS and other non-UTF-8 encodings.
+- `chemilva mhlw render --to` also writes Markdown, plain text and XLSX.
+- `to-json --input-dir` now converts every readable format, including TXT,
+  Markdown and HTML files, which sends them to the chosen LLM provider.
 
 ### Changed
 
