@@ -1,0 +1,67 @@
+# Third-party notices
+
+Chemilva's code is dual-licensed under MIT OR Apache-2.0 (`LICENSE-MIT`,
+`LICENSE-APACHE`). The bundled public data has separate terms, listed here. Data
+processed before the move from the chematic repository says "edited by chematic".
+
+## NITE-CHRIP Japanese regulatory list
+
+`crates/chemilva-regulatory/data/` retains the NITE-CHRIP 化管法 Excel list
+retrieved 2026-12-27 and JSON edited by chematic. Source and Excel terms:
+https://www.nite.go.jp/chem/prtr/msds/msmate.html . Copying, commercial use
+and adaptation are permitted with attribution and disclosure of edits.
+The data are not created or endorsed by NITE, and are supplied without
+accuracy or liability guarantees. The source data terms are separate from
+the code license. Transformation details and source hash are in the
+[crate README](crates/chemilva-regulatory/README.md) and each lookup result.
+CAS RN is a registered trademark of the American Chemical Society.
+
+## MHLW and e-Gov regulatory sources
+
+`crates/chemilva-regulatory/data/registry/` archives the MHLW ISHL workbook
+updated 2026-06-05 and e-Gov JSON legal-text editions of the CSCL Enforcement
+Order, Poisonous and Deleterious Substances Control Act and Designation Order.
+Retrieved 2026-12-27, processed by chematic, not endorsed by the publishers.
+Original file hashes, source/terms URLs and transformation disclosures are
+included in the derived snapshots. Sources are attributed to the Ministry of
+Health, Labour and Welfare and the Digital Agency/e-Gov. Their public content
+reuse terms are separate from this repository's code license:
+https://www.mhlw.go.jp/chosakuken/index.html and https://laws.e-gov.go.jp/terms .
+Legal definitions and conditions are retained; no CAS mappings are inferred
+from e-Gov statutory text. Details: `crates/chemilva-regulatory/README.md`.
+
+## e-Gov PRTR/SDS mixture product rules
+
+`crates/chemilva-regulatory/data/mixture/` archives official e-Gov PRTR Act
+and enforcement-order JSON plus independently transformed product screening
+rules. Source: https://laws.e-gov.go.jp/ . Reuse follows the site's PDL1 terms
+at https://laws.e-gov.go.jp/terms . Each rule retains statutory references,
+raw conditions, effective dates and source attribution/hashes. The transformed
+rules are edited by chematic, not created or endorsed by the Digital Agency;
+they do not provide legal-compliance assurance or infer chemical membership.
+
+## NITE GHS import tooling
+
+`chemilva-ghs` comes with independently written acquisition and local import
+code, without NITE GHS source files or a transformed database. Callers must
+review the [GHS terms](https://www.chem-info.nite.go.jp/chem/ghs/ghs_nite_download.html)
+and [general NITE policy](https://www.nite.go.jp/homepage/policy.html) for their
+use, including any permission needed for redistribution. The code license
+conveys no rights in acquired data. Local outputs preserve source attribution,
+terms, hashes and processing disclosure; NITE does not endorse the output.
+
+## International chemical-source adapters
+
+`international_sources` under `scripts/generators/` contains original import
+code, without foreign source PDFs, workbooks, ZIPs or converted databases.
+Inputs remain caller-local. See `docs/reference/international-regulatory-sources.md`
+for official publisher URLs, source rights, edition scope and processing notes.
+The code license is not a data license. Source-dependent CAS/EC/KE/accession or
+serial identifiers are retained only from caller-provided official artifacts;
+no source databases or proprietary chemical identities are reconstructed.
+
+## MHLW SDS data exchange format
+
+`crates/chemilva-mhlw/src/schema/generated.rs` was generated from the item
+definitions of the MHLW SDS data exchange format. Terms and attribution are in
+the [crate README](crates/chemilva-mhlw/README.md).
