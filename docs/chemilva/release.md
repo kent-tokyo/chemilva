@@ -24,9 +24,6 @@ change here needs a chematic change too.
 
 Pushing a `chemilva-vX.Y.Z` tag runs `publish-chemilva-pypi.yml`, which builds
 the wheels (with `chemilva.mhlw`) and the sdist and uploads them by PyPI trusted
-publishing.
-
-**Before the first tag in this repository**, change the PyPI trusted publisher
-of the project `chemilva` from repository `kent-tokyo/chematic` to
-`kent-tokyo/chemilva` (workflow `publish-chemilva-pypi.yml`, environment
-`pypi`). Until then the upload is refused.
+publishing. The publisher registered on PyPI is repository `kent-tokyo/chemilva`,
+workflow `publish-chemilva-pypi.yml`, environment `pypi`. Running the workflow by
+hand builds everything without publishing.
