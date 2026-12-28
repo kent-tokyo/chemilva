@@ -22,9 +22,9 @@
 //! 3. **IUPAC parser** — Recursive-descent parser for systematic names (C1-C20, basic func. groups)
 
 pub mod dict;
+mod error;
 pub mod normalizer;
 pub mod parser;
-mod error;
 
 #[cfg(feature = "wasm")]
 mod wasm;
@@ -108,8 +108,8 @@ pub fn resolve(name: &str) -> Result<ResolveResult, ResolveError> {
     let normalized = normalizer::normalize_lowercase(name);
     // Was non-trivial normalization needed?
     // Non-ASCII input (CJK, Greek) or structural normalization (fullwidth, prolonged mark).
-    let was_normalized = name.chars().any(|c| !c.is_ascii())
-        || name.to_ascii_lowercase() != normalized;
+    let was_normalized =
+        name.chars().any(|c| !c.is_ascii()) || name.to_ascii_lowercase() != normalized;
 
     if let Some(entry) = dict::lookup_synonym(&normalized) {
         match entry {

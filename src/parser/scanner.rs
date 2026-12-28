@@ -24,7 +24,10 @@ impl<'a> Scanner<'a> {
     pub fn eat_char(&mut self) -> Option<char> {
         let mut iter = self.remaining().char_indices();
         let (_, c) = iter.next()?;
-        let next_byte = iter.next().map(|(i, _)| self.pos + i).unwrap_or(self.input.len());
+        let next_byte = iter
+            .next()
+            .map(|(i, _)| self.pos + i)
+            .unwrap_or(self.input.len());
         self.pos = next_byte;
         Some(c)
     }

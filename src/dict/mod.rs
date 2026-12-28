@@ -75,19 +75,34 @@ mod tests {
     fn trivial_name_lookup() {
         assert_eq!(lookup_synonym("water"), Some(DictEntry::DirectSmiles("O")));
         assert_eq!(lookup_synonym("WATER"), Some(DictEntry::DirectSmiles("O")));
-        assert_eq!(lookup_synonym("acetone"), Some(DictEntry::CanonicalName("propan-2-one")));
+        assert_eq!(
+            lookup_synonym("acetone"),
+            Some(DictEntry::CanonicalName("propan-2-one"))
+        );
     }
 
     #[test]
     fn direct_smiles_lookup() {
-        assert_eq!(lookup_synonym("benzene"), Some(DictEntry::DirectSmiles("c1ccccc1")));
-        assert_eq!(lookup_synonym("toluene"), Some(DictEntry::DirectSmiles("Cc1ccccc1")));
+        assert_eq!(
+            lookup_synonym("benzene"),
+            Some(DictEntry::DirectSmiles("c1ccccc1"))
+        );
+        assert_eq!(
+            lookup_synonym("toluene"),
+            Some(DictEntry::DirectSmiles("Cc1ccccc1"))
+        );
     }
 
     #[test]
     fn katakana_lookup() {
-        assert_eq!(lookup_synonym("メタン"), Some(DictEntry::CanonicalName("methane")));
-        assert_eq!(lookup_synonym("エタノール"), Some(DictEntry::CanonicalName("ethanol")));
+        assert_eq!(
+            lookup_synonym("メタン"),
+            Some(DictEntry::CanonicalName("methane"))
+        );
+        assert_eq!(
+            lookup_synonym("エタノール"),
+            Some(DictEntry::CanonicalName("ethanol"))
+        );
     }
 
     #[test]
@@ -97,10 +112,25 @@ mod tests {
 
     #[test]
     fn hanzi_lookup() {
-        assert_eq!(lookup_synonym("甲烷"), Some(DictEntry::CanonicalName("methane")));
-        assert_eq!(lookup_synonym("乙醇"), Some(DictEntry::CanonicalName("ethanol")));
-        assert_eq!(lookup_synonym("苯"), Some(DictEntry::DirectSmiles("c1ccccc1")));
-        assert_eq!(lookup_synonym("丙酮"), Some(DictEntry::CanonicalName("propan-2-one")));
-        assert_eq!(lookup_synonym("乙酸"), Some(DictEntry::CanonicalName("ethanoic acid")));
+        assert_eq!(
+            lookup_synonym("甲烷"),
+            Some(DictEntry::CanonicalName("methane"))
+        );
+        assert_eq!(
+            lookup_synonym("乙醇"),
+            Some(DictEntry::CanonicalName("ethanol"))
+        );
+        assert_eq!(
+            lookup_synonym("苯"),
+            Some(DictEntry::DirectSmiles("c1ccccc1"))
+        );
+        assert_eq!(
+            lookup_synonym("丙酮"),
+            Some(DictEntry::CanonicalName("propan-2-one"))
+        );
+        assert_eq!(
+            lookup_synonym("乙酸"),
+            Some(DictEntry::CanonicalName("ethanoic acid"))
+        );
     }
 }

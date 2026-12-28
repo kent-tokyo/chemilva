@@ -17,10 +17,10 @@
 
 pub mod formula;
 pub mod inchi;
+pub mod iupac_namer;
 pub mod scanner;
 pub mod smiles;
 pub mod smiles_parser;
-pub mod iupac_namer;
 
 mod alkane;
 mod locant;
@@ -28,8 +28,8 @@ mod substituent;
 mod suffix;
 
 use crate::error::ResolveError;
-use suffix::{Suffix, SuffixGroup};
 use substituent::parse_substituents;
+use suffix::{Suffix, SuffixGroup};
 
 // ── Molecular graph types ─────────────────────────────────────────────────────
 
@@ -138,13 +138,20 @@ pub struct MolGraph {
 impl MolGraph {
     fn add_atom(&mut self, element: Element) -> usize {
         let idx = self.atoms.len();
-        self.atoms.push(Atom { element, charge: 0, implicit_h: 0 });
+        self.atoms.push(Atom {
+            element,
+            charge: 0,
+            implicit_h: 0,
+        });
         self.bonds.push(Vec::new());
         idx
     }
 
     fn add_bond(&mut self, a: usize, b: usize, order: BondOrder) {
-        self.bonds[a].push(Bond { to: b, order: order.clone() });
+        self.bonds[a].push(Bond {
+            to: b,
+            order: order.clone(),
+        });
         self.bonds[b].push(Bond { to: a, order });
     }
 
@@ -199,7 +206,14 @@ pub fn parse_iupac(name: &str) -> Result<MolGraph, ResolveError> {
         });
     }
 
-    build_graph(chain_len, &suffix_groups, &prefix_suffix_locants, &substituents, name, is_cyclic)
+    build_graph(
+        chain_len,
+        &suffix_groups,
+        &prefix_suffix_locants,
+        &substituents,
+        name,
+        is_cyclic,
+    )
 }
 
 /// Extract prefix locants that precede the stem (e.g. "2,4-" in "2,4-pentanedione").
@@ -257,10 +271,7 @@ fn parse_suffix_groups(input: &str) -> Result<(Vec<SuffixGroup>, &str), ()> {
 /// Strip the elision 'e' (from "-ane") when the suffix starts with a consonant.
 /// E.g. "edione" → "dione", but "ene" is NOT stripped (it is a suffix itself).
 fn strip_elision_e(input: &str) -> &str {
-    if input.starts_with('e')
-        && !input.starts_with("ene")
-        && !input.starts_with("en-")
-    {
+    if input.starts_with('e') && !input.starts_with("ene") && !input.starts_with("en-") {
         &input[1..]
     } else {
         input
@@ -280,8 +291,9 @@ fn build_graph(
     let mut g = MolGraph::default();
 
     // Build carbon chain (C-1 = index 0)
-    let carbon_indices: Vec<usize> =
-        (0..chain_len as usize).map(|_| g.add_atom(Element::C)).collect();
+    let carbon_indices: Vec<usize> = (0..chain_len as usize)
+        .map(|_| g.add_atom(Element::C))
+        .collect();
 
     for i in 0..carbon_indices.len().saturating_sub(1) {
         g.add_bond(carbon_indices[i], carbon_indices[i + 1], BondOrder::Single);
@@ -298,11 +310,12 @@ fn build_graph(
     // Apply suffix groups
     for (sg_idx, sg) in suffix_groups.iter().enumerate() {
         // Use prefix locants only for the first suffix group when it has none of its own
-        let effective_locants: Vec<u8> = if sg.locants.is_empty() && sg_idx == 0 && !prefix_suffix_locants.is_empty() {
-            prefix_suffix_locants.to_vec()
-        } else {
-            sg.locants.clone()
-        };
+        let effective_locants: Vec<u8> =
+            if sg.locants.is_empty() && sg_idx == 0 && !prefix_suffix_locants.is_empty() {
+                prefix_suffix_locants.to_vec()
+            } else {
+                sg.locants.clone()
+            };
         apply_suffix(&mut g, &carbon_indices, sg, &effective_locants, name)?;
     }
 
@@ -440,7 +453,11 @@ fn apply_suffix(
         Suffix::Amide => {
             // -amide: C-1 gets -NH2 (single) and =O (double).
             // N added before O so DFS places =O as branch and N as continuation → "C(=O)N".
-            let ci = if locants_0.is_empty() { 0 } else { locants_0[0] };
+            let ci = if locants_0.is_empty() {
+                0
+            } else {
+                locants_0[0]
+            };
             validate_atom_locant(ci, carbons.len(), "amide", name)?;
             let nidx = g.add_atom(Element::N);
             let oidx = g.add_atom(Element::O);

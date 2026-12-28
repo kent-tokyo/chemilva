@@ -33,38 +33,43 @@ pub enum SubstituentKind {
 }
 
 const SUBSTITUENTS: &[(&str, SubstituentKind)] = &[
-    ("mercapto",    SubstituentKind::Mercapto),
-    ("chloro",      SubstituentKind::Chloro),
-    ("bromo",       SubstituentKind::Bromo),
-    ("fluoro",      SubstituentKind::Fluoro),
-    ("iodo",        SubstituentKind::Iodo),
-    ("methyl",      SubstituentKind::Methyl),
-    ("ethyl",       SubstituentKind::Ethyl),
+    ("mercapto", SubstituentKind::Mercapto),
+    ("chloro", SubstituentKind::Chloro),
+    ("bromo", SubstituentKind::Bromo),
+    ("fluoro", SubstituentKind::Fluoro),
+    ("iodo", SubstituentKind::Iodo),
+    ("methyl", SubstituentKind::Methyl),
+    ("ethyl", SubstituentKind::Ethyl),
     // Branched variants before n-alkyl to avoid prefix collision (e.g. "isopropyl"
     // must be matched before "propyl", "tert-butyl" before "butyl").
-    ("isopropyl",   SubstituentKind::Isopropyl),
-    ("tert-butyl",  SubstituentKind::TertButyl),
-    ("sec-butyl",   SubstituentKind::SecButyl),
-    ("isobutyl",    SubstituentKind::IsoButyl),
-    ("hexyl",       SubstituentKind::Hexyl),
-    ("pentyl",      SubstituentKind::Pentyl),
-    ("butyl",       SubstituentKind::Butyl),
-    ("propyl",      SubstituentKind::Propyl),
-    ("hydroxy",     SubstituentKind::Hydroxy),
-    ("cyano",       SubstituentKind::Cyano),
-    ("amino",       SubstituentKind::Amino),
-    ("oxo",         SubstituentKind::Oxo),
-    ("acetyl",      SubstituentKind::Acetyl),
-    ("formyl",      SubstituentKind::Formyl),
+    ("isopropyl", SubstituentKind::Isopropyl),
+    ("tert-butyl", SubstituentKind::TertButyl),
+    ("sec-butyl", SubstituentKind::SecButyl),
+    ("isobutyl", SubstituentKind::IsoButyl),
+    ("hexyl", SubstituentKind::Hexyl),
+    ("pentyl", SubstituentKind::Pentyl),
+    ("butyl", SubstituentKind::Butyl),
+    ("propyl", SubstituentKind::Propyl),
+    ("hydroxy", SubstituentKind::Hydroxy),
+    ("cyano", SubstituentKind::Cyano),
+    ("amino", SubstituentKind::Amino),
+    ("oxo", SubstituentKind::Oxo),
+    ("acetyl", SubstituentKind::Acetyl),
+    ("formyl", SubstituentKind::Formyl),
 ];
 
 /// Strip an optional di/tri/tetra multiplier prefix (e.g. "di" from "dichloro").
 /// The multiplier count is implicit in the locant list; we only need the root name.
 fn strip_substituent_multiplier(s: &str) -> &str {
-    if s.starts_with("tetra") { &s[5..] }
-    else if s.starts_with("tri") { &s[3..] }
-    else if s.starts_with("di") { &s[2..] }
-    else { s }
+    if s.starts_with("tetra") {
+        &s[5..]
+    } else if s.starts_with("tri") {
+        &s[3..]
+    } else if s.starts_with("di") {
+        &s[2..]
+    } else {
+        s
+    }
 }
 
 /// Parse one substituent prefix like "2-chloro-" from `input`.
@@ -81,7 +86,13 @@ pub fn parse_one_substituent(input: &str) -> Option<(Substituent, &str)> {
         if name_part.starts_with(name) {
             let after = &name_part[name.len()..];
             let after = after.strip_prefix('-').unwrap_or(after);
-            return Some((Substituent { locants, kind: kind.clone() }, after));
+            return Some((
+                Substituent {
+                    locants,
+                    kind: kind.clone(),
+                },
+                after,
+            ));
         }
     }
     None

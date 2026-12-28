@@ -1,35 +1,37 @@
-use chemilva_resolver::{resolve, resolve_batch, smiles_to_iupac, smiles_to_inchi, smiles_to_inchikey};
+use chemilva_resolver::{
+    resolve, resolve_batch, smiles_to_inchi, smiles_to_inchikey, smiles_to_iupac,
+};
 use serde_json;
 
 const CORPUS: &[(&str, &str)] = &[
     // Alkanes C1-C10
-    ("methane",          "C"),
-    ("ethane",           "CC"),
-    ("propane",          "CCC"),
-    ("butane",           "CCCC"),
-    ("pentane",          "CCCCC"),
-    ("hexane",           "CCCCCC"),
+    ("methane", "C"),
+    ("ethane", "CC"),
+    ("propane", "CCC"),
+    ("butane", "CCCC"),
+    ("pentane", "CCCCC"),
+    ("hexane", "CCCCCC"),
     // Alcohols
-    ("ethanol",          "CCO"),
-    ("propan-1-ol",      "CCCO"),
-    ("propan-2-ol",      "CC(C)O"),
+    ("ethanol", "CCO"),
+    ("propan-1-ol", "CCCO"),
+    ("propan-2-ol", "CC(C)O"),
     // Ketones
-    ("propan-2-one",     "CC(=O)C"),
+    ("propan-2-one", "CC(=O)C"),
     ("2,4-pentanedione", "CC(=O)CC(=O)C"),
     // Alkenes / alkynes
-    ("hex-1-ene",        "C=CCCCC"),
-    ("hex-2-ene",        "CC=CCCC"),
-    ("but-2-yne",        "CC#CC"),
+    ("hex-1-ene", "C=CCCCC"),
+    ("hex-2-ene", "CC=CCCC"),
+    ("but-2-yne", "CC#CC"),
     // Halides / substituents
-    ("2-chlorobutane",   "CC(CC)Cl"),
-    ("3-methylpentane",  "CCC(C)CC"),
+    ("2-chlorobutane", "CC(CC)Cl"),
+    ("3-methylpentane", "CCC(C)CC"),
     // Aldehydes
-    ("pentanal",         "CCCCC=O"),
+    ("pentanal", "CCCCC=O"),
     // Acids
-    ("ethanoic acid",    "CC(=O)O"),
+    ("ethanoic acid", "CC(=O)O"),
     ("butanedioic acid", "C(=O)(CCC(=O)O)O"),
     // Complex compound suffix
-    ("hept-3-yn-1-ol",   "CCCC#CCCO"),
+    ("hept-3-yn-1-ol", "CCCC#CCCO"),
 ];
 
 #[test]
@@ -43,23 +45,26 @@ fn iupac_corpus() {
 #[test]
 fn extended_chains_c11_c20() {
     let cases = [
-        ("undecane",     11usize, "C11H24"),
-        ("dodecane",     12,      "C12H26"),
-        ("tridecane",    13,      "C13H28"),
-        ("tetradecane",  14,      "C14H30"),
-        ("pentadecane",  15,      "C15H32"),
-        ("hexadecane",   16,      "C16H34"),
-        ("heptadecane",  17,      "C17H36"),
-        ("octadecane",   18,      "C18H38"),
-        ("nonadecane",   19,      "C19H40"),
-        ("icosane",      20,      "C20H42"),
-        ("eicosane",     20,      "C20H42"),
+        ("undecane", 11usize, "C11H24"),
+        ("dodecane", 12, "C12H26"),
+        ("tridecane", 13, "C13H28"),
+        ("tetradecane", 14, "C14H30"),
+        ("pentadecane", 15, "C15H32"),
+        ("hexadecane", 16, "C16H34"),
+        ("heptadecane", 17, "C17H36"),
+        ("octadecane", 18, "C18H38"),
+        ("nonadecane", 19, "C19H40"),
+        ("icosane", 20, "C20H42"),
+        ("eicosane", 20, "C20H42"),
     ];
     for (name, chain_len, expected_formula) in cases {
         let result = resolve(name).unwrap_or_else(|e| panic!("resolve({name:?}) failed: {e}"));
         // SMILES: straight chain of chain_len carbons
         let expected_smiles = "C".repeat(chain_len);
-        assert_eq!(result.smiles, expected_smiles, "SMILES mismatch for: {name}");
+        assert_eq!(
+            result.smiles, expected_smiles,
+            "SMILES mismatch for: {name}"
+        );
         assert_eq!(
             result.molecular_formula.as_deref(),
             Some(expected_formula),
@@ -71,10 +76,10 @@ fn extended_chains_c11_c20() {
 #[test]
 fn molecular_formula_and_weight() {
     let cases: &[(&str, &str, f64)] = &[
-        ("methane",       "CH4",    16.043),
-        ("ethane",        "C2H6",   30.070),
-        ("ethanol",       "C2H6O",  46.069),
-        ("propan-2-one",  "C3H6O",  58.080),
+        ("methane", "CH4", 16.043),
+        ("ethane", "C2H6", 30.070),
+        ("ethanol", "C2H6O", 46.069),
+        ("propan-2-one", "C3H6O", 58.080),
         ("ethanoic acid", "C2H4O2", 60.052),
     ];
     for (name, expected_formula, expected_mw) in cases {
@@ -95,9 +100,9 @@ fn molecular_formula_and_weight() {
 #[test]
 fn dictionary_names() {
     let cases = [
-        ("water",    "O"),
-        ("benzene",  "c1ccccc1"),
-        ("toluene",  "Cc1ccccc1"),
+        ("water", "O"),
+        ("benzene", "c1ccccc1"),
+        ("toluene", "Cc1ccccc1"),
     ];
     for (name, expected) in cases {
         let result = resolve(name).unwrap_or_else(|e| panic!("resolve({name:?}) failed: {e}"));
@@ -118,14 +123,14 @@ fn katakana_names() {
 fn heteroatom_suffixes() {
     let cases = [
         // amines
-        ("ethanamine",        "CCN"),
-        ("propan-1-amine",    "CCCN"),
+        ("ethanamine", "CCN"),
+        ("propan-1-amine", "CCCN"),
         // thiols
-        ("ethanethiol",       "CCS"),
-        ("propane-1-thiol",   "CCCS"),
+        ("ethanethiol", "CCS"),
+        ("propane-1-thiol", "CCCS"),
         // nitriles (C-1 triple-bonded to N)
-        ("ethanenitrile",     "CC#N"),
-        ("propanenitrile",    "CCC#N"),
+        ("ethanenitrile", "CC#N"),
+        ("propanenitrile", "CCC#N"),
     ];
     for (name, expected) in cases {
         let result = resolve(name).unwrap_or_else(|e| panic!("resolve({name:?}) failed: {e}"));
@@ -136,9 +141,9 @@ fn heteroatom_suffixes() {
 #[test]
 fn heteroatom_substituents() {
     let cases = [
-        ("2-aminobutane",     "CC(CC)N"),
+        ("2-aminobutane", "CC(CC)N"),
         ("3-mercaptopentane", "CCC(CC)S"),
-        ("2-cyanopentane",    "CC(C#N)CCC"),
+        ("2-cyanopentane", "CC(C#N)CCC"),
     ];
     for (name, expected) in cases {
         let result = resolve(name).unwrap_or_else(|e| panic!("resolve({name:?}) failed: {e}"));
@@ -149,7 +154,7 @@ fn heteroatom_substituents() {
 #[test]
 fn substituent_multiplier_prefix() {
     let cases = [
-        ("2,3-dichlorobutane",  "CC(C(C)Cl)Cl"),
+        ("2,3-dichlorobutane", "CC(C(C)Cl)Cl"),
         ("2,2-dimethylpropane", "CC(C)(C)C"),
         ("2,4-dimethylpentane", "CC(C)CC(C)C"),
     ];
@@ -162,9 +167,9 @@ fn substituent_multiplier_prefix() {
 #[test]
 fn n_prefix_strip() {
     let cases = [
-        ("n-butane",  "CCCC"),
+        ("n-butane", "CCCC"),
         ("n-pentane", "CCCCC"),
-        ("n-hexane",  "CCCCCC"),
+        ("n-hexane", "CCCCCC"),
     ];
     for (name, expected) in cases {
         let result = resolve(name).unwrap_or_else(|e| panic!("resolve({name:?}) failed: {e}"));
@@ -175,9 +180,9 @@ fn n_prefix_strip() {
 #[test]
 fn dictionary_bug_fixes() {
     let cases = [
-        ("ether",          "CCOCC"),
-        ("chloroform",     "C(Cl)(Cl)Cl"),
-        ("diethyl ether",  "CCOCC"),
+        ("ether", "CCOCC"),
+        ("chloroform", "C(Cl)(Cl)Cl"),
+        ("diethyl ether", "CCOCC"),
     ];
     for (name, expected) in cases {
         let result = resolve(name).unwrap_or_else(|e| panic!("resolve({name:?}) failed: {e}"));
@@ -188,8 +193,8 @@ fn dictionary_bug_fixes() {
 #[test]
 fn longer_alkyl_substituents() {
     let cases = [
-        ("3-propylhexane",  "CCC(CCC)CCC"),
-        ("3-butylheptane",  "CCC(CCCC)CCCC"),
+        ("3-propylhexane", "CCC(CCC)CCC"),
+        ("3-butylheptane", "CCC(CCCC)CCCC"),
     ];
     for (name, expected) in cases {
         let result = resolve(name).unwrap_or_else(|e| panic!("resolve({name:?}) failed: {e}"));
@@ -209,20 +214,20 @@ fn resolve_result_is_serializable() {
 fn additional_dict_entries() {
     let cases = [
         // Branched alkanes
-        ("isopentane",          "CCC(C)C"),
-        ("2-methylbutane",      "CCC(C)C"),
-        ("isohexane",           "CCCC(C)C"),
-        ("2-methylpentane",     "CCCC(C)C"),
+        ("isopentane", "CCC(C)C"),
+        ("2-methylbutane", "CCC(C)C"),
+        ("isohexane", "CCCC(C)C"),
+        ("2-methylpentane", "CCCC(C)C"),
         // Common ketones
         ("methyl ethyl ketone", "CC(=O)CC"),
-        ("mek",                 "CC(=O)CC"),
-        ("butanone",            "CC(=O)CC"),
+        ("mek", "CC(=O)CC"),
+        ("butanone", "CC(=O)CC"),
         // Common esters
-        ("ethyl acetate",       "CCOC(=O)C"),
-        ("etoac",               "CCOC(=O)C"),
-        ("methyl acetate",      "COC(=O)C"),
-        ("methyl formate",      "COC=O"),
-        ("ethyl formate",       "CCOC=O"),
+        ("ethyl acetate", "CCOC(=O)C"),
+        ("etoac", "CCOC(=O)C"),
+        ("methyl acetate", "COC(=O)C"),
+        ("methyl formate", "COC=O"),
+        ("ethyl formate", "CCOC=O"),
     ];
     for (name, expected) in cases {
         let result = resolve(name).unwrap_or_else(|e| panic!("resolve({name:?}) failed: {e}"));
@@ -233,14 +238,14 @@ fn additional_dict_entries() {
 #[test]
 fn amine_dict_entries() {
     let cases = [
-        ("methylamine",   "CN"),
+        ("methylamine", "CN"),
         ("dimethylamine", "CNC"),
-        ("trimethylamine","CN(C)C"),
-        ("ethylamine",    "CCN"),
-        ("diethylamine",  "CCNCC"),
+        ("trimethylamine", "CN(C)C"),
+        ("ethylamine", "CCN"),
+        ("diethylamine", "CCNCC"),
         ("triethylamine", "CCN(CC)CC"),
-        ("TEA",           "CCN(CC)CC"),
-        ("aniline",       "Nc1ccccc1"),
+        ("TEA", "CCN(CC)CC"),
+        ("aniline", "Nc1ccccc1"),
     ];
     for (name, expected) in cases {
         let result = resolve(name).unwrap_or_else(|e| panic!("resolve({name:?}) failed: {e}"));
@@ -251,15 +256,15 @@ fn amine_dict_entries() {
 #[test]
 fn aromatic_dict_entries() {
     let cases = [
-        ("phenol",              "Oc1ccccc1"),
-        ("anisole",             "COc1ccccc1"),
-        ("methoxybenzene",      "COc1ccccc1"),
-        ("styrene",             "C=Cc1ccccc1"),
-        ("o-xylene",            "Cc1ccccc1C"),
+        ("phenol", "Oc1ccccc1"),
+        ("anisole", "COc1ccccc1"),
+        ("methoxybenzene", "COc1ccccc1"),
+        ("styrene", "C=Cc1ccccc1"),
+        ("o-xylene", "Cc1ccccc1C"),
         ("1,2-dimethylbenzene", "Cc1ccccc1C"),
-        ("m-xylene",            "Cc1cccc(C)c1"),
-        ("p-xylene",            "Cc1ccc(C)cc1"),
-        ("mesitylene",          "Cc1cc(C)cc(C)c1"),
+        ("m-xylene", "Cc1cccc(C)c1"),
+        ("p-xylene", "Cc1ccc(C)cc1"),
+        ("mesitylene", "Cc1cc(C)cc(C)c1"),
     ];
     for (name, expected) in cases {
         let result = resolve(name).unwrap_or_else(|e| panic!("resolve({name:?}) failed: {e}"));
@@ -270,13 +275,13 @@ fn aromatic_dict_entries() {
 #[test]
 fn cyclic_compound_dict_entries() {
     let cases = [
-        ("cyclohexane",   "C1CCCCC1"),
-        ("cyclohexanol",  "OC1CCCCC1"),
+        ("cyclohexane", "C1CCCCC1"),
+        ("cyclohexanol", "OC1CCCCC1"),
         ("cyclohexanone", "O=C1CCCCC1"),
-        ("cyclopentane",  "C1CCCC1"),
+        ("cyclopentane", "C1CCCC1"),
         ("cyclopentanol", "OC1CCCC1"),
-        ("cyclobutane",   "C1CCC1"),
-        ("cyclopropane",  "C1CC1"),
+        ("cyclobutane", "C1CCC1"),
+        ("cyclopropane", "C1CC1"),
     ];
     for (name, expected) in cases {
         let result = resolve(name).unwrap_or_else(|e| panic!("resolve({name:?}) failed: {e}"));
@@ -297,16 +302,16 @@ fn resolve_batch_api() {
 #[test]
 fn iso_sec_tert_dict_entries() {
     let cases = [
-        ("isopropanol",       "CC(C)O"),
+        ("isopropanol", "CC(C)O"),
         ("isopropyl alcohol", "CC(C)O"),
-        ("sec-butanol",       "CC(CC)O"),
-        ("2-butanol",         "CC(CC)O"),
-        ("isobutane",         "CC(C)C"),
-        ("isobutanol",        "CC(C)CO"),
-        ("isobutyl alcohol",  "CC(C)CO"),
-        ("tert-butanol",      "CC(C)(C)O"),
-        ("t-butanol",         "CC(C)(C)O"),
-        ("neopentane",        "CC(C)(C)C"),
+        ("sec-butanol", "CC(CC)O"),
+        ("2-butanol", "CC(CC)O"),
+        ("isobutane", "CC(C)C"),
+        ("isobutanol", "CC(C)CO"),
+        ("isobutyl alcohol", "CC(C)CO"),
+        ("tert-butanol", "CC(C)(C)O"),
+        ("t-butanol", "CC(C)(C)O"),
+        ("neopentane", "CC(C)(C)C"),
     ];
     for (name, expected) in cases {
         let result = resolve(name).unwrap_or_else(|e| panic!("resolve({name:?}) failed: {e}"));
@@ -317,19 +322,19 @@ fn iso_sec_tert_dict_entries() {
 #[test]
 fn lab_abbreviations() {
     let cases = [
-        ("MeOH",              "CO"),
-        ("EtOH",              "CCO"),
-        ("DCM",               "ClCCl"),
-        ("methylene chloride","ClCCl"),
-        ("dichloromethane",   "ClCCl"),
-        ("DMSO",              "CS(=O)C"),
-        ("dimethyl sulfoxide","CS(=O)C"),
-        ("DMF",               "CN(C)C=O"),
+        ("MeOH", "CO"),
+        ("EtOH", "CCO"),
+        ("DCM", "ClCCl"),
+        ("methylene chloride", "ClCCl"),
+        ("dichloromethane", "ClCCl"),
+        ("DMSO", "CS(=O)C"),
+        ("dimethyl sulfoxide", "CS(=O)C"),
+        ("DMF", "CN(C)C=O"),
         ("dimethylformamide", "CN(C)C=O"),
-        ("THF",               "C1CCOC1"),
-        ("tetrahydrofuran",   "C1CCOC1"),
-        ("MeCN",              "CC#N"),
-        ("acetonitrile",      "CC#N"),
+        ("THF", "C1CCOC1"),
+        ("tetrahydrofuran", "C1CCOC1"),
+        ("MeCN", "CC#N"),
+        ("acetonitrile", "CC#N"),
     ];
     for (name, expected) in cases {
         let result = resolve(name).unwrap_or_else(|e| panic!("resolve({name:?}) failed: {e}"));
@@ -340,10 +345,10 @@ fn lab_abbreviations() {
 #[test]
 fn halomethane_dict_entries() {
     let cases = [
-        ("chloromethane",  "CCl"),
-        ("bromomethane",   "CBr"),
-        ("iodomethane",    "CI"),
-        ("fluoromethane",  "CF"),
+        ("chloromethane", "CCl"),
+        ("bromomethane", "CBr"),
+        ("iodomethane", "CI"),
+        ("fluoromethane", "CF"),
         ("dibromomethane", "BrCBr"),
     ];
     for (name, expected) in cases {
@@ -356,9 +361,9 @@ fn halomethane_dict_entries() {
 fn old_ic_acid_names() {
     let cases = [
         ("propionic acid", "CCC(=O)O"),
-        ("butyric acid",   "CCCC(=O)O"),
-        ("valeric acid",   "CCCCC(=O)O"),
-        ("caproic acid",   "CCCCCC(=O)O"),
+        ("butyric acid", "CCCC(=O)O"),
+        ("valeric acid", "CCCCC(=O)O"),
+        ("caproic acid", "CCCCCC(=O)O"),
     ];
     for (name, expected) in cases {
         let result = resolve(name).unwrap_or_else(|e| panic!("resolve({name:?}) failed: {e}"));
@@ -370,7 +375,7 @@ fn old_ic_acid_names() {
 fn nitro_dict_entries() {
     let cases = [
         ("nitromethane", "[N+](=O)[O-]C"),
-        ("nitroethane",  "CC[N+](=O)[O-]"),
+        ("nitroethane", "CC[N+](=O)[O-]"),
         ("nitrobenzene", "c1ccc(cc1)[N+](=O)[O-]"),
     ];
     for (name, expected) in cases {
@@ -383,10 +388,10 @@ fn nitro_dict_entries() {
 fn amide_suffix() {
     let cases = [
         // -amide: C(=O)N at C-1; DFS from far terminal gives C(=O)N suffix
-        ("ethanamide",     "CC(=O)N"),
-        ("propanamide",    "CCC(=O)N"),
-        ("butanamide",     "CCCC(=O)N"),
-        ("pentanamide",    "CCCCC(=O)N"),
+        ("ethanamide", "CC(=O)N"),
+        ("propanamide", "CCC(=O)N"),
+        ("butanamide", "CCCC(=O)N"),
+        ("pentanamide", "CCCCC(=O)N"),
     ];
     for (name, expected) in cases {
         let result = resolve(name).unwrap_or_else(|e| panic!("resolve({name:?}) failed: {e}"));
@@ -398,9 +403,9 @@ fn amide_suffix() {
 fn acyl_substituents() {
     let cases = [
         // acetyl- = -C(=O)CH3; DFS writes branch as "(C(=O)C)"
-        ("3-acetylheptane",  "CCC(C(=O)C)CCCC"),
+        ("3-acetylheptane", "CCC(C(=O)C)CCCC"),
         // formyl- = -CHO; DFS writes branch as "(C=O)"
-        ("3-formylpentane",  "CCC(C=O)CC"),
+        ("3-formylpentane", "CCC(C=O)CC"),
     ];
     for (name, expected) in cases {
         let result = resolve(name).unwrap_or_else(|e| panic!("resolve({name:?}) failed: {e}"));
@@ -412,10 +417,10 @@ fn acyl_substituents() {
 fn cyclo_prefix_parser() {
     let cases = [
         // These ring sizes are not in the dictionary → go through the parser
-        ("cycloheptane",  "C1CCCCCC1"),
-        ("cyclooctane",   "C1CCCCCCC1"),
-        ("cyclononane",   "C1CCCCCCCC1"),
-        ("cyclodecane",   "C1CCCCCCCCC1"),
+        ("cycloheptane", "C1CCCCCC1"),
+        ("cyclooctane", "C1CCCCCCC1"),
+        ("cyclononane", "C1CCCCCCCC1"),
+        ("cyclodecane", "C1CCCCCCCCC1"),
     ];
     for (name, expected) in cases {
         let result = resolve(name).unwrap_or_else(|e| panic!("resolve({name:?}) failed: {e}"));
@@ -426,10 +431,10 @@ fn cyclo_prefix_parser() {
 #[test]
 fn branched_alkyl_substituents() {
     let cases = [
-        ("2-isopropylpentane",  "CC(C(C)C)CCC"),
+        ("2-isopropylpentane", "CC(C(C)C)CCC"),
         ("2-tert-butylpentane", "CC(C(C)(C)C)CCC"),
-        ("3-sec-butylheptane",  "CCC(C(C)CC)CCCC"),
-        ("3-isobutylheptane",   "CCC(CC(C)C)CCCC"),
+        ("3-sec-butylheptane", "CCC(C(C)CC)CCCC"),
+        ("3-isobutylheptane", "CCC(CC(C)C)CCCC"),
     ];
     for (name, expected) in cases {
         let result = resolve(name).unwrap_or_else(|e| panic!("resolve({name:?}) failed: {e}"));
@@ -440,14 +445,14 @@ fn branched_alkyl_substituents() {
 #[test]
 fn chinese_names() {
     let cases = [
-        ("甲烷",   "C"),
-        ("乙烷",   "CC"),
-        ("乙醇",   "CCO"),
-        ("丙酮",   "CC(=O)C"),
-        ("苯",     "c1ccccc1"),
-        ("水",     "O"),
-        ("氯仿",   "C(Cl)(Cl)Cl"),
-        ("乙酸",   "CC(=O)O"),
+        ("甲烷", "C"),
+        ("乙烷", "CC"),
+        ("乙醇", "CCO"),
+        ("丙酮", "CC(=O)C"),
+        ("苯", "c1ccccc1"),
+        ("水", "O"),
+        ("氯仿", "C(Cl)(Cl)Cl"),
+        ("乙酸", "CC(=O)O"),
         ("环己烷", "C1CCCCC1"),
     ];
     for (name, expected) in cases {
@@ -461,7 +466,11 @@ fn chinese_names() {
 #[test]
 fn confidence_exact_dict_match() {
     let r = resolve("benzene").unwrap();
-    assert_eq!(r.confidence, 1.0, "benzene confidence should be 1.0, got {}", r.confidence);
+    assert_eq!(
+        r.confidence, 1.0,
+        "benzene confidence should be 1.0, got {}",
+        r.confidence
+    );
     let r2 = resolve("water").unwrap();
     assert_eq!(r2.confidence, 1.0, "water confidence should be 1.0");
 }
@@ -469,15 +478,21 @@ fn confidence_exact_dict_match() {
 #[test]
 fn confidence_parser_result() {
     let r = resolve("hexane").unwrap();
-    assert!((r.confidence - 0.85).abs() < 1e-9,
-        "hexane confidence should be 0.85, got {}", r.confidence);
+    assert!(
+        (r.confidence - 0.85).abs() < 1e-9,
+        "hexane confidence should be 0.85, got {}",
+        r.confidence
+    );
 }
 
 #[test]
 fn confidence_after_normalization() {
     let r = resolve("メタン").unwrap();
-    assert!((r.confidence - 0.90).abs() < 1e-9,
-        "メタン confidence should be 0.90, got {}", r.confidence);
+    assert!(
+        (r.confidence - 0.90).abs() < 1e-9,
+        "メタン confidence should be 0.90, got {}",
+        r.confidence
+    );
 }
 
 // ── SMILES → IUPAC ───────────────────────────────────────────────────────────
@@ -504,12 +519,18 @@ fn smiles_to_iupac_functional_groups() {
 
 #[test]
 fn smiles_to_iupac_branched_error() {
-    assert!(smiles_to_iupac("CC(C)CC").is_err(), "branched chain should error");
+    assert!(
+        smiles_to_iupac("CC(C)CC").is_err(),
+        "branched chain should error"
+    );
 }
 
 #[test]
 fn smiles_to_iupac_aromatic_error() {
-    assert!(smiles_to_iupac("c1ccccc1").is_err(), "aromatic SMILES should error");
+    assert!(
+        smiles_to_iupac("c1ccccc1").is_err(),
+        "aromatic SMILES should error"
+    );
 }
 
 // ── InChI / InChIKey ──────────────────────────────────────────────────────────

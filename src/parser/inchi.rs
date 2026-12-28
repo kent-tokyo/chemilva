@@ -14,8 +14,8 @@
 
 use sha2::{Digest, Sha256};
 
-use super::{Element, MolGraph};
 use super::formula::molecular_formula;
+use super::{Element, MolGraph};
 
 // ── Public functions ───────────────────────────────────────────────────────────
 
@@ -99,7 +99,9 @@ fn connection_layer(graph: &MolGraph) -> String {
     for &ai in &non_h {
         for bond in &graph.bonds[ai] {
             let bi = bond.to;
-            if graph.atoms[bi].element == Element::H { continue; }
+            if graph.atoms[bi].element == Element::H {
+                continue;
+            }
             let na = pos[ai].unwrap();
             let nb = pos[bi].unwrap();
             let pair = if na < nb { (na, nb) } else { (nb, na) };
@@ -111,7 +113,8 @@ fn connection_layer(graph: &MolGraph) -> String {
     pairs.sort_unstable();
 
     // Format as "1-2,2-3,..."
-    pairs.iter()
+    pairs
+        .iter()
         .map(|(a, b)| format!("{}-{}", a, b))
         .collect::<Vec<_>>()
         .join(",")
@@ -153,8 +156,8 @@ fn hydrogen_layer(graph: &MolGraph) -> String {
         let implicit = atom.implicit_h as u32;
 
         // Determine if this atom has mobile H (heteroatom with H attached to it)
-        let is_mobile_h_donor = matches!(atom.element, Element::O | Element::N | Element::S)
-            && implicit > 0;
+        let is_mobile_h_donor =
+            matches!(atom.element, Element::O | Element::N | Element::S) && implicit > 0;
 
         if is_mobile_h_donor {
             mobile.push(num);
@@ -171,7 +174,11 @@ fn hydrogen_layer(graph: &MolGraph) -> String {
 
     // Mobile H: listed as "1H" or "1,2H"
     if !mobile.is_empty() {
-        let nums: String = mobile.iter().map(|n| n.to_string()).collect::<Vec<_>>().join(",");
+        let nums: String = mobile
+            .iter()
+            .map(|n| n.to_string())
+            .collect::<Vec<_>>()
+            .join(",");
         parts.push(format!("{}H", nums));
     }
 
@@ -185,16 +192,20 @@ fn hydrogen_layer(graph: &MolGraph) -> String {
         let (num, count) = fixed[i];
         // Find consecutive same-count atoms
         let mut j = i + 1;
-        while j < fixed.len() && fixed[j].1 == count && fixed[j].0 == fixed[j-1].0 + 1 {
+        while j < fixed.len() && fixed[j].1 == count && fixed[j].0 == fixed[j - 1].0 + 1 {
             j += 1;
         }
-        let h_suffix = if count == 1 { "H".to_string() } else { format!("H{}", count) };
+        let h_suffix = if count == 1 {
+            "H".to_string()
+        } else {
+            format!("H{}", count)
+        };
         if j - i == 1 {
             parts.push(format!("{}{}", num, h_suffix));
         } else if j - i == 2 {
-            parts.push(format!("{},{}{}", num, fixed[j-1].0, h_suffix));
+            parts.push(format!("{},{}{}", num, fixed[j - 1].0, h_suffix));
         } else {
-            parts.push(format!("{}-{}{}", num, fixed[j-1].0, h_suffix));
+            parts.push(format!("{}-{}{}", num, fixed[j - 1].0, h_suffix));
         }
         i = j;
     }
@@ -259,7 +270,10 @@ mod tests {
     fn inchikey_format() {
         let k = key("ethanol");
         assert_eq!(k.len(), 27, "key: {k}");
-        assert!(k.chars().all(|c| c.is_ascii_uppercase() || c == '-'), "key: {k}");
+        assert!(
+            k.chars().all(|c| c.is_ascii_uppercase() || c == '-'),
+            "key: {k}"
+        );
         // Format: 14 chars - 10 chars - 1 char
         let parts: Vec<&str> = k.split('-').collect();
         assert_eq!(parts.len(), 3, "key: {k}");

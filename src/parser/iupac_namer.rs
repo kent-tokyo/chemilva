@@ -8,8 +8,8 @@
 //! - Cyclic molecules are not supported.
 //! - No stereochemistry.
 
-use crate::error::ResolveError;
 use super::{BondOrder, Element, MolGraph};
+use crate::error::ResolveError;
 
 /// Convert a [`MolGraph`] into a systematic IUPAC name.
 ///
@@ -17,7 +17,10 @@ use super::{BondOrder, Element, MolGraph};
 /// Branched or cyclic structures return [`ResolveError::ParseError`].
 pub fn mol_to_iupac(graph: &MolGraph) -> Result<String, ResolveError> {
     if graph.atoms.is_empty() {
-        return Err(ResolveError::ParseError { pos: 0, msg: "empty molecule".to_string() });
+        return Err(ResolveError::ParseError {
+            pos: 0,
+            msg: "empty molecule".to_string(),
+        });
     }
 
     // Collect all carbon indices
@@ -26,7 +29,10 @@ pub fn mol_to_iupac(graph: &MolGraph) -> Result<String, ResolveError> {
         .collect();
 
     if carbons.is_empty() {
-        return Err(ResolveError::ParseError { pos: 0, msg: "no carbon atoms".to_string() });
+        return Err(ResolveError::ParseError {
+            pos: 0,
+            msg: "no carbon atoms".to_string(),
+        });
     }
 
     // Verify it's not cyclic: if bond_count >= atom_count it's cyclic
@@ -55,12 +61,15 @@ pub fn mol_to_iupac(graph: &MolGraph) -> Result<String, ResolveError> {
     }
 
     // Find terminal carbons (≤1 carbon neighbour)
-    let terminals: Vec<usize> = carbons.iter()
+    let terminals: Vec<usize> = carbons
+        .iter()
         .copied()
         .filter(|&ci| {
-            graph.bonds[ci].iter()
+            graph.bonds[ci]
+                .iter()
                 .filter(|b| graph.atoms[b.to].element == Element::C)
-                .count() <= 1
+                .count()
+                <= 1
         })
         .collect();
 
@@ -70,7 +79,10 @@ pub fn mol_to_iupac(graph: &MolGraph) -> Result<String, ResolveError> {
     let chain_len = chain.len();
 
     if chain_len == 0 {
-        return Err(ResolveError::ParseError { pos: 0, msg: "could not trace carbon chain".to_string() });
+        return Err(ResolveError::ParseError {
+            pos: 0,
+            msg: "could not trace carbon chain".to_string(),
+        });
     }
 
     // Identify the principal characteristic group (PCG) and its IUPAC priority rank.
@@ -95,11 +107,15 @@ fn trace_chain(graph: &MolGraph, start: usize) -> Vec<usize> {
     let mut cur = start;
     loop {
         chain.push(cur);
-        let next = graph.bonds[cur].iter()
+        let next = graph.bonds[cur]
+            .iter()
             .find(|b| graph.atoms[b.to].element == Element::C && b.to != prev)
             .map(|b| b.to);
         match next {
-            Some(n) => { prev = cur; cur = n; }
+            Some(n) => {
+                prev = cur;
+                cur = n;
+            }
             None => break,
         }
     }
@@ -129,13 +145,13 @@ struct ChainInfo {
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
 enum PcgKind {
     CarboxylicAcid = 8,
-    Amide          = 7,
-    Nitrile        = 6,
-    Aldehyde       = 5,
-    Ketone         = 4,
-    Alcohol        = 3,
-    Amine          = 2,
-    Thiol          = 1,
+    Amide = 7,
+    Nitrile = 6,
+    Aldehyde = 5,
+    Ketone = 4,
+    Alcohol = 3,
+    Amine = 2,
+    Thiol = 1,
 }
 
 #[derive(Debug, Clone)]
@@ -151,7 +167,8 @@ fn analyze_chain(graph: &MolGraph, chain: &[usize]) -> Result<ChainInfo, Resolve
     let mut pcg: Option<PcgKind> = None;
     let mut pcg_locants: Vec<usize> = Vec::new();
     let mut unsat: Vec<(usize, char)> = Vec::new(); // (locant, 'e' or 'y')
-    let mut prefix_map: std::collections::BTreeMap<String, Vec<usize>> = std::collections::BTreeMap::new();
+    let mut prefix_map: std::collections::BTreeMap<String, Vec<usize>> =
+        std::collections::BTreeMap::new();
 
     // Examine each chain carbon
     for (pos0, &ci) in chain.iter().enumerate() {
@@ -209,8 +226,7 @@ fn analyze_chain(graph: &MolGraph, chain: &[usize]) -> Result<ChainInfo, Resolve
                 (Element::N, BondOrder::Single) => {
                     // Check if there is also =O on same carbon (amide)
                     let has_oxo = graph.bonds[ci].iter().any(|b| {
-                        graph.atoms[b.to].element == Element::O
-                            && b.order == BondOrder::Double
+                        graph.atoms[b.to].element == Element::O && b.order == BondOrder::Double
                     });
                     if has_oxo {
                         update_pcg(&mut pcg, &mut pcg_locants, PcgKind::Amide, locant);
@@ -225,10 +241,30 @@ fn analyze_chain(graph: &MolGraph, chain: &[usize]) -> Result<ChainInfo, Resolve
                     update_pcg(&mut pcg, &mut pcg_locants, PcgKind::Thiol, locant);
                 }
                 // Halogens and other substituents → prefix
-                (Element::F, _) => { prefix_map.entry("fluoro".to_string()).or_default().push(locant); }
-                (Element::Cl, _) => { prefix_map.entry("chloro".to_string()).or_default().push(locant); }
-                (Element::Br, _) => { prefix_map.entry("bromo".to_string()).or_default().push(locant); }
-                (Element::I, _) => { prefix_map.entry("iodo".to_string()).or_default().push(locant); }
+                (Element::F, _) => {
+                    prefix_map
+                        .entry("fluoro".to_string())
+                        .or_default()
+                        .push(locant);
+                }
+                (Element::Cl, _) => {
+                    prefix_map
+                        .entry("chloro".to_string())
+                        .or_default()
+                        .push(locant);
+                }
+                (Element::Br, _) => {
+                    prefix_map
+                        .entry("bromo".to_string())
+                        .or_default()
+                        .push(locant);
+                }
+                (Element::I, _) => {
+                    prefix_map
+                        .entry("iodo".to_string())
+                        .or_default()
+                        .push(locant);
+                }
                 _ => {
                     // Other heteroatom patterns: ignore for now
                 }
@@ -239,8 +275,12 @@ fn analyze_chain(graph: &MolGraph, chain: &[usize]) -> Result<ChainInfo, Resolve
         // but NOT part of the main chain.
         let chain_set: std::collections::HashSet<usize> = chain.iter().copied().collect();
         for bond in &graph.bonds[ci] {
-            if graph.atoms[bond.to].element != Element::C { continue; }
-            if chain_set.contains(&bond.to) { continue; }
+            if graph.atoms[bond.to].element != Element::C {
+                continue;
+            }
+            if chain_set.contains(&bond.to) {
+                continue;
+            }
             // It's a carbon substituent. Measure its length.
             let sub_len = measure_branch(graph, bond.to, ci);
             let sub_name = alkyl_prefix(sub_len);
@@ -256,7 +296,10 @@ fn analyze_chain(graph: &MolGraph, chain: &[usize]) -> Result<ChainInfo, Resolve
         .into_iter()
         .map(|(name, mut locs)| {
             locs.sort_unstable();
-            PrefixEntry { name, locants: locs }
+            PrefixEntry {
+                name,
+                locants: locs,
+            }
         })
         .collect();
     prefixes.sort_by(|a, b| a.name.cmp(&b.name));
@@ -273,7 +316,10 @@ fn analyze_chain(graph: &MolGraph, chain: &[usize]) -> Result<ChainInfo, Resolve
 
 fn update_pcg(pcg: &mut Option<PcgKind>, locants: &mut Vec<usize>, kind: PcgKind, loc: usize) {
     match pcg {
-        None => { *pcg = Some(kind); locants.push(loc); }
+        None => {
+            *pcg = Some(kind);
+            locants.push(loc);
+        }
         Some(existing) => {
             if kind > *existing {
                 *pcg = Some(kind);
@@ -292,11 +338,16 @@ fn measure_branch(graph: &MolGraph, start: usize, parent: usize) -> usize {
     let mut prev = parent;
     let mut cur = start;
     loop {
-        let next = graph.bonds[cur].iter()
+        let next = graph.bonds[cur]
+            .iter()
             .find(|b| graph.atoms[b.to].element == Element::C && b.to != prev)
             .map(|b| b.to);
         match next {
-            Some(n) => { prev = cur; cur = n; len += 1; }
+            Some(n) => {
+                prev = cur;
+                cur = n;
+                len += 1;
+            }
             None => break,
         }
     }
@@ -312,7 +363,8 @@ fn alkyl_prefix(len: usize) -> String {
         5 => "pentyl",
         6 => "hexyl",
         _ => "alkyl",
-    }.to_string()
+    }
+    .to_string()
 }
 
 // ── Suffix builder ────────────────────────────────────────────────────────────
@@ -361,8 +413,16 @@ fn build_suffix(
 
 /// For pure unsaturation (no PCG): "-2-ene", "-3-yne", "-1,3-diene"
 fn unsat_pure_suffix(unsat: &[(usize, char)]) -> String {
-    let enes: Vec<usize> = unsat.iter().filter(|&&(_, t)| t == 'e').map(|&(l, _)| l).collect();
-    let ynes: Vec<usize> = unsat.iter().filter(|&&(_, t)| t == 'y').map(|&(l, _)| l).collect();
+    let enes: Vec<usize> = unsat
+        .iter()
+        .filter(|&&(_, t)| t == 'e')
+        .map(|&(l, _)| l)
+        .collect();
+    let ynes: Vec<usize> = unsat
+        .iter()
+        .filter(|&&(_, t)| t == 'y')
+        .map(|&(l, _)| l)
+        .collect();
     let mut parts = Vec::new();
     if !enes.is_empty() {
         let lstr = locs_str(&enes);
@@ -379,8 +439,16 @@ fn unsat_pure_suffix(unsat: &[(usize, char)]) -> String {
 
 /// For unsaturation when followed by a PCG: "-2-en" (no trailing 'e')
 fn unsat_infix_for_pcg(unsat: &[(usize, char)]) -> String {
-    let enes: Vec<usize> = unsat.iter().filter(|&&(_, t)| t == 'e').map(|&(l, _)| l).collect();
-    let ynes: Vec<usize> = unsat.iter().filter(|&&(_, t)| t == 'y').map(|&(l, _)| l).collect();
+    let enes: Vec<usize> = unsat
+        .iter()
+        .filter(|&&(_, t)| t == 'e')
+        .map(|&(l, _)| l)
+        .collect();
+    let ynes: Vec<usize> = unsat
+        .iter()
+        .filter(|&&(_, t)| t == 'y')
+        .map(|&(l, _)| l)
+        .collect();
     let mut parts = Vec::new();
     if !enes.is_empty() {
         let lstr = locs_str(&enes);
@@ -440,18 +508,25 @@ fn pcg_suffix_part(kind: &PcgKind, pcg_locants: &[usize], n: usize) -> String {
 }
 
 fn locs_str(locs: &[usize]) -> String {
-    locs.iter().map(|l| l.to_string()).collect::<Vec<_>>().join(",")
+    locs.iter()
+        .map(|l| l.to_string())
+        .collect::<Vec<_>>()
+        .join(",")
 }
 
 /// Always show locant (for ketone, alcohol – position matters)
 fn locant_str_show(locants: &[usize]) -> String {
-    if locants.is_empty() { return String::new(); }
+    if locants.is_empty() {
+        return String::new();
+    }
     format!("-{}-", locs_str(locants))
 }
 
 /// Hide locant if at terminal C-1 or C-n (for acid, aldehyde)
 fn locant_str_hide_terminal(locants: &[usize], n: usize) -> String {
-    if locants.is_empty() { return String::new(); }
+    if locants.is_empty() {
+        return String::new();
+    }
     if locants.len() == 1 && (locants[0] == 1 || locants[0] == n) {
         return String::new();
     }
@@ -459,7 +534,13 @@ fn locant_str_hide_terminal(locants: &[usize], n: usize) -> String {
 }
 
 fn multiplier_prefix(n: usize) -> &'static str {
-    match n { 1 => "", 2 => "di", 3 => "tri", 4 => "tetra", _ => "poly" }
+    match n {
+        1 => "",
+        2 => "di",
+        3 => "tri",
+        4 => "tetra",
+        _ => "poly",
+    }
 }
 
 // ── Direction chooser ─────────────────────────────────────────────────────────
@@ -472,7 +553,11 @@ fn choose_direction(fwd: ChainInfo, rev: ChainInfo) -> ChainInfo {
     // Compare PCG locants first
     let pcg_cmp = compare_locant_sets(fwd_pcg, rev_pcg);
     if pcg_cmp != std::cmp::Ordering::Equal {
-        return if pcg_cmp == std::cmp::Ordering::Less { fwd } else { rev };
+        return if pcg_cmp == std::cmp::Ordering::Less {
+            fwd
+        } else {
+            rev
+        };
     }
 
     // Compare unsaturation locants
@@ -480,20 +565,38 @@ fn choose_direction(fwd: ChainInfo, rev: ChainInfo) -> ChainInfo {
     let rev_unsat: Vec<usize> = rev.unsat.iter().map(|&(l, _)| l).collect();
     let unsat_cmp = compare_locant_sets(&fwd_unsat, &rev_unsat);
     if unsat_cmp != std::cmp::Ordering::Equal {
-        return if unsat_cmp == std::cmp::Ordering::Less { fwd } else { rev };
+        return if unsat_cmp == std::cmp::Ordering::Less {
+            fwd
+        } else {
+            rev
+        };
     }
 
     // Compare substituent locants alphabetically by prefix name then locants
-    let fwd_sub_locs: Vec<usize> = fwd.prefixes.iter().flat_map(|p| p.locants.iter().copied()).collect();
-    let rev_sub_locs: Vec<usize> = rev.prefixes.iter().flat_map(|p| p.locants.iter().copied()).collect();
+    let fwd_sub_locs: Vec<usize> = fwd
+        .prefixes
+        .iter()
+        .flat_map(|p| p.locants.iter().copied())
+        .collect();
+    let rev_sub_locs: Vec<usize> = rev
+        .prefixes
+        .iter()
+        .flat_map(|p| p.locants.iter().copied())
+        .collect();
     let sub_cmp = compare_locant_sets(&fwd_sub_locs, &rev_sub_locs);
-    if sub_cmp == std::cmp::Ordering::Less { fwd } else { rev }
+    if sub_cmp == std::cmp::Ordering::Less {
+        fwd
+    } else {
+        rev
+    }
 }
 
 fn compare_locant_sets(a: &[usize], b: &[usize]) -> std::cmp::Ordering {
     for (x, y) in a.iter().zip(b.iter()) {
         let c = x.cmp(y);
-        if c != std::cmp::Ordering::Equal { return c; }
+        if c != std::cmp::Ordering::Equal {
+            return c;
+        }
     }
     a.len().cmp(&b.len())
 }
@@ -511,7 +614,12 @@ fn assemble_name(
     // Prefix part (alphabetical substituents)
     for entry in &info.prefixes {
         let mult = multiplier_prefix(entry.locants.len());
-        let lstr: String = entry.locants.iter().map(|l| l.to_string()).collect::<Vec<_>>().join(",");
+        let lstr: String = entry
+            .locants
+            .iter()
+            .map(|l| l.to_string())
+            .collect::<Vec<_>>()
+            .join(",");
         name.push_str(&format!("{}-{}{}-", lstr, mult, entry.name));
     }
 

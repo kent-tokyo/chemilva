@@ -1,7 +1,7 @@
-use pyo3::prelude::*;
 use pyo3::exceptions::PyValueError;
+use pyo3::prelude::*;
 
-use crate::{resolve as resolve_rs, normalize as normalize_rs};
+use crate::{normalize as normalize_rs, resolve as resolve_rs};
 
 /// Resolve a chemical name to SMILES. Returns the SMILES string.
 #[pyfunction]
@@ -20,7 +20,10 @@ fn resolve_full(py: Python<'_>, name: &str) -> PyResult<PyObject> {
     dict.set_item("smiles", &r.smiles)?;
     dict.set_item("canonical_name", &r.canonical_name)?;
     dict.set_item("source", format!("{:?}", r.source))?;
-    dict.set_item("molecular_formula", r.molecular_formula.as_deref().unwrap_or(""))?;
+    dict.set_item(
+        "molecular_formula",
+        r.molecular_formula.as_deref().unwrap_or(""),
+    )?;
     match r.molecular_weight {
         Some(mw) => dict.set_item("molecular_weight", mw)?,
         None => dict.set_item("molecular_weight", py.None())?,
@@ -38,12 +41,11 @@ fn normalize_name(name: &str) -> String {
 /// Returns a list where each element is the SMILES string or None if resolution failed.
 #[pyfunction]
 fn resolve_batch(py: Python<'_>, names: Vec<String>) -> PyObject {
-    let results: Vec<PyObject> = names.iter()
-        .map(|n| {
-            match resolve_rs(n) {
-                Ok(r) => r.smiles.into_py(py),
-                Err(_) => py.None(),
-            }
+    let results: Vec<PyObject> = names
+        .iter()
+        .map(|n| match resolve_rs(n) {
+            Ok(r) => r.smiles.into_py(py),
+            Err(_) => py.None(),
         })
         .collect();
     results.into_py(py)

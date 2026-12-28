@@ -136,7 +136,12 @@ mod tests {
 
     #[test]
     fn idempotent() {
-        let cases = ["α-D-glucose", "ジエチルエーテル", "２－ペンタノン", "propan-2-one"];
+        let cases = [
+            "α-D-glucose",
+            "ジエチルエーテル",
+            "２－ペンタノン",
+            "propan-2-one",
+        ];
         for s in cases {
             let once = normalize(s).into_owned();
             let twice = normalize(&once).into_owned();
