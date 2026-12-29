@@ -2,9 +2,12 @@ use crate::MatchKind;
 
 /// Folds width, case, spaces and hyphens so that the same wording compares equal.
 pub(crate) fn fold(text: &str) -> String {
-    text.chars()
+    text.replace("化学的に単一の", "")
+        .chars()
         .map(|c| match c {
             '\u{ff01}'..='\u{ff5e}' => char::from_u32(c as u32 - 0xfee0).unwrap_or(c),
+            // Katakana and hiragana spellings of one name, as in "ヨウ素".
+            '\u{30a1}'..='\u{30f6}' => char::from_u32(c as u32 - 0x60).unwrap_or(c),
             _ => c,
         })
         .filter(|c| !c.is_whitespace() && !matches!(c, '-' | '‐' | '―' | '−'))

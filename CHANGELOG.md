@@ -6,6 +6,15 @@
 
 ### Added
 
+- `chemilva-hs` shows Japan Customs' published advance rulings that mention a
+  product (`Suggestion::precedents`), and reaches more of chapter 38 by
+  `preparation_function`. Katakana and hiragana spellings of a name now match.
+  Breaking for exhaustive matches: `PreparationFunction` has new variants and
+  `Suggestion` a new field.
+- `chemilva-hs` reads six-digit subheadings from a SMILES where the table's split
+  settles them, and reads salts, more functional groups (acetals, sulphonamides,
+  nitriles and other nitrogen, sulphur, phosphorus and silicon functions) and
+  the compounds lines name.
 - SDS section 14 against the US Hazardous Materials Table: `chemilva sds --us49`,
   `chemilva.sds.check_us49`, `sds_check_us49_json` and, in Rust,
   `chemilva_sds::check_us49` (feature `transport`; facade `sds-transport`). A
@@ -40,6 +49,8 @@
 
 ### Changed
 
+- `chemilva-hs` no longer gives a single wrong heading for halogenated phenols
+  and aldehydes, acetals, aspirin, sugars and steroids.
 - `Percent` moved to `chemilva-core`. `chemilva_regulatory::mixture::Percent` is the same type.
 - `sds --detailed` and `validate_detailed` in Python and JavaScript also run the
   checks across sections that `sds` already ran.
