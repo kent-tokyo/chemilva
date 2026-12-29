@@ -9,3 +9,6 @@ __pycache__/
 dist/
 *.pyc
 /crates/chemilva-wasm/pkg/
+# Built extension modules
+*.so
+*.pyd

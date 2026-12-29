@@ -53,12 +53,13 @@ assert regulatory.lookup(cas="71-43-2", as_of="2026-12-27").status == "needs_rev
 | 混合物 | 依据有来源的规则评估浓度阈值、组别合计和豁免 | [`chemilva-regulatory`](crates/chemilva-regulatory/README.md) |
 | GHS | 查询已公布的分类和标签信息，并按来源比较 | [`chemilva-ghs`](crates/chemilva-ghs/README.md) |
 | GHS 分类 | 依据成分已公布的类别，按 CLP 计算规则对混合物分类（不是分类决定；数据不足时返回 `undetermined`，绝不当作“不分类”） | [`chemilva-classify`](crates/chemilva-classify/README.md) |
+| 公路运输（日本） | 消防法危险物：指定数量倍数、危险等级、容器警示、混装限制（不是合规判定） | [`chemilva-transport`](crates/chemilva-transport/README.md) |
 | SDS | 16 部分结构化 JSON 与一致性校验 | [`chemilva-sds`](crates/chemilva-sds/README.md) |
 | 日本厚生劳动省格式 SDS | 生成、转换、校验和输出（可选；转换使用您选择的 LLM） | [`chemilva-mhlw`](crates/chemilva-mhlw/README.md) |
 | HS 编码 | HS 第 28、29、38 章及日本统计品目编号的查询、检索和供审核的候选（可选） | [`chemilva-hs`](crates/chemilva-hs/README.md) |
 | 化学名称解析 | IUPAC、日文、中文名称 ↔ SMILES（尚未发布到 crates.io） | [`chemilva-resolver`](crates/chemilva-resolver/README_zh.md) |
 
-`chemilva` 统一再导出法规、GHS、SDS 以及（`classify`、`hs` feature）分类和 HS 各 crate。`chemilva-mhlw`、`chemilva-resolver`、[命令行](crates/chemilva-cli/README.md)、[Python 包](crates/chemilva-py/README.md)和 [JavaScript 包](crates/chemilva-wasm/README.md)是独立的。
+`chemilva` 统一再导出法规、GHS、SDS 以及（`classify`、`transport`、`hs` feature）分类、运输和 HS 各 crate。`chemilva-mhlw`、`chemilva-resolver`、[命令行](crates/chemilva-cli/README.md)、[Python 包](crates/chemilva-py/README.md)和 [JavaScript 包](crates/chemilva-wasm/README.md)是独立的。
 
 ## 文档（英文）
 

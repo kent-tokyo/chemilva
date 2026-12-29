@@ -6,6 +6,11 @@
 
 ### Added
 
+- `chemilva-transport` (facade feature `transport`): road carriage of Fire Service
+  Act dangerous goods in Japan. Multiple of the designated quantity, hazard grade,
+  container cautions, coverings, mixed loading and candidate class 4 categories.
+  `chemilva transport`, `chemilva.transport.check_jp_road` (Python) and
+  `check_jp_road_transport_json` (JavaScript) return the same JSON.
 - `chemilva-classify` (facade feature `classify`): rule-based GHS classification of a
   mixture from published ingredient categories and concentrations, with the
   provision, limits and contributing ingredients in every result. The rule set is

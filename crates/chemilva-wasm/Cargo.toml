@@ -26,6 +26,7 @@ wasm-opt = false
 chemilva-regulatory = { path = "../chemilva-regulatory" }
 chemilva-ghs = { path = "../chemilva-ghs" }
 chemilva-classify = { path = "../chemilva-classify" }
+chemilva-transport = { path = "../chemilva-transport" }
 chemilva-sds = { path = "../chemilva-sds" }
 chemilva-hs = { path = "../chemilva-hs", features = ["structure"] }
 serde = "1"

@@ -1,0 +1,40 @@
+{
+  "id": "synthetic-load",
+  "items": [
+    {
+      "id": "solvent-a",
+      "category": "petroleum1",
+      "water_soluble": false,
+      "quantity": "120",
+      "unit": "l"
+    },
+    {
+      "id": "alcohol-b",
+      "category": "alcohols",
+      "quantity": "40",
+      "unit": "l"
+    },
+    {
+      "id": "oxidizer-c",
+      "category": "oxidizing_liquid",
+      "quantity": "15",
+      "unit": "kg"
+    },
+    {
+      "id": "solid-d",
+      "category": "combustible_solid_type2",
+      "metal_powder_or_magnesium": true,
+      "quantity": "100",
+      "unit": "kg"
+    },
+    {
+      "id": "unsorted-e",
+      "quantity": "5",
+      "unit": "l",
+      "liquid": {
+        "flash_point_c": 12,
+        "boiling_point_c": 80
+      }
+    }
+  ]
+}

@@ -13,6 +13,7 @@ mod ghs;
 mod hs;
 mod regulatory;
 mod sds;
+mod transport;
 
 type JsResult<T = String> = Result<T, JsValue>;
 
