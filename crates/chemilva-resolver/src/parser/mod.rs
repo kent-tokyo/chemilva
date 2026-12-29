@@ -13,11 +13,9 @@
 //! - [`parse_iupac`] — IUPAC name → MolGraph
 //! - [`smiles::to_smiles`] — MolGraph → canonical SMILES
 //! - [`formula::molecular_formula`] — MolGraph → Hill notation formula
-//! - [`inchi::mol_to_inchi`] — MolGraph → simplified InChI
 
 pub mod formula;
 mod graph;
-pub mod inchi;
 pub mod iupac_namer;
 pub mod scanner;
 pub mod smiles;

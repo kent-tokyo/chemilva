@@ -1,6 +1,6 @@
 # chemilva-resolver
 
-Pure Rust の IUPAC 化学名 → SMILES 変換ライブラリ。Java の [OPSIN](https://opsin.ch.cam.ac.uk/) に相当する機能を、Pure Rust + WebAssembly 対応で提供します。SMILES 文字列、IUPAC 名、InChI 識別子、分子特性の解決をサポートします。
+IUPAC 化学名 → SMILES 変換の Rust ライブラリ。Java の [OPSIN](https://opsin.ch.cam.ac.uk/) に相当する機能を、WebAssembly 対応で提供します。SMILES 文字列、IUPAC 名、InChI 識別子、分子特性の解決をサポートします。
 
 ## このライブラリが必要な理由
 
@@ -15,11 +15,11 @@ Pure Rust の IUPAC 化学名 → SMILES 変換ライブラリ。Java の [OPSIN
 | IUPAC パーサー | ✓ (最高水準) | ✗ | ✗ | ✗ | ✗ | 辞書引き | ✗ | ✓ (ニューラル) | ✗ | **✓** |
 | 逆変換 (SMILES→IUPAC) | ✗ | △ | △ | ✗ | ✗ | △ | ✗ | ✓ (ニューラル) | ✗ | **✓** |
 | ライセンス | MIT | BSD-3 | GPL-2 | LGPL-2.1 | Apache-2 | パブリックドメイン | BSD | MIT | MIT | **MIT/Apache-2** |
-| 備考 | JVM 必須 | バイナリ ~50 MB; C++ ビルドチェーン必須; rdkit-js WASM は機能限定 | C++ FFI; コピーレフト; WASM は実験的 | JVM 必須; IUPAC 解析は OPSIN に委譲 | npm 経由の公式 WASM あり; 構造操作のみ | ネットワーク依存; 6700 万化合物以上 | PubChem REST の薄いラッパー | GPU 推奨; 非決定論的; モデル ~GB | 2020 年以降休止; SMILES 不完全 | Pure Rust。ネイティブ依存ゼロ |
+| 備考 | JVM 必須 | バイナリ ~50 MB; C++ ビルドチェーン必須; rdkit-js WASM は機能限定 | C++ FFI; コピーレフト; WASM は実験的 | JVM 必須; IUPAC 解析は OPSIN に委譲 | npm 経由の公式 WASM あり; 構造操作のみ | ネットワーク依存; 6700 万化合物以上 | PubChem REST の薄いラッパー | GPU 推奨; 非決定論的; モデル ~GB | 2020 年以降休止; SMILES 不完全 | Rust。InChI の C ライブラリを同梱（省略可） |
 
 △ = 部分対応 / 実験的
 
-**このライブラリが埋めるギャップ**: Pure Rust・WASM 対応・オフライン動作・CJK 対応を同時に満たす IUPAC↔SMILES エンジンは現在存在しません。
+**このライブラリが埋めるギャップ**: Rust・WASM 対応・オフライン動作・CJK 対応を同時に満たす IUPAC↔SMILES エンジンは現在存在しません。
 
 **具体的なユースケース:**
 
@@ -30,11 +30,11 @@ Pure Rust の IUPAC 化学名 → SMILES 変換ライブラリ。Java の [OPSIN
 
 ## 特徴
 
-- **Pure Rust** — C/C++ 依存なし (RDKit/Boost 不要)
+- **RDKit/Boost 不要** — C をコンパイルするのは `inchi` feature（同梱の IUPAC InChI ライブラリ）だけです。外せば Pure Rust になります
 - **WASM 対応** — `wasm32-unknown-unknown` ターゲットでコンパイル可能
 - **CJK 対応** — カタカナ化学名 (メタン, エタノール 等) および漢字 (甲烷, 乙醇 等) の正規化・解決
 - **双方向変換**: IUPAC→SMILES (`resolve`) **および** SMILES→IUPAC (`smiles_to_iupac`)
-- **InChI/InChIKey** 生成 (SMILES から)
+- **標準 InChI/InChIKey** — 化学名と SMILES から生成。PubChem や ChEMBL などとの照合に使えます
 - **信頼度スコア** — 全結果に `0.0〜1.0` の品質シグナルを付与
 - **ゼロコピー正規化** — 既に正規化済みの入力では `Cow::Borrowed` を返却
 - **JSON 出力** — `ResolveResult` は `serde::Serialize` を実装
@@ -50,8 +50,8 @@ assert_eq!(r.smiles, "CC(=O)C");
 assert_eq!(r.molecular_formula.as_deref(), Some("C3H6O"));
 assert!((r.molecular_weight.unwrap() - 58.08).abs() < 0.01);
 assert_eq!(r.confidence, 0.85);              // IUPAC エンジンで解析
-assert!(r.inchi.as_deref().unwrap().starts_with("InChI=1S/"));
-assert_eq!(r.inchi_key.as_deref().unwrap().len(), 27);
+assert_eq!(r.inchi.as_deref(), Some("InChI=1S/C3H6O/c1-3(2)4/h1-2H3"));
+assert_eq!(r.inchi_key.as_deref(), Some("CSCPPACGZOOCGX-UHFFFAOYSA-N"));
 
 // 慣用名 (辞書)
 let r = resolve("acetone").unwrap();
@@ -160,10 +160,12 @@ smiles_to_iupac("CC(C)CC") // → Err (分岐鎖)
 
 ```rust
 smiles_to_inchi("CCO")    // → "InChI=1S/C2H6O/c1-2-3/h3H,2H2,1H3"
-smiles_to_inchikey("CCO") // → "XXXXXXXXXXXXXX-XXXXXXXXXX-N" (27 文字)
+smiles_to_inchikey("CCO") // → "LFQSCWFLJHTTHZ-UHFFFAOYSA-N"
 ```
 
-> **注意**: InChI は簡略化したアルゴリズムで生成するため、IUPAC 標準 InChI と異なる場合があります。InChIKey は標準の InChIKey では**ありません**（エタノールは `LFQSCWFLJHTTHZ-UHFFFAOYSA-N` ではなく `VEORAAOGUKQEMM-PQGCLZBTCP-N` になります）。外部データベースの検索には使わないでください。
+値は IUPAC 標準のものです。[`chematic-inchi`](https://crates.io/crates/chematic-inchi) が同梱する InChI 1.07.5 ライブラリで生成します。SMILES の環、芳香族、電荷、立体化学に対応します。
+
+この機能は標準で有効な `inchi` feature です。C コンパイラが必要です（`wasm32-unknown-unknown` では clang）。`default-features = false` にすると C はコンパイルされず、`resolve` の両フィールドは `None` になり、この 2 つの関数は使えません。
 
 ### 出力フィールド
 
@@ -175,12 +177,12 @@ pub struct ResolveResult {
     pub molecular_formula: Option<String>, // Hill 記法 (例: "C2H6O")
     pub molecular_weight: Option<f64>,     // g/mol
     pub confidence: f64,                   // 0.0..=1.0
-    pub inchi: Option<String>,             // InChI 文字列（簡略版）
-    pub inchi_key: Option<String>,         // 27 文字の InChIKey
+    pub inchi: Option<String>,             // 標準 InChI
+    pub inchi_key: Option<String>,         // 標準 InChIKey
 }
 ```
 
-`DirectSmiles` 経由 (benzene 等、分子グラフを構築しない場合) では、`molecular_formula`、`molecular_weight`、`inchi`、`inchi_key` はすべて `None` になります。
+`DirectSmiles` 経由 (benzene 等、分子グラフを構築しない場合) では、`molecular_formula` と `molecular_weight` は `None` になります。
 
 ### 信頼度スコア
 
@@ -250,7 +252,7 @@ chem resolve ethanol
 #   "molecular_weight": 46.069,
 #   "confidence": 0.95,
 #   "inchi": "InChI=1S/C2H6O/c1-2-3/h3H,2H2,1H3",
-#   "inchi_key": "XXXXXXXXXXXXXX-XXXXXXXXXX-N"
+#   "inchi_key": "LFQSCWFLJHTTHZ-UHFFFAOYSA-N"
 # }
 
 chem resolve --smiles "propan-2-one"
@@ -262,7 +264,6 @@ chem resolve --smiles "propan-2-one"
 - パーサーが扱う環状化合物は `cyclo-` 形式のみ。芳香族の名称は辞書引きのみ
 - 立体化学 (R/S, E/Z) は未対応
 - `smiles_to_iupac` は直鎖分子のみ対応 (分岐鎖はエラー)
-- InChI は標準値と異なる場合があり、InChIKey は標準の InChIKey ではありません
 
 ## ロードマップ
 

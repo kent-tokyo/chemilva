@@ -2,8 +2,8 @@
 name = "chemilva-resolver"
 version = "0.2.0"
 edition = "2021"
-rust-version = "1.75"
-description = "Pure-Rust IUPAC chemical name resolver → SMILES / molecular graph. WASM-compatible."
+rust-version = "1.88"
+description = "IUPAC chemical name resolver → SMILES / molecular graph. WASM-compatible."
 license = "MIT OR Apache-2.0"
 keywords = ["chemistry", "iupac", "smiles", "cheminformatics", "wasm"]
 categories = ["science", "parsing", "text-processing"]
@@ -15,7 +15,10 @@ readme = "README.md"
 crate-type = ["cdylib", "rlib"]
 
 [features]
-default = []
+default = ["inchi"]
+# Standard InChI and InChIKey. Compiles the IUPAC InChI C library, so it needs a
+# C compiler (clang for wasm32). Without it, `resolve` returns no InChI.
+inchi = ["dep:chematic-inchi", "dep:chematic-smiles"]
 wasm = ["dep:wasm-bindgen"]
 python = ["dep:pyo3"]
 
@@ -24,7 +27,8 @@ phf = { version = "0.11", features = ["macros"] }
 thiserror = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", default-features = false, features = ["alloc"] }
-sha2 = { version = "0.10", default-features = false, features = ["force-soft"] }
+chematic-inchi = { version = "1.3.17", features = ["native-inchi"], optional = true }
+chematic-smiles = { version = "1.3.17", optional = true }
 wasm-bindgen = { version = "0.2", optional = true }
 pyo3 = { version = "0.29", features = ["extension-module"], optional = true }
 

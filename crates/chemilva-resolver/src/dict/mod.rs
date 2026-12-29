@@ -147,7 +147,12 @@ mod resolvable_tests {
             .chain(word_map::KATAKANA_TO_IUPAC.keys())
             .chain(word_map::HANZI_TO_IUPAC.keys())
             .chain(word_map::HANZI_TO_SMILES.keys());
-        let mut failed: Vec<_> = keys.filter(|k| crate::resolve(k).is_err()).collect();
+        let mut failed: Vec<_> = keys
+            .filter(|k| match crate::resolve(k) {
+                Ok(r) => cfg!(feature = "inchi") && r.inchi_key.is_none(),
+                Err(_) => true,
+            })
+            .collect();
         failed.sort();
         assert!(
             failed.is_empty(),
