@@ -1,7 +1,7 @@
 # chemilva-transport
 
-Offline checks for carrying dangerous goods. The first rule set is road
-carriage (運搬) in Japan under the Fire Service Act (消防法).
+Offline checks for carrying dangerous goods: road carriage (運搬) in Japan under
+the Fire Service Act (消防法), and the US rules of 49 CFR.
 
 Given the goods on one vehicle, it reports:
 
@@ -17,11 +17,32 @@ Given the goods on one vehicle, it reports:
 
 It is **not** a compliance decision. Categories are taken as you supply them.
 Facts that are missing give `missing` or `undetermined`, never "not regulated".
-Sea and air transport, tank trucks, storage, container specifications and local
+For Japan, sea and air transport, tank trucks, storage, container specifications and local
 ordinances are not covered; each report lists what was not checked.
 
 The rules follow the text on e-Gov retrieved on 2026-12-29 (the revision ids are
 in every report). The text of the regulations is not reproduced.
+
+## US rules (49 CFR)
+
+`us49` looks up UN numbers and names in the Hazardous Materials Table (172.101),
+assigns packing groups from test values (173.121, .133, .137), ranks two hazards
+(173.2a) and checks which packages may share a highway vehicle (177.848).
+
+```rust
+let out = chemilva_transport::us49::answer_json(r#"{"op":"lookup","number":"1090"}"#)?;
+assert!(out.contains("Acetone"));
+# Ok::<(), Box<dyn std::error::Error>>(())
+```
+
+These are US rules. They do not replace the IMDG Code, the IATA regulations,
+ADR or Japanese law. Special provisions, approvals and exceptions are not
+applied. A number that is not in the table is not "unregulated".
+
+The tables are extracted from eCFR as amended to 2026-12-23
+(`scripts/generators/import_us_hmt.py`); every answer names the source and the
+SHA-256 of its XML. They are a US government work, restructured here, and not
+the official legal edition.
 
 ## Rust
 

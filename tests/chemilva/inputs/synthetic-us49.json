@@ -1,0 +1,20 @@
+{
+  "op": "segregation",
+  "packages": [
+    {
+      "id": "acetone",
+      "number": "UN1090",
+      "liquid": true
+    },
+    {
+      "id": "acid",
+      "number": "UN1789",
+      "liquid": true
+    },
+    {
+      "id": "peroxide",
+      "number": "UN2015",
+      "liquid": true
+    }
+  ]
+}
