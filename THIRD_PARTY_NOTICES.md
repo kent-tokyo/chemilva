@@ -84,3 +84,10 @@ no source databases or proprietary chemical identities are reconstructed.
 `crates/chemilva-mhlw/src/schema/generated.rs` was generated from the item
 definitions of the MHLW SDS data exchange format. Terms and attribution are in
 the [crate README](crates/chemilva-mhlw/README.md).
+
+## IUPAC InChI library
+
+Builds of `chemilva-resolver` with its default `inchi` feature link the IUPAC
+InChI library 1.07.5 (MIT License, Copyright (c) 2024 InChI Project),
+compiled from the sources in the `chematic-inchi` crate. The other packages do
+not contain it.
