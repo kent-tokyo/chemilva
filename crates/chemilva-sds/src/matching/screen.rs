@@ -1,6 +1,7 @@
 //! All components against the Japanese lists, with published thresholds.
 use super::identity::LAWS;
 use crate::{Basis, Component, Designation, Error, StructuredDocument};
+use chemilva_core::Percent;
 use chemilva_regulatory::mixture::{RuleSet, Target};
 use chemilva_regulatory::{Catalog, Date, Identifier, registry::Law, registry::Registry};
 use serde::{Deserialize, Serialize};
@@ -56,14 +57,24 @@ pub struct ScreeningReport {
     pub limitations: BTreeSet<String>,
 }
 
-fn against(c: &Component, threshold: f64, inclusive: bool) -> ThresholdResult {
+/// Exact fixed-point comparison, the same as the mixture rules.
+fn against(c: &Component, threshold: Percent, inclusive: bool) -> ThresholdResult {
+    let exact = |v: f64| {
+        crate::concentration::decimal(v)
+            .ok()?
+            .parse::<Percent>()
+            .ok()
+    };
     if c.concentration.basis != Basis::MassPercent {
         return ThresholdResult::Unknown;
     }
-    let reaches = |v: f64| v > threshold || (inclusive && v == threshold);
-    if reaches(c.concentration.min) {
+    let (Some(min), Some(max)) = (exact(c.concentration.min), exact(c.concentration.max)) else {
+        return ThresholdResult::Unknown;
+    };
+    let reaches = |v: Percent| v > threshold || (inclusive && v == threshold);
+    if reaches(min) {
         ThresholdResult::AtOrAbove
-    } else if reaches(c.concentration.max) {
+    } else if reaches(max) {
         ThresholdResult::Straddles
     } else {
         ThresholdResult::Below
@@ -71,7 +82,7 @@ fn against(c: &Component, threshold: f64, inclusive: bool) -> ThresholdResult {
 }
 
 fn published(c: &Component, raw: Option<&String>) -> ThresholdResult {
-    raw.and_then(|t| t.parse::<f64>().ok())
+    raw.and_then(|t| t.parse::<Percent>().ok())
         .map_or(ThresholdResult::Unknown, |t| against(c, t, true))
 }
 
@@ -111,18 +122,17 @@ fn prtr(c: &Component, cas: &str, out: &mut ScreeningReport) -> Result<(), Error
     });
     for row in result.matches {
         for d in row.designations {
-            let threshold = direct.and_then(|r| {
-                let value = r.threshold.value.to_string();
-                Some((value.parse::<f64>().ok()?, r.threshold.inclusive, value))
-            });
+            let threshold = direct.map(|r| &r.threshold);
             out.hits.push(Hit {
                 component_id: c.id.clone(),
                 values: BTreeMap::new(),
                 law: Law::JpPrtr,
                 legal_name: d.legal_name,
                 designation: format!("{:?} {}", d.category, d.management_number),
-                threshold_percent: threshold.as_ref().map(|t| t.2.clone()),
-                threshold: threshold.map_or(ThresholdResult::Unknown, |t| against(c, t.0, t.1)),
+                threshold_percent: threshold.map(|t| t.value.to_string()),
+                threshold: threshold.map_or(ThresholdResult::Unknown, |t| {
+                    against(c, t.value, t.inclusive)
+                }),
             });
         }
     }
