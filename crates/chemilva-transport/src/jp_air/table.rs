@@ -1,4 +1,4 @@
-use crate::us49::SourceInfo;
+use crate::{Edition, us49::SourceInfo};
 use serde::{Deserialize, Serialize};
 use std::sync::LazyLock;
 
@@ -58,6 +58,13 @@ pub struct AirTable {
 static TABLE: LazyLock<AirTable> = LazyLock::new(|| {
     serde_json::from_str(include_str!("../../data/jp-air.json")).expect("bundled table is valid")
 });
+
+static EDITION: LazyLock<Edition> = LazyLock::new(|| Edition::new("2027-01-01", None));
+
+/// The days on which the bundled edition applies.
+pub fn edition() -> &'static Edition {
+    &EDITION
+}
 
 /// The bundled table.
 pub fn air_table() -> &'static AirTable {

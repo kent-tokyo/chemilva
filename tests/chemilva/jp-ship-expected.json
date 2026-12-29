@@ -1,4 +1,9 @@
 {
+  "as_of": null,
+  "edition": {
+    "effective_from": "2027-01-01",
+    "effective_until": null
+  },
   "entries": [
     {
       "category": "毒物類",
@@ -46,15 +51,15 @@
       ]
     }
   ],
-  "limitation": "Japanese sea list only (別表第一 as amended on 2025-01-01, machine-extracted, not the official text); the amendment in force from 2027-01-01 is not reflected; segregation, stowage and special provisions are not applied",
+  "limitation": "Japanese sea list only (別表第一; the 2025-01-01 version, and from 2027-01-01 with the amendment of 2026-11-30 applied by hand; not the official text); carriage under way on 2027-01-01 follows the earlier list; segregation, stowage and special provisions are not applied",
   "sources": [
     {
-      "amended_as_of": "2025-01-01",
-      "note": "令和7年1月1日改正（告示第1390号）版の表を機械抽出したもの。公式の原本ではない。",
+      "amended_as_of": "2027-01-01",
+      "note": "令和8年11月30日公布の改正（官報 号外第259号31〜32頁、令和9年1月1日施行）を令和7年版の表に適用したもの。改正箇所は手作業で転記。sha256は両頁のPDFを連結した値。公式の原本ではない。",
       "publisher": "国土交通省",
-      "sha256": "d571acd0526d4d09f9682b878495f123361d186ca6531e90e6aceb85473e3807",
+      "sha256": "887db27a132af42bc6555e5b06aba8db896118a4c88b6c0a70ece0f4f9a61ab8",
       "title": "船舶による危険物の運送基準等を定める告示 別表第一",
-      "url": "https://www.mlit.go.jp/maritime/content/001892633.pdf"
+      "url": "https://www.kanpo.go.jp/20261130/20261130g00259/20261130g002590031f.html"
     }
   ],
   "total": 1,

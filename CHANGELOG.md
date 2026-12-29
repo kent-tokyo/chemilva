@@ -4,6 +4,19 @@
 
 ## [Unreleased]
 
+### Added
+
+- `chemilva-transport` `jp_ship`: the amendment to 別表第一 of 2026-11-30, in force
+  from 2027-01-01 (54 UN numbers changed, among them new entries UN3561 to
+  UN3564 and the deletion of UN2941).
+- `jp_ship` and `jp_air` requests take an optional `as_of` date. It chooses the
+  edition; a date no bundled edition covers is an error. Responses carry `as_of`
+  and `edition`.
+
+### Changed
+
+- Without `as_of`, `jp_ship` now answers from the 2027 list.
+
 ## [0.5.0] - 2026-12-30
 
 ### Added
