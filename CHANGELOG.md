@@ -14,10 +14,18 @@
 - `jp_ship` and `jp_air` requests take an optional `as_of` date. It chooses the
   edition; a date no bundled edition covers is an error. Responses carry `as_of`
   and `edition`.
+- `StatementCheck` has `unfilled` and `requires_review`; `--fill-statements`
+  names the codes left to complete on standard error.
 
 ### Changed
 
 - Without `as_of`, `jp_ship` now answers from the 2027 list.
+- `chemilva-classify` gives no category (`undetermined`, `unsupported_input`)
+  where components mix mass and volume percent, or where the kind of percentage
+  does not fit the stated physical state. It used to calculate and add a note.
+- `has_blank` also finds optional parts in `[ ]` and `【 】` and parenthesised
+  instructions such as `（…を記載する）`, so more published texts count as having
+  a blank and `--fill-statements` keeps the stated text for them.
 - `chemilva-classify` JIS rule book: skin corrosion now returns the sub-categories
   1A, 1B or 1C like the CLP book (the note on cumulative sums is part of
   JIS Z 7252). An ingredient published as "not classified" without an ATE now

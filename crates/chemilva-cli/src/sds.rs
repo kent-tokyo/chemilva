@@ -181,6 +181,15 @@ pub fn run(o: Options) -> Result<(), String> {
     if let Some(lang) = &o.fill_statements {
         let text = chemilva_sds::with_published_statements(&read(&o.input)?, lang)
             .map_err(|e| e.to_string())?;
+        let unfilled: Vec<String> = chemilva_sds::check_statement_texts(&text, lang)
+            .map_err(|e| e.to_string())?
+            .into_iter()
+            .filter(|c| c.unfilled)
+            .map(|c| c.code)
+            .collect();
+        if !unfilled.is_empty() {
+            eprintln!("to complete by hand: {}", unfilled.join(", "));
+        }
         return crate::write_output(None, &text);
     }
     let d = load(&o.input)?;

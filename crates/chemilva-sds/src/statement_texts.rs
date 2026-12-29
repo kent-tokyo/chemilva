@@ -29,6 +29,11 @@ pub struct StatementCheck {
     pub status: TextStatus,
     pub stated: Option<String>,
     pub published: Option<&'static str>,
+    /// The stated text itself still has something to fill in or choose, even
+    /// where it is the same as the published wording.
+    pub unfilled: bool,
+    /// Anything other than a completed text that matches the published one.
+    pub requires_review: bool,
 }
 
 /// Every object under `value` that names an H or P statement code.
@@ -95,7 +100,10 @@ pub fn check_statement_texts(mhlw_json: &str, lang: &str) -> Result<Vec<Statemen
             (_, Some(b)) if has_blank(b) => TextStatus::HasBlank,
             _ => TextStatus::Differs,
         };
+        let unfilled = stated.as_deref().is_some_and(has_blank);
         checks.push(StatementCheck {
+            unfilled,
+            requires_review: status != TextStatus::Same || unfilled,
             code,
             status,
             stated,
@@ -107,7 +115,8 @@ pub fn check_statement_texts(mhlw_json: &str, lang: &str) -> Result<Vec<Statemen
 
 /// The document with the published wording as the `FullText` of each statement
 /// code, to render it in `lang`. A stated text is kept where the sources give
-/// none or leave a blank to fill in.
+/// none or leave a blank to fill in. A code without any text gets the published
+/// one even then; [`check_statement_texts`] marks it `unfilled`.
 pub fn with_published_statements(mhlw_json: &str, lang: &str) -> Result<String, Error> {
     statement("H225", lang)?;
     let mut document = parse(mhlw_json)?;

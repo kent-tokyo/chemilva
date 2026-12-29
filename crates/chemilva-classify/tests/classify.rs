@@ -208,6 +208,10 @@ fn respiratory_sensitiser_needs_the_physical_state() {
     ));
     let mut gas = m.clone();
     gas.state = Some(chemilva_classify::PhysicalState::Gas);
+    // Gas limits are v/v.
+    for c in &mut gas.components {
+        c.basis = chemilva_classify::Basis::VolumePercent;
+    }
     assert_eq!(category(&run(&gas, ep)), Some("1")); // 0.5 % >= 0.2 % for gases
     let mut liquid = m;
     liquid.state = Some(chemilva_classify::PhysicalState::SolidOrLiquid);
@@ -638,4 +642,40 @@ fn jis_counts_not_classified_ingredients_at_the_category_five_value() {
     let report = classify(&build("not classified"), RuleBook::Clp).unwrap();
     let o = report.outcomes.iter().find(|o| o.endpoint == ep).unwrap();
     assert_eq!(o.verdict, Verdict::NotClassified);
+}
+
+#[test]
+fn concentrations_of_different_kinds_give_no_category() {
+    let ep = "skin_corrosion_irritation";
+    let by_volume = |conc: &str| {
+        let mut c = comp("a", conc, conc, json!({ ep: "Category 1A" }));
+        c["basis"] = "volume_percent".into();
+        c
+    };
+    let held = |m: &Mixture| {
+        let report = classify(m, RuleBook::Clp).unwrap();
+        report.outcomes.iter().all(|o| {
+            o.contributions.is_empty()
+                && matches!(
+                    o.verdict,
+                    Verdict::Undetermined {
+                        reason: Reason::UnsupportedInput,
+                        ..
+                    }
+                )
+        })
+    };
+    // Mixed kinds are not added up, so the total above 100 is not an error.
+    assert!(held(&mixture(true, vec![by_volume("50"), water("95")])));
+    let mut liquid = mixture(true, vec![by_volume("100")]);
+    liquid.state = Some(chemilva_classify::PhysicalState::SolidOrLiquid);
+    assert!(held(&liquid));
+    let mut gas = mixture(true, vec![water("100")]);
+    gas.state = Some(chemilva_classify::PhysicalState::Gas);
+    assert!(held(&gas));
+    // All by volume with no state: taken to be a gas, and said so.
+    let m = mixture(true, vec![by_volume("100")]);
+    let report = classify(&m, RuleBook::Clp).unwrap();
+    assert!(report.limitations.iter().any(|l| l.contains("gas mixture")));
+    assert_eq!(category(&run(&m, ep)), Some("1A"));
 }

@@ -123,10 +123,26 @@ pub fn same_statement_text(a: &str, b: &str) -> bool {
     comparable(a) == comparable(b)
 }
 
-/// Whether a published text leaves something for the author to fill in or
-/// choose, such as `…` or `<state route of exposure>`.
+/// Whether a statement text leaves something for the author to fill in or
+/// choose: `…`, `<state route of exposure>`, an optional part in `[ ]` or
+/// `【 】`, or a parenthesised instruction such as `（…を記載する）` or `（…說明…）`.
+///
+/// Alternatives set apart only by `/` are not detected.
 pub fn has_blank(text: &str) -> bool {
-    text.contains(['…', '<']) || text.contains("...") || text.contains("．．．")
+    let pair = |open: char, close: char| text.find(open).is_some_and(|i| text[i..].contains(close));
+    text.contains('…')
+        || text.contains("...")
+        || text.contains("．．．")
+        || pair('<', '>')
+        || pair('[', ']')
+        || pair('［', '］')
+        || pair('【', '】')
+        || text.split('（').skip(1).any(|part| {
+            let inside = part.split('）').next().unwrap_or_default();
+            ["記載する", "挙げる", "說明"]
+                .iter()
+                .any(|word| inside.contains(word))
+        })
 }
 
 /// The language of a safety data sheet (an EU language, `ko` or `zh-tw`), told by

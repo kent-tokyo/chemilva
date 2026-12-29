@@ -106,4 +106,19 @@ fn text_comparison_ignores_only_layout() {
         "Suspected of causing cancer"
     ));
     assert!(has_blank("Use… to extinguish.") && !has_blank("Store locked up."));
+    for text in [
+        "発がんのおそれ（他の経路からのばく露が有害でないことが決定的に証明されている場合、有害なばく露経路を記載する）",
+        "【換気が不十分な場合】呼吸用保護具を着用すること。",
+        "[In case of inadequate ventilation] wear respiratory protection.",
+        "可能致癌（如果最終證明沒有其他暴露途徑會產生此危害，則說明會產生此危害的暴露途徑）",
+        "May cause cancer <state route of exposure>.",
+    ] {
+        assert!(has_blank(text), "{text}");
+    }
+    for text in [
+        "pH < 2 の場合は使用しない。",
+        "皮膚（または髪）に付着した場合",
+    ] {
+        assert!(!has_blank(text), "{text}");
+    }
 }
