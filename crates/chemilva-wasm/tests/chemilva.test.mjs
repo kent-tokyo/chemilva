@@ -66,6 +66,27 @@ test('mixture rules keep exact decimal boundaries and unknown exclusions', () =>
   assert.equal(bundled.assessments.length, 649);
 });
 
+test('hierarchical formulations expand to substance ranges and refuse cycles', () => {
+  const exact = p => ({ min: p, max: p });
+  const cas = (n, p) => ({ component: { kind: 'cas', cas: n }, percent: exact(p) });
+  const item = (id, p) => ({ component: { kind: 'item', id }, percent: exact(p) });
+  const mass = (id, lines) => ({ id, basis: 'mass_percent', lines });
+  const input = {
+    product: 'P',
+    items: [
+      mass('A', [cas('71-43-2', '70'), cas('108-88-3', '30')]),
+      mass('B', [cas('71-43-2', '20'), cas('7732-18-5', '80')]),
+      mass('P', [item('A', '60'), item('B', '40')]),
+    ],
+  };
+  const r = JSON.parse(w.composition_expand_json(JSON.stringify(input)));
+  const totals = Object.fromEntries(r.substances.map(s => [s.cas, s.total.min]));
+  assert.deepEqual(totals, { '71-43-2': '50', '108-88-3': '18', '7732-18-5': '32' });
+  assert.equal(r.unknown, null);
+  input.items[0].lines.push(item('P', '0'));
+  assert.throws(() => w.composition_expand_json(JSON.stringify(input)), /cycle/);
+});
+
 test('source identifiers stay distinct from CAS numbers', () => {
   const data = input('synthetic-international.json');
   const code = ['accession_number', 'QA-ACCESSION', 'us_tsca', day];

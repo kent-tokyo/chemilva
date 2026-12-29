@@ -4,6 +4,13 @@
 
 ## [Unreleased]
 
+### Added
+
+- `chemilva_regulatory::composition` and `composition_expand_json` (JavaScript)
+  expand a product made of materials into per-substance ranges, with every
+  contributing path and the undisclosed or unlisted share kept as unknown
+  ([#40](https://github.com/kent-tokyo/chemilva/issues/40)).
+
 ### Changed
 
 - `chemilva-classify` now refuses a mixture declared `complete` whose maximum

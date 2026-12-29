@@ -15,6 +15,7 @@
 #![forbid(unsafe_code)]
 
 mod check;
+pub mod composition;
 mod labels;
 pub mod mixture;
 mod model;

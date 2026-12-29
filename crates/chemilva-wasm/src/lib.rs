@@ -9,6 +9,7 @@
 use wasm_bindgen::prelude::*;
 
 mod classify;
+mod composition;
 mod ghs;
 mod hs;
 mod regulatory;

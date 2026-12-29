@@ -361,6 +361,37 @@ from the code license. Source hashes and edition/effective dates are retained.
 Changing special designations, conversion lists, list sizes or threshold text
 forces importer review instead of silently guessing new legal semantics.
 
+## Hierarchical formulations
+
+`composition::Composition` expands a product made of substances and of other
+items into per-substance ranges of the product. In JavaScript it is
+`composition_expand_json(input)`; there is no Python or command line binding.
+
+```rust
+use chemilva_regulatory::composition::expand_json;
+let out = expand_json(r#"{"product":"P","items":[
+  {"id":"A","basis":"mass_percent","lines":[
+    {"component":{"kind":"cas","cas":"71-43-2"},"percent":{"min":"70","max":"70"}},
+    {"component":{"kind":"cas","cas":"108-88-3"},"percent":{"min":"30","max":"30"}}]},
+  {"id":"P","basis":"mass_percent","lines":[
+    {"component":{"kind":"item","id":"A"},"percent":{"min":"60","max":"60"}}]}]}"#)?;
+assert!(out.contains(r#""cas":"71-43-2","total":{"min":"42","max":"42"}"#));
+# Ok::<(), chemilva_regulatory::Error>(())
+```
+
+- A line's `component` is `cas`, `item` or `undisclosed` (with an optional
+  `name`). A line without `percent` is 0 to 100 percent, never zero.
+- `unknown` holds undisclosed lines and, unless the item is
+  `composition_complete`, what its lines may leave unaccounted for. A disclosed
+  substance may also be part of it, so its `total` is not an upper limit then.
+- All results are on the product's basis. An item on another basis needs a
+  `conversions` entry on the line (`basis`, `percent`, `references` into
+  `sources`); without one the line is 0 to 100 percent (`basis_not_converted`).
+- Each step down the tree rounds the lower bound down and the upper bound up, in
+  units of 10⁻⁹ percent.
+- A cycle, a reversed range, amounts that cannot make up an item, more than 64
+  nested items or more than 100,000 paths are errors.
+
 ## International source editions
 
 Explicit local source adapters and exact source-identifier indexing cover EU

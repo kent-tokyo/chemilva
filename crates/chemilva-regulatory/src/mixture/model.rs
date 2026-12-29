@@ -42,21 +42,21 @@ pub struct Interval {
     pub max: Percent,
 }
 impl Interval {
-    pub(super) fn zero() -> Self {
+    pub(crate) fn zero() -> Self {
         Self {
             min: Percent::zero(),
             max: Percent::zero(),
         }
     }
     /// 0 to 100 percent: nothing is known about the amount.
-    pub(super) fn unknown() -> Self {
+    pub(crate) fn unknown() -> Self {
         Self {
             min: Percent::zero(),
             max: Percent::full(),
         }
     }
     /// Sums of the lower and upper bounds, in `Percent` units.
-    pub(super) fn totals<'a>(intervals: impl Iterator<Item = &'a Interval>) -> (u128, u128) {
+    pub(crate) fn totals<'a>(intervals: impl Iterator<Item = &'a Interval>) -> (u128, u128) {
         intervals.fold((0, 0), |(low, high), i| {
             (
                 low + u128::from(i.min.units()),
