@@ -148,5 +148,5 @@ test('mixture classification matches the shared golden result', () => {
     readFileSync(new URL('../../../tests/chemilva/classify-expected.json', import.meta.url), 'utf8'));
   const report = JSON.parse(w.classify_mixture_json(input('synthetic-classify.json'), 'clp'));
   assert.deepEqual(report, expected);
-  assert.throws(() => w.classify_mixture_json(input('synthetic-classify.json'), 'jis'));
+  assert.throws(() => w.classify_mixture_json(input('synthetic-classify.json'), 'nope'));
 });
