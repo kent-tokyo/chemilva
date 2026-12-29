@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-29
+
 ### Added
 
 - `suggest_names` and `bundled_laws` in `chemilva-regulatory`

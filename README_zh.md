@@ -43,7 +43,7 @@ from chemilva import regulatory
 assert regulatory.lookup(cas="71-43-2", as_of="2026-12-27").status == "needs_review"
 ```
 
-当前版本为 0.3.0。变更内容见 [CHANGELOG](CHANGELOG.md)。
+当前版本为 0.4.0。变更内容见 [CHANGELOG](CHANGELOG.md)。
 
 ## 功能
 
