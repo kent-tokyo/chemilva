@@ -142,3 +142,11 @@ test('HS lookup, search and suggestions', () => {
   table.free();
   assert.throws(() => new w.HsTable('transit'));
 });
+
+test('mixture classification matches the shared golden result', () => {
+  const expected = JSON.parse(
+    readFileSync(new URL('../../../tests/chemilva/classify-expected.json', import.meta.url), 'utf8'));
+  const report = JSON.parse(w.classify_mixture_json(input('synthetic-classify.json'), 'clp'));
+  assert.deepEqual(report, expected);
+  assert.throws(() => w.classify_mixture_json(input('synthetic-classify.json'), 'jis'));
+});

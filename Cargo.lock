@@ -407,6 +407,7 @@ name = "chemilva-cli"
 version = "0.2.0"
 dependencies = [
  "anyhow",
+ "chemilva-classify",
  "chemilva-ghs",
  "chemilva-hs",
  "chemilva-mhlw",
@@ -500,6 +501,7 @@ dependencies = [
 name = "chemilva-pybind"
 version = "0.2.0"
 dependencies = [
+ "chemilva-classify",
  "chemilva-ghs",
  "chemilva-regulatory",
  "chemilva-sds",
@@ -549,6 +551,7 @@ dependencies = [
 name = "chemilva-wasm"
 version = "0.2.0"
 dependencies = [
+ "chemilva-classify",
  "chemilva-ghs",
  "chemilva-hs",
  "chemilva-regulatory",

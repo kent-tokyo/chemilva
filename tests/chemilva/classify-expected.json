@@ -1,0 +1,335 @@
+{
+  "limitations": [
+    "ingredient categories are taken as published; their source, edition and conditions are not checked",
+    "rule book: Regulation (EC) No 1272/2008, Annex I (consolidated 2025-09-01)"
+  ],
+  "mixture_id": "synthetic-cleaner",
+  "not_evaluated": [
+    "ozone_layer",
+    "pbt_vpvb_pmt_vpvm_endocrine_disruption (CLP Parts 3.11, 4.2 to 4.4)"
+  ],
+  "outcomes": [
+    {
+      "contributions": [
+        {
+          "category": "ATE",
+          "component_id": "synthetic-base",
+          "concentration": {
+            "max": "6",
+            "min": "4"
+          }
+        }
+      ],
+      "cutoffs": [
+        "ATE ≤ category limit (Table 3.1.1)",
+        "relevant ingredient: ≥ 1 %"
+      ],
+      "endpoint": "acute_toxicity_oral",
+      "limitations": [
+        "10 percent of the mixture is of unknown acute toxicity for this route",
+        "ATE is a floating-point calculation at the ends of the concentration ranges",
+        "no test data on the mixture, bridging or expert judgement applied"
+      ],
+      "rule": "Annex I 3.1.3.6 (additivity formula), Tables 3.1.1 and 3.1.2",
+      "verdict": {
+        "at_lower": null,
+        "at_upper": null,
+        "detail": "up to 10 percent has no usable classification for this endpoint",
+        "reason": "unknown_components",
+        "state": "undetermined"
+      }
+    },
+    {
+      "contributions": [
+        {
+          "category": "1",
+          "component_id": "synthetic-base",
+          "concentration": {
+            "max": "6",
+            "min": "4"
+          }
+        }
+      ],
+      "cutoffs": [
+        "Cat. 1: corrosives ≥ 5 %",
+        "Cat. 2: corrosives ≥ 1 % and < 5 %, irritants ≥ 10 %, 10 × corrosives + irritants ≥ 10 %",
+        "no additivity: corrosives ≥ 1 %, irritants ≥ 3 %"
+      ],
+      "endpoint": "skin_corrosion_irritation",
+      "limitations": [
+        "category 1 sub-categories 1A/1B/1C are not derived",
+        "no test data on the mixture, bridging or expert judgement applied"
+      ],
+      "rule": "Annex I 3.2.3.3, Tables 3.2.3 and 3.2.4",
+      "verdict": {
+        "at_lower": "2",
+        "at_upper": "1",
+        "detail": "the stated concentration ranges reach different results",
+        "reason": "straddles",
+        "state": "undetermined"
+      }
+    },
+    {
+      "contributions": [
+        {
+          "category": "1",
+          "component_id": "synthetic-base",
+          "concentration": {
+            "max": "6",
+            "min": "4"
+          }
+        }
+      ],
+      "cutoffs": [
+        "Cat. 1: skin corrosives + eye Cat. 1 ≥ 3 %",
+        "Cat. 2: ≥ 1 % and < 3 %, eye irritants ≥ 10 %, 10 × corrosives + irritants ≥ 10 %",
+        "no additivity: ≥ 1 %, irritants ≥ 3 %"
+      ],
+      "endpoint": "serious_eye_damage_irritation",
+      "limitations": [
+        "no test data on the mixture, bridging or expert judgement applied",
+        "up to 10 percent unknown or unaccounted; a more severe category is possible"
+      ],
+      "rule": "Annex I 3.3.3.3, Tables 3.3.3 and 3.3.4",
+      "verdict": {
+        "category": "1",
+        "state": "classified"
+      }
+    },
+    {
+      "contributions": [],
+      "cutoffs": [
+        "1A: ≥ 0.1 %",
+        "1 or 1B: ≥ 1.0 % (solid/liquid), ≥ 0.2 % (gas)"
+      ],
+      "endpoint": "respiratory_sensitization",
+      "limitations": [
+        "no test data on the mixture, bridging or expert judgement applied"
+      ],
+      "rule": "Annex I 3.4.3.3, Table 3.4.5",
+      "verdict": {
+        "at_lower": null,
+        "at_upper": null,
+        "detail": "up to 100 percent has no usable classification for this endpoint",
+        "reason": "unknown_components",
+        "state": "undetermined"
+      }
+    },
+    {
+      "contributions": [],
+      "cutoffs": [
+        "1A: ≥ 0.1 %",
+        "1 or 1B: ≥ 1.0 %"
+      ],
+      "endpoint": "skin_sensitization",
+      "limitations": [
+        "no test data on the mixture, bridging or expert judgement applied"
+      ],
+      "rule": "Annex I 3.4.3.3, Table 3.4.5",
+      "verdict": {
+        "at_lower": null,
+        "at_upper": null,
+        "detail": "up to 100 percent has no usable classification for this endpoint",
+        "reason": "unknown_components",
+        "state": "undetermined"
+      }
+    },
+    {
+      "contributions": [],
+      "cutoffs": [
+        "1A, 1B: ≥ 0.1 %",
+        "2: ≥ 1.0 %"
+      ],
+      "endpoint": "germ_cell_mutagenicity",
+      "limitations": [
+        "no test data on the mixture, bridging or expert judgement applied"
+      ],
+      "rule": "Annex I 3.5.3.1, Table 3.5.2",
+      "verdict": {
+        "at_lower": null,
+        "at_upper": null,
+        "detail": "up to 100 percent has no usable classification for this endpoint",
+        "reason": "unknown_components",
+        "state": "undetermined"
+      }
+    },
+    {
+      "contributions": [
+        {
+          "category": "2",
+          "component_id": "synthetic-solvent",
+          "concentration": {
+            "max": "10",
+            "min": "10"
+          }
+        }
+      ],
+      "cutoffs": [
+        "1A, 1B: ≥ 0.1 %",
+        "2: ≥ 1.0 %"
+      ],
+      "endpoint": "carcinogenicity",
+      "limitations": [
+        "no test data on the mixture, bridging or expert judgement applied",
+        "up to 6 percent unknown or unaccounted; a more severe category is possible"
+      ],
+      "rule": "Annex I 3.6.3.1, Table 3.6.2",
+      "verdict": {
+        "category": "2",
+        "state": "classified"
+      }
+    },
+    {
+      "contributions": [],
+      "cutoffs": [
+        "1A, 1B: ≥ 0.3 %",
+        "2: ≥ 3.0 %"
+      ],
+      "endpoint": "reproductive_toxicity",
+      "limitations": [
+        "no test data on the mixture, bridging or expert judgement applied",
+        "the additional category for effects on or via lactation is not evaluated"
+      ],
+      "rule": "Annex I 3.7.3.1, Table 3.7.2",
+      "verdict": {
+        "at_lower": null,
+        "at_upper": null,
+        "detail": "up to 100 percent has no usable classification for this endpoint",
+        "reason": "unknown_components",
+        "state": "undetermined"
+      }
+    },
+    {
+      "contributions": [],
+      "cutoffs": [
+        "Cat. 1 ingredient: ≥ 10 % gives Cat. 1, ≥ 1.0 % and < 10 % gives Cat. 2",
+        "Cat. 2 ingredient: ≥ 10 % gives Cat. 2"
+      ],
+      "endpoint": "stot_single",
+      "limitations": [
+        "Table 3.8.3: category 3 (respiratory irritation, narcotic effects) is not evaluated",
+        "no test data on the mixture, bridging or expert judgement applied"
+      ],
+      "rule": "Annex I 3.8.3.4, Table 3.8.3",
+      "verdict": {
+        "at_lower": null,
+        "at_upper": null,
+        "detail": "up to 100 percent has no usable classification for this endpoint",
+        "reason": "unknown_components",
+        "state": "undetermined"
+      }
+    },
+    {
+      "contributions": [],
+      "cutoffs": [
+        "Cat. 1 ingredient: ≥ 10 % gives Cat. 1, ≥ 1.0 % and < 10 % gives Cat. 2",
+        "Cat. 2 ingredient: ≥ 10 % gives Cat. 2"
+      ],
+      "endpoint": "stot_repeated",
+      "limitations": [
+        "Table 3.9.4: category 3 (respiratory irritation, narcotic effects) is not evaluated",
+        "no test data on the mixture, bridging or expert judgement applied"
+      ],
+      "rule": "Annex I 3.9.3.4, Table 3.9.4",
+      "verdict": {
+        "at_lower": null,
+        "at_upper": null,
+        "detail": "up to 100 percent has no usable classification for this endpoint",
+        "reason": "unknown_components",
+        "state": "undetermined"
+      }
+    },
+    {
+      "contributions": [
+        {
+          "category": "1",
+          "component_id": "synthetic-solvent",
+          "concentration": {
+            "max": "10",
+            "min": "10"
+          }
+        }
+      ],
+      "cutoffs": [
+        "Cat. 1 ingredients ≥ 10 % and kinematic viscosity ≤ 20.5 mm²/s at 40 °C"
+      ],
+      "endpoint": "aspiration_hazard",
+      "limitations": [
+        "a mixture that separates into layers is not evaluated per layer",
+        "no test data on the mixture, bridging or expert judgement applied",
+        "up to 6 percent unknown or unaccounted; a more severe category is possible"
+      ],
+      "rule": "Annex I 3.10.3.3.1",
+      "verdict": {
+        "category": "1",
+        "state": "classified"
+      }
+    },
+    {
+      "contributions": [],
+      "cutoffs": [
+        "Acute 1 × M ≥ 25 %"
+      ],
+      "endpoint": "aquatic_acute",
+      "limitations": [
+        "no test data on the mixture, bridging or expert judgement applied"
+      ],
+      "rule": "Annex I 4.1.3.5.5.3, Table 4.1.1",
+      "verdict": {
+        "at_lower": null,
+        "at_upper": null,
+        "detail": "up to 100 percent has no usable classification for this endpoint",
+        "reason": "unknown_components",
+        "state": "undetermined"
+      }
+    },
+    {
+      "contributions": [
+        {
+          "category": "2",
+          "component_id": "synthetic-base",
+          "concentration": {
+            "max": "6",
+            "min": "4"
+          }
+        }
+      ],
+      "cutoffs": [
+        "Chronic 1 × M ≥ 25 %",
+        "10 × (M × Chronic 1) + Chronic 2 ≥ 25 %",
+        "100 × (M × Chronic 1) + 10 × Chronic 2 + Chronic 3 ≥ 25 %",
+        "Chronic 1 + 2 + 3 + 4 ≥ 25 %"
+      ],
+      "endpoint": "aquatic_chronic",
+      "limitations": [
+        "no test data on the mixture, bridging or expert judgement applied",
+        "up to 10 percent unknown or unaccounted; a more severe category is possible"
+      ],
+      "rule": "Annex I 4.1.3.5.5.4, Table 4.1.2",
+      "verdict": {
+        "category": "3",
+        "state": "classified"
+      }
+    }
+  ],
+  "requires_testing": [
+    "explosives",
+    "flammable_gas",
+    "aerosol",
+    "oxidizing_gas",
+    "gas_under_pressure",
+    "flammable_liquid",
+    "flammable_solid",
+    "self_reactive",
+    "pyrophoric_liquid",
+    "pyrophoric_solid",
+    "self_heating",
+    "water_reactive",
+    "oxidizing_liquid",
+    "oxidizing_solid",
+    "organic_peroxide",
+    "metal_corrosive",
+    "desensitized_explosive"
+  ],
+  "rule_book": "clp"
+}

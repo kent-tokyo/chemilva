@@ -19,6 +19,8 @@
 - `sds --screen` reports `review_due` when a document listing an ISHL notified
   substance was issued more than five years before the basis date.
 
+- `chemilva classify`, `chemilva.classify.classify` (Python) and `classify_mixture_json` (JavaScript) return the same JSON; one golden file checks all four.
+
 ### Changed
 
 - `Percent` moved to `chemilva-core`. `chemilva_regulatory::mixture::Percent` is the same type.

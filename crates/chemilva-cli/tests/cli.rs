@@ -62,3 +62,46 @@ fn regulatory_labels_are_added_beside_the_codes() {
     assert_eq!(value["labels"]["status"], "需要複核");
     assert_eq!(value["labels"]["reasons"].as_array().unwrap().len(), 2);
 }
+
+#[test]
+fn classify_matches_the_shared_golden_result() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/chemilva");
+    let out = std::process::Command::new(env!("CARGO_BIN_EXE_chemilva"))
+        .arg("classify")
+        .arg(root.join("inputs/synthetic-classify.json"))
+        .output()
+        .unwrap();
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let actual: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
+    let expected: serde_json::Value = serde_json::from_str(
+        &std::fs::read_to_string(root.join("classify-expected.json")).unwrap(),
+    )
+    .unwrap();
+    assert_eq!(actual, expected);
+}
+
+#[test]
+fn classify_refuses_mole_percent() {
+    use std::io::Write;
+    let mut child = std::process::Command::new(env!("CARGO_BIN_EXE_chemilva"))
+        .args(["classify", "-"])
+        .stdin(std::process::Stdio::piped())
+        .stdout(std::process::Stdio::piped())
+        .stderr(std::process::Stdio::piped())
+        .spawn()
+        .unwrap();
+    let doc = r#"{"id":"m","complete":true,"components":[{"id":"a","basis":"mole_percent","concentration":{"min":"1","max":"1"}}]}"#;
+    child
+        .stdin
+        .take()
+        .unwrap()
+        .write_all(doc.as_bytes())
+        .unwrap();
+    let out = child.wait_with_output().unwrap();
+    assert_eq!(out.status.code(), Some(2));
+    assert!(String::from_utf8_lossy(&out.stderr).contains("mole percent"));
+}
