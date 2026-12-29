@@ -1,0 +1,351 @@
+use chemilva_classify::{
+    Mixture, Outcome, Reason, Report, RuleBook, Verdict, classify, classify_json,
+};
+use serde_json::{Value, json};
+
+fn comp(id: &str, min: &str, max: &str, classes: Value) -> Value {
+    json!({"id": id, "concentration": {"min": min, "max": max}, "basis": "mass_percent",
+           "classifications": classes})
+}
+
+fn mixture(complete: bool, components: Vec<Value>) -> Mixture {
+    serde_json::from_value(json!({"id": "m", "complete": complete, "components": components}))
+        .unwrap()
+}
+
+fn water(conc: &str) -> Value {
+    // Published as not classified for every endpoint used below.
+    let clear = "区分に該当しない";
+    comp(
+        "water",
+        conc,
+        conc,
+        json!({"skin_corrosion_irritation": clear, "serious_eye_damage_irritation": clear,
+               "carcinogenicity": clear, "reproductive_toxicity": clear,
+               "acute_toxicity_oral": clear, "aquatic_chronic": clear, "aspiration_hazard": clear}),
+    )
+}
+
+fn run(m: &Mixture, endpoint: &str) -> Outcome {
+    let report: Report = classify(m, RuleBook::Clp).unwrap();
+    report
+        .outcomes
+        .into_iter()
+        .find(|o| o.endpoint == endpoint)
+        .unwrap_or_else(|| panic!("no outcome for {endpoint}"))
+}
+
+fn category(o: &Outcome) -> Option<&str> {
+    match &o.verdict {
+        Verdict::Classified { category } => Some(category),
+        _ => None,
+    }
+}
+
+#[test]
+fn skin_corrosive_limits_are_exact() {
+    let ep = "skin_corrosion_irritation";
+    let corrosive = |c: &str| comp("a", c, c, json!({ ep: "Category 1A" }));
+    let o = run(&mixture(true, vec![corrosive("5"), water("95")]), ep);
+    assert_eq!(category(&o), Some("1"));
+    // 4.999999999 % is below 5 % but reaches 1 %: category 2.
+    let o = run(
+        &mixture(true, vec![corrosive("4.999999999"), water("95.000000001")]),
+        ep,
+    );
+    assert_eq!(category(&o), Some("2"));
+    let o = run(&mixture(true, vec![corrosive("0.9"), water("99.1")]), ep);
+    assert_eq!(o.verdict, Verdict::NotClassified);
+}
+
+#[test]
+fn irritant_summation_with_weighting_factor_ten() {
+    let ep = "skin_corrosion_irritation";
+    let a = comp("corrosive", "0.5", "0.5", json!({ ep: "区分1" }));
+    let b = comp("irritant", "5", "5", json!({ ep: "区分2" }));
+    // 10 × 0.5 + 5 = 10 reaches the limit for category 2.
+    let o = run(&mixture(true, vec![a, b, water("94.5")]), ep);
+    assert_eq!(category(&o), Some("2"));
+    let irritant = |c: &str| comp("i", c, c, json!({ ep: "Category 2" }));
+    let o = run(
+        &mixture(true, vec![irritant("9.999999999"), water("90.000000001")]),
+        ep,
+    );
+    assert_eq!(o.verdict, Verdict::NotClassified);
+    let o = run(&mixture(true, vec![irritant("10"), water("90")]), ep);
+    assert_eq!(category(&o), Some("2"));
+}
+
+#[test]
+fn eye_counts_a_skin_corrosive_once() {
+    let ep = "serious_eye_damage_irritation";
+    let both = comp(
+        "a",
+        "3",
+        "3",
+        json!({"skin_corrosion_irritation": "区分1B", ep: "区分1"}),
+    );
+    let o = run(&mixture(true, vec![both, water("97")]), ep);
+    assert_eq!(category(&o), Some("1"));
+    assert_eq!(o.contributions.len(), 1);
+}
+
+#[test]
+fn acute_toxicity_additivity_formula() {
+    // 50 % of an oral category 3 ingredient (conversion value 100 mg/kg).
+    let k = "acute_toxicity_oral";
+    let a = comp("a", "50", "50", json!({ k: "区分3" }));
+    let o = run(&mixture(true, vec![a, water("50")]), k);
+    assert_eq!(category(&o), Some("3")); // ATEmix = 100 / (50/100) = 200
+}
+
+#[test]
+fn acute_unknown_above_ten_percent_is_corrected() {
+    let k = "acute_toxicity_oral";
+    let mut a = comp("a", "10", "10", json!({}));
+    a["ate"] = json!({"oral": 5.5});
+    let unknown = comp("u", "20", "20", json!({})); // no oral classification
+    let o = run(&mixture(true, vec![a, unknown, water("70")]), k);
+    // Corrected: (100 - 20) / (10 / 5.5) = 44, category 2. Uncorrected would be 55.
+    assert_eq!(category(&o), Some("2"));
+    assert!(
+        o.limitations
+            .iter()
+            .any(|l| l.contains("unknown acute toxicity"))
+    );
+}
+
+#[test]
+fn concentration_range_straddling_a_limit_is_undetermined() {
+    let ep = "carcinogenicity";
+    let c = comp("a", "0.05", "0.2", json!({ ep: "区分1A" }));
+    let o = run(&mixture(true, vec![c, water("99.8")]), ep);
+    match o.verdict {
+        Verdict::Undetermined {
+            reason: Reason::Straddles,
+            at_lower,
+            at_upper,
+            ..
+        } => {
+            assert_eq!(at_lower, None);
+            assert_eq!(at_upper.as_deref(), Some("1A"));
+        }
+        other => panic!("unexpected {other:?}"),
+    }
+}
+
+#[test]
+fn missing_data_is_never_not_classified() {
+    let ep = "carcinogenicity";
+    // 5 % ingredient without a carcinogenicity entry.
+    let unknown = comp("u", "5", "5", json!({}));
+    let o = run(&mixture(true, vec![unknown, water("95")]), ep);
+    assert!(matches!(
+        o.verdict,
+        Verdict::Undetermined {
+            reason: Reason::UnknownComponents,
+            ..
+        }
+    ));
+    // Below 1 % an unlisted ingredient is not a relevant ingredient.
+    let trace = comp("t", "0.5", "0.5", json!({}));
+    let o = run(&mixture(true, vec![trace, water("99.5")]), ep);
+    assert_eq!(o.verdict, Verdict::NotClassified);
+    // Declared incomplete: the unaccounted share counts as unknown.
+    let o = run(&mixture(false, vec![water("90")]), ep);
+    assert!(matches!(
+        o.verdict,
+        Verdict::Undetermined {
+            reason: Reason::UnknownComponents,
+            ..
+        }
+    ));
+    // "Classification not possible" is unknown, not clear.
+    let ni = comp("n", "5", "5", json!({ ep: "分類できない" }));
+    let o = run(&mixture(true, vec![ni, water("95")]), ep);
+    assert!(matches!(o.verdict, Verdict::Undetermined { .. }));
+}
+
+#[test]
+fn a_classified_result_with_unknown_share_is_flagged() {
+    let ep = "carcinogenicity";
+    let c = comp("a", "0.1", "0.1", json!({ ep: "Category 1B" }));
+    let unknown = comp("u", "5", "5", json!({}));
+    let o = run(&mixture(true, vec![c, unknown, water("94.9")]), ep);
+    assert_eq!(category(&o), Some("1B"));
+    assert!(
+        o.limitations
+            .iter()
+            .any(|l| l.contains("more severe category is possible"))
+    );
+}
+
+#[test]
+fn reproductive_toxicity_limits_are_exact() {
+    let ep = "reproductive_toxicity";
+    let one = |c: &str| comp("a", c, c, json!({ ep: "区分1B" }));
+    let o = run(&mixture(true, vec![one("0.3"), water("99.7")]), ep);
+    assert_eq!(category(&o), Some("1B"));
+    let o = run(
+        &mixture(true, vec![one("0.299999999"), water("99.700000001")]),
+        ep,
+    );
+    assert_eq!(o.verdict, Verdict::NotClassified);
+}
+
+#[test]
+fn respiratory_sensitiser_needs_the_physical_state() {
+    let ep = "respiratory_sensitization";
+    let c = comp("a", "0.5", "0.5", json!({ ep: "区分1" }));
+    let clear = comp("w", "99.5", "99.5", json!({ ep: "区分に該当しない" }));
+    let m = mixture(true, vec![c.clone(), clear.clone()]);
+    assert!(matches!(
+        run(&m, ep).verdict,
+        Verdict::Undetermined {
+            reason: Reason::MissingInput,
+            ..
+        }
+    ));
+    let mut gas = m.clone();
+    gas.state = Some(chemilva_classify::PhysicalState::Gas);
+    assert_eq!(category(&run(&gas, ep)), Some("1")); // 0.5 % >= 0.2 % for gases
+    let mut liquid = m;
+    liquid.state = Some(chemilva_classify::PhysicalState::SolidOrLiquid);
+    assert_eq!(run(&liquid, ep).verdict, Verdict::NotClassified); // 0.5 % < 1.0 %
+}
+
+#[test]
+fn stot_tiers() {
+    let ep = "stot_single";
+    let one = |c: &str| comp("a", c, c, json!({ ep: "区分1（中枢神経系）" }));
+    let o = run(&mixture(true, vec![one("10"), water("90")]), ep);
+    assert_eq!(category(&o), Some("1"));
+    let o = run(&mixture(true, vec![one("5"), water("95")]), ep);
+    assert_eq!(category(&o), Some("2"));
+}
+
+#[test]
+fn aspiration_needs_viscosity() {
+    let ep = "aspiration_hazard";
+    let c = comp("a", "15", "15", json!({ ep: "区分1" }));
+    let mut m = mixture(true, vec![c, water("85")]);
+    assert!(matches!(
+        run(&m, ep).verdict,
+        Verdict::Undetermined {
+            reason: Reason::MissingInput,
+            ..
+        }
+    ));
+    m.kinematic_viscosity_40c = Some(20.5);
+    assert_eq!(category(&run(&m, ep)), Some("1"));
+    m.kinematic_viscosity_40c = Some(20.6);
+    assert_eq!(run(&m, ep).verdict, Verdict::NotClassified);
+}
+
+#[test]
+fn aquatic_summation_and_m_factor() {
+    let ep = "aquatic_chronic";
+    let mut c = comp("a", "2.5", "2.5", json!({ ep: "区分1" }));
+    let m = mixture(true, vec![c.clone(), water("97.5")]);
+    // M not stated: 1 is only a lower bound.
+    assert!(matches!(
+        run(&m, ep).verdict,
+        Verdict::Undetermined {
+            reason: Reason::MissingInput,
+            ..
+        }
+    ));
+    c["m_chronic"] = json!(10);
+    let o = run(&mixture(true, vec![c, water("97.5")]), ep);
+    assert_eq!(category(&o), Some("1")); // 2.5 × 10 = 25
+    assert_eq!(o.contributions[0].factor, Some(10));
+}
+
+#[test]
+fn chronic_two_uses_ten_times_the_weighted_category_one() {
+    let ep = "aquatic_chronic";
+    let mut c1 = comp("a", "1", "1", json!({ ep: "区分1" }));
+    c1["m_chronic"] = json!(1);
+    let c2 = comp("b", "15", "15", json!({ ep: "区分2" }));
+    let o = run(&mixture(true, vec![c1, c2, water("84")]), ep);
+    assert_eq!(category(&o), Some("2")); // 10 × 1 + 15 = 25
+}
+
+#[test]
+fn physical_hazards_are_listed_not_decided() {
+    let r = classify(&mixture(true, vec![water("100")]), RuleBook::Clp).unwrap();
+    assert!(r.requires_testing.iter().any(|k| k == "flammable_liquid"));
+    assert!(!r.outcomes.iter().any(|o| o.endpoint == "flammable_liquid"));
+}
+
+#[test]
+fn invalid_input_is_rejected() {
+    let bad = |v: Value| {
+        serde_json::from_value::<Mixture>(v)
+            .ok()
+            .map(|m| classify(&m, RuleBook::Clp))
+    };
+    let mut mole = comp("a", "1", "1", json!({}));
+    mole["basis"] = json!("mole_percent");
+    assert!(
+        bad(json!({"id":"m","complete":true,"components":[mole]}))
+            .unwrap()
+            .is_err()
+    );
+    let swapped = comp("a", "2", "1", json!({}));
+    assert!(
+        bad(json!({"id":"m","complete":true,"components":[swapped]}))
+            .unwrap()
+            .is_err()
+    );
+    let twice = vec![
+        comp("a", "1", "1", json!({})),
+        comp("a", "1", "1", json!({})),
+    ];
+    assert!(
+        bad(json!({"id":"m","complete":true,"components":twice}))
+            .unwrap()
+            .is_err()
+    );
+    // Excess precision is refused, not rounded.
+    assert!(
+        bad(
+            json!({"id":"m","complete":true,"components":[comp("a","0.0000000001","1",json!({}))]})
+        )
+        .is_none()
+    );
+}
+
+#[test]
+fn json_interface_round_trips() {
+    let m = json!({"id": "m", "complete": true, "components": [
+        comp("a", "10", "10", json!({"carcinogenicity": "Category 2"})), water("90")]});
+    let out = classify_json(&m.to_string(), RuleBook::Clp).unwrap();
+    let v: Value = serde_json::from_str(&out).unwrap();
+    assert_eq!(v["rule_book"], "clp");
+    let carc = v["outcomes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|o| o["endpoint"] == "carcinogenicity")
+        .unwrap();
+    assert_eq!(
+        carc["verdict"],
+        json!({"state": "classified", "category": "2"})
+    );
+    assert!(carc["rule"].as_str().unwrap().contains("Table 3.6.2"));
+}
+
+#[test]
+fn shared_fixture_matches_the_golden_result() {
+    // The CLI, Python and JavaScript tests compare against the same file.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/chemilva");
+    let input = std::fs::read_to_string(root.join("inputs/synthetic-classify.json")).unwrap();
+    let expected: Value = serde_json::from_str(
+        &std::fs::read_to_string(root.join("classify-expected.json")).unwrap(),
+    )
+    .unwrap();
+    let actual: Value =
+        serde_json::from_str(&classify_json(&input, RuleBook::Clp).unwrap()).unwrap();
+    assert_eq!(actual, expected);
+}

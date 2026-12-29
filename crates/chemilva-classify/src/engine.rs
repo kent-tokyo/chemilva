@@ -1,0 +1,726 @@
+use crate::model::*;
+use crate::tables::{self, BOOK};
+use chemilva_core::{Error, Percent};
+use chemilva_ghs::{ClassificationState, canonical, endpoint_key};
+use std::collections::{BTreeSet, HashSet};
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Sel {
+    Lower,
+    Upper,
+}
+
+/// Percent units as a wide integer; all threshold comparisons are exact.
+fn pc(text: &str) -> u128 {
+    text.parse::<Percent>().map_or(0, |p| u128::from(p.units()))
+}
+
+fn conc(c: &Component, sel: Sel) -> u128 {
+    let p = match sel {
+        Sel::Lower => c.concentration.min,
+        Sel::Upper => c.concentration.max,
+    };
+    u128::from(p.units())
+}
+
+enum Seen {
+    Cats(Vec<String>),
+    /// Published as not classified or outside the scope: contributes nothing.
+    Clear,
+    /// Missing, unrecognised or "classification not possible".
+    Unknown,
+}
+
+fn seen(c: &Component, key: &str) -> Seen {
+    let Some((_, raw)) = c
+        .classifications
+        .iter()
+        .find(|(k, _)| k.as_str() == key || endpoint_key(k) == Some(key))
+    else {
+        return Seen::Unknown;
+    };
+    let read = canonical(raw);
+    match read.state {
+        ClassificationState::Classified => {
+            Seen::Cats(read.categories.into_iter().map(|c| c.token).collect())
+        }
+        ClassificationState::NotClassified | ClassificationState::OutOfScope => Seen::Clear,
+        _ => Seen::Unknown,
+    }
+}
+
+/// Severity order: smaller is more severe (`1A`, `1`, `1B`, `2`, ...).
+fn severity(cat: &str) -> (char, u8) {
+    let digit = cat.chars().next().unwrap_or('9');
+    let letter = match cat.chars().nth(1) {
+        Some('A') => 0,
+        None => 1,
+        Some('B') => 2,
+        _ => 3,
+    };
+    (digit, letter)
+}
+
+fn severest(cats: impl Iterator<Item = String>) -> Option<String> {
+    cats.min_by_key(|c| severity(c))
+}
+
+#[derive(Default)]
+struct Eval {
+    cat: Option<String>,
+    /// Unknown-ingredient share that could still change a "no category" result.
+    unknown: u128,
+    missing: Option<String>,
+    unsupported: Option<String>,
+    contributions: Vec<Contribution>,
+    limitations: BTreeSet<String>,
+}
+
+/// Maximum share (percent units) that is unknown for this endpoint: relevant
+/// (1 % or more) ingredients without a usable classification, plus anything the
+/// listed components do not account for.
+fn unknown_possible(m: &Mixture, is_unknown: &dyn Fn(&Component) -> bool) -> u128 {
+    let listed: u128 = m.components.iter().map(|c| conc(c, Sel::Lower)).sum();
+    let unaccounted = if m.complete {
+        0
+    } else {
+        u128::from(Percent::FULL_UNITS).saturating_sub(listed)
+    };
+    let unknown: u128 = m
+        .components
+        .iter()
+        .filter(|c| conc(c, Sel::Upper) >= pc("1") && is_unknown(c))
+        .map(|c| conc(c, Sel::Upper))
+        .sum();
+    unknown + unaccounted
+}
+
+fn is_unknown(key: &'static str) -> impl Fn(&Component) -> bool {
+    move |c| matches!(seen(c, key), Seen::Unknown)
+}
+
+fn contribution(c: &Component, category: &str, factor: Option<u32>) -> Contribution {
+    Contribution {
+        component_id: c.id.clone(),
+        category: category.into(),
+        concentration: c.concentration,
+        factor,
+    }
+}
+
+struct Tier {
+    limit: Result<u128, &'static str>,
+    cat: &'static str,
+}
+fn tier(limit: &str, cat: &'static str) -> Tier {
+    Tier {
+        limit: Ok(pc(limit)),
+        cat,
+    }
+}
+
+/// "At least one ingredient at or above its generic concentration limit."
+fn per_component(
+    m: &Mixture,
+    sel: Sel,
+    key: &'static str,
+    supported: &dyn Fn(&str) -> bool,
+    tiers: &dyn Fn(&str) -> Vec<Tier>,
+) -> Eval {
+    let mut e = Eval::default();
+    let mut found = Vec::new();
+    let mut needs = None;
+    for c in &m.components {
+        let x = conc(c, sel);
+        if let Seen::Cats(tokens) = seen(c, key) {
+            for t in tokens {
+                if !supported(&t) && x >= pc("1") {
+                    e.unsupported = Some(format!("{key}: category {t} is not evaluated"));
+                }
+                for tr in tiers(&t) {
+                    match tr.limit {
+                        Ok(limit) if x >= limit => {
+                            found.push(tr.cat.to_string());
+                            if sel == Sel::Upper {
+                                e.contributions.push(contribution(c, &t, None));
+                            }
+                        }
+                        Ok(_) => {}
+                        Err(msg) => needs = Some(msg),
+                    }
+                }
+            }
+        }
+    }
+    e.cat = severest(found.into_iter());
+    if e.cat.is_none() {
+        e.missing = needs.map(str::to_string);
+    }
+    e.unknown = unknown_possible(m, &is_unknown(key));
+    e
+}
+
+fn finish(
+    key: &str,
+    rule: &str,
+    cutoffs: &[&str],
+    m: &Mixture,
+    f: &dyn Fn(Sel) -> Eval,
+) -> Outcome {
+    let (lo, hi) = (f(Sel::Lower), f(Sel::Upper));
+    let mut limitations = hi.limitations.clone();
+    limitations.insert("no test data on the mixture, bridging or expert judgement applied".into());
+    let undetermined =
+        |reason, detail: String, a: Option<String>, b: Option<String>| Verdict::Undetermined {
+            reason,
+            detail,
+            at_lower: a,
+            at_upper: b,
+        };
+    let verdict = if lo.cat != hi.cat {
+        undetermined(
+            Reason::Straddles,
+            "the stated concentration ranges reach different results".into(),
+            lo.cat.clone(),
+            hi.cat.clone(),
+        )
+    } else if let Some(msg) = &hi.missing {
+        undetermined(Reason::MissingInput, msg.clone(), None, None)
+    } else if let Some(cat) = &hi.cat {
+        if hi.unknown >= pc("1") {
+            limitations.insert(format!(
+                "up to {} percent unknown or unaccounted; a more severe category is possible",
+                Percent::from_units(hi.unknown.min(u128::from(Percent::FULL_UNITS)) as u64)
+            ));
+        }
+        Verdict::Classified {
+            category: cat.clone(),
+        }
+    } else if let Some(msg) = &hi.unsupported {
+        undetermined(Reason::UnsupportedInput, msg.clone(), None, None)
+    } else if hi.unknown >= pc("1") {
+        undetermined(
+            Reason::UnknownComponents,
+            format!(
+                "up to {} percent has no usable classification for this endpoint",
+                Percent::from_units(hi.unknown.min(u128::from(Percent::FULL_UNITS)) as u64)
+            ),
+            None,
+            None,
+        )
+    } else {
+        Verdict::NotClassified
+    };
+    let _ = m;
+    Outcome {
+        endpoint: key.into(),
+        verdict,
+        rule: rule.into(),
+        cutoffs: cutoffs.iter().map(|s| (*s).into()).collect(),
+        contributions: hi.contributions,
+        limitations,
+    }
+}
+
+fn skin(m: &Mixture, sel: Sel) -> Eval {
+    let key = "skin_corrosion_irritation";
+    let (mut c1, mut c2, mut n1, mut n2) = (0u128, 0u128, 0u128, 0u128);
+    let mut e = Eval::default();
+    for c in &m.components {
+        let x = conc(c, sel);
+        if let Seen::Cats(t) = seen(c, key) {
+            let corrosive = t
+                .iter()
+                .any(|t| matches!(t.as_str(), "1" | "1A" | "1B" | "1C"));
+            let irritant = t.iter().any(|t| t == "2");
+            let (slot, label) = match (corrosive, irritant, c.additivity_not_applicable) {
+                (true, _, false) => (&mut c1, "1"),
+                (true, _, true) => (&mut n1, "1"),
+                (false, true, false) => (&mut c2, "2"),
+                (false, true, true) => (&mut n2, "2"),
+                _ => continue,
+            };
+            *slot += x;
+            if sel == Sel::Upper {
+                e.contributions.push(contribution(c, label, None));
+            }
+        }
+    }
+    e.cat = if c1 >= pc("5") || n1 >= pc("1") {
+        Some("1".into())
+    } else if c1 >= pc("1") || c2 >= pc("10") || 10 * c1 + c2 >= pc("10") || n2 >= pc("3") {
+        Some("2".into())
+    } else {
+        None
+    };
+    e.limitations
+        .insert("category 1 sub-categories 1A/1B/1C are not derived".into());
+    e.unknown = unknown_possible(m, &is_unknown(key));
+    e
+}
+
+fn eye(m: &Mixture, sel: Sel) -> Eval {
+    let (mut c1, mut c2, mut n1, mut n2) = (0u128, 0u128, 0u128, 0u128);
+    let mut e = Eval::default();
+    for c in &m.components {
+        let x = conc(c, sel);
+        let skin_corrosive = matches!(seen(c, "skin_corrosion_irritation"),
+            Seen::Cats(t) if t.iter().any(|t| matches!(t.as_str(), "1" | "1A" | "1B" | "1C")));
+        let eye_tokens = match seen(c, "serious_eye_damage_irritation") {
+            Seen::Cats(t) => t,
+            _ => Vec::new(),
+        };
+        // An ingredient that is both skin corrosive and eye category 1 counts once.
+        let corrosive = skin_corrosive || eye_tokens.iter().any(|t| t == "1");
+        let irritant = eye_tokens.iter().any(|t| t.starts_with('2'));
+        let (slot, label) = match (corrosive, irritant, c.additivity_not_applicable) {
+            (true, _, false) => (&mut c1, "1"),
+            (true, _, true) => (&mut n1, "1"),
+            (false, true, false) => (&mut c2, "2"),
+            (false, true, true) => (&mut n2, "2"),
+            _ => continue,
+        };
+        *slot += x;
+        if sel == Sel::Upper {
+            e.contributions.push(contribution(c, label, None));
+        }
+    }
+    e.cat = if c1 >= pc("3") || n1 >= pc("1") {
+        Some("1".into())
+    } else if c1 >= pc("1") || c2 >= pc("10") || 10 * c1 + c2 >= pc("10") || n2 >= pc("3") {
+        Some("2".into())
+    } else {
+        None
+    };
+    // Unknown only where neither the eye nor the skin class is usable.
+    e.unknown = unknown_possible(m, &|c| {
+        matches!(seen(c, "serious_eye_damage_irritation"), Seen::Unknown)
+            && !matches!(seen(c, "skin_corrosion_irritation"), Seen::Cats(_))
+    });
+    e
+}
+
+fn aspiration(m: &Mixture, sel: Sel) -> Eval {
+    let key = "aspiration_hazard";
+    let mut e = Eval::default();
+    let mut sum = 0u128;
+    for c in &m.components {
+        let x = conc(c, sel);
+        if x >= pc("1") && matches!(seen(c, key), Seen::Cats(t) if t.iter().any(|t| t == "1")) {
+            sum += x;
+            if sel == Sel::Upper {
+                e.contributions.push(contribution(c, "1", None));
+            }
+        }
+    }
+    if sum >= pc("10") {
+        match m.kinematic_viscosity_40c {
+            Some(v) if v <= 20.5 => e.cat = Some("1".into()),
+            Some(_) => {}
+            None => e.missing = Some("kinematic viscosity at 40 °C is needed".into()),
+        }
+    }
+    e.limitations
+        .insert("a mixture that separates into layers is not evaluated per layer".into());
+    e.unknown = unknown_possible(m, &is_unknown(key));
+    e
+}
+
+fn aquatic_acute(m: &Mixture, sel: Sel) -> Eval {
+    let key = "aquatic_acute";
+    let mut e = Eval::default();
+    let (mut sum, mut assumed) = (0u128, false);
+    for c in &m.components {
+        if matches!(seen(c, key), Seen::Cats(t) if t.iter().any(|t| t == "1")) {
+            let f = c.m_acute.unwrap_or(1);
+            assumed |= c.m_acute.is_none();
+            sum += conc(c, sel) * u128::from(f);
+            if sel == Sel::Upper {
+                e.contributions.push(contribution(c, "1", Some(f)));
+            }
+        }
+    }
+    if sum >= pc("25") {
+        e.cat = Some("1".into());
+    } else if assumed && sum > 0 {
+        e.missing = Some("the M-factor of an Acute 1 ingredient is not stated (1 assumed)".into());
+    }
+    e.unknown = unknown_possible(m, &is_unknown(key));
+    e
+}
+
+fn aquatic_chronic(m: &Mixture, sel: Sel) -> Eval {
+    let key = "aquatic_chronic";
+    let mut e = Eval::default();
+    let (mut s, mut assumed) = ([0u128; 4], false);
+    for c in &m.components {
+        let Seen::Cats(tokens) = seen(c, key) else {
+            continue;
+        };
+        for t in tokens {
+            let Some(i) = ["1", "2", "3", "4"].iter().position(|k| *k == t) else {
+                continue;
+            };
+            let f = if i == 0 {
+                assumed |= c.m_chronic.is_none();
+                c.m_chronic.unwrap_or(1)
+            } else {
+                1
+            };
+            s[i] += conc(c, sel) * u128::from(f);
+            if sel == Sel::Upper {
+                e.contributions
+                    .push(contribution(c, &t, (i == 0).then_some(f)));
+            }
+        }
+    }
+    let limit = pc("25");
+    e.cat = if s[0] >= limit {
+        Some("1".into())
+    } else if 10 * s[0] + s[1] >= limit {
+        Some("2".into())
+    } else if 100 * s[0] + 10 * s[1] + s[2] >= limit {
+        Some("3".into())
+    } else if s.iter().sum::<u128>() >= limit {
+        Some("4".into())
+    } else {
+        None
+    };
+    // An assumed factor of 1 is a lower bound: only Chronic 1 is then certain.
+    if assumed && s[0] > 0 && e.cat.as_deref() != Some("1") {
+        e.missing = Some("the M-factor of a Chronic 1 ingredient is not stated (1 assumed)".into());
+    }
+    e.unknown = unknown_possible(m, &is_unknown(key));
+    e
+}
+
+fn acute(m: &Mixture, sel: Sel, route: Route, key: &'static str) -> Eval {
+    let mut e = Eval::default();
+    let listed: u128 = m.components.iter().map(|c| conc(c, sel)).sum();
+    let mut unknown = if m.complete {
+        0
+    } else {
+        u128::from(Percent::FULL_UNITS).saturating_sub(listed)
+    };
+    let (mut known_sum, mut any) = (0f64, false);
+    let scale = Percent::SCALE as f64;
+    for c in &m.components {
+        let x = conc(c, sel);
+        if conc(c, Sel::Upper) < pc("1") {
+            continue; // not a relevant ingredient (CLP 3.1.3.3 (a))
+        }
+        let converted = tables::ate_conversion(route);
+        let ate = match (c.ate.get(&route), seen(c, key)) {
+            (Some(v), _) => Some(*v),
+            (None, Seen::Cats(t)) => {
+                let best = severest(t.into_iter());
+                match best.as_deref() {
+                    Some(t @ ("1" | "2" | "3" | "4")) => {
+                        t.parse::<usize>().ok().map(|n| converted[n - 1])
+                    }
+                    _ => None,
+                }
+            }
+            (None, Seen::Clear) => {
+                continue;
+            }
+            (None, Seen::Unknown) => {
+                unknown += x;
+                continue;
+            }
+        };
+        if let Some(v) = ate.filter(|v| *v > 0.0 && v.is_finite()) {
+            any = true;
+            known_sum += (x as f64 / scale) / v;
+            if sel == Sel::Upper {
+                e.contributions.push(contribution(c, "ATE", None));
+            }
+        }
+    }
+    if any {
+        let unknown_pct = unknown as f64 / scale;
+        // CLP 3.1.3.6.1 and 3.1.3.6.2.3: unknown ingredients above 10 percent
+        // are removed from the numerator.
+        let numerator = if unknown > pc("10") {
+            100.0 - unknown_pct
+        } else {
+            100.0
+        };
+        let mix = numerator / known_sum;
+        e.cat = tables::ate_limits(route)
+            .iter()
+            .position(|limit| mix <= *limit)
+            .map(|i| (i + 1).to_string());
+        if unknown >= pc("1") {
+            e.limitations.insert(format!(
+                "{unknown_pct} percent of the mixture is of unknown acute toxicity for this route"
+            ));
+        }
+    }
+    e.limitations.insert(
+        "ATE is a floating-point calculation at the ends of the concentration ranges".into(),
+    );
+    e.unknown = unknown_possible(m, &|c| {
+        !c.ate.contains_key(&route) && matches!(seen(c, key), Seen::Unknown)
+    });
+    e
+}
+
+fn validate(m: &Mixture) -> Result<(), Error> {
+    let mut ids = HashSet::new();
+    let mut total = 0u128;
+    for c in &m.components {
+        if !ids.insert(&c.id) {
+            return Err(Error(format!("duplicate component id: {}", c.id)));
+        }
+        if c.concentration.min > c.concentration.max {
+            return Err(Error(format!("component {}: min exceeds max", c.id)));
+        }
+        if c.basis == Basis::MolePercent {
+            return Err(Error(format!(
+                "component {}: mole percent cannot be used with these rules; convert to mass or volume percent first (no implicit conversion)",
+                c.id
+            )));
+        }
+        for v in c.ate.values() {
+            if !(v.is_finite() && *v > 0.0) {
+                return Err(Error(format!("component {}: ATE must be positive", c.id)));
+            }
+        }
+        total += u128::from(c.concentration.min.units());
+    }
+    if let Some(v) = m.kinematic_viscosity_40c
+        && !(v.is_finite() && v >= 0.0)
+    {
+        return Err(Error(
+            "kinematic viscosity must be a non-negative number".into(),
+        ));
+    }
+    if total > u128::from(Percent::FULL_UNITS) {
+        return Err(Error(
+            "the minimum concentrations add up to more than 100 percent".into(),
+        ));
+    }
+    Ok(())
+}
+
+/// Classify a mixture under one rule set.
+pub fn classify(mixture: &Mixture, book: RuleBook) -> Result<Report, Error> {
+    validate(mixture)?;
+    let RuleBook::Clp = book;
+    let m = mixture;
+    let state = m.state;
+    let mut outcomes = Vec::new();
+    for (route, key) in tables::ROUTES {
+        let has_data = m
+            .components
+            .iter()
+            .any(|c| c.ate.contains_key(&route) || !matches!(seen(c, key), Seen::Unknown));
+        if has_data {
+            outcomes.push(finish(
+                key,
+                "Annex I 3.1.3.6 (additivity formula), Tables 3.1.1 and 3.1.2",
+                &[
+                    "ATE ≤ category limit (Table 3.1.1)",
+                    "relevant ingredient: ≥ 1 %",
+                ],
+                m,
+                &|s| acute(m, s, route, key),
+            ));
+        }
+    }
+    outcomes.push(finish(
+        "skin_corrosion_irritation",
+        "Annex I 3.2.3.3, Tables 3.2.3 and 3.2.4",
+        &["Cat. 1: corrosives ≥ 5 %", "Cat. 2: corrosives ≥ 1 % and < 5 %, irritants ≥ 10 %, 10 × corrosives + irritants ≥ 10 %", "no additivity: corrosives ≥ 1 %, irritants ≥ 3 %"],
+        m,
+        &|s| skin(m, s),
+    ));
+    outcomes.push(finish(
+        "serious_eye_damage_irritation",
+        "Annex I 3.3.3.3, Tables 3.3.3 and 3.3.4",
+        &[
+            "Cat. 1: skin corrosives + eye Cat. 1 ≥ 3 %",
+            "Cat. 2: ≥ 1 % and < 3 %, eye irritants ≥ 10 %, 10 × corrosives + irritants ≥ 10 %",
+            "no additivity: ≥ 1 %, irritants ≥ 3 %",
+        ],
+        m,
+        &|s| eye(m, s),
+    ));
+    outcomes.push(finish(
+        "respiratory_sensitization",
+        "Annex I 3.4.3.3, Table 3.4.5",
+        &[
+            "1A: ≥ 0.1 %",
+            "1 or 1B: ≥ 1.0 % (solid/liquid), ≥ 0.2 % (gas)",
+        ],
+        m,
+        &|s| {
+            per_component(
+                m,
+                s,
+                "respiratory_sensitization",
+                &|t| matches!(t, "1" | "1A" | "1B"),
+                &|t| {
+                    let limit = |solid: &str, gas: &str| match state {
+                        Some(PhysicalState::SolidOrLiquid) => Ok(pc(solid)),
+                        Some(PhysicalState::Gas) => Ok(pc(gas)),
+                        None => Err("the physical state of the mixture is needed"),
+                    };
+                    match t {
+                        "1A" => vec![tier("0.1", "1A")],
+                        "1B" => vec![Tier {
+                            limit: limit("1.0", "0.2"),
+                            cat: "1B",
+                        }],
+                        "1" => vec![Tier {
+                            limit: limit("1.0", "0.2"),
+                            cat: "1",
+                        }],
+                        _ => vec![],
+                    }
+                },
+            )
+        },
+    ));
+    outcomes.push(finish(
+        "skin_sensitization",
+        "Annex I 3.4.3.3, Table 3.4.5",
+        &["1A: ≥ 0.1 %", "1 or 1B: ≥ 1.0 %"],
+        m,
+        &|s| {
+            per_component(
+                m,
+                s,
+                "skin_sensitization",
+                &|t| matches!(t, "1" | "1A" | "1B"),
+                &|t| match t {
+                    "1A" => vec![tier("0.1", "1A")],
+                    "1B" => vec![tier("1.0", "1B")],
+                    "1" => vec![tier("1.0", "1")],
+                    _ => vec![],
+                },
+            )
+        },
+    ));
+    let cmr = |t: &str, strong: &str, weak: &str| match t {
+        "1A" => vec![tier(strong, "1A")],
+        "1B" => vec![tier(strong, "1B")],
+        "1" => vec![tier(strong, "1")],
+        "2" => vec![tier(weak, "2")],
+        _ => vec![],
+    };
+    let cmr_ok = |t: &str| matches!(t, "1" | "1A" | "1B" | "2");
+    outcomes.push(finish(
+        "germ_cell_mutagenicity",
+        "Annex I 3.5.3.1, Table 3.5.2",
+        &["1A, 1B: ≥ 0.1 %", "2: ≥ 1.0 %"],
+        m,
+        &|s| {
+            per_component(m, s, "germ_cell_mutagenicity", &cmr_ok, &|t| {
+                cmr(t, "0.1", "1.0")
+            })
+        },
+    ));
+    outcomes.push(finish(
+        "carcinogenicity",
+        "Annex I 3.6.3.1, Table 3.6.2",
+        &["1A, 1B: ≥ 0.1 %", "2: ≥ 1.0 %"],
+        m,
+        &|s| per_component(m, s, "carcinogenicity", &cmr_ok, &|t| cmr(t, "0.1", "1.0")),
+    ));
+    let mut repro = finish(
+        "reproductive_toxicity",
+        "Annex I 3.7.3.1, Table 3.7.2",
+        &["1A, 1B: ≥ 0.3 %", "2: ≥ 3.0 %"],
+        m,
+        &|s| {
+            per_component(m, s, "reproductive_toxicity", &cmr_ok, &|t| {
+                cmr(t, "0.3", "3.0")
+            })
+        },
+    );
+    repro
+        .limitations
+        .insert("the additional category for effects on or via lactation is not evaluated".into());
+    outcomes.push(repro);
+    for (key, rule, table) in [
+        ("stot_single", "Annex I 3.8.3.4, Table 3.8.3", "3.8.3"),
+        ("stot_repeated", "Annex I 3.9.3.4, Table 3.9.4", "3.9.4"),
+    ] {
+        let mut o = finish(
+            key,
+            rule,
+            &[
+                "Cat. 1 ingredient: ≥ 10 % gives Cat. 1, ≥ 1.0 % and < 10 % gives Cat. 2",
+                "Cat. 2 ingredient: ≥ 10 % gives Cat. 2",
+            ],
+            m,
+            &|s| {
+                per_component(m, s, key, &|t| matches!(t, "1" | "2"), &|t| match t {
+                    "1" => vec![tier("10", "1"), tier("1.0", "2")],
+                    "2" => vec![tier("10", "2")],
+                    _ => vec![],
+                })
+            },
+        );
+        o.limitations.insert(format!(
+            "Table {table}: category 3 (respiratory irritation, narcotic effects) is not evaluated"
+        ));
+        outcomes.push(o);
+    }
+    outcomes.push(finish(
+        "aspiration_hazard",
+        "Annex I 3.10.3.3.1",
+        &["Cat. 1 ingredients ≥ 10 % and kinematic viscosity ≤ 20.5 mm²/s at 40 °C"],
+        m,
+        &|s| aspiration(m, s),
+    ));
+    outcomes.push(finish(
+        "aquatic_acute",
+        "Annex I 4.1.3.5.5.3, Table 4.1.1",
+        &["Acute 1 × M ≥ 25 %"],
+        m,
+        &|s| aquatic_acute(m, s),
+    ));
+    outcomes.push(finish(
+        "aquatic_chronic",
+        "Annex I 4.1.3.5.5.4, Table 4.1.2",
+        &[
+            "Chronic 1 × M ≥ 25 %",
+            "10 × (M × Chronic 1) + Chronic 2 ≥ 25 %",
+            "100 × (M × Chronic 1) + 10 × Chronic 2 + Chronic 3 ≥ 25 %",
+            "Chronic 1 + 2 + 3 + 4 ≥ 25 %",
+        ],
+        m,
+        &|s| aquatic_chronic(m, s),
+    ));
+
+    let mut limitations = BTreeSet::new();
+    limitations.insert(format!("rule book: {BOOK}"));
+    limitations.insert("ingredient categories are taken as published; their source, edition and conditions are not checked".into());
+    if m.components.iter().any(|c| c.basis == Basis::VolumePercent)
+        && m.components.iter().any(|c| c.basis == Basis::MassPercent)
+    {
+        limitations.insert("components mix mass and volume percent; the rules assume w/w for solids and liquids and v/v for gases".into());
+    }
+    Ok(Report {
+        mixture_id: m.id.clone(),
+        rule_book: book,
+        outcomes,
+        requires_testing: tables::PHYSICAL.iter().map(|s| (*s).into()).collect(),
+        not_evaluated: vec![
+            "ozone_layer".into(),
+            "pbt_vpvb_pmt_vpvm_endocrine_disruption (CLP Parts 3.11, 4.2 to 4.4)".into(),
+        ],
+        limitations,
+    })
+}
+
+/// JSON in, JSON out; the same schema in Rust, Python, the command line and
+/// JavaScript.
+pub fn classify_json(mixture_json: &str, book: RuleBook) -> Result<String, Error> {
+    let m: Mixture = serde_json::from_str(mixture_json).map_err(|e| Error(e.to_string()))?;
+    let report = classify(&m, book)?;
+    serde_json::to_string(&report).map_err(|e| Error(e.to_string()))
+}

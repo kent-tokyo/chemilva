@@ -2,8 +2,11 @@
 
 Chemilva (ケミルヴァ) checks SDS, GHS, chemical regulation and mixture
 information: consistency, sources, basis dates, conditions and what is still
-unconfirmed. It does not guarantee legal compliance, write SDS text or decide a
-product classification from its ingredients. Missing evidence is reported as
+unconfirmed. It does not guarantee legal compliance or write SDS text. With
+`chemilva-classify` it calculates a mixture classification from published
+ingredient categories by the CLP calculation rules; that is not a classification
+decision (no test data on the mixture, bridging or expert judgement), and data
+that are missing give `undetermined`. Missing evidence is reported as
 unconfirmed. All standard checks run offline; the opt-in `mhlw` commands that
 use an LLM or PubChem are listed in [Moving from sdsforge](sdsforge.md).
 
@@ -25,9 +28,10 @@ npm install @kent-tokyo/chemilva
 
 | Crate | Owns |
 |---|---|
-| `chemilva-core` | `Date`, `Source`, `Identifier`, `Error` |
+| `chemilva-core` | `Date`, `Source`, `Identifier`, `Percent`, `Error` |
 | `chemilva-regulatory` | lists, laws, screening, mixture evaluation, rule data |
 | `chemilva-ghs` | published classifications and label evidence (no regulatory engine) |
+| `chemilva-classify` | rule-based GHS classification of a mixture from ingredient categories (facade feature `classify`, not a default) |
 | `chemilva-sds` | document model, validation, mixture export |
 | `chemilva-mhlw` | MHLW-format SDS generation, conversion and rendering (from sdsforge; opt-in) |
 | `chemilva-hs` | HS and Japanese statistical code tables for chapters 28, 29 and 38 (facade feature `hs`, not a default) |
@@ -55,6 +59,16 @@ cargo run -p chemilva-cli -- ghs --catalog tests/chemilva/inputs/synthetic-catal
 ```
 
 ```bash
+cargo run -p chemilva-cli -- classify tests/chemilva/inputs/synthetic-classify.json
+```
+
+The synthetic mixture shows each kind of verdict: `classified`, `undetermined`
+because a concentration range straddles a limit (`straddles`) and because an
+ingredient has no classification for an endpoint (`unknown_components`). See
+[the crate README](../../crates/chemilva-classify/README.md) for the rules and
+what is not evaluated.
+
+```bash
 cargo run -p chemilva-cli -- regulatory --cas 71-43-2 --as-of 2026-12-27
 ```
 
@@ -74,8 +88,9 @@ See [the crate README](../../crates/chemilva-hs/README.md) for what a result mea
 ## Python
 
 ```python
+import json
 from pathlib import Path
-from chemilva import evaluate_mixture, ghs, regulatory, sds
+from chemilva import classify, evaluate_mixture, ghs, regulatory, sds
 
 inputs = Path("tests/chemilva/inputs")
 document = (inputs / "synthetic-sds.json").read_text(encoding="utf-8")
@@ -84,6 +99,8 @@ assert sds.validate_detailed(document)["outcome"] == "needs_review"
 catalog = ghs.Catalog((inputs / "synthetic-catalog.json").read_text(encoding="utf-8"))
 assert catalog.lookup(cas="9999999-99-5", jurisdiction="TEST", as_of="2026-12-27").state == "found"
 assert regulatory.lookup(cas="71-43-2", as_of="2026-12-27").status == "needs_review"
+report = classify.classify(json.loads((inputs / "synthetic-classify.json").read_text(encoding="utf-8")))
+assert report["requires_testing"]  # physical hazards need tests
 mixture = (inputs / "synthetic-mixture.json").read_text(encoding="utf-8")
 rules = (inputs / "synthetic-rules.json").read_text(encoding="utf-8")
 assert evaluate_mixture(mixture, as_of="2026-12-27", rules=rules)["assessments"][0]["status"] == "applicable"

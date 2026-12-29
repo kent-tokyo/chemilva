@@ -6,6 +6,12 @@
 
 ### Added
 
+- `chemilva-classify` (facade feature `classify`): rule-based GHS classification of a
+  mixture from published ingredient categories and concentrations, with the
+  provision, limits and contributing ingredients in every result. The rule set is
+  Regulation (EC) No 1272/2008, Annex I (consolidated 2025-09-01). Data that are
+  missing give `undetermined`, never "not classified". Physical hazards are
+  listed as needing tests.
 - SDS checks of section 2 label elements against the declared category: missing
   or mismatched hazard statements, signal word and pictograms.
 - SDS checks of boiling point, pH, kinematic viscosity, LD50 and acute aquatic
@@ -17,9 +23,11 @@
 - Sections that were not extracted are labelled in the output language in HTML.
 - `sds --screen` reports `review_due` when a document listing an ISHL notified
   substance was issued more than five years before the basis date.
+- `chemilva classify`, `chemilva.classify.classify` (Python) and `classify_mixture_json` (JavaScript) return the same JSON; one golden file checks all four.
 
 ### Changed
 
+- `Percent` moved to `chemilva-core`. `chemilva_regulatory::mixture::Percent` is the same type.
 - `sds --detailed` and `validate_detailed` in Python and JavaScript also run the
   checks across sections that `sds` already ran.
 

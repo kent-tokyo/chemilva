@@ -384,6 +384,7 @@ dependencies = [
 name = "chemilva"
 version = "0.2.0"
 dependencies = [
+ "chemilva-classify",
  "chemilva-core",
  "chemilva-ghs",
  "chemilva-hs",
@@ -392,10 +393,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "chemilva-classify"
+version = "0.2.0"
+dependencies = [
+ "chemilva-core",
+ "chemilva-ghs",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "chemilva-cli"
 version = "0.2.0"
 dependencies = [
  "anyhow",
+ "chemilva-classify",
  "chemilva-ghs",
  "chemilva-hs",
  "chemilva-mhlw",
@@ -489,6 +501,7 @@ dependencies = [
 name = "chemilva-pybind"
 version = "0.2.0"
 dependencies = [
+ "chemilva-classify",
  "chemilva-ghs",
  "chemilva-regulatory",
  "chemilva-sds",
@@ -538,6 +551,7 @@ dependencies = [
 name = "chemilva-wasm"
 version = "0.2.0"
 dependencies = [
+ "chemilva-classify",
  "chemilva-ghs",
  "chemilva-hs",
  "chemilva-regulatory",

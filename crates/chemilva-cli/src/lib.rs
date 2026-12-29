@@ -9,6 +9,7 @@ use std::{
     path::{Path, PathBuf},
 };
 
+pub mod classify;
 pub mod ghs;
 #[cfg(feature = "hs")]
 pub mod hs;

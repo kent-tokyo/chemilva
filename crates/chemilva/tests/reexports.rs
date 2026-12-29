@@ -16,6 +16,20 @@ fn sds_outcomes_are_the_same() {
 }
 
 #[test]
+#[cfg(feature = "classify")]
+fn classify_types_are_the_same() {
+    let rule: chemilva_classify::RuleBook = chemilva::classify::RuleBook::Clp;
+    let _: chemilva::classify::RuleBook = rule;
+}
+
+#[test]
+#[cfg(feature = "regulatory")]
+fn percent_is_the_core_type() {
+    let p: chemilva::core::Percent = "0.3".parse().unwrap();
+    let _: chemilva::regulatory::mixture::Percent = p;
+}
+
+#[test]
 #[cfg(feature = "ghs")]
 fn ghs_types_are_the_same() {
     let same = |c: chemilva_ghs::Catalog| -> chemilva::ghs::Catalog { c };

@@ -1,0 +1,167 @@
+use chemilva_core::Percent;
+use serde::{Deserialize, Serialize};
+use std::collections::{BTreeMap, BTreeSet};
+
+/// Closed concentration interval in percent.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Interval {
+    pub min: Percent,
+    pub max: Percent,
+}
+
+/// CLP limits are written for w/w (solids, liquids) and v/v (gases); a mole
+/// basis cannot be used with them.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Basis {
+    MassPercent,
+    VolumePercent,
+    MolePercent,
+}
+
+/// Physical state of the mixture, needed where a limit differs for gases.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum PhysicalState {
+    SolidOrLiquid,
+    Gas,
+}
+
+/// Exposure route of an acute toxicity estimate.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Route {
+    /// mg/kg body weight
+    Oral,
+    /// mg/kg body weight
+    Dermal,
+    /// ppmV
+    Gas,
+    /// mg/l
+    Vapour,
+    /// mg/l
+    DustMist,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Component {
+    pub id: String,
+    pub concentration: Interval,
+    pub basis: Basis,
+    /// Published classification of this ingredient per endpoint, as written by
+    /// the source (any language `chemilva-ghs` reads). The key is an endpoint
+    /// name or key. An endpoint that is absent is *unknown*, not "not hazardous".
+    #[serde(default)]
+    pub classifications: BTreeMap<String, String>,
+    /// Measured or derived acute toxicity estimates. Without one, the
+    /// conversion value of the published category is used.
+    #[serde(default)]
+    pub ate: BTreeMap<Route, f64>,
+    /// Multiplying factor for an Acute 1 ingredient (from its L(E)C50).
+    #[serde(default)]
+    pub m_acute: Option<u32>,
+    /// Multiplying factor for a Chronic 1 ingredient (from its NOEC and
+    /// degradability).
+    #[serde(default)]
+    pub m_chronic: Option<u32>,
+    /// True where the additivity approach cannot be used for this ingredient
+    /// (e.g. strong acids and bases, CLP 3.2.3.3.4); the 1 % / 3 % limits apply.
+    #[serde(default)]
+    pub additivity_not_applicable: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Mixture {
+    pub id: String,
+    /// Caller assertion that the components account for the whole mixture.
+    pub complete: bool,
+    #[serde(default)]
+    pub state: Option<PhysicalState>,
+    /// mm²/s at 40 °C, for aspiration hazard.
+    #[serde(default)]
+    pub kinematic_viscosity_40c: Option<f64>,
+    pub components: Vec<Component>,
+}
+
+/// Rule sets. More can be added; none is selected implicitly.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+#[non_exhaustive]
+pub enum RuleBook {
+    /// Regulation (EC) No 1272/2008, Annex I, consolidated text of 2025-09-01.
+    Clp,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+#[non_exhaustive]
+pub enum Reason {
+    /// The concentration intervals reach different results at their ends.
+    Straddles,
+    /// An ingredient of 1 % or more has no usable classification, or part of
+    /// the composition is unaccounted for.
+    UnknownComponents,
+    /// An input needed by the rule is missing (see `detail`).
+    MissingInput,
+    /// A basis or value the rule cannot use.
+    UnsupportedInput,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(tag = "state", rename_all = "snake_case")]
+#[non_exhaustive]
+pub enum Verdict {
+    /// The most severe category the rule reaches (`1A` before `1B` before `2`).
+    Classified { category: String },
+    /// All needed ingredient data are present and no category is reached.
+    NotClassified,
+    /// The rules cannot decide with what was supplied. Never read as safe.
+    Undetermined {
+        reason: Reason,
+        detail: String,
+        /// The result if every concentration is at its minimum / maximum.
+        at_lower: Option<String>,
+        at_upper: Option<String>,
+    },
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct Contribution {
+    pub component_id: String,
+    /// The published category token that counted.
+    pub category: String,
+    pub concentration: Interval,
+    /// Multiplying factor applied, when the rule has one.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub factor: Option<u32>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct Outcome {
+    /// Stable endpoint key as `chemilva_ghs::endpoint_key` returns it; acute
+    /// toxicity is reported per route (`acute_toxicity_oral`, ...).
+    pub endpoint: String,
+    pub verdict: Verdict,
+    /// The provision applied.
+    pub rule: String,
+    /// The limits used, as written in the provision.
+    pub cutoffs: Vec<String>,
+    pub contributions: Vec<Contribution>,
+    pub limitations: BTreeSet<String>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct Report {
+    pub mixture_id: String,
+    pub rule_book: RuleBook,
+    pub outcomes: Vec<Outcome>,
+    /// Physical hazards: they follow from tests on the mixture, not from
+    /// ingredient categories.
+    pub requires_testing: Vec<String>,
+    /// Hazard classes this engine does not evaluate.
+    pub not_evaluated: Vec<String>,
+    pub limitations: BTreeSet<String>,
+}

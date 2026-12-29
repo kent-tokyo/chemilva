@@ -58,7 +58,10 @@ impl Interval {
     /// Sums of the lower and upper bounds, in `Percent` units.
     pub(super) fn totals<'a>(intervals: impl Iterator<Item = &'a Interval>) -> (u128, u128) {
         intervals.fold((0, 0), |(low, high), i| {
-            (low + u128::from(i.min.0), high + u128::from(i.max.0))
+            (
+                low + u128::from(i.min.units()),
+                high + u128::from(i.max.units()),
+            )
         })
     }
 }
