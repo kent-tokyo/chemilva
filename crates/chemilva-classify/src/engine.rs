@@ -502,9 +502,6 @@ fn acute(m: &Mixture, sel: Sel, route: Route, key: &'static str, jis: bool) -> E
     let scale = Percent::SCALE as f64;
     for c in &m.components {
         let x = conc(c, sel);
-        if conc(c, Sel::Upper) < pc("1") {
-            continue; // not a relevant ingredient (CLP 3.1.3.3 (a))
-        }
         let converted = tables::ate_conversion(route);
         let ate = match (c.ate.get(&route), seen(c, key)) {
             (Some(v), _) => Some(*v),
@@ -522,7 +519,12 @@ fn acute(m: &Mixture, sel: Sel, route: Route, key: &'static str, jis: bool) -> E
                 continue;
             }
             (None, Seen::Unknown) => {
-                unknown += x;
+                // Only an unknown ingredient of 1 % or more matters
+                // (CLP 3.1.3.6.2.2); a known ATE counts at any concentration
+                // (3.1.3.6.1 (a)), so a small, very toxic ingredient is not lost.
+                if conc(c, Sel::Upper) >= pc("1") {
+                    unknown += x;
+                }
                 continue;
             }
         };

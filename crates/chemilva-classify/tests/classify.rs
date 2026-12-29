@@ -591,3 +591,20 @@ fn classes_nobody_states_are_listed_not_guessed() {
     assert!(report.outcomes.iter().all(|o| o.endpoint != "pbt"));
     assert!(report.not_evaluated.iter().any(|s| s.starts_with("pbt:")));
 }
+
+#[test]
+fn a_small_very_toxic_ingredient_still_counts_in_the_ate_sum() {
+    // 0.2 % of an oral category 1 ingredient (converted ATE 0.5 mg/kg) in water:
+    // ATEmix = 100 / (0.2 / 0.5) = 250 mg/kg, category 3. CLP 3.1.3.6.1 (a)
+    // includes every ingredient of known acute toxicity; the 1 % relevance
+    // limit is for ingredients of unknown toxicity.
+    let ep = "acute_toxicity_oral";
+    let m = mixture(
+        true,
+        vec![
+            comp("a", "0.2", "0.2", json!({ ep: "Category 1" })),
+            water("99.8"),
+        ],
+    );
+    assert_eq!(cat_of(&m, ep).as_deref(), Some("3"));
+}

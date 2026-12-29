@@ -4,6 +4,14 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- `chemilva-classify` left an ingredient below 1 % out of the acute toxicity
+  estimate even when its ATE was known, so 0.2 % of a category 1 ingredient did
+  not count. Known ATEs now count at any concentration (CLP 3.1.3.6.1 (a)); the
+  1 % limit applies only to ingredients of unknown acute toxicity. Found by the
+  new opt-in cross-check against go-clp (`scripts/checks/crosscheck_go_clp`).
+
 ### Added
 
 - `chemilva-classify` (CLP rule book) now evaluates skin corrosion sub-categories
