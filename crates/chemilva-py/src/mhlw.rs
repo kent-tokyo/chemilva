@@ -77,15 +77,12 @@ fn runtime_err(e: impl std::fmt::Display) -> PyErr {
     PyRuntimeError::new_err(e.to_string())
 }
 
-fn pretty(value: &impl serde::Serialize) -> PyResult<String> {
-    serde_json::to_string_pretty(value).map_err(runtime_err)
-}
-
 /// The SDS as pretty JSON without empty fields (MHLW §3.3).
 fn sds_json(sds: &SdsRoot) -> PyResult<String> {
-    pretty(&prune_empty_fields(
+    serde_json::to_string_pretty(&prune_empty_fields(
         serde_json::to_value(sds).map_err(runtime_err)?,
     ))
+    .map_err(runtime_err)
 }
 
 // ---------------------------------------------------------------------------
@@ -164,7 +161,7 @@ fn to_json_with_report(
                 report_value["enrichment_warnings"] =
                     serde_json::to_value(&enrichment_warnings).map_err(runtime_err)?;
             }
-            let report_json = pretty(&report_value)?;
+            let report_json = serde_json::to_string_pretty(&report_value).map_err(runtime_err)?;
             Ok((sds_json, report_json))
         })
     })
@@ -214,7 +211,10 @@ fn to_json_bytes_with_report(
                 .await
                 .map_err(runtime_err)?;
 
-            Ok((sds_json(&sds)?, pretty(&report)?))
+            Ok((
+                sds_json(&sds)?,
+                serde_json::to_string_pretty(&report).map_err(runtime_err)?,
+            ))
         })
     })
 }
@@ -260,7 +260,10 @@ fn to_json_url_with_report(
                 .await
                 .map_err(runtime_err)?;
 
-            Ok((sds_json(&sds)?, pretty(&warnings)?))
+            Ok((
+                sds_json(&sds)?,
+                serde_json::to_string_pretty(&warnings).map_err(runtime_err)?,
+            ))
         })
     })
 }
@@ -272,7 +275,7 @@ fn validate_json(json_text: &str) -> PyResult<String> {
     let sds: SdsRoot = serde_json::from_str(json_text)
         .map_err(|e| PyValueError::new_err(format!("invalid JSON: {e}")))?;
     let findings = validate_typed(&sds);
-    pretty(&findings)
+    serde_json::to_string_pretty(&findings).map_err(runtime_err)
 }
 
 pub(crate) fn register(parent: &Bound<'_, PyModule>) -> PyResult<()> {
