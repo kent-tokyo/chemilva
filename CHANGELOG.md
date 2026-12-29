@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-29
+
 ### Added
 
 - Official wording of hazard and precautionary statements in the 24 EU
