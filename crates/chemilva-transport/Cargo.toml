@@ -1,0 +1,18 @@
+[package]
+name = "chemilva-transport"
+version = "0.2.0"
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Offline checks for carrying dangerous goods, starting with Japan's Fire Service Act road rules (not a compliance decision)"
+readme = "README.md"
+keywords = ["chemistry", "transport", "dangerous-goods", "japan"]
+categories = ["science"]
+include = ["src/**", "README.md"]
+
+[dependencies]
+chemilva-core = { path = "../chemilva-core", version = "0.2.0" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

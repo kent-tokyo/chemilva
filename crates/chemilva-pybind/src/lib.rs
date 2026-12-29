@@ -9,6 +9,7 @@ mod ghs;
 mod mixture;
 mod regulatory;
 mod sds;
+mod transport;
 
 /// Add `_sds_*`, `_Ghs*`, `_Regulatory*` and `_mixture_*` to a module.
 pub fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
@@ -16,5 +17,6 @@ pub fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
     ghs::register(m)?;
     classify::register(m)?;
     sds::register(m)?;
+    transport::register(m)?;
     mixture::register(m)
 }

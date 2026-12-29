@@ -1,4 +1,4 @@
-use chemilva_cli::{classify, ghs, mixture, regulatory, sds};
+use chemilva_cli::{classify, ghs, mixture, regulatory, sds, transport};
 use clap::{Parser, Subcommand};
 
 #[derive(Parser, Debug)]
@@ -28,6 +28,8 @@ enum Command {
     Ghs(ghs::Options),
     /// Classify a mixture from ingredient categories by the CLP calculation rules (not a classification decision).
     Classify(classify::Options),
+    /// Check a road load of Fire Service Act dangerous goods, Japan (not a compliance decision).
+    Transport(transport::Options),
     /// Look up and search HS and Japanese statistical codes (not a classification).
     #[cfg(feature = "hs")]
     Hs {
@@ -60,6 +62,7 @@ fn main() {
         },
         Command::Ghs(o) => ghs::run(o),
         Command::Classify(o) => classify::run(o),
+        Command::Transport(o) => transport::run(o),
         #[cfg(feature = "hs")]
         Command::Hs { command } => chemilva_cli::hs::run(command),
         Command::Regulatory(o) => regulatory::run(o),
