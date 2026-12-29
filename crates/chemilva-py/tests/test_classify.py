@@ -23,7 +23,7 @@ def test_missing_data_is_undetermined_and_physical_hazards_are_listed():
 
 def test_errors_are_value_errors():
     with pytest.raises(ValueError):
-        classify.classify({"id": "m", "complete": True, "components": []}, rule_book="jis")
+        classify.classify({"id": "m", "complete": True, "components": []}, rule_book="nope")
     bad = {"id": "m", "complete": True, "components": [
         {"id": "a", "basis": "mole_percent", "concentration": {"min": "1", "max": "1"}}]}
     with pytest.raises(ValueError, match="mole percent"):

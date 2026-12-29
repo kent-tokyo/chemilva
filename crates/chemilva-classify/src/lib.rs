@@ -10,10 +10,11 @@
 //! [`Verdict::Undetermined`], never as "not hazardous". Physical hazards need
 //! tests and are only listed.
 //!
-//! The only rule set is [`RuleBook::Clp`]: Regulation (EC) No 1272/2008,
-//! Annex I, consolidated text of 2025-09-01. The Japanese JIS Z 7252 limits
-//! differ in places (e.g. category 2 carcinogens, reproductive toxicity and
-//! skin sensitisation) and are not implemented yet.
+//! Rule sets: [`RuleBook::Clp`] (Regulation (EC) No 1272/2008, Annex I,
+//! consolidated text of 2025-09-01) and [`RuleBook::Jis`] (JIS Z 7252:2019, the
+//! numbers cross-checked against the NITE-Gmiccs classification logic Ver.2.0).
+//! They share the calculation engine; the JIS book adds acute-toxicity
+//! category 5 conversion values and aquatic Acute 2 and 3 summation.
 #![forbid(unsafe_code)]
 
 mod engine;

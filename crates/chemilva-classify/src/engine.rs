@@ -1,5 +1,5 @@
 use crate::model::*;
-use crate::tables::{self, BOOK};
+use crate::tables::{self, BOOK, BOOK_JIS};
 use chemilva_core::{Error, Percent};
 use chemilva_ghs::{ClassificationState, canonical, endpoint_key};
 use std::collections::{BTreeSet, HashSet};
@@ -326,23 +326,47 @@ fn aspiration(m: &Mixture, sel: Sel) -> Eval {
     e
 }
 
-fn aquatic_acute(m: &Mixture, sel: Sel) -> Eval {
+fn aquatic_acute(m: &Mixture, sel: Sel, jis: bool) -> Eval {
     let key = "aquatic_acute";
     let mut e = Eval::default();
-    let (mut sum, mut assumed) = (0u128, false);
+    let (mut s, mut assumed) = ([0u128; 3], false);
     for c in &m.components {
-        if matches!(seen(c, key), Seen::Cats(t) if t.iter().any(|t| t == "1")) {
-            let f = c.m_acute.unwrap_or(1);
-            assumed |= c.m_acute.is_none();
-            sum += conc(c, sel) * u128::from(f);
+        let Seen::Cats(tokens) = seen(c, key) else {
+            continue;
+        };
+        for t in tokens {
+            // CLP knows only Acute 1; JIS adds Acute 2 and 3.
+            let Some(i) = ["1", "2", "3"]
+                .iter()
+                .position(|k| *k == t)
+                .filter(|i| jis || *i == 0)
+            else {
+                continue;
+            };
+            let f = if i == 0 {
+                assumed |= c.m_acute.is_none();
+                c.m_acute.unwrap_or(1)
+            } else {
+                1
+            };
+            s[i] += conc(c, sel) * u128::from(f);
             if sel == Sel::Upper {
-                e.contributions.push(contribution(c, "1", Some(f)));
+                e.contributions
+                    .push(contribution(c, &t, (i == 0).then_some(f)));
             }
         }
     }
-    if sum >= pc("25") {
-        e.cat = Some("1".into());
-    } else if assumed && sum > 0 {
+    let limit = pc("25");
+    e.cat = if s[0] >= limit {
+        Some("1".into())
+    } else if jis && 10 * s[0] + s[1] >= limit {
+        Some("2".into())
+    } else if jis && 100 * s[0] + 10 * s[1] + s[2] >= limit {
+        Some("3".into())
+    } else {
+        None
+    };
+    if assumed && s[0] > 0 && e.cat.as_deref() != Some("1") {
         e.missing = Some("the M-factor of an Acute 1 ingredient is not stated (1 assumed)".into());
     }
     e.unknown = unknown_possible(m, &is_unknown(key));
@@ -394,7 +418,7 @@ fn aquatic_chronic(m: &Mixture, sel: Sel) -> Eval {
     e
 }
 
-fn acute(m: &Mixture, sel: Sel, route: Route, key: &'static str) -> Eval {
+fn acute(m: &Mixture, sel: Sel, route: Route, key: &'static str, jis: bool) -> Eval {
     let mut e = Eval::default();
     let listed: u128 = m.components.iter().map(|c| conc(c, sel)).sum();
     let mut unknown = if m.complete {
@@ -418,6 +442,7 @@ fn acute(m: &Mixture, sel: Sel, route: Route, key: &'static str) -> Eval {
                     Some(t @ ("1" | "2" | "3" | "4")) => {
                         t.parse::<usize>().ok().map(|n| converted[n - 1])
                     }
+                    Some("5") if jis => Some(tables::ate_conversion_cat5(route)),
                     _ => None,
                 }
             }
@@ -507,7 +532,7 @@ fn validate(m: &Mixture) -> Result<(), Error> {
 /// Classify a mixture under one rule set.
 pub fn classify(mixture: &Mixture, book: RuleBook) -> Result<Report, Error> {
     validate(mixture)?;
-    let RuleBook::Clp = book;
+    let jis = matches!(book, RuleBook::Jis);
     let m = mixture;
     let state = m.state;
     let mut outcomes = Vec::new();
@@ -519,13 +544,21 @@ pub fn classify(mixture: &Mixture, book: RuleBook) -> Result<Report, Error> {
         if has_data {
             outcomes.push(finish(
                 key,
-                "Annex I 3.1.3.6 (additivity formula), Tables 3.1.1 and 3.1.2",
+                if jis {
+                    "JIS Z 7252 3.1.3.6 (additivity formula), Tables 3.5.1 and 3.5.10"
+                } else {
+                    "Annex I 3.1.3.6 (additivity formula), Tables 3.1.1 and 3.1.2"
+                },
                 &[
-                    "ATE ≤ category limit (Table 3.1.1)",
+                    if jis {
+                        "ATE ≤ category limit (categories 1 to 4)"
+                    } else {
+                        "ATE ≤ category limit (Table 3.1.1)"
+                    },
                     "relevant ingredient: ≥ 1 %",
                 ],
                 m,
-                &|s| acute(m, s, route, key),
+                &|s| acute(m, s, route, key, jis),
             ));
         }
     }
@@ -678,10 +711,22 @@ pub fn classify(mixture: &Mixture, book: RuleBook) -> Result<Report, Error> {
     ));
     outcomes.push(finish(
         "aquatic_acute",
-        "Annex I 4.1.3.5.5.3, Table 4.1.1",
-        &["Acute 1 × M ≥ 25 %"],
+        if jis {
+            "JIS Z 7252 4.1.3.5.5.3, Table 4.4.18"
+        } else {
+            "Annex I 4.1.3.5.5.3, Table 4.1.1"
+        },
+        if jis {
+            &[
+                "Acute 1 × M ≥ 25 %",
+                "10 × (M × Acute 1) + Acute 2 ≥ 25 %",
+                "100 × (M × Acute 1) + 10 × Acute 2 + Acute 3 ≥ 25 %",
+            ]
+        } else {
+            &["Acute 1 × M ≥ 25 %"]
+        },
         m,
-        &|s| aquatic_acute(m, s),
+        &|s| aquatic_acute(m, s, jis),
     ));
     outcomes.push(finish(
         "aquatic_chronic",
@@ -697,7 +742,11 @@ pub fn classify(mixture: &Mixture, book: RuleBook) -> Result<Report, Error> {
     ));
 
     let mut limitations = BTreeSet::new();
-    limitations.insert(format!("rule book: {BOOK}"));
+    limitations.insert(format!("rule book: {}", if jis { BOOK_JIS } else { BOOK }));
+    if jis {
+        limitations.insert("JIS rule book: generic concentration limits as in the JIS tables; the stricter 0.1 % relevant-ingredient thresholds that NITE-Gmiccs applies to some endpoints are not used".into());
+        limitations.insert("JIS rule book: acute-toxicity category 5 and skin category 3 are not adopted; ingredients published as not classified contribute nothing".into());
+    }
     limitations.insert("ingredient categories are taken as published; their source, edition and conditions are not checked".into());
     if m.components.iter().any(|c| c.basis == Basis::VolumePercent)
         && m.components.iter().any(|c| c.basis == Basis::MassPercent)
