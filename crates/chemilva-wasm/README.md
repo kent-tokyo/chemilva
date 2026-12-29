@@ -56,7 +56,8 @@ command line versions. Dates are `YYYY-MM-DD`. Errors are thrown as strings. Cal
 | `new GhsCatalog(datasets)`: `lookup` | the same with a reusable index |
 | `classify_mixture_json(mixture, "clp" \| "jis")` | rule-based GHS classification of a mixture; missing data give `undetermined` |
 | `sds_check_us49_json(document)` | compare SDS section 14 with the US Hazardous Materials Table |
-| `us49_transport_json(request)` | UN number lookup, packing groups, precedence and highway segregation under US 49 CFR |
+| `us49_transport_json(request)` | UN number lookup, packing groups, precedence and highway, vessel or aircraft segregation under US 49 CFR |
+| `jp_ship_transport_json(request)` | UN number and name lookup in Japan's sea list of dangerous goods |
 | `check_jp_road_transport_json(load)` | Fire Service Act road carriage checks (Japan); not a compliance decision |
 | `sds_validate_json`, `sds_validate_detailed_json` | consistency checks, overall and by area |
 | `sds_roundtrip_json(document)` | read and write back without adding anything |

@@ -4,6 +4,16 @@
 
 ## [Unreleased]
 
+### Added
+
+- `chemilva-transport` `jp_ship`: UN number and name lookup in 別表第一 of Japan's
+  notice on carriage of dangerous goods by sea (as amended 2025-01-01; the
+  2027-01-01 amendment is not reflected). `chemilva transport --rules jp-ship`,
+  `chemilva.transport.jp_ship` and `jp_ship_transport_json`.
+- `chemilva-transport` `us49`: segregation for vessel (49 CFR 176.83) and
+  aircraft (175.78) carriage, chosen with `"mode"`. The `limitation` text of
+  `us49` results changed.
+
 ### Changed
 
 - `chemilva-classify` now refuses a mixture declared `complete` whose maximum

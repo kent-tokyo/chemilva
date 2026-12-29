@@ -148,6 +148,26 @@ fn us49_matches_the_shared_golden_result() {
 }
 
 #[test]
+fn jp_ship_matches_the_shared_golden_result() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/chemilva");
+    let out = std::process::Command::new(env!("CARGO_BIN_EXE_chemilva"))
+        .args(["transport", "--rules", "jp-ship"])
+        .arg(root.join("inputs/synthetic-jp-ship.json"))
+        .output()
+        .unwrap();
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let actual: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
+    let expected: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(root.join("jp-ship-expected.json")).unwrap())
+            .unwrap();
+    assert_eq!(actual, expected);
+}
+
+#[test]
 fn sds_us49_check_is_not_evaluated_without_section_14_data() {
     let out = run(&["sds", "--us49", "synthetic-sds.json"], "");
     assert_eq!(out.status.code(), Some(0));

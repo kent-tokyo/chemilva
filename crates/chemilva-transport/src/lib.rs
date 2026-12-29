@@ -7,11 +7,16 @@
 //! reported as undetermined, never as "not regulated".
 //!
 //! [`us49`] looks up UN numbers in the US Hazardous Materials Table and applies
-//! its packing group, precedence and highway segregation provisions. Sea and air
-//! rules are not covered.
+//! its packing group, precedence and segregation provisions for highway, vessel
+//! and aircraft carriage.
+//!
+//! [`jp_ship`] looks up the list of dangerous goods for carriage by sea in
+//! Japan. Japanese air rules, the IMDG Code and the IATA regulations are not
+//! covered.
 #![forbid(unsafe_code)]
 
 pub mod jp_road;
+pub mod jp_ship;
 pub mod us49;
 
 pub use chemilva_core::Error;

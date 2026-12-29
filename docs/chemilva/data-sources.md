@@ -64,6 +64,12 @@ attribution and a note that it was modified; the crate README carries both.
 ## chemilva-transport
 
 `crates/chemilva-transport/data/us-hmt.json` and `us-tables.json` are extracted
-from 49 CFR parts 172, 173 and 177 as published by eCFR, amended to 2026-12-23,
+from 49 CFR parts 172, 173, 175, 176 and 177 as published by eCFR, amended to 2026-12-23,
 by `scripts/generators/import_us_hmt.py`. They are a US government work. Each
 file records the URL and the SHA-256 of the source XML; the XML is not committed.
+
+`jp-ship.json` is 別表第一 of 船舶による危険物の運送基準等を定める告示, extracted from
+[the MLIT PDF](https://www.mlit.go.jp/maritime/content/001892633.pdf) (amended
+2025-01-01) by `scripts/generators/import_jp_ship.py`. Notices are not protected
+by copyright (著作権法 13 条). The IMDG Code and the IATA regulations are not
+bundled.

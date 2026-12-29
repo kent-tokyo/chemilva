@@ -31,6 +31,8 @@ pub(crate) struct Tables {
     pub sources: Vec<SourceInfo>,
     pub precedence: Precedences,
     pub segregation: SegregationRows,
+    pub vessel_segregation: SegregationRows,
+    pub aircraft_segregation: SegregationRows,
 }
 
 static TABLES: LazyLock<Tables> = LazyLock::new(|| {
@@ -45,11 +47,34 @@ pub(crate) fn tables() -> &'static Tables {
 #[derive(Debug, Deserialize)]
 #[serde(tag = "op", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Request {
-    Lookup { number: String },
-    Search { name: String },
-    PackingGroup { measurements: Measurements },
-    Precedence { first: Hazard, second: Hazard },
-    Segregation { packages: Vec<Package> },
+    Lookup {
+        number: String,
+    },
+    Search {
+        name: String,
+    },
+    PackingGroup {
+        measurements: Measurements,
+    },
+    Precedence {
+        first: Hazard,
+        second: Hazard,
+    },
+    Segregation {
+        packages: Vec<Package>,
+        #[serde(default)]
+        mode: Mode,
+    },
+}
+
+/// The carriage a segregation request is about.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Mode {
+    #[default]
+    Highway,
+    Vessel,
+    Aircraft,
 }
 
 #[derive(Debug, Serialize)]
@@ -86,10 +111,15 @@ pub fn answer(request: &Request) -> Result<Response, Error> {
             value(&precedence(first, second)?)?,
             vec![tables().sources[0].clone()],
         ),
-        Request::Segregation { packages } => {
+        Request::Segregation { packages, mode } => {
+            let (result, source) = match mode {
+                Mode::Highway => (value(&segregate(packages)?)?, 1),
+                Mode::Vessel => (value(&segregate_vessel(packages)?)?, 2),
+                Mode::Aircraft => (value(&segregate_aircraft(packages)?)?, 3),
+            };
             let mut sources = table();
-            sources.push(tables().sources[1].clone());
-            (value(&segregate(packages)?)?, sources)
+            sources.push(tables().sources[source].clone());
+            (result, sources)
         }
     };
     Ok(Response {

@@ -1,7 +1,8 @@
 # chemilva-transport
 
 Offline checks for carrying dangerous goods: road carriage (運搬) in Japan under
-the Fire Service Act (消防法), and the US rules of 49 CFR.
+the Fire Service Act (消防法), Japan's list of dangerous goods for carriage by
+sea, and the US rules of 49 CFR for highway, vessel and aircraft carriage.
 
 Given the goods on one vehicle, it reports:
 
@@ -27,7 +28,10 @@ in every report). The text of the regulations is not reproduced.
 
 `us49` looks up UN numbers and names in the Hazardous Materials Table (172.101),
 assigns packing groups from test values (173.121, .133, .137), ranks two hazards
-(173.2a) and checks which packages may share a highway vehicle (177.848).
+(173.2a) and checks which packages may share a highway vehicle (177.848), or need
+separation on a vessel (176.83(b)) or an aircraft (175.78), chosen with
+`"mode": "vessel"` or `"aircraft"`. Passenger and cargo aircraft quantity limits
+and the vessel stowage category are fields of each table row.
 
 ```rust
 let out = chemilva_transport::us49::answer_json(r#"{"op":"lookup","number":"1090"}"#)?;
@@ -44,7 +48,25 @@ The tables are extracted from eCFR as amended to 2026-12-23
 SHA-256 of its XML. They are a US government work, restructured here, and not
 the official legal edition.
 
-## Rust
+## Japan, sea
+
+`jp_ship` looks up UN numbers and Japanese or English names in 別表第一 of
+船舶による危険物の運送基準等を定める告示: class, packing group, limited and
+excepted quantities, packaging, stowage, segregation codes and special
+provisions, as published.
+
+```rust
+let out = chemilva_transport::jp_ship::answer_json(r#"{"op":"lookup","number":"1090"}"#)?;
+assert!(out.contains("アセトン"));
+# Ok::<(), Box<dyn std::error::Error>>(())
+```
+
+The data are machine-extracted from the version amended on 2025-01-01. **The
+amendment in force from 2027-01-01 is not reflected.** Segregation codes and
+special provisions are not applied, and the markers `P` and `*` are returned as
+they are. Japanese air rules are not covered.
+
+## Rust: road loads in Japan
 
 ```rust
 use chemilva_transport::jp_road::{Applies, check_json};
