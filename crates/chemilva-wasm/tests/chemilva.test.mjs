@@ -134,9 +134,9 @@ test('HS lookup, search and suggestions', () => {
   const product = {
     smiles: 'CC(C)=O', composition: { kind: 'substance' }, direction: 'import', as_of: '2026-12-28',
   };
-  // A structure alone gives the heading; a listed CAS number gives the line.
+  // A structure and a listed CAS number both reach the line here.
   const first = p => JSON.parse(table.suggest(JSON.stringify(p))).candidates[0].code;
-  assert.equal(first(product), '2914');
+  assert.equal(first(product), '291411');
   assert.equal(first({ ...product, smiles: undefined, cas: '67-64-1' }), '291411');
   assert.throws(() => table.suggest(JSON.stringify({ ...product, direction: 'export' })));
   table.free();
