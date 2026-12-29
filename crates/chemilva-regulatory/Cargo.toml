@@ -6,9 +6,10 @@ rust-version.workspace = true
 authors.workspace = true
 license.workspace = true
 repository.workspace = true
-description = "Offline, source-attributed chemical regulatory list screening and mixture evaluation"
+homepage.workspace = true
+description = "Offline chemical regulation screening by CAS number against source-attributed lists, and mixture evaluation"
 readme = "README.md"
-keywords = ["chemistry", "sds", "ghs", "regulatory"]
+keywords = ["chemical-regulation", "regulatory", "compliance", "chemistry", "sds"]
 categories = ["science"]
 include = ["src/**", "data/**", "README.md"]
 

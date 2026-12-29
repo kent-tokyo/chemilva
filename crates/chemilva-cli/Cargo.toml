@@ -6,9 +6,10 @@ rust-version.workspace = true
 authors.workspace = true
 license.workspace = true
 repository.workspace = true
-description = "Command line for Chemilva: offline SDS, GHS, regulation and mixture checks"
+homepage.workspace = true
+description = "Command line for Chemilva: offline safety data sheet (SDS), GHS, chemical regulation and mixture checks"
 readme = "README.md"
-keywords = ["chemistry", "sds", "ghs", "regulatory", "cli"]
+keywords = ["sds", "ghs", "safety-data-sheet", "chemical-regulation", "cli"]
 categories = ["command-line-utilities", "science"]
 include = ["src/**", "README.md"]
 

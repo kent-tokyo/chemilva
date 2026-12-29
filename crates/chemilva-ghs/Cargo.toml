@@ -6,9 +6,10 @@ rust-version.workspace = true
 authors.workspace = true
 license.workspace = true
 repository.workspace = true
-description = "Source-attributed published GHS classifications and label evidence, offline by default"
+homepage.workspace = true
+description = "Offline lookup of published GHS classifications and label evidence, with sources"
 readme = "README.md"
-keywords = ["chemistry", "sds", "ghs", "regulatory"]
+keywords = ["ghs", "sds", "safety-data-sheet", "hazard", "chemistry"]
 categories = ["science"]
 include = ["src/**", "data/**", "README.md"]
 

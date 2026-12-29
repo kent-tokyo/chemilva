@@ -1,7 +1,8 @@
 # @kent-tokyo/chemilva
 
-Chemilva for JavaScript: offline checks of Japanese chemical regulation,
-mixtures, GHS classifications, SDS documents and HS codes. Results carry their
+Chemilva for JavaScript and WebAssembly: offline checks of Japanese chemical
+regulation by CAS number, mixtures, GHS classifications, safety data sheets (SDS),
+dangerous goods and HS codes. Results carry their
 source, basis date and what is still unconfirmed. They do not certify legal
 compliance.
 
@@ -79,6 +80,18 @@ SDS document conversion with an LLM (`chemilva-mhlw`) and name resolution
 
 The WebAssembly file is about 17 MB, or 2.2 MB with gzip, because the lists are
 bundled. Serve it compressed.
+
+## Guides
+
+- [Look up Japanese chemical regulations by CAS number](https://github.com/kent-tokyo/chemilva/blob/master/docs/guides/japan-chemical-regulation-by-cas.md)
+- [GHS classification of mixtures (CLP and JIS)](https://github.com/kent-tokyo/chemilva/blob/master/docs/guides/ghs-mixture-classification.md)
+- [Validate a safety data sheet (SDS) as JSON](https://github.com/kent-tokyo/chemilva/blob/master/docs/guides/validate-sds-json.md)
+- [Dangerous goods: Fire Service Act and US 49 CFR](https://github.com/kent-tokyo/chemilva/blob/master/docs/guides/dangerous-goods-transport.md)
+- [HS code search for chemicals](https://github.com/kent-tokyo/chemilva/blob/master/docs/guides/hs-code-search.md)
+
+[Full documentation](https://github.com/kent-tokyo/chemilva/blob/master/docs/chemilva/README.md) | [日本語ガイド](https://github.com/kent-tokyo/chemilva/blob/master/docs/guides/README_ja.md)
+
+Also available: [Rust](https://crates.io/crates/chemilva), [command line](https://crates.io/crates/chemilva-cli), [Python](https://pypi.org/project/chemilva/) and [JavaScript](https://www.npmjs.com/package/@kent-tokyo/chemilva).
 
 ## Moving from chematic-wasm
 

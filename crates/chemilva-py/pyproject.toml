@@ -5,7 +5,7 @@ build-backend = "maturin"
 [project]
 name = "chemilva"
 dynamic = ["version"]
-description = "Offline SDS, GHS, chemical regulation and mixture screening (not a compliance decision)"
+description = "Offline safety data sheet (SDS), GHS, chemical regulation and mixture checks (not a compliance decision)"
 readme = "README.md"
 license = { text = "MIT OR Apache-2.0" }
 authors = [{ name = "Kentaro Tanabe (kent-tokyo)", email = "kent-tokyo@users.noreply.github.com" }]
@@ -14,7 +14,20 @@ classifiers = [
     "Programming Language :: Python :: 3",
     "Programming Language :: Rust",
     "Topic :: Scientific/Engineering :: Chemistry",
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Intended Audience :: Manufacturing",
+    "License :: OSI Approved :: MIT License",
+    "License :: OSI Approved :: Apache Software License",
+    "Typing :: Typed",
 ]
+keywords = ["sds", "safety data sheet", "ghs", "chemical regulation", "cas number", "mixture classification", "clp", "dangerous goods", "hs code", "japan"]
+
+[project.urls]
+Homepage = "https://github.com/kent-tokyo/chemilva/tree/master/docs/guides"
+Repository = "https://github.com/kent-tokyo/chemilva"
+Documentation = "https://github.com/kent-tokyo/chemilva/blob/master/docs/chemilva/README.md"
+Changelog = "https://github.com/kent-tokyo/chemilva/blob/master/CHANGELOG.md"
 
 [project.optional-dependencies]
 test = ["pytest<9"]

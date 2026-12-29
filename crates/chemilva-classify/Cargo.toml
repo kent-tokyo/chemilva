@@ -6,9 +6,10 @@ rust-version.workspace = true
 authors.workspace = true
 license.workspace = true
 repository.workspace = true
-description = "Rule-based GHS hazard classification of mixtures from published ingredient categories (not a compliance decision)"
+homepage.workspace = true
+description = "Rule-based GHS classification of chemical mixtures (CLP, JIS Z 7252) from published ingredient categories (not a compliance decision)"
 readme = "README.md"
-keywords = ["chemistry", "ghs", "clp", "mixture", "classification"]
+keywords = ["ghs", "clp", "mixture", "classification", "hazard"]
 categories = ["science"]
 include = ["src/**", "README.md"]
 
