@@ -158,3 +158,9 @@ test('road transport matches the shared golden result', () => {
   assert.deepEqual(report, expected);
   assert.throws(() => w.check_jp_road_transport_json('{"id":"x","items":[]}'));
 });
+
+test('US transport answers match the shared golden result', () => {
+  const expected = JSON.parse(
+    readFileSync(new URL('../../../tests/chemilva/us49-expected.json', import.meta.url), 'utf8'));
+  assert.deepEqual(JSON.parse(w.us49_transport_json(input('synthetic-us49.json'))), expected);
+});

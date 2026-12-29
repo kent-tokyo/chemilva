@@ -1,15 +1,31 @@
-use chemilva_transport::jp_road::check_json;
-use clap::Args;
+use chemilva_transport::{jp_road, us49};
+use clap::{Args, ValueEnum};
 use std::path::PathBuf;
+
+#[derive(Clone, Copy, Debug, ValueEnum)]
+enum Rules {
+    /// Japan, Fire Service Act road carriage: the input is a load.
+    JpRoad,
+    /// United States, 49 CFR: the input is a request with an `op`.
+    Us49,
+}
 
 #[derive(Args, Debug)]
 pub struct Options {
-    /// Load JSON, or - for stdin. Quantities are decimal strings.
+    /// JSON input, or - for stdin.
     input: PathBuf,
+    /// Rule set to apply.
+    #[arg(long, value_enum, default_value = "jp-road")]
+    rules: Rules,
 }
 
 pub fn run(o: Options) -> Result<(), String> {
-    let out = check_json(&crate::read_argument(&o.input)?).map_err(|e| e.to_string())?;
+    let input = crate::read_argument(&o.input)?;
+    let out = match o.rules {
+        Rules::JpRoad => jp_road::check_json(&input),
+        Rules::Us49 => us49::answer_json(&input),
+    }
+    .map_err(|e| e.to_string())?;
     let value: serde_json::Value = serde_json::from_str(&out).map_err(|e| e.to_string())?;
     crate::write_output(
         None,

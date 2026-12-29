@@ -126,3 +126,23 @@ fn transport_matches_the_shared_golden_result() {
     .unwrap();
     assert_eq!(actual, expected);
 }
+
+#[test]
+fn us49_matches_the_shared_golden_result() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/chemilva");
+    let out = std::process::Command::new(env!("CARGO_BIN_EXE_chemilva"))
+        .args(["transport", "--rules", "us49"])
+        .arg(root.join("inputs/synthetic-us49.json"))
+        .output()
+        .unwrap();
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let actual: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
+    let expected: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(root.join("us49-expected.json")).unwrap())
+            .unwrap();
+    assert_eq!(actual, expected);
+}
