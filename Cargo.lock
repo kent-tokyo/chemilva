@@ -390,6 +390,7 @@ dependencies = [
  "chemilva-hs",
  "chemilva-regulatory",
  "chemilva-sds",
+ "chemilva-transport",
 ]
 
 [[package]]
@@ -413,6 +414,7 @@ dependencies = [
  "chemilva-mhlw",
  "chemilva-regulatory",
  "chemilva-sds",
+ "chemilva-transport",
  "chrono",
  "clap",
  "futures",
@@ -506,6 +508,7 @@ dependencies = [
  "chemilva-ghs",
  "chemilva-regulatory",
  "chemilva-sds",
+ "chemilva-transport",
  "pyo3",
  "serde_json",
 ]
@@ -549,6 +552,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "chemilva-transport"
+version = "0.2.0"
+dependencies = [
+ "chemilva-core",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "chemilva-wasm"
 version = "0.2.0"
 dependencies = [
@@ -557,6 +569,7 @@ dependencies = [
  "chemilva-hs",
  "chemilva-regulatory",
  "chemilva-sds",
+ "chemilva-transport",
  "serde",
  "serde_json",
  "wasm-bindgen",

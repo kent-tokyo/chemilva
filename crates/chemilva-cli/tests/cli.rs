@@ -105,3 +105,24 @@ fn classify_refuses_mole_percent() {
     assert_eq!(out.status.code(), Some(2));
     assert!(String::from_utf8_lossy(&out.stderr).contains("mole percent"));
 }
+
+#[test]
+fn transport_matches_the_shared_golden_result() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/chemilva");
+    let out = std::process::Command::new(env!("CARGO_BIN_EXE_chemilva"))
+        .arg("transport")
+        .arg(root.join("inputs/synthetic-transport.json"))
+        .output()
+        .unwrap();
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let actual: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
+    let expected: serde_json::Value = serde_json::from_str(
+        &std::fs::read_to_string(root.join("transport-expected.json")).unwrap(),
+    )
+    .unwrap();
+    assert_eq!(actual, expected);
+}

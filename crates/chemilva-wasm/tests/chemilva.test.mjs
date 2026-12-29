@@ -150,3 +150,11 @@ test('mixture classification matches the shared golden result', () => {
   assert.deepEqual(report, expected);
   assert.throws(() => w.classify_mixture_json(input('synthetic-classify.json'), 'jis'));
 });
+
+test('road transport matches the shared golden result', () => {
+  const expected = JSON.parse(
+    readFileSync(new URL('../../../tests/chemilva/transport-expected.json', import.meta.url), 'utf8'));
+  const report = JSON.parse(w.check_jp_road_transport_json(input('synthetic-transport.json')));
+  assert.deepEqual(report, expected);
+  assert.throws(() => w.check_jp_road_transport_json('{"id":"x","items":[]}'));
+});

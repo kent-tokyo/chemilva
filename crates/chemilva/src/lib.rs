@@ -38,3 +38,5 @@ pub use chemilva_hs as hs;
 pub use chemilva_regulatory as regulatory;
 #[cfg(feature = "sds")]
 pub use chemilva_sds as sds;
+#[cfg(feature = "transport")]
+pub use chemilva_transport as transport;
