@@ -4,8 +4,6 @@
 
 ## [Unreleased]
 
-## [0.4.0] - 2026-12-29
-
 ### Added
 
 - Official wording of hazard and precautionary statements in the 24 EU
@@ -21,6 +19,11 @@
   has a blank). Rust, Python and JavaScript have the same functions.
 - `detect_sds_language` (and `chemilva statement --detect-language`) tells the
   EU language of an SDS text from its Annex II section titles.
+
+## [0.4.0] - 2026-12-29
+
+### Added
+
 - `suggest_names` and `bundled_laws` in `chemilva-regulatory`
   (`regulatory_suggest_json` and `regulatory_laws_json` in JavaScript) list the
   substances of the bundled Japanese lists whose names contain a text, and the
