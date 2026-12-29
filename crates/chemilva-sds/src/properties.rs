@@ -1,7 +1,7 @@
 //! Standard keys for section 9 property names. The source name is kept.
 use chematic_resolver::normalize_name;
 
-const PROPERTIES: [(&str, &[&str]); 12] = [
+const PROPERTIES: [(&str, &[&str]); 17] = [
     (
         "flash_point",
         &["引火点", "Flash point", "闪点", "閃點", "인화점"],
@@ -85,6 +85,45 @@ const PROPERTIES: [(&str, &[&str]); 12] = [
         ],
     ),
     ("ph", &["pH", "ｐＨ"]),
+    (
+        "ld50_oral",
+        &[
+            "LD50（経口）",
+            "経口LD50",
+            "LD50 oral",
+            "Oral LD50",
+            "经口LD50",
+            "경구 LD50",
+        ],
+    ),
+    (
+        "ld50_dermal",
+        &[
+            "LD50（経皮）",
+            "経皮LD50",
+            "LD50 dermal",
+            "Dermal LD50",
+            "经皮LD50",
+            "경피 LD50",
+        ],
+    ),
+    (
+        "lc50_fish",
+        &["魚類LC50", "LC50（魚類）", "Fish LC50", "LC50 fish"],
+    ),
+    (
+        "ec50_crustacea",
+        &[
+            "甲殻類EC50",
+            "EC50（甲殻類）",
+            "Daphnia EC50",
+            "Crustacea EC50",
+        ],
+    ),
+    (
+        "erc50_algae",
+        &["藻類ErC50", "ErC50（藻類）", "Algae ErC50", "ErC50 algae"],
+    ),
     (
         "water_solubility",
         &[

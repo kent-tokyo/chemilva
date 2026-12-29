@@ -276,6 +276,19 @@ pub fn compare_quantities(a: &str, a_unit: &str, b: &str, b_unit: &str) -> Quant
     }
 }
 
+/// Lowest and highest number a stated value allows, without any unit; an open
+/// side is infinite. Approximate values are not read.
+pub(crate) fn plain_bounds(value: &str) -> Option<(f64, f64)> {
+    let found = range(value)?;
+    if found.approximate {
+        return None;
+    }
+    Some((
+        found.lower.map_or(f64::NEG_INFINITY, |b| b.number.value),
+        found.upper.map_or(f64::INFINITY, |b| b.number.value),
+    ))
+}
+
 /// Lowest and highest °C a stated temperature allows; an open side is infinite.
 pub(crate) fn celsius_bounds(value: &str, unit_text: &str) -> Option<(f64, f64)> {
     let (u, found) = (unit(unit_text)?, range(value)?);

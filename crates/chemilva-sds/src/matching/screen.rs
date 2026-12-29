@@ -232,6 +232,27 @@ fn section_15(d: &StructuredDocument, out: &mut ScreeningReport) {
     out.findings = findings;
 }
 
+/// 安衛則第34条の2の5第2項: the hazard information of a notified substance is
+/// re-checked at least every five years. The document records no date of the
+/// last check, so only the issue date can be compared.
+fn review_age(issued_on: &Date, out: &mut ScreeningReport) {
+    let due = issued_on
+        .to_string()
+        .split_once('-')
+        .and_then(|(year, rest)| Some(format!("{:04}-{rest}", year.parse::<u32>().ok()? + 5)));
+    let overdue = due.is_some_and(|due| out.as_of.to_string() > due);
+    if overdue && out.hits.iter().any(|h| h.law == Law::JpIshl) {
+        out.findings.push(Finding {
+            code: "review_due".into(),
+            law: Law::JpIshl,
+            component_id: None,
+            message: "issued more than five years ago; confirm when the hazard information \
+                      was last checked"
+                .into(),
+        });
+    }
+}
+
 /// Screen every component against 化管法, 安衛法 (notification, concentration
 /// standard, carcinogen and skin lists), 毒劇法 and 化審法 by CAS number. Group designations, salts and exemptions are not evaluated, and an
 /// absent hit does not mean that a law does not apply.
@@ -257,5 +278,6 @@ pub fn screen(document: &StructuredDocument, as_of: &Date) -> Result<ScreeningRe
         }
     }
     section_15(document, &mut out);
+    review_age(&document.document.issued_on, &mut out);
     Ok(out)
 }

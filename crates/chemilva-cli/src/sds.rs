@@ -185,7 +185,7 @@ pub fn run_detailed(o: Options) -> Result<i32, String> {
     if o.compare.is_some() || o.strict {
         return Err("--detailed cannot be combined with --compare or --strict".into());
     }
-    let report = load(&o.input)?.document.validate_detailed();
+    let report = load(&o.input)?.validate_detailed();
     crate::write_output(
         None,
         &serde_json::to_string_pretty(&report).map_err(|e| e.to_string())?,

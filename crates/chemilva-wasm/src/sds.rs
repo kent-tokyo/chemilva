@@ -10,7 +10,7 @@ pub fn sds_validate_json(document_json: &str) -> JsResult {
 /// The same checks with an outcome for each area.
 #[wasm_bindgen]
 pub fn sds_validate_detailed_json(document_json: &str) -> JsResult {
-    let document = chemilva_sds::Document::from_json(document_json).map_err(error)?;
+    let document = chemilva_sds::StructuredDocument::from_json(document_json).map_err(error)?;
     json(&document.validate_detailed())
 }
 
