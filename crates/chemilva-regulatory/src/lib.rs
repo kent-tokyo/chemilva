@@ -15,16 +15,19 @@
 #![forbid(unsafe_code)]
 
 mod check;
+pub mod composition;
 mod labels;
 pub mod mixture;
 mod model;
 pub mod registry;
+mod suggest;
 mod validate;
 use check::Key;
 pub use chemilva_core::{Date, Error, Identifier, Lang, Source};
 pub use labels::label;
 pub use model::*;
 use std::{collections::HashMap, sync::OnceLock};
+pub use suggest::{BundledEdition, BundledLaw, NameCandidate, bundled_laws, suggest_names};
 
 /// Validated, indexed snapshot, reusable across an entire substance master.
 pub struct Catalog {

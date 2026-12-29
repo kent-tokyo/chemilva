@@ -49,9 +49,12 @@ command line versions. Dates are `YYYY-MM-DD`. Errors are thrown as strings. Cal
 |---|---|
 | `regulatory_lookup_json(query, jurisdiction, as_of)` | Japanese PRTR/SDS list |
 | `regulatory_screen_json(query, law, as_of, snapshots?)` | one law, in the bundled Japanese lists or local snapshots |
+| `regulatory_suggest_json(text, limit)` | `[{cas_numbers, names, laws}]` for listed names containing the text; width, case, kana and hyphens are ignored |
+| `regulatory_laws_json()` | laws with a bundled list and the period each edition covers |
 | `regulatory_code_lookup_json(namespace, value, law, as_of, snapshots)` | source identifiers other than CAS |
 | `new RegulatoryRegistry(snapshots?)`: `screen`, `screen_code` | the same with a reusable index |
 | `mixture_evaluate_json(mixture, as_of, rules?)` | concentration rules; default Japanese PRTR/SDS products |
+| `composition_expand_json(input)` | a product made of materials and substances, as per-substance ranges; see [the schema](https://github.com/kent-tokyo/chemilva/blob/master/crates/chemilva-regulatory/README.md#hierarchical-formulations) |
 | `ghs_lookup_json(query, jurisdiction, as_of, datasets)` | published classifications in your dataset; none is bundled |
 | `new GhsCatalog(datasets)`: `lookup` | the same with a reusable index |
 | `classify_mixture_json(mixture, "clp" \| "jis")` | rule-based GHS classification of a mixture; missing data give `undetermined` |

@@ -5,7 +5,7 @@ use std::collections::{BTreeMap, HashSet};
 fn period(p: &Period) -> bool {
     p.until.as_ref().is_none_or(|end| &p.from < end)
 }
-fn sources(s: &BTreeMap<String, Source>) -> Result<(), Error> {
+pub(crate) fn sources(s: &BTreeMap<String, Source>) -> Result<(), Error> {
     require(!s.is_empty(), "missing mixture/rule source metadata")?;
     for (id, v) in s {
         require(
@@ -23,7 +23,7 @@ fn sources(s: &BTreeMap<String, Source>) -> Result<(), Error> {
     }
     Ok(())
 }
-fn refs(rs: &[Evidence], s: &BTreeMap<String, Source>) -> Result<(), Error> {
+pub(crate) fn refs(rs: &[Evidence], s: &BTreeMap<String, Source>) -> Result<(), Error> {
     require(
         !rs.is_empty()
             && rs

@@ -4,7 +4,7 @@ mod evaluate;
 mod identity;
 mod model;
 mod percent;
-mod validate;
+pub(crate) mod validate;
 use crate::{Date, Error};
 pub use model::*;
 pub use percent::Percent;

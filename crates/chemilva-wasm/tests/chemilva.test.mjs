@@ -66,6 +66,39 @@ test('mixture rules keep exact decimal boundaries and unknown exclusions', () =>
   assert.equal(bundled.assessments.length, 649);
 });
 
+test('hierarchical formulations expand to substance ranges and refuse cycles', () => {
+  const exact = p => ({ min: p, max: p });
+  const cas = (n, p) => ({ component: { kind: 'cas', cas: n }, percent: exact(p) });
+  const item = (id, p) => ({ component: { kind: 'item', id }, percent: exact(p) });
+  const mass = (id, lines) => ({ id, basis: 'mass_percent', lines });
+  const input = {
+    product: 'P',
+    items: [
+      mass('A', [cas('71-43-2', '70'), cas('108-88-3', '30')]),
+      mass('B', [cas('71-43-2', '20'), cas('7732-18-5', '80')]),
+      mass('P', [item('A', '60'), item('B', '40')]),
+    ],
+  };
+  const r = JSON.parse(w.composition_expand_json(JSON.stringify(input)));
+  const totals = Object.fromEntries(r.substances.map(s => [s.cas, s.total.min]));
+  assert.deepEqual(totals, { '71-43-2': '50', '108-88-3': '18', '7732-18-5': '32' });
+  assert.equal(r.unknown, null);
+  input.items[0].lines.push(item('P', '0'));
+  assert.throws(() => w.composition_expand_json(JSON.stringify(input)), /cycle/);
+});
+
+test('name candidates and bundled laws come from the bundled lists', () => {
+  const found = JSON.parse(w.regulatory_suggest_json('べんぜん', 3));
+  assert.equal(found.length, 3);
+  assert.deepEqual(found[0].cas_numbers, ['71-43-2']);
+  assert.ok(found[0].laws.includes('jp_prtr'));
+  assert.deepEqual(JSON.parse(w.regulatory_suggest_json('zzzz-no-such-name', 3)), []);
+  const laws = JSON.parse(w.regulatory_laws_json());
+  assert.equal(laws.length, 7);
+  assert.equal(laws.find(l => l.law === 'jp_prtr').screen, false);
+  assert.ok(laws.every(l => l.editions.every(e => e.coverage.from)));
+});
+
 test('source identifiers stay distinct from CAS numbers', () => {
   const data = input('synthetic-international.json');
   const code = ['accession_number', 'QA-ACCESSION', 'us_tsca', day];
