@@ -38,6 +38,8 @@ pub fn parse_smiles(smiles: &str) -> Result<MolGraph, ResolveError> {
     let mut ring_open: HashMap<u32, (usize, BondOrder)> = HashMap::new();
     // Next bond order override (from `=` or `#` before the atom)
     let mut next_bond = BondOrder::Single;
+    // A bond symbol that has not been followed by its atom or ring number yet
+    let mut open_bond = false;
     // Index of the previously added atom (-1 = none yet)
     let mut prev: Option<usize> = None;
 
@@ -46,29 +48,32 @@ pub fn parse_smiles(smiles: &str) -> Result<MolGraph, ResolveError> {
     while let Some((pos, c)) = chars.next() {
         match c {
             // ── Bonds ──────────────────────────────────────────────────────
-            '=' => {
-                next_bond = BondOrder::Double;
-                continue;
-            }
-            '#' => {
-                next_bond = BondOrder::Triple;
-                continue;
-            }
-            '-' => {
-                next_bond = BondOrder::Single;
+            '=' | '#' | '-' => {
+                if open_bond || prev.is_none() {
+                    return Err(err(pos, "bond with no preceding atom"));
+                }
+                next_bond = match c {
+                    '=' => BondOrder::Double,
+                    '#' => BondOrder::Triple,
+                    _ => BondOrder::Single,
+                };
+                open_bond = true;
                 continue;
             }
 
             // ── Branches ───────────────────────────────────────────────────
             '(' => {
-                if let Some(p) = prev {
-                    stack.push(p);
+                if open_bond {
+                    return Err(err(pos, "bond before '('"));
                 }
+                stack.push(prev.ok_or_else(|| err(pos, "'(' with no preceding atom"))?);
                 continue;
             }
             ')' => {
-                prev = stack.pop();
-                next_bond = BondOrder::Single;
+                if open_bond {
+                    return Err(err(pos, "bond before ')'"));
+                }
+                prev = Some(stack.pop().ok_or_else(|| err(pos, "unmatched ')'"))?);
                 continue;
             }
 
@@ -87,6 +92,7 @@ pub fn parse_smiles(smiles: &str) -> Result<MolGraph, ResolveError> {
                     pos,
                 )?;
                 next_bond = BondOrder::Single;
+                open_bond = false;
                 continue;
             }
 
@@ -95,6 +101,7 @@ pub fn parse_smiles(smiles: &str) -> Result<MolGraph, ResolveError> {
                 let elem = parse_bracket_atom(pos, &mut chars)?;
                 add_atom_to_graph(&mut graph, &mut prev, &next_bond, elem);
                 next_bond = BondOrder::Single;
+                open_bond = false;
                 continue;
             }
 
@@ -109,11 +116,13 @@ pub fn parse_smiles(smiles: &str) -> Result<MolGraph, ResolveError> {
                 };
                 add_atom_to_graph(&mut graph, &mut prev, &next_bond, elem);
                 next_bond = BondOrder::Single;
+                open_bond = false;
             }
             'N' | 'O' | 'S' | 'P' | 'F' | 'I' => {
                 let elem = char_to_element(c, pos)?;
                 add_atom_to_graph(&mut graph, &mut prev, &next_bond, elem);
                 next_bond = BondOrder::Single;
+                open_bond = false;
             }
             'B' => {
                 // Could be Br
@@ -124,6 +133,7 @@ pub fn parse_smiles(smiles: &str) -> Result<MolGraph, ResolveError> {
                     return Err(err(pos, "bare 'B' atom not supported; use [B] or Br"));
                 }
                 next_bond = BondOrder::Single;
+                open_bond = false;
             }
             'c' | 'n' | 'o' | 's' | 'p' => {
                 return Err(err(pos, "aromatic atoms not supported"));
@@ -145,6 +155,12 @@ pub fn parse_smiles(smiles: &str) -> Result<MolGraph, ResolveError> {
         }
     }
 
+    if open_bond {
+        return Err(err(smiles.len(), "bond with no following atom"));
+    }
+    if !stack.is_empty() {
+        return Err(err(smiles.len(), "unclosed '('"));
+    }
     if !ring_open.is_empty() {
         return Err(ResolveError::ParseError {
             pos: smiles.len(),
