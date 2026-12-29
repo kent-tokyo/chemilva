@@ -56,6 +56,12 @@
 - `sds --detailed` and `validate_detailed` in Python and JavaScript also run the
   checks across sections that `sds` already ran.
 
+### Fixed
+
+- `detect_language_from_file` and `detect_language_from_url` (and `chemilva mhlw
+  detect-lang`) report an error when the input cannot be read, instead of
+  answering with the default language.
+
 ## [0.2.0] - 2026-12-29
 
 ### Breaking changes
