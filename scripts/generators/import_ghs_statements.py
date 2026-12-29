@@ -9,6 +9,12 @@ Sources (download into one directory, then pass it):
   `Accept: application/xhtml+xml` and `Accept-Language: <3-letter language>`
 * ja-annex3.pdf UN GHS annex 3 (Japanese provisional translation), MHLW:
   https://www.mhlw.go.jp/bunya/roudoukijun/anzeneisei55/pdf/f01-03.pdf
+* ko-annex2.pdf, ko-annex4.pdf  annexes 2 and 4 of the Ministry of Employment
+  and Labor notice on classification, labelling and MSDS, from
+  https://www.law.go.kr/LSW/flDownload.do?flSeq=155421599 and flSeq=155421617
+  (linked from admRulSeq=2100000262720)
+* zh-tw-annex3.pdf, zh-tw-annex4.pdf  UN GHS annexes 3 and 4 in Traditional
+  Chinese (Taiwan OSHA), https://ghs.osha.gov.tw/CHT/intro/purple.aspx
 
 EUH201/201A and EUH209/209A are printed as one entry holding two texts and are
 left out. Irish has no consolidated CLP or REACH text, so it has statements only (they are
@@ -138,26 +144,56 @@ def headings(directory):
     return result
 
 
-def cell_text(cell):
-    """Join wrapped Japanese lines; the PDF writes ℃ as a zero and a C."""
-    text = re.sub(r"(?<=[A-Za-z]) *\n(?=[A-Za-z])", " ", cell).replace("\n", "")
+def cell_text(cell, joiner=""):
+    """Join wrapped lines; the Japanese PDF writes ℃ as a zero and a C.
+
+    Korean wraps between words, so its lines are joined with a space.
+    """
+    text = re.sub(r"(?<=[A-Za-z]) *\n(?=[A-Za-z])", " ", cell).replace("\n", joiner)
     return text.replace("０C", "°C").strip()
 
 
-def japanese_statements(path):
+def pdf_statements(path, columns, script, joiner=""):
     found = {}
     with pdfplumber.open(path) as pdf:
         for page in pdf.pages:
             for table in page.extract_tables():
                 # Code, statement, class, category[, conditions]. Header rows are
                 # missing on some pages, so every row is read by its code.
-                if len(table[0]) < 4:
+                if len(table[0]) < columns:
                     continue
                 for row in table:
                     code = code_of(row[0] or "")
-                    if code and row[1] and re.search(r"[ぁ-んァ-ヶ一-龠]", row[1]):
-                        found.setdefault(code, cell_text(row[1]))
+                    if code and row[1] and re.search(script, row[1]):
+                        # Korea marks footnotes as (주1) after some statements.
+                        text = re.sub(r"\s*\(주\d+\)", "", cell_text(row[1], joiner))
+                        found.setdefault(code, text)
     return found
+
+
+def pdf_headings(path, pattern):
+    """The sixteen section titles of an SDS annex, one per line."""
+    with pdfplumber.open(path) as pdf:
+        lines = [l for page in pdf.pages for l in (page.extract_text() or "").split("\n")]
+    titles = {}
+    for line in lines:
+        match = re.match(pattern, line)
+        if match and 1 <= int(match.group(1)) <= 16:
+            titles.setdefault(match.group(1), re.sub(r"\s+", " ", match.group(2)).strip())
+    if len(titles) != 16:
+        raise ValueError(f"{path.name}: expected 16 headings, found {len(titles)}")
+    return dict(sorted(titles.items(), key=lambda item: int(item[0])))
+
+
+# Traditional Chinese and Korean: file, table width and script of the text.
+OTHER = {
+    "ko": ("ko-annex2.pdf", 2, r"[가-힣]", " "),
+    "zh-tw": ("zh-tw-annex3.pdf", 4, r"[一-龠]", ""),
+}
+OTHER_HEADINGS = {
+    "ko": ("ko-annex4.pdf", r"\s*(\d{1,2})\.\s+(.+?)\s*$"),
+    "zh-tw": ("zh-tw-annex4.pdf", r"\s*A4\.3\.(\d{1,2})\s*第\S+項\s*[—–-]+\s*(.+?)\s*$"),
+}
 
 
 def sha256(path):
@@ -171,11 +207,17 @@ def main():
 
     english = directory / "clp.eng"
     statements = eu_statements(table_rows(english))
-    for code, text in japanese_statements(directory / "ja-annex3.pdf").items():
+    japanese = pdf_statements(directory / "ja-annex3.pdf", 4, r"[ぁ-んァ-ヶ一-龠]")
+    for code, text in japanese.items():
         statements.setdefault(code, {})["ja"] = text
+    for tag, (name, columns, script, joiner) in OTHER.items():
+        for code, text in pdf_statements(directory / name, columns, script, joiner).items():
+            statements.setdefault(code, {})[tag] = text
     with ProcessPoolExecutor() as pool:
         words = dict(zip(EU.values(), pool.map(signal_words, [directory / f"clp.{l}" for l in EU])))
     words["ja"] = {"danger": "危険", "warning": "警告"}
+    words["ko"] = {"danger": "위험", "warning": "경고"}
+    words["zh-tw"] = {"danger": "危險", "warning": "警告"}
 
     sources = [
         {"file": "clp", "title": "Regulation (EC) No 1272/2008, consolidated 2025-09-01",
@@ -184,16 +226,27 @@ def main():
         {"file": "reach", "title": "Commission Regulation (EU) 2020/878 (REACH Annex II)",
          "url": "https://publications.europa.eu/resource/celex/32020R0878",
          "sha256": {EU[l]: sha256(directory / f"reach.{l}") for l in EU}},
-        {"file": "ja-annex3.pdf", "title": "UN GHS Rev.10 annex 3, Japanese provisional translation (MHLW)",
+        {"file": "ja-annex3.pdf", "title": "UN GHS Rev.7 annex 3, Japanese provisional translation (MHLW)",
          "url": "https://www.mhlw.go.jp/bunya/roudoukijun/anzeneisei55/pdf/f01-03.pdf",
          "sha256": {"ja": sha256(directory / "ja-annex3.pdf")}},
+        {"file": "ko-annex2.pdf, ko-annex4.pdf",
+         "title": "Korea, Ministry of Employment and Labor notice on classification, labelling and MSDS, annexes 2 and 4",
+         "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000262720",
+         "sha256": {"annex2": sha256(directory / "ko-annex2.pdf"), "annex4": sha256(directory / "ko-annex4.pdf")}},
+        {"file": "zh-tw-annex3.pdf, zh-tw-annex4.pdf",
+         "title": "UN GHS annexes 3 and 4, Traditional Chinese (Taiwan OSHA)",
+         "url": "https://ghs.osha.gov.tw/CHT/intro/purple.aspx",
+         "sha256": {"annex3": sha256(directory / "zh-tw-annex3.pdf"), "annex4": sha256(directory / "zh-tw-annex4.pdf")}},
     ]
+    all_headings = headings(directory)
+    for tag, (name, pattern) in OTHER_HEADINGS.items():
+        all_headings[tag] = pdf_headings(directory / name, pattern)
     data = {
         "retrieved": "2026-12-29",
         "sources": sources,
         "statements": {c: dict(sorted(statements[c].items())) for c in sorted(statements)},
         "signal_words": dict(sorted(words.items())),
-        "headings": dict(sorted(headings(directory).items())),
+        "headings": dict(sorted(all_headings.items())),
     }
     OUTPUT.parent.mkdir(exist_ok=True)
     OUTPUT.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")

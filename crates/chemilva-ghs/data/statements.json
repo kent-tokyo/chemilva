@@ -63,10 +63,28 @@
   },
   {
    "file": "ja-annex3.pdf",
-   "title": "UN GHS Rev.10 annex 3, Japanese provisional translation (MHLW)",
+   "title": "UN GHS Rev.7 annex 3, Japanese provisional translation (MHLW)",
    "url": "https://www.mhlw.go.jp/bunya/roudoukijun/anzeneisei55/pdf/f01-03.pdf",
    "sha256": {
     "ja": "fff36fd30e80d829e92beac66fafb3df2d812e1296d11df16cc1d5c544867a2a"
+   }
+  },
+  {
+   "file": "ko-annex2.pdf, ko-annex4.pdf",
+   "title": "Korea, Ministry of Employment and Labor notice on classification, labelling and MSDS, annexes 2 and 4",
+   "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000262720",
+   "sha256": {
+    "annex2": "38b4816e43d91932657f07f242bbea865ff82ea29da21c9d6537a39b84092b2b",
+    "annex4": "e367d8b32d6350f64f2b461a5d9da03857f2035dd30577b0ae53c098d0fe5200"
+   }
+  },
+  {
+   "file": "zh-tw-annex3.pdf, zh-tw-annex4.pdf",
+   "title": "UN GHS annexes 3 and 4, Traditional Chinese (Taiwan OSHA)",
+   "url": "https://ghs.osha.gov.tw/CHT/intro/purple.aspx",
+   "sha256": {
+    "annex3": "0a80b469aa6b17bb7646f3e8f031cba4c00100e1a060d3ddf97ccc892b6bb59b",
+    "annex4": "33871295741f75ac439a59b5d07d28eac56d3baa45b7e424a4b304099f313516"
    }
   }
  ],
@@ -841,6 +859,7 @@
    "hu": "Instabil robbanóanyagok.",
    "it": "Esplosivo instabile.",
    "ja": "不安定爆発物",
+   "ko": "불안정한 폭발성 물질",
    "lt": "Nestabilios sprogios medžiagos.",
    "lv": "Nestabili sprādzienbīstami materiāli.",
    "mt": "Splussivi instabbli.",
@@ -850,7 +869,8 @@
    "ro": "Exploziv instabil.",
    "sk": "Nestabilné výbušniny.",
    "sl": "Nestabilni eksplozivi.",
-   "sv": "Instabilt explosivt."
+   "sv": "Instabilt explosivt.",
+   "zh-tw": "不穩定爆炸物"
   },
   "H201": {
    "bg": "Експлозив; опасност от масова експлозия.",
@@ -868,6 +888,7 @@
    "hu": "Robbanóanyag; teljes tömeg felrobbanásának veszélye.",
    "it": "Esplosivo; pericolo di esplosione di massa.",
    "ja": "爆発物；大量爆発危険性",
+   "ko": "폭발성 물질: 대폭발 위험",
    "lt": "Sprogios medžiagos, kelia masinio sprogimo pavojų.",
    "lv": "Sprādzienbīstams; masveida sprādzienbīstamība.",
    "mt": "Splussiv; periklu li jisplodu kollha f'daqqa.",
@@ -877,7 +898,8 @@
    "ro": "Exploziv; pericol de explozie în masă.",
    "sk": "Výbušnina, nebezpečenstvo rozsiahleho výbuchu.",
    "sl": "Eksplozivno; nevarnost eksplozije v masi.",
-   "sv": "Explosivt. Fara för massexplosion."
+   "sv": "Explosivt. Fara för massexplosion.",
+   "zh-tw": "爆炸物；整體爆炸危害"
   },
   "H202": {
    "bg": "Експлозив; сериозна опасност от разпръскване.",
@@ -895,6 +917,7 @@
    "hu": "Robbanóanyag; kivetés súlyos veszélye.",
    "it": "Esplosivo; grave pericolo di proiezione.",
    "ja": "爆発物；激しい飛散危険性",
+   "ko": "폭발성 물질: 심한 분출 위험",
    "lt": "Sprogios medžiagos, kelia didelį išsvaidymo pavojų.",
    "lv": "Sprādzienbīstams; augsta izmetes bīstamība.",
    "mt": "Splussiv, periklu serju ta' projezzjoni.",
@@ -904,7 +927,8 @@
    "ro": "Exploziv; pericol grav de proiectare.",
    "sk": "Výbušnina, závažné nebezpečenstvo rozletenia úlomkov.",
    "sl": "Eksplozivno, velika nevarnost za nastanek drobcev.",
-   "sv": "Explosivt. Allvarlig fara för splitter och kaststycken."
+   "sv": "Explosivt. Allvarlig fara för splitter och kaststycken.",
+   "zh-tw": "爆炸物；嚴重拋射危害"
   },
   "H203": {
    "bg": "Експлозив; опасност от пожар, взрив или разпръскване.",
@@ -922,6 +946,7 @@
    "hu": "Robbanóanyag; tűz, robbanás vagy kivetés veszélye.",
    "it": "Esplosivo; pericolo di incendio, di spostamento d'aria o di proiezione.",
    "ja": "爆発物；火災、爆風または飛散危険性",
+   "ko": "폭발성 물질: 화재, 폭풍 또는 분출 위험",
    "lt": "Sprogios medžiagos, kelia gaisro, sprogimo arba išsvaidymo pavojų.",
    "lv": "Sprādzienbīstams; uguns, triecienviļņa vai izmetes bīstamība.",
    "mt": "Splussiv; periklu ta' nar, blast jew projezzjoni.",
@@ -931,7 +956,8 @@
    "ro": "Exploziv; pericol de incendiu, detonare sau proiectare.",
    "sk": "Výbušnina, nebezpečenstvo požiaru, výbuchu alebo rozletenia úlomkov.",
    "sl": "Eksplozivno; nevarnost za nastanek požara, udarnega vala ali drobcev.",
-   "sv": "Explosivt. Fara för brand, tryckvåg eller splitter och kaststycken."
+   "sv": "Explosivt. Fara för brand, tryckvåg eller splitter och kaststycken.",
+   "zh-tw": "爆炸物；引起火災、爆炸或拋射危害"
   },
   "H204": {
    "bg": "Опасност от пожар или разпръскване.",
@@ -949,6 +975,7 @@
    "hu": "Tűz vagy kivetés veszélye.",
    "it": "Pericolo di incendio o di proiezione.",
    "ja": "火災または飛散危険性",
+   "ko": "화재 또는 분출 위험",
    "lt": "Gaisro arba išsvaidymo pavojus.",
    "lv": "Uguns vai izmetes bīstamība.",
    "mt": "Periklu ta' nar jew ta' projezzjoni.",
@@ -958,7 +985,8 @@
    "ro": "Pericol de incendiu sau de proiectare.",
    "sk": "Nebezpečenstvo požiaru alebo rozletenia úlomkov.",
    "sl": "Nevarnost za nastanek požara ali drobcev.",
-   "sv": "Fara för brand eller splitter och kaststycken."
+   "sv": "Fara för brand eller splitter och kaststycken.",
+   "zh-tw": "引火或拋射危害"
   },
   "H205": {
    "bg": "Може да предизвика масова експлозия при пожар.",
@@ -976,6 +1004,7 @@
    "hu": "Tűz hatására a teljes tömeg felrobbanhat.",
    "it": "Pericolo di esplosione di massa in caso d'incendio.",
    "ja": "火災時に大量爆発のおそれ",
+   "ko": "화재 시 대폭발할 수 있음",
    "lt": "Per gaisrą gali sukelti masinį sprogimą.",
    "lv": "Ugunī var masveidā eksplodēt.",
    "mt": "Jista' jisplodi f'daqqa fin-nar.",
@@ -985,7 +1014,8 @@
    "ro": "Pericol de explozie în masă în caz de incendiu.",
    "sk": "Nebezpečenstvo rozsiahleho výbuchu pri požiari.",
    "sl": "Pri požaru lahko eksplodira v masi.",
-   "sv": "Fara för massexplosion vid brand."
+   "sv": "Fara för massexplosion vid brand.",
+   "zh-tw": "可能在火中整體爆炸"
   },
   "H206": {
    "bg": "Опасност от пожар или разпръскване; повишен риск от експлозия при понижено съдържание на десенсибилизиращ агент.",
@@ -1003,6 +1033,7 @@
    "hu": "Tűz, robbanás vagy kivetés veszélye; fokozott robbanásveszély a deszenzibilizáló szer csökkenésével.",
    "it": "Pericolo d'incendio, di spostamento d'aria o di proiezione; maggior rischio di esplosione se l'agente desensibilizzante è ridotto.",
    "ja": "火災、爆風または飛散危険性；鈍性化剤が減少した場合には爆発の危険性の増加",
+   "ko": "화재, 폭풍 또는 분출 위험: 둔감제 감소 시 폭발 위험성이 증가함",
    "lt": "Gaisro, sprogimo arba išsvaidymo pavojus; sumažėjus desensibilizacijos veiksnio poveikiui kyla didesnė sprogimo rizika.",
    "lv": "Ugunsbīstamība, triecienviļņbīstamība vai izmetbīstamība; ja desensibilizācijas līdzekļa daudzums samazinājies, palielinās eksplozijas risks.",
    "mt": "Periklu ta' nar, blast jew projjezzjoni; riskju ikbar ta' splużjoni jekk l-aġent disensitizzanti jitnaqqas.",
@@ -1012,7 +1043,8 @@
    "ro": "Pericol de incendiu, detonare sau proiectare; risc sporit de explozie dacă se reduce agentul de desensibilizare.",
    "sk": "Nebezpečenstvo požiaru, výbuchu alebo rozletenia úlomkov; zvýšené riziko výbuchu, ak sa zníži obsah desenzibilizačného činidla.",
    "sl": "Nevarnost za nastanek požara, udarnega vala ali drobcev; povečana nevarnost eksplozije, če se zmanjša vsebnost desenzibilizatorja.",
-   "sv": "Fara för brand, tryckvåg eller splitter och kaststycken, ökad explosionsrisk om det okänsliggörande ämnet minskas."
+   "sv": "Fara för brand, tryckvåg eller splitter och kaststycken, ökad explosionsrisk om det okänsliggörande ämnet minskas.",
+   "zh-tw": "起火、爆炸或拋射危險；退敏劑減少時爆炸風險增加"
   },
   "H207": {
    "bg": "Опасност от пожар или разпръскване; повишен риск от експлозия при понижено съдържание на десенсибилизиращ агент.",
@@ -1030,6 +1062,7 @@
    "hu": "Tűz vagy kivetés veszélye; fokozott robbanásveszély a deszenzibilizáló szer csökkenésével.",
    "it": "Pericolo d'incendio o di proiezione; maggior rischio di esplosione se l'agente desensibilizzante è ridotto.",
    "ja": "火災または飛散危険性；鈍性化剤が減少した場合には爆発の危険性の増加",
+   "ko": "화재 또는 분출 위험: 둔감제 감소 시 폭발 위험성이 증가함",
    "lt": "Gaisro arba išsvaidymo pavojus; sumažėjus desensibilizacijos veiksnio poveikiui kyla didesnė sprogimo rizika.",
    "lv": "Ugunsbīstamība vai izmetbīstamība; ja desensibilizācijas līdzekļa daudzums samazinājies, palielinās eksplozijas risks.",
    "mt": "Periklu ta' nar jew projezzjoni; riskju ikbar ta' splużjoni jekk l-aġent disensitizzanti jitnaqqas.",
@@ -1039,7 +1072,8 @@
    "ro": "Pericol de incendiu sau proiectare; risc sporit de explozie dacă se reduce agentul de desensibilizare.",
    "sk": "Nebezpečenstvo požiaru alebo rozletenia úlomkov; zvýšené riziko výbuchu, ak sa zníži obsah desenzibilizačného činidla.",
    "sl": "Nevarnost za nastanek požara ali drobcev; povečana nevarnost eksplozije, če se zmanjša vsebnost desenzibilizatorja.",
-   "sv": "Fara för brand eller splitter och kaststycken. ökad explosionsrisk om det okänsliggörande ämnet minskas."
+   "sv": "Fara för brand eller splitter och kaststycken. ökad explosionsrisk om det okänsliggörande ämnet minskas.",
+   "zh-tw": "起火或拋射危險；退敏劑減少時爆炸風險增加"
   },
   "H208": {
    "bg": "Опасност от пожар; повишен риск от експлозия при понижено съдържание на десенсибилизиращ агент.",
@@ -1057,6 +1091,7 @@
    "hu": "Tűz veszélye; fokozott robbanásveszély a deszenzibilizáló szer csökkenésével.",
    "it": "Pericolo d'incendio; maggior rischio di esplosione se l'agente desensibilizzante è ridotto.",
    "ja": "火災危険性；鈍性化剤が減少した場合には爆発の危険性の増加",
+   "ko": "화재 위험: 둔감제 감소 시 폭발 위험성이 증가함",
    "lt": "Gaisro pavojus; sumažėjus desensibilizacijos veiksnio poveikiui kyla didesnė sprogimo rizika.",
    "lv": "Ugunsbīstamība; ja desensibilizācijas līdzekļa daudzums samazinājies, palielinās eksplozijas risks.",
    "mt": "Periklu ta' nar; riskju ikbar ta' splużjoni jekk l-aġent disensitizzanti jitnaqqas.",
@@ -1066,7 +1101,8 @@
    "ro": "Pericol de incendiu; risc sporit de explozie dacă se reduce agentul de desensibilizare.",
    "sk": "Nebezpečenstvo požiaru; zvýšené riziko výbuchu, ak sa zníži obsah desenzibilizačného činidla.",
    "sl": "Nevarnost za nastanek požara; povečana nevarnost eksplozije, če se zmanjša vsebnost desenzibilizatorja.",
-   "sv": "Fara för brand, ökad explosionsrisk om det okänsliggörande ämnet minskas."
+   "sv": "Fara för brand, ökad explosionsrisk om det okänsliggörande ämnet minskas.",
+   "zh-tw": "起火危險；退敏劑減少時爆炸風險增加"
   },
   "H220": {
    "bg": "Изключително запалим газ.",
@@ -1084,6 +1120,7 @@
    "hu": "Rendkívül tűzveszélyes gáz.",
    "it": "Gas altamente infiammabile.",
    "ja": "極めて可燃性の高いガス",
+   "ko": "극인화성 가스",
    "lt": "Ypač degios dujos.",
    "lv": "Īpaši viegli uzliesmojoša gāze.",
    "mt": "Gass li jaqbad malajr ħafna.",
@@ -1093,7 +1130,8 @@
    "ro": "Gaz extrem de inflamabil.",
    "sk": "Mimoriadne horľavý plyn.",
    "sl": "Zelo lahko vnetljiv plin.",
-   "sv": "Extremt brandfarlig gas."
+   "sv": "Extremt brandfarlig gas.",
+   "zh-tw": "極度易燃氣體"
   },
   "H221": {
    "bg": "Запалим газ.",
@@ -1111,6 +1149,7 @@
    "hu": "Tűzveszélyes gáz.",
    "it": "Gas infiammabile.",
    "ja": "可燃性ガス",
+   "ko": "인화성 가스",
    "lt": "Degios dujos.",
    "lv": "Uzliesmojoša gāze.",
    "mt": "Gass li jaqbad.",
@@ -1120,7 +1159,8 @@
    "ro": "Gaz inflamabil.",
    "sk": "Horľavý plyn.",
    "sl": "Vnetljiv plin.",
-   "sv": "Brandfarlig gas."
+   "sv": "Brandfarlig gas.",
+   "zh-tw": "易燃氣體"
   },
   "H222": {
    "bg": "Изключително запалим аерозол.",
@@ -1138,6 +1178,7 @@
    "hu": "Rendkívül tűzveszélyes aeroszol.",
    "it": "Aerosol altamente infiammabile.",
    "ja": "極めて可燃性の高いエアゾール",
+   "ko": "극인화성 에어로졸",
    "lt": "Ypač degus aerozolis.",
    "lv": "Īpaši viegli uzliesmojošs aerosols.",
    "mt": "Aerosol li jaqbad malajr ħafna.",
@@ -1147,7 +1188,8 @@
    "ro": "Aerosol extrem de inflamabil.",
    "sk": "Mimoriadne horľavý aerosól.",
    "sl": "Zelo lahko vnetljiv aerosol.",
-   "sv": "Extremt brandfarlig aerosol."
+   "sv": "Extremt brandfarlig aerosol.",
+   "zh-tw": "極度易燃氣膠"
   },
   "H223": {
    "bg": "Запалим аерозол.",
@@ -1165,6 +1207,7 @@
    "hu": "Tűzveszélyes aeroszol.",
    "it": "Aerosol infiammabile.",
    "ja": "可燃性エアゾール",
+   "ko": "인화성 에어로졸",
    "lt": "Degus aerozolis.",
    "lv": "Uzliesmojošs aerosols.",
    "mt": "Aerosol li jaqbad.",
@@ -1174,7 +1217,8 @@
    "ro": "Aerosol inflamabil.",
    "sk": "Horľavý aerosól.",
    "sl": "Vnetljiv aerosol.",
-   "sv": "Brandfarlig aerosol."
+   "sv": "Brandfarlig aerosol.",
+   "zh-tw": "易燃氣膠"
   },
   "H224": {
    "bg": "Изключително запалими течност и пари.",
@@ -1192,6 +1236,7 @@
    "hu": "Rendkívül tűzveszélyes folyadék és gőz.",
    "it": "Liquido e vapori altamente infiammabili.",
    "ja": "極めて引火性の高い液体および蒸気",
+   "ko": "극인화성 액체 및 증기",
    "lt": "Ypač degūs skystis ir garai.",
    "lv": "Īpaši viegli uzliesmojošs šķidrums un tvaiki.",
    "mt": "Likwidu u fwar li jaqbdu malajr ħafna.",
@@ -1201,7 +1246,8 @@
    "ro": "Lichid și vapori extrem de inflamabili.",
    "sk": "Mimoriadne horľavá kvapalina a pary.",
    "sl": "Zelo lahko vnetljiva tekočina in hlapi.",
-   "sv": "Extremt brandfarlig vätska och ånga."
+   "sv": "Extremt brandfarlig vätska och ånga.",
+   "zh-tw": "極度易燃液體和蒸氣"
   },
   "H225": {
    "bg": "Силно запалими течност и пари.",
@@ -1219,6 +1265,7 @@
    "hu": "Fokozottan tűzveszélyes folyadék és gőz.",
    "it": "Liquido e vapori facilmente infiammabili.",
    "ja": "引火性の高い液体および蒸気",
+   "ko": "고인화성 액체 및 증기",
    "lt": "Labai degūs skystis ir garai.",
    "lv": "Viegli uzliesmojošs šķidrums un tvaiki.",
    "mt": "Likwidu u fwar li jaqbdu malajr ħafna.",
@@ -1228,7 +1275,8 @@
    "ro": "Lichid și vapori foarte inflamabili.",
    "sk": "Veľmi horľavá kvapalina a pary.",
    "sl": "Lahko vnetljiva tekočina in hlapi.",
-   "sv": "Mycket brandfarlig vätska och ånga."
+   "sv": "Mycket brandfarlig vätska och ånga.",
+   "zh-tw": "高度易燃液體和蒸氣"
   },
   "H226": {
    "bg": "Запалими течност и пари.",
@@ -1246,6 +1294,7 @@
    "hu": "Tűzveszélyes folyadék és gőz.",
    "it": "Liquido e vapori infiammabili.",
    "ja": "引火性の液体および蒸気",
+   "ko": "인화성 액체 및 증기",
    "lt": "Degūs skystis ir garai.",
    "lv": "Uzliesmojošs šķidrums un tvaiki.",
    "mt": "Likwidu u fwar li jaqbdu.",
@@ -1255,10 +1304,13 @@
    "ro": "Lichid și vapori inflamabili.",
    "sk": "Horľavá kvapalina a pary.",
    "sl": "Vnetljiva tekočina in hlapi.",
-   "sv": "Brandfarlig vätska och ånga."
+   "sv": "Brandfarlig vätska och ånga.",
+   "zh-tw": "易燃液體和蒸氣"
   },
   "H227": {
-   "ja": "可燃性液体"
+   "ja": "可燃性液体",
+   "ko": "가연성 액체",
+   "zh-tw": "可燃液體"
   },
   "H228": {
    "bg": "Запалимо твърдо вещество.",
@@ -1276,6 +1328,7 @@
    "hu": "Tűzveszélyes szilárd anyag.",
    "it": "Solido infiammabile.",
    "ja": "可燃性固体",
+   "ko": "인화성 고체",
    "lt": "Degi kietoji medžiaga.",
    "lv": "Uzliesmojoša cieta viela.",
    "mt": "Solidu li jaqbad.",
@@ -1285,7 +1338,8 @@
    "ro": "Solid inflamabil.",
    "sk": "Horľavá tuhá látka.",
    "sl": "Vnetljiva trdna snov.",
-   "sv": "Brandfarligt fast ämne."
+   "sv": "Brandfarligt fast ämne.",
+   "zh-tw": "易燃固體"
   },
   "H229": {
    "bg": "Съд под налягане: може да експлодира при нагряване.",
@@ -1303,6 +1357,7 @@
    "hu": "Az edényben túlnyomás uralkodik: hő hatására megrepedhet.",
    "it": "Contenitore pressurizzato: può esplodere se riscaldato.",
    "ja": "高圧容器：熱すると破裂のおそれ",
+   "ko": "압력용기: 가열하면 터질 수 있음",
    "lt": "Slėginė talpykla. Kaitinama gali sprogti.",
    "lv": "Tvertne zem spiediena: karstumā var eksplodēt.",
    "mt": "Kontenitur taħt pressjoni. Jista jinfaqa meta jissaħħan.",
@@ -1312,7 +1367,8 @@
    "ro": "Recipient sub presiune: Poate exploda daca este incalzit.",
    "sk": "Nádoba je pod tlakom: Pri zahriatí sa môže roztrhnúť.",
    "sl": "Posoda je pod tlakom: lahko eksplodira pri segrevanju.",
-   "sv": "Tryckbehållare: Kan sprängas vid uppvärmning."
+   "sv": "Tryckbehållare: Kan sprängas vid uppvärmning.",
+   "zh-tw": "壓力容器：受熱後可能爆裂"
   },
   "H230": {
    "bg": "Може да реагира експлозивно дори при отсъствие на въздух.",
@@ -1330,6 +1386,7 @@
    "hu": "Még levegő hiányában is robbanásszerű reakcióba léphet.",
    "it": "Può esplodere anche in assenza di aria.",
    "ja": "空気が無くても爆発的に反応するおそれ",
+   "ko": "공기 없이도 폭발적으로 반응할 수 있음",
    "lt": "Gali sprogti net ir nesant oro.",
    "lv": "Var eksplodēt pat bezgaisa vidē.",
    "mt": "Jista jisplodi anke fin-nuqqas ta’ l-arja.",
@@ -1339,7 +1396,8 @@
    "ro": "Pericol de explozie, chiar si in absenta aerului.",
    "sk": "Môže reagovať výbušne aj bez prítomnosti vzduchu.",
    "sl": "Lahko reagira eksplozivno tudi v odsotnosti zraka.",
-   "sv": "Kan reagera explosivt även i frånvaro av luft."
+   "sv": "Kan reagera explosivt även i frånvaro av luft.",
+   "zh-tw": "即使在沒有空氣的條件下仍可能發生爆炸反應"
   },
   "H231": {
    "bg": "Може да реагира експлозивно дори при отсъствие на въздух при повишено налягане и/или температура.",
@@ -1357,6 +1415,7 @@
    "hu": "Magas nyomáson és/vagy hőmérsékleten még levegő hiányában is robbanásszerű reakcióba léphet.",
    "it": "Può esplodere anche in assenza di aria a pressione e/o temperatura elevata.",
    "ja": "圧力および/または温度が上昇した場合、空気が無くても爆発的に反応するおそれ",
+   "ko": "고압 그리고/또는 고온 하에서 공기 없이도 폭발적으로 반응할 수 있음",
    "lt": "Gali sprogti net ir nesant oro, esant didesniam slėgiui ir (arba) temperatūrai.",
    "lv": "Var eksplodēt pat bezgaisa vidē, paaugstinoties spiedienam un/vai temperatūrai.",
    "mt": "Jista jisplodi anke fin-nuqqas ta’ l-arja fi pressjoni għolja u/jew f’temperatura għolja.",
@@ -1366,7 +1425,8 @@
    "ro": "Pericol de explozie, chiar și în absența aerului la presiune și/sau temperatură ridicată.",
    "sk": "Môže reagovať výbušne aj bez prítomnosti vzduchu pri zvýšenom tlaku a/alebo teplote.",
    "sl": "Lahko reagira eksplozivno tudi v odsotnosti zraka pri povišanem tlaku in/ali temperature.",
-   "sv": "Kan reagera explosivt även i frånvaro av luft vid förhöjt tryck och/eller temperatur."
+   "sv": "Kan reagera explosivt även i frånvaro av luft vid förhöjt tryck och/eller temperatur.",
+   "zh-tw": "在高壓和/或高溫條件下，即使沒有空氣仍可能發生爆炸反應"
   },
   "H232": {
    "bg": "Може да се запали спонтанно при контакт с въздух.",
@@ -1384,6 +1444,7 @@
    "hu": "Levegővel érintkezve öngyulladásra hajlamos.",
    "it": "Spontaneamente infiammabile all'aria.",
    "ja": "空気に触れると自然発火のおそれ",
+   "ko": "공기에 노출되면 자연발화할 수 있음",
    "lt": "Ore gali užsidegti savaime.",
    "lv": "Saskarē ar gaisu var spontāni aizdegties.",
    "mt": "Jista' jieħu n-nar spontanjament jekk ikun espost għall-arja.",
@@ -1393,7 +1454,8 @@
    "ro": "Se poate aprinde spontan dacă intră în contact cu aerul.",
    "sk": "Pri kontakte so vzduchom sa môže spontánne vznietit.",
    "sl": "V stiku z zrakom lahko pride do samodejnega vžiga.",
-   "sv": "Kan spontanantända vid kontakt med luft."
+   "sv": "Kan spontanantända vid kontakt med luft.",
+   "zh-tw": "在空氣中可自燃"
   },
   "H240": {
    "bg": "Може да предизвика експлозия при нагряване.",
@@ -1411,6 +1473,7 @@
    "hu": "Hő hatására robbanhat.",
    "it": "Rischio di esplosione per riscaldamento.",
    "ja": "熱すると爆発のおそれ",
+   "ko": "가열하면 폭발할 수 있음",
    "lt": "Kaitinant gali sprogti.",
    "lv": "Sakaršana var izraisīt eksploziju.",
    "mt": "It-tisħin jista' jikkawża splużjoni.",
@@ -1420,7 +1483,8 @@
    "ro": "Pericol de explozie în caz de încălzire.",
    "sk": "Zahrievanie môže spôsobiť výbuch.",
    "sl": "Segrevanje lahko povzroči eksplozijo.",
-   "sv": "Explosivt vid uppvärmning."
+   "sv": "Explosivt vid uppvärmning.",
+   "zh-tw": "遇熱可能爆炸"
   },
   "H241": {
    "bg": "Може да предизвика пожар или експлозия при нагряване.",
@@ -1438,6 +1502,7 @@
    "hu": "Hő hatására meggyulladhat vagy robbanhat.",
    "it": "Rischio d'incendio o di esplosione per riscaldamento.",
    "ja": "熱すると火災または爆発のおそれ",
+   "ko": "가열하면 화재 또는 폭발할 수 있음",
    "lt": "Kaitinant gali sukelti gaisrą arba sprogti.",
    "lv": "Sakaršana var izraisīt degšanu vai eksploziju.",
    "mt": "It-tisħin jista' jikkawża nar jew splużjoni.",
@@ -1447,7 +1512,8 @@
    "ro": "Pericol de incendiu sau de explozie în caz de încălzire.",
    "sk": "Zahrievanie môže spôsobiť požiar alebo výbuch.",
    "sl": "Segrevanje lahko povzroči požar ali eksplozijo.",
-   "sv": "Brandfarligt eller explosivt vid uppvärmning."
+   "sv": "Brandfarligt eller explosivt vid uppvärmning.",
+   "zh-tw": "遇熱可能起火或爆炸"
   },
   "H242": {
    "bg": "Може да предизвика пожар при нагряване.",
@@ -1465,6 +1531,7 @@
    "hu": "Hő hatására meggyulladhat.",
    "it": "Rischio d'incendio per riscaldamento.",
    "ja": "熱すると火災のおそれ",
+   "ko": "가열하면 화재를 일으킬 수 있음",
    "lt": "Kaitinant gali sukelti gaisrą.",
    "lv": "Sakaršana var izraisīt degšanu.",
    "mt": "It-tisħin jista' jikkawża nar.",
@@ -1474,7 +1541,8 @@
    "ro": "Pericol de incendiu în caz de încălzire.",
    "sk": "Zahrievanie môže spôsobiť požiar.",
    "sl": "Segrevanje lahko povzroči požar.",
-   "sv": "Brandfarligt vid uppvärmning."
+   "sv": "Brandfarligt vid uppvärmning.",
+   "zh-tw": "遇熱可能起火"
   },
   "H250": {
    "bg": "Самозапалва се при контакт с въздух.",
@@ -1492,6 +1560,7 @@
    "hu": "Levegővel érintkezve önmagától meggyullad.",
    "it": "Spontaneamente infiammabile all'aria.",
    "ja": "空気に触れると自然発火",
+   "ko": "공기에 노출되면 자연발화함",
    "lt": "Veikiami oro savaime užsidega.",
    "lv": "Spontāni aizdegas saskarē ar gaisu.",
    "mt": "Jieħu n-nar spontanjament jekk ikun espost għall-arja.",
@@ -1501,7 +1570,8 @@
    "ro": "Se aprinde spontan, în contact cu aerul.",
    "sk": "Pri kontakte so vzduchuom sa spontánne vznieti.",
    "sl": "Samodejno se vžge na zraku.",
-   "sv": "Spontanantänder vid kontakt med luft."
+   "sv": "Spontanantänder vid kontakt med luft.",
+   "zh-tw": "暴露在空氣中會自燃"
   },
   "H251": {
    "bg": "Самонагряващо се: може да се запали.",
@@ -1519,6 +1589,7 @@
    "hu": "Önmelegedő: meggyulladhat.",
    "it": "Autoriscaldante; può infiammarsi.",
    "ja": "自己発熱；火災のおそれ",
+   "ko": "자기발열성: 화재를 일으킬 수 있음",
    "lt": "Savaime kaistančios, gali užsidegti.",
    "lv": "Pašsasilstošs; var aizdegties.",
    "mt": "Jisħon waħdu: jista' jieħu n-nar.",
@@ -1528,7 +1599,8 @@
    "ro": "Se autoîncălzește, pericol de aprindere.",
    "sk": "Samovoľne sa zahrieva; môže sa vznietiť.",
    "sl": "Samosegrevanje: lahko povzroči požar.",
-   "sv": "Självupphettande. Kan börja brinna."
+   "sv": "Självupphettande. Kan börja brinna.",
+   "zh-tw": "自熱；可能燃燒"
   },
   "H252": {
    "bg": "Самонагряващо се в големи количества; може да се запали.",
@@ -1546,6 +1618,7 @@
    "hu": "Nagy mennyiségben önmelegedő; meggyulladhat.",
    "it": "Autoriscaldante in grandi quantità; può infiammarsi.",
    "ja": "大量の場合自己発熱；火災のおそれ",
+   "ko": "대량으로 존재 시 자기발열성: 화재를 일으킬 수 있음",
    "lt": "Laikant dideliais kiekiais savaime kaista, gali užsidegti.",
    "lv": "Lielos apjomos pašsasilstošs; var aizdegties.",
    "mt": "Jisħon waħdu f'kwantitajiet kbar; jista' jieħu n-nar.",
@@ -1555,7 +1628,8 @@
    "ro": "Se autoîncălzește în cantități mari; pericol de aprindere.",
    "sk": "Vo veľkých množstvách sa samovoľne zahrieva; môže sa vznietiť.",
    "sl": "Samosegrevanje v velikih količinah; lahko povzroči požar.",
-   "sv": "Självupphettande i stora mängder. Kan börja brinna."
+   "sv": "Självupphettande i stora mängder. Kan börja brinna.",
+   "zh-tw": "量大時可自熱；可能燃燒"
   },
   "H260": {
    "bg": "При контакт с вода отделя запалими газове, които могат да се самозапалят.",
@@ -1573,6 +1647,7 @@
    "hu": "Vízzel érintkezve öngyulladásra hajlamos tűzveszélyes gázokat bocsát ki.",
    "it": "A contatto con l'acqua libera gas infiammabili che possono infiammarsi spontaneamente.",
    "ja": "水に触れると自然発火するおそれのある可燃性ガスを発生",
+   "ko": "물과 접촉 시 자연발화 가능성이 있는 인화성 가스를 발생시킴",
    "lt": "Kontaktuodami su vandeniu išskiria degias dujas, kurios gali savaime užsidegti.",
    "lv": "Nonākot saskarē ar ūdeni, izdala uzliesmojošas gāzes, kas var spontāni aizdegties.",
    "mt": "Meta jmiss ma' l-ilma jerħi gassijiet li jaqbdu li jistgħu jieħdu n-nar spontanjament.",
@@ -1582,7 +1657,8 @@
    "ro": "În contact cu apa degajă gaze inflamabile care se pot aprinde spontan.",
    "sk": "Pri kontakte s vodou uvoľňuje horľavé plyny, ktoré sa môžu spontánne zapáliť.",
    "sl": "V stiku z vodo se sproščajo vnetljivi plini, ki se lahko samodejno vžgejo.",
-   "sv": "Vid kontakt med vatten utvecklas brandfarliga gaser som kan självantända."
+   "sv": "Vid kontakt med vatten utvecklas brandfarliga gaser som kan självantända.",
+   "zh-tw": "遇水放出可能自燃的易燃氣體"
   },
   "H261": {
    "bg": "При контакт с вода отделя запалими газове.",
@@ -1600,6 +1676,7 @@
    "hu": "Vízzel érintkezve tűzveszélyes gázokat bocsát ki.",
    "it": "A contatto con l'acqua libera gas infiammabili.",
    "ja": "水に触れると可燃性ガスを発生",
+   "ko": "물과 접촉 시 인화성 가스를 발생시킴",
    "lt": "Kontaktuodami su vandeniu išskiria degias dujas",
    "lv": "Nonākot saskarē ar ūdeni, izdala uzliesmojošu gāzi.",
    "mt": "Meta jmiss ma' l-ilma jerħi gassijiet li jaqbdu.",
@@ -1609,7 +1686,8 @@
    "ro": "În contact cu apa degajă gaze inflamabile.",
    "sk": "Pri kontakte s vodou uvoľňuje horľavé plyny.",
    "sl": "V stiku z vodo se sproščajo vnetljivi plini.",
-   "sv": "Vid kontakt med vatten utvecklas brandfarliga gaser."
+   "sv": "Vid kontakt med vatten utvecklas brandfarliga gaser.",
+   "zh-tw": "遇水放出易燃氣體"
   },
   "H270": {
    "bg": "Може да предивзика или усили пожар; окислител.",
@@ -1627,6 +1705,7 @@
    "hu": "Tüzet okozhat vagy fokozhatja a tűz intenzitását, oxidáló hatású.",
    "it": "Può provocare o aggravare un incendio; comburente.",
    "ja": "発火または火災助長のおそれ；酸化性物質",
+   "ko": "화재를 일으키거나 강렬하게 함: 산화제",
    "lt": "Gali sukelti arba padidinti gaisrą, oksidatorius.",
    "lv": "Var izraisīt vai pastiprināt degšanu, oksidētājs.",
    "mt": "Jista' jikkawża jew iżid in-nar; ossidant.",
@@ -1636,7 +1715,8 @@
    "ro": "Poate provoca sau agrava un incendiu; oxidant.",
    "sk": "Môže spôsobiť alebo prispieť k rozvoju požiaru; oxidačné činidlo.",
    "sl": "Lahko povzroči ali okrepi požar; oksidativna snov.",
-   "sv": "Kan orsaka eller intensifiera brand. Oxiderande."
+   "sv": "Kan orsaka eller intensifiera brand. Oxiderande.",
+   "zh-tw": "可能導致或加劇燃燒；氧化劑"
   },
   "H271": {
    "bg": "Може да предизвика пожар или експлозия; силен окислител.",
@@ -1654,6 +1734,7 @@
    "hu": "Tüzet vagy robbanást okozhat; erősen oxidáló hatású.",
    "it": "Può provocare un incendio o un'esplosione; molto comburente.",
    "ja": "火災または爆発のおそれ；強酸化性物質",
+   "ko": "화재 또는 폭발을 일으킬 수 있음: 강산화제",
    "lt": "Gali sukelti gaisrą arba sprogimą, stiprus oksidatorius.",
    "lv": "Var izraisīt degšanu vai eksploziju, oksidētājs.",
    "mt": "Jista' jikkawża nar jew splużjoni; ossidant qawwi.",
@@ -1663,7 +1744,8 @@
    "ro": "Poate provoca un incendiu sau o explozie; oxidant puternic.",
    "sk": "Môže spôsobiť požiar alebo výbuch; silné oxidačné činidlo.",
    "sl": "Lahko povzroči požar ali eksplozijo; močna oksidativna snov.",
-   "sv": "Kan orsaka brand eller explosion. Starkt oxiderande."
+   "sv": "Kan orsaka brand eller explosion. Starkt oxiderande.",
+   "zh-tw": "可能引起燃燒或爆炸；強氧化劑"
   },
   "H272": {
    "bg": "Може да усили пожара; окислител.",
@@ -1681,6 +1763,7 @@
    "hu": "Fokozhatja a tűz intenzitását; oxidáló hatású.",
    "it": "Può aggravare un incendio; comburente.",
    "ja": "火災助長のおそれ；酸化性物質",
+   "ko": "화재를 강렬하게 함: 산화제",
    "lt": "Gali padidinti gaisrą, oksidatorius.",
    "lv": "Var pastiprināt degšanu; oksidētājs.",
    "mt": "Jista' jżid in-nar; ossidant.",
@@ -1690,7 +1773,8 @@
    "ro": "Poate agrava un incendiu; oxidant.",
    "sk": "Môže prispieť k rozvoju požiaru; oxidačné činidlo.",
    "sl": "Lahko okrepi požar; oksidativna snov.",
-   "sv": "Kan intensifiera brand. Oxiderande."
+   "sv": "Kan intensifiera brand. Oxiderande.",
+   "zh-tw": "可能加劇燃燒；氧化劑"
   },
   "H280": {
    "bg": "Съдържа газ под налягане; може да експлодира при нагряване.",
@@ -1708,6 +1792,7 @@
    "hu": "Nyomás alatt lévő gázt tartalmaz; hő hatására robbanhat.",
    "it": "Contiene gas sotto pressione; può esplodere se riscaldato.",
    "ja": "高圧ガス；熱すると爆発のおそれ",
+   "ko": "고압가스: 가열하면 폭발할 수 있음",
    "lt": "Turi slėgio veikiamų dujų, kaitinant gali sprogti.",
    "lv": "Satur gāzi zem spiediena; karstumā var eksplodēt.",
    "mt": "Fih gass taħt pressjoni; jista' jisplodi jekk jissaħħan.",
@@ -1717,7 +1802,8 @@
    "ro": "Conține un gaz sub presiune; pericol de explozie în caz de încălzire.",
    "sk": "Obsahuje plyn pod tlakom, pri zahriatí môže vybuchnúť.",
    "sl": "Vsebuje plin pod tlakom; segrevanje lahko povzroči eksplozijo.",
-   "sv": "Innehåller gas under tryck. Kan explodera vid uppvärmning."
+   "sv": "Innehåller gas under tryck. Kan explodera vid uppvärmning.",
+   "zh-tw": "內含加壓氣體；遇熱可能爆炸"
   },
   "H281": {
    "bg": "Съдържа охладен газ; може да причини криогенни изгаряния или наранявания.",
@@ -1735,6 +1821,7 @@
    "hu": "Mélyhűtött gázt tartalmaz; fagymarást vagy sérülést okozhat.",
    "it": "Contiene gas refrigerato; può provocare ustioni o lesioni criogeniche.",
    "ja": "深冷液化ガス；凍傷または傷害のおそれ",
+   "ko": "냉동액화가스 포함: 극저온에 의한 화상 또는 손상을 일으킬 수 있음",
    "lt": "Turi atšaldytų dujų, gali sukelti kriogeninius nušalimus arba pažeidimus.",
    "lv": "Satur atdzesētu gāzi; var radīt kriogēnus apdegumus vai ievainojumus.",
    "mt": "Fih gass imkessaħ; jista' jikkawża ħruq jew dannu minn temperaturi baxxi.",
@@ -1744,7 +1831,17 @@
    "ro": "Conține un gaz răcit; poate cauza arsuri sau leziuni criogenice.",
    "sk": "Obsahuje schladený plyn; môže spôsobiť kryogénne popáleniny alebo poranenia.",
    "sl": "Vsebuje ohlajen utekočinjen plin; lahko povzroči ozebline ali poškodbe.",
-   "sv": "Innehåller kyld gas. Kan orsaka svåra köldskador."
+   "sv": "Innehåller kyld gas. Kan orsaka svåra köldskador.",
+   "zh-tw": "內含冷凍氣體；可能造成低溫灼傷或損傷"
+  },
+  "H282": {
+   "zh-tw": "極度易燃加壓化學品：受熱後可能爆炸"
+  },
+  "H283": {
+   "zh-tw": "易燃加壓化學品：受熱後可能爆炸"
+  },
+  "H284": {
+   "zh-tw": "加壓化學品：受熱後可能爆炸"
   },
   "H290": {
    "bg": "Може да бъде корозивно за металите.",
@@ -1762,6 +1859,7 @@
    "hu": "Fémekre korrozív hatású lehet.",
    "it": "Può essere corrosivo per i metalli.",
    "ja": "金属腐食のおそれ",
+   "ko": "금속을 부식시킬 수 있음",
    "lt": "Gali ėsdinti metalus.",
    "lv": "Var kodīgi iedarboties uz metāliem.",
    "mt": "Jista' jkun korrużiv għall-metalli.",
@@ -1771,7 +1869,8 @@
    "ro": "Poate fi corosiv pentru metale.",
    "sk": "Môže byť korozívna pre kovy.",
    "sl": "Lahko je jedko za kovine.",
-   "sv": "Kan vara korrosivt för metaller."
+   "sv": "Kan vara korrosivt för metaller.",
+   "zh-tw": "可能腐蝕金屬"
   },
   "H300": {
    "bg": "Смъртоносeн при поглъщане.",
@@ -1789,6 +1888,7 @@
    "hu": "Lenyelve halálos.",
    "it": "Letale se ingerito.",
    "ja": "飲み込むと生命に危険",
+   "ko": "삼키면 치명적임",
    "lt": "Mirtina prarijus.",
    "lv": "Norijot iestājas nāve.",
    "mt": "Fatali jekk jinbela’.",
@@ -1798,7 +1898,8 @@
    "ro": "Mortal în caz de înghițire.",
    "sk": "Smrteľný po požití.",
    "sl": "Smrtno pri zaužitju.",
-   "sv": "Dödligt vid förtäring."
+   "sv": "Dödligt vid förtäring.",
+   "zh-tw": "吞食致命"
   },
   "H300+H310": {
    "bg": "Смъртоносен при поглъщане или при контакт с кожата",
@@ -1816,6 +1917,7 @@
    "hu": "Lenyelve vagy bőrrel érintkezve halálos",
    "it": "Mortale in caso di ingestione o a contatto con la pelle",
    "ja": "飲み込んだ場合や皮膚に接触した場合は生命に危険",
+   "ko": "삼키거나 피부에 접촉하면 치명적임",
    "lt": "Mirtina prarijus arba susilietus su oda",
    "lv": "Var izraisīt nāvi, ja norīts vai saskaras ar ādu",
    "mt": "Fatali jekk tinbela' jew tmiss mal-ġilda",
@@ -1825,7 +1927,8 @@
    "ro": "Mortal în caz de înghițire sau în contact cu pielea",
    "sk": "Pri požití alebo styku s kožou môže spôsobiť smrť",
    "sl": "Smrtno pri zaužitju ali v stiku s kožo",
-   "sv": "Dödligt vid förtäring eller vid hudkontakt"
+   "sv": "Dödligt vid förtäring eller vid hudkontakt",
+   "zh-tw": "吸入致命或皮膚接觸致命"
   },
   "H300+H310+H330": {
    "bg": "Смъртоносен при поглъщане, при контакт с кожата или при вдишване",
@@ -1843,6 +1946,7 @@
    "hu": "Lenyelve, bőrrel érintkezve vagy belélegezve halálos",
    "it": "Mortale se ingerito, a contatto con la pelle o se inalato",
    "ja": "飲み込んだ場合や皮膚に接触した場合や吸入した場合は生命に危険",
+   "ko": "삼키거나, 피부에 접촉하거나 흡입하면 치명적임",
    "lt": "Mirtina prarijus, susilietus su oda arba įkvėpus",
    "lv": "Var izraisīt nāvi, ja norīts, saskaras ar ādu vai iekļūst elpceļos",
    "mt": "Fatali jekk tinbela', tmiss mal-ġilda jew tittieħed bin-nifs",
@@ -1852,7 +1956,8 @@
    "ro": "Mortal în caz de înghițire, în contact cu pielea sau prin inhalare",
    "sk": "Pri požití, pri styku s kožou alebo pri vdýchnutí môže spôsobiť smrť",
    "sl": "Smrtno pri zaužitju, v stiku s kožo ali pri vdihavanju",
-   "sv": "Dödligt vid förtäring, hudkontakt eller inandning"
+   "sv": "Dödligt vid förtäring, hudkontakt eller inandning",
+   "zh-tw": "吞食、皮膚接觸或吸入致命"
   },
   "H300+H330": {
    "bg": "Смъртоносен при поглъщане или при вдишване",
@@ -1870,6 +1975,7 @@
    "hu": "Lenyelve vagy belélegezve halálos",
    "it": "Mortale se ingerito o inalato",
    "ja": "飲み込んだ場合や吸入した場合は生命に危険",
+   "ko": "삼키거나 흡입하면 치명적임",
    "lt": "Mirtina prarijus arba įkvėpus",
    "lv": "Var izraisīt nāvi, ja norīts vai iekļūst elpceļos",
    "mt": "Fatali jekk tinbela' jew tittieħed bin-nifs",
@@ -1879,7 +1985,8 @@
    "ro": "Mortal în caz de înghițire sau inhalare",
    "sk": "Pri požití alebo vdýchnutí môže spôsobiť smrť",
    "sl": "Smrtno pri zaužitju ali vdihavanju",
-   "sv": "Dödligt vid förtäring eller inandning"
+   "sv": "Dödligt vid förtäring eller inandning",
+   "zh-tw": "吞食或吸入致命"
   },
   "H301": {
    "bg": "Токсичен при поглъщане.",
@@ -1897,6 +2004,7 @@
    "hu": "Lenyelve mérgező.",
    "it": "Tossico se ingerito.",
    "ja": "飲み込むと有毒",
+   "ko": "삼키면 유독함",
    "lt": "Toksiška prarijus.",
    "lv": "Toksisks, ja norij.",
    "mt": "Tossiku jekk jinbela’.",
@@ -1906,7 +2014,8 @@
    "ro": "Toxic în caz de înghițire.",
    "sk": "Toxický po požití.",
    "sl": "Strupeno pri zaužitju.",
-   "sv": "Giftigt vid förtäring."
+   "sv": "Giftigt vid förtäring.",
+   "zh-tw": "吞食有毒"
   },
   "H301+H311": {
    "bg": "Токсичен при поглъщане или при контакт с кожата",
@@ -1924,6 +2033,7 @@
    "hu": "Lenyelve vagy bőrrel érintkezve mérgező",
    "it": "Tossico se ingerito o a contatto con la pelle",
    "ja": "飲み込んだ場合や皮膚に接触した場合は有毒",
+   "ko": "삼키거나 피부에 접촉하면 유독함",
    "lt": "Toksiška prarijus arba susilietus su oda",
    "lv": "Toksisks, ja norīts vai saskaras ar ādu",
    "mt": "Tossika jekk tinbela' jew tmiss mal-ġilda",
@@ -1933,7 +2043,8 @@
    "ro": "Toxic în caz de înghițire sau în contact cu pielea",
    "sk": "Toxický pri požití a pri styku s kožou",
    "sl": "Strupeno pri zaužitju ali v stiku s kožo",
-   "sv": "Giftigt vid förtäring eller hudkontakt"
+   "sv": "Giftigt vid förtäring eller hudkontakt",
+   "zh-tw": "吸入或皮膚接觸有毒"
   },
   "H301+H311+H331": {
    "bg": "Токсичен при поглъщане, при контакт с кожата или при вдишване",
@@ -1951,6 +2062,7 @@
    "hu": "Lenyelve, bőrrel érintkezve vagy belélegezve mérgező",
    "it": "Tossico se ingerito, a contatto con la pelle o se inalato",
    "ja": "飲み込んだ場合や皮膚に接触したた場合や吸入した場合は有毒",
+   "ko": "삼키거나, 피부에 접촉하거나 흡입하면 유독함",
    "lt": "Toksiška prarijus, susilietus su oda arba įkvėpus",
    "lv": "Toksisks, ja norīts, saskaras ar ādu vai iekļūst elpceļos",
    "mt": "Tossika jekk tinbela', tmiss mal-ġilda jew tittieħed bin-nifs",
@@ -1960,7 +2072,8 @@
    "ro": "Toxic în caz de înghițire, în contact cu pielea sau prin inhalare",
    "sk": "Toxický pri požití, styku s kožou alebo pri vdýchnutí",
    "sl": "Strupeno pri zaužitju, v stiku s kožo ali pri vdihavanju",
-   "sv": "Giftigt vid förtäring, hudkontakt eller inandning"
+   "sv": "Giftigt vid förtäring, hudkontakt eller inandning",
+   "zh-tw": "吞食、皮膚接觸或吸入有毒"
   },
   "H301+H331": {
    "bg": "Токсичен при поглъщане или при вдишване",
@@ -1978,6 +2091,7 @@
    "hu": "Lenyelve vagy belélegezve mérgező",
    "it": "Tossico se ingerito o inalato",
    "ja": "飲み込んだ場合や吸入した場合は有毒",
+   "ko": "삼키거나 흡입하면 유독함",
    "lt": "Toksiška prarijus arba įkvėpus",
    "lv": "Toksisks, ja norīts vai iekļūst elpceļos",
    "mt": "Tossika jekk tinbela' jew tittieħed bin-nifs",
@@ -1987,7 +2101,8 @@
    "ro": "Toxic în caz de înghițire sau prin inhalare",
    "sk": "Toxický pri požití alebo vdýchnutí",
    "sl": "Strupeno pri zaužitju ali vdihavanju",
-   "sv": "Giftigt vid förtäring eller inandning"
+   "sv": "Giftigt vid förtäring eller inandning",
+   "zh-tw": "吞食或吸入有毒"
   },
   "H302": {
    "bg": "Вреден при поглъщане.",
@@ -2005,6 +2120,7 @@
    "hu": "Lenyelve ártalmas.",
    "it": "Nocivo se ingerito.",
    "ja": "飲み込むと有害",
+   "ko": "삼키면 유해함",
    "lt": "Kenksminga prarijus.",
    "lv": "Kaitīgs, ja norij.",
    "mt": "Jagħmel il-ħsara jekk jinbela’.",
@@ -2014,7 +2130,8 @@
    "ro": "Nociv în caz de înghițire.",
    "sk": "Škodlivý po požití.",
    "sl": "Zdravju škodljivo pri zaužitju.",
-   "sv": "Skadligt vid förtäring."
+   "sv": "Skadligt vid förtäring.",
+   "zh-tw": "吞食有害"
   },
   "H302+H312": {
    "bg": "Вреден при поглъщане или при контакт с кожата",
@@ -2032,6 +2149,7 @@
    "hu": "Lenyelve vagy bőrrel érintkezve ártalmas",
    "it": "Nocivo se ingerito o a contatto con la pelle",
    "ja": "飲み込んだ場合や皮膚に接触した場合は有害",
+   "ko": "삼키거나 피부에 접촉하면 유해함",
    "lt": "Kenksminga prarijus arba susilietus su oda",
    "lv": "Kaitīgs, ja norīts vai saskaras ar ādu",
    "mt": "Tagħmel ħsara jekk tinbela' jew jekk tmiss mal- ġilda",
@@ -2041,7 +2159,8 @@
    "ro": "Nociv în caz de înghițire sau în contact cu pielea",
    "sk": "Zdraviu škodlivý pri požití alebo pri styku s kožou",
    "sl": "Zdravju škodljivo pri zaužitju ali v stiku s kožo",
-   "sv": "Skadligt vid förtäring eller hudkontakt"
+   "sv": "Skadligt vid förtäring eller hudkontakt",
+   "zh-tw": "吸入或皮膚接觸有害"
   },
   "H302+H312+H332": {
    "bg": "Вреден при поглъщане, при контакт с кожата или при вдишване",
@@ -2059,6 +2178,7 @@
    "hu": "Lenyelve, bőrrel érintkezve vagy belélegezve ártalmas",
    "it": "Nocivo se ingerito, a contatto con la pelle o se inalato",
    "ja": "飲み込んだ場合や皮膚に接触した場合や吸入した場合は有害",
+   "ko": "삼키거나, 피부에 접촉하거나 흡입하면 유해함",
    "lt": "Kenksminga prarijus, susilietus su oda arba įkvėpus",
    "lv": "Kaitīgs, ja norīts, saskaras ar ādu vai nonāk elpceļos",
    "mt": "Tagħmel il-ħsara jekk tinbela', tmiss mal-ġilda jew tittiħed bin-nifs",
@@ -2068,7 +2188,8 @@
    "ro": "Nociv în caz de înghițire, în contact cu pielea sau prin inhalare",
    "sk": "Zdraviu škodlivý pri požití, styku s kožou alebo pri vdýchnutí",
    "sl": "Zdravju škodljivo pri zaužitju, v stiku s kožo ali pri vdihavanju",
-   "sv": "Skadligt vid förtäring, hudkontakt eller inandning"
+   "sv": "Skadligt vid förtäring, hudkontakt eller inandning",
+   "zh-tw": "吞食、皮膚接觸或吸入有害"
   },
   "H302+H332": {
    "bg": "Вреден при поглъщане или при вдишване",
@@ -2086,6 +2207,7 @@
    "hu": "Lenyelve vagy belélegezve ártalmas",
    "it": "Nocivo se ingerito o inalato",
    "ja": "飲み込ん場合や吸入した場合は有害",
+   "ko": "삼키거나 흡입하면 유해함",
    "lt": "Kenksminga prarijus arba įkvėpus",
    "lv": "Kaitīgs, ja norīts vai iekļūst elpceļos",
    "mt": "Tagħmel ħsara jekk tinbela' jew tittieħed bin-nifs",
@@ -2095,19 +2217,28 @@
    "ro": "Nociv în caz de înghițire sau inhalare",
    "sk": "Zdraviu škodlivý pri požití alebo vdýchnutí",
    "sl": "Zdravju škodljivo pri zaužitju in vdihavanju",
-   "sv": "Skadligt vid förtäring eller inandning"
+   "sv": "Skadligt vid förtäring eller inandning",
+   "zh-tw": "吞食或吸入有害"
   },
   "H303": {
-   "ja": "飲み込むと有害のおそれ"
+   "ja": "飲み込むと有害のおそれ",
+   "ko": "삼키면 유해할 수 있음",
+   "zh-tw": "吞食可能有害"
   },
   "H303+H313": {
-   "ja": "飲み込んだ場合や皮膚に接触した場合は有害のおそれ"
+   "ja": "飲み込んだ場合や皮膚に接触した場合は有害のおそれ",
+   "ko": "삼키거나 피부에 접촉하면 유해할 수 있음",
+   "zh-tw": "吸入或皮膚接觸可能有害"
   },
   "H303+H313+H333": {
-   "ja": "飲み込んだ場合や皮膚に接触した場合や吸入した場合は有害のおそれ"
+   "ja": "飲み込んだ場合や皮膚に接触した場合や吸入した場合は有害のおそれ",
+   "ko": "삼키거나, 피부에 접촉하거나 흡입하면 유해할 수 있음",
+   "zh-tw": "吞食、皮膚接觸或吸入可能有害"
   },
   "H303+H333": {
-   "ja": "飲み込んだ場合や吸入した場合は有害のおそれ"
+   "ja": "飲み込んだ場合や吸入した場合は有害のおそれ",
+   "ko": "삼키거나 흡입하면 유해할 수 있음",
+   "zh-tw": "吞食或吸入可能有害"
   },
   "H304": {
    "bg": "Може да бъде смъртоносен при поглъщане и навлизане в дихателните пътища.",
@@ -2125,6 +2256,7 @@
    "hu": "Lenyelve és a légutakba kerülve halálos lehet.",
    "it": "Può essere letale in caso di ingestione e di penetrazione nelle vie respiratorie.",
    "ja": "飲み込んで気道に侵入すると生命に危険のおそれ",
+   "ko": "삼켜서 기도로 유입되면 치명적일 수 있음",
    "lt": "Prarijus ir patekus į kvėpavimo takus, gali sukelti mirtį.",
    "lv": "Var izraisīt nāvi, ja norij vai iekļūst elpceļos.",
    "mt": "Jista’ jkun fatali jekk jinbela’ u jidħol fil-pajpijiet tan-nifs.",
@@ -2134,10 +2266,13 @@
    "ro": "Poate fi mortal în caz de înghițire și de pătrundere în căile respiratorii.",
    "sk": "Môže byť smrteľný po požití a vniknutí do dýchacích ciest.",
    "sl": "Pri zaužitju in vstopu v dihalne poti je lahko smrtno.",
-   "sv": "Kan vara dödligt vid förtäring om det kommer ner i luftvägarna."
+   "sv": "Kan vara dödligt vid förtäring om det kommer ner i luftvägarna.",
+   "zh-tw": "如果吞食並進入呼吸道可能致命"
   },
   "H305": {
-   "ja": "飲み込んで気道に侵入すると有害のおそれ"
+   "ja": "飲み込んで気道に侵入すると有害のおそれ",
+   "ko": "삼켜서 기도로 유입되면 유해할 수 있음",
+   "zh-tw": "如果吞食並進入呼吸道可能有害"
   },
   "H310": {
    "bg": "Смъртоносeн при контакт с кожата.",
@@ -2155,6 +2290,7 @@
    "hu": "Bőrrel érintkezve halálos.",
    "it": "Letale per contatto con la pelle.",
    "ja": "皮膚に接触すると生命に危険",
+   "ko": "피부와 접촉하면 치명적임",
    "lt": "Mirtina susilietus su oda.",
    "lv": "Nonākot saskarē ar ādu, iestājas nāve.",
    "mt": "Fatali jekk imiss mal-ġilda.",
@@ -2164,7 +2300,8 @@
    "ro": "Mortal în contact cu pielea.",
    "sk": "Smrteľný pri kontakte s pokožkou.",
    "sl": "Smrtno v stiku s kožo.",
-   "sv": "Dödligt vid hudkontakt."
+   "sv": "Dödligt vid hudkontakt.",
+   "zh-tw": "皮膚接觸致命"
   },
   "H310+H330": {
    "bg": "Смъртоносен при контакт с кожата или при вдишване",
@@ -2182,6 +2319,7 @@
    "hu": "Bőrrel érintkezve vagy belélegezve halálos",
    "it": "Mortale a contatto con la pelle o in caso di inalazione",
    "ja": "皮膚に接触した場合や吸入した場合は生命に危険",
+   "ko": "피부에 접촉하거나 흡입하면 치명적임",
    "lt": "Mirtina susilietus su oda arba įkvėpus",
    "lv": "Var izraisīt nāvi, ja saskaras ar ādu vai nonāk elpceļos",
    "mt": "Fatali f'kuntatt mal-ġilda jew jekk tittieħed bin-nifs",
@@ -2191,7 +2329,8 @@
    "ro": "Mortal în contact cu pielea sau prin inhalare",
    "sk": "Pri styku s kožou alebo pri vdýchnutí môže spôsobiť smrť",
    "sl": "Smrtno v stiku s kožo ali pri vdihavanju",
-   "sv": "Dödligt vid hudkontakt eller inandning"
+   "sv": "Dödligt vid hudkontakt eller inandning",
+   "zh-tw": "皮膚接觸或吸入致命"
   },
   "H311": {
    "bg": "Токсичен при контакт с кожата.",
@@ -2209,6 +2348,7 @@
    "hu": "Bőrrel érintkezve mérgező.",
    "it": "Tossico per contatto con la pelle.",
    "ja": "皮膚に接触すると有毒",
+   "ko": "피부와 접촉하면 유독함",
    "lt": "Toksiška susilietus su oda.",
    "lv": "Toksisks, ja nonāk saskarē ar ādu.",
    "mt": "Tossiku meta jmiss mal-ġilda.",
@@ -2218,7 +2358,8 @@
    "ro": "Toxic în contact cu pielea.",
    "sk": "Toxický pri kontakte s pokožkou.",
    "sl": "Strupeno v stiku s kožo.",
-   "sv": "Giftigt vid hudkontakt."
+   "sv": "Giftigt vid hudkontakt.",
+   "zh-tw": "皮膚接觸有毒"
   },
   "H311+H331": {
    "bg": "Токсичен при контакт с кожата или при вдишване",
@@ -2236,6 +2377,7 @@
    "hu": "Bőrrel érintkezve vagy belélegezve mérgező",
    "it": "Tossico a contatto con la pelle o se inalato",
    "ja": "皮膚に接触した場合や吸入した場合は有毒",
+   "ko": "피부에 접촉하거나 흡입하면 유독함",
    "lt": "Toksiška susilietus su oda arba įkvėpus",
    "lv": "Toksisks saskarē ar ādu vai ja iekļūst elpceļos",
    "mt": "Tossika jekk tmiss mal-ġilda jew tittieħeb bin- nifs",
@@ -2245,7 +2387,8 @@
    "ro": "Toxic în contact cu pielea sau prin inhalare",
    "sk": "Toxický pri styku s kožou alebo pri vdýchnutí",
    "sl": "Strupeno v stiku s kožo ali pri vdihavanju",
-   "sv": "Giftigt vid hudkontakt eller förtäring"
+   "sv": "Giftigt vid hudkontakt eller förtäring",
+   "zh-tw": "皮膚接觸或吸入有毒"
   },
   "H312": {
    "bg": "Вреден при контакт с кожата.",
@@ -2263,6 +2406,7 @@
    "hu": "Bőrrel érintkezve ártalmas.",
    "it": "Nocivo per contatto con la pelle.",
    "ja": "皮膚に接触すると有害",
+   "ko": "피부와 접촉하면 유해함",
    "lt": "Kenksminga susilietus su oda.",
    "lv": "Kaitīgs, ja nonāk saskarē ar ādu.",
    "mt": "Jagħmel il-ħsara meta jmiss mal-ġilda.",
@@ -2272,7 +2416,8 @@
    "ro": "Nociv în contact cu pielea.",
    "sk": "Škodlivý pri kontakte s pokožkou.",
    "sl": "Zdravju škodljivo v stiku s kožo.",
-   "sv": "Skadligt vid hudkontakt."
+   "sv": "Skadligt vid hudkontakt.",
+   "zh-tw": "皮膚接觸有害"
   },
   "H312+H332": {
    "bg": "Вреден при контакт с кожата или при вдишване",
@@ -2290,6 +2435,7 @@
    "hu": "Bőrrel érintkezve vagy belélegezve ártalmas",
    "it": "Nocivo a contatto con la pelle o se inalato",
    "ja": "皮膚に接触した場合や吸入した場合は有害",
+   "ko": "피부에 접촉하거나 흡입하면 유해함",
    "lt": "Kenksminga susilietus su oda arba įkvėpus",
    "lv": "Kaitīgs saskarē ar ādu vai ja iekļūst elpceļos",
    "mt": "Tagħmel ħsara jekk tmiss mal-ġilda jew jekk tittieħed bin-nifs",
@@ -2299,13 +2445,18 @@
    "ro": "Nociv în contact cu pielea sau prin inhalare",
    "sk": "Zdraviu škodlivý pri styku s kožou alebo pri vdýchnutí",
    "sl": "Zdravju škodljivo v stiku s kožo in pri vdihavanju",
-   "sv": "Skadligt vid hudkontakt eller inandning"
+   "sv": "Skadligt vid hudkontakt eller inandning",
+   "zh-tw": "皮膚接觸或吸入有害"
   },
   "H313": {
-   "ja": "皮膚に接触すると有害のおそれ"
+   "ja": "皮膚に接触すると有害のおそれ",
+   "ko": "피부와 접촉하면 유해할 수 있음",
+   "zh-tw": "皮膚接觸可能有害"
   },
   "H313+H333": {
-   "ja": "皮膚に接触した場合や吸入した場合は有害のおそれ"
+   "ja": "皮膚に接触した場合や吸入した場合は有害のおそれ",
+   "ko": "피부에 접촉하거나 흡입하면 유해할 수 있음",
+   "zh-tw": "皮膚接觸或吸入可能有害"
   },
   "H314": {
    "bg": "Причинява тежки изгаряния на кожата и сериозно увреждане на очите.",
@@ -2323,6 +2474,7 @@
    "hu": "Súlyos égési sérülést és szemkárosodást okoz.",
    "it": "Provoca gravi ustioni cutanee e gravi lesioni oculari.",
    "ja": "重篤な皮膚の薬傷・眼の損傷",
+   "ko": "피부에 심한 화상과 눈에 손상을 일으킴",
    "lt": "Smarkiai nudegina odą ir pažeidžia akis.",
    "lv": "Izraisa smagus ādas apdegumus un acu bojājumus.",
    "mt": "Jagħmel ħruq serju lill-ġilda u ħsara lill-għajnejn.",
@@ -2332,7 +2484,8 @@
    "ro": "Provoacă arsuri grave ale pielii și lezarea ochilor.",
    "sk": "Spôsobuje vážne poleptanie kože a poškodenie očí.",
    "sl": "Povzroča hude opekline kože in poškodbe oči.",
-   "sv": "Orsakar allvarliga frätskador på hud och ögon."
+   "sv": "Orsakar allvarliga frätskador på hud och ögon.",
+   "zh-tw": "造成嚴重皮膚灼傷和眼損傷"
   },
   "H315": {
    "bg": "Предизвиква дразнене на кожата.",
@@ -2350,6 +2503,7 @@
    "hu": "Bőrirritáló hatású.",
    "it": "Provoca irritazione cutanea.",
    "ja": "皮膚刺激",
+   "ko": "피부에 자극을 일으킴",
    "lt": "Dirgina odą.",
    "lv": "Kairina ādu.",
    "mt": "Jagħmel irritazzjoni tal-ġilda.",
@@ -2359,13 +2513,17 @@
    "ro": "Provoacă iritarea pielii.",
    "sk": "Dráždi kožu.",
    "sl": "Povzroča draženje kože.",
-   "sv": "Irriterar huden."
+   "sv": "Irriterar huden.",
+   "zh-tw": "造成皮膚刺激"
   },
   "H315+H320": {
-   "ja": "皮膚および眼刺激"
+   "ja": "皮膚および眼刺激",
+   "ko": "피부 및 눈에 자극을 일으킴",
+   "zh-tw": "造成皮膚和眼睛刺激"
   },
   "H316": {
-   "ja": "軽度の皮膚刺激"
+   "ja": "軽度の皮膚刺激",
+   "zh-tw": "造成輕微皮膚刺激"
   },
   "H317": {
    "bg": "Може да причини алергична кожна реакция.",
@@ -2383,6 +2541,7 @@
    "hu": "Allergiás bőrreakciót válthat ki.",
    "it": "Può provocare una reazione allergica cutanea.",
    "ja": "アレルギー性皮膚反応を起こすおそれ",
+   "ko": "알레르기성 피부 반응을 일으킬 수 있음",
    "lt": "Gali sukelti alerginę odos reakciją.",
    "lv": "Var izraisīt alerģisku ādas reakciju.",
    "mt": "Jista’ jikkawża reazzjoni allerġika tal-ġilda.",
@@ -2392,7 +2551,8 @@
    "ro": "Poate provoca o reacție alergică a pielii.",
    "sk": "Môže vyvolať alergickú kožnú reakciu.",
    "sl": "Lahko povzroči alergijski odziv kože.",
-   "sv": "Kan orsaka allergisk hudreaktion."
+   "sv": "Kan orsaka allergisk hudreaktion.",
+   "zh-tw": "可能造成皮膚致敏"
   },
   "H318": {
    "bg": "Предизвиква сериозно увреждане на очите.",
@@ -2410,6 +2570,7 @@
    "hu": "Súlyos szemkárosodást okoz.",
    "it": "Provoca gravi lesioni oculari.",
    "ja": "重篤な眼の損傷",
+   "ko": "눈에 심한 손상을 일으킴",
    "lt": "Smarkiai pažeidžia akis.",
    "lv": "Izraisa nopietnus acu bojājumus.",
    "mt": "Jagħmel ħsara serja lill-għajnejn.",
@@ -2419,7 +2580,8 @@
    "ro": "Provoacă leziuni oculare grave.",
    "sk": "Spôsobuje vážne poškodenie očí.",
    "sl": "Povzroča hude poškodbe oči.",
-   "sv": "Orsakar allvarliga ögonskador."
+   "sv": "Orsakar allvarliga ögonskador.",
+   "zh-tw": "造成嚴重眼睛損傷"
   },
   "H319": {
    "bg": "Предизвиква сериозно дразнене на очите.",
@@ -2437,6 +2599,7 @@
    "hu": "Súlyos szemirritációt okoz.",
    "it": "Provoca grave irritazione oculare.",
    "ja": "強い眼刺激",
+   "ko": "눈에 심한 자극을 일으킴",
    "lt": "Sukelia smarkų akių dirginimą.",
    "lv": "Izraisa nopietnu acu kairinājumu.",
    "mt": "Jagħmel irritazzjoni serja lill-għajnejn.",
@@ -2446,10 +2609,13 @@
    "ro": "Provoacă o iritare gravă a ochilor.",
    "sk": "Spôsobuje vážne podráždenie očí.",
    "sl": "Povzroča hudo draženje oči.",
-   "sv": "Orsakar allvarlig ögonirritation."
+   "sv": "Orsakar allvarlig ögonirritation.",
+   "zh-tw": "造成嚴重眼睛刺激"
   },
   "H320": {
-   "ja": "眼刺激"
+   "ja": "眼刺激",
+   "ko": "눈에 자극을 일으킴",
+   "zh-tw": "造成眼睛刺激"
   },
   "H330": {
    "bg": "Смъртоносен при вдишване.",
@@ -2467,6 +2633,7 @@
    "hu": "Belélegezve halálos.",
    "it": "Letale se inalato.",
    "ja": "吸入すると生命に危険",
+   "ko": "흡입하면 치명적임",
    "lt": "Mirtina įkvėpus.",
    "lv": "Ieelpojot, iestājas nāve.",
    "mt": "Fatali jekk jinxtamm.",
@@ -2476,7 +2643,8 @@
    "ro": "Mortal în caz de inhalare.",
    "sk": "Smrteľný pri vdýchnutí.",
    "sl": "Smrtno pri vdihavanju.",
-   "sv": "Dödligt vid inandning."
+   "sv": "Dödligt vid inandning.",
+   "zh-tw": "吸入致命"
   },
   "H331": {
    "bg": "Токсичен при вдишване.",
@@ -2494,6 +2662,7 @@
    "hu": "Belélegezve mérgező.",
    "it": "Tossico se inalato.",
    "ja": "吸入すると有毒",
+   "ko": "흡입하면 유독함",
    "lt": "Toksiška įkvėpus.",
    "lv": "Toksisks ieelpojot.",
    "mt": "Tossiku jekk jinxtamm.",
@@ -2503,7 +2672,8 @@
    "ro": "Toxic în caz de inhalare.",
    "sk": "Toxický pri vdýchnutí.",
    "sl": "Strupeno pri vdihavanju.",
-   "sv": "Giftigt vid inandning."
+   "sv": "Giftigt vid inandning.",
+   "zh-tw": "吸入有毒"
   },
   "H332": {
    "bg": "Вреден при вдишване.",
@@ -2521,6 +2691,7 @@
    "hu": "Belélegezve ártalmas.",
    "it": "Nocivo se inalato.",
    "ja": "吸入すると有害",
+   "ko": "흡입하면 유해함",
    "lt": "Kenksminga įkvėpus.",
    "lv": "Kaitīgs ieelpojot.",
    "mt": "Jagħmel il-ħsara jekk jinxtamm.",
@@ -2530,10 +2701,13 @@
    "ro": "Nociv în caz de inhalare.",
    "sk": "Škodlivý pri vdýchnutí.",
    "sl": "Zdravju škodljivo pri vdihavanju.",
-   "sv": "Skadligt vid inandning."
+   "sv": "Skadligt vid inandning.",
+   "zh-tw": "吸入有害"
   },
   "H333": {
-   "ja": "吸入すると有害のおそれ"
+   "ja": "吸入すると有害のおそれ",
+   "ko": "흡입하면 유해할 수 있음",
+   "zh-tw": "吸入可能有害"
   },
   "H334": {
    "bg": "Може да причини алергични или астматични симптоми или затруднения в дишането при вдишване.",
@@ -2551,6 +2725,7 @@
    "hu": "Belélegezve allergiás és asztmás tüneteket, és nehéz légzést okozhat.",
    "it": "Può provocare sintomi allergici o asmatici o difficoltà respiratorie se inalato.",
    "ja": "吸入するとアレルギー、喘息または呼吸困難を起こすおそれ",
+   "ko": "흡입시 알레르기성 반응, 천식 또는 호흡 곤란 등을 일으킬 수 있음",
    "lt": "Įkvėpus gali sukelti alerginę reakciją, astmos simptomus arba apsunkinti kvėpavimą.",
    "lv": "Ja ieelpo, var izraisīt alerģiju vai astmas simptomus, vai apgrūtināt elpošanu.",
    "mt": "Jista’ jikkawża sintomi ta' allerġija jew ta’ ażma jew diffikultajiet biex jittieħed in-nifs jekk jinxtamm.",
@@ -2560,7 +2735,8 @@
    "ro": "Poate provoca simptome de alergie sau astm sau dificultăți de respirație în caz de inhalare.",
    "sk": "Pri vdýchnutí môže vyvolať alergiu alebo príznaky astmy, alebo dýchacie ťažkosti.",
    "sl": "Lahko povzroči simptome alergije ali astme ali težave z dihanjem pri vdihavanju.",
-   "sv": "Kan orsaka allergi- eller astmasymtom eller andningssvårigheter vid inandning."
+   "sv": "Kan orsaka allergi- eller astmasymtom eller andningssvårigheter vid inandning.",
+   "zh-tw": "吸入可能導致過敏或哮喘病症狀或呼吸困難"
   },
   "H335": {
    "bg": "Може да предизвика дразнене на дихателните пътища.",
@@ -2578,6 +2754,7 @@
    "hu": "Légúti irritációt okozhat.",
    "it": "Può irritare le vie respiratorie.",
    "ja": "呼吸器への刺激のおそれ",
+   "ko": "호흡기 자극을 일으킬 수 있음",
    "lt": "Gali dirginti kvėpavimo takus.",
    "lv": "Var izraisīt elpceļu kairinājumu.",
    "mt": "Jista’ jikkawża irritazzjoni respiratorja.",
@@ -2587,7 +2764,8 @@
    "ro": "Poate provoca iritarea căilor respiratorii.",
    "sk": "Môže spôsobiť podráždenie dýchacích ciest.",
    "sl": "Lahko povzroči draženje dihalnih poti.",
-   "sv": "Kan orsaka irritation i luftvägarna."
+   "sv": "Kan orsaka irritation i luftvägarna.",
+   "zh-tw": "可能造成呼吸道刺激"
   },
   "H336": {
    "bg": "Може да предизвика сънливост или световъртеж.",
@@ -2605,6 +2783,7 @@
    "hu": "Álmosságot vagy szédülést okozhat.",
    "it": "Può provocare sonnolenza o vertigini.",
    "ja": "眠気またはめまいのおそれ",
+   "ko": "졸음 또는 현기증을 일으킬 수 있음",
    "lt": "Gali sukelti mieguistumą arba galvos svaigimą.",
    "lv": "Var izraisīt miegainību vai reiboņus.",
    "mt": "Jista’ jikkawża ħedla jew sturdament.",
@@ -2614,7 +2793,8 @@
    "ro": "Poate provoca somnolență sau amețeală.",
    "sk": "Môže spôsobiť ospalosť alebo závraty.",
    "sl": "Lahko povzroči zaspanost ali omotico.",
-   "sv": "Kan göra att man blir dåsig eller omtöcknad."
+   "sv": "Kan göra att man blir dåsig eller omtöcknad.",
+   "zh-tw": "可能造成困倦或暈眩"
   },
   "H340": {
    "bg": "Може да причини генетични дефекти < да се посочи пътят на експозицията, ако е доказано убедително, че няма друг път на експозиция, който води до същата опасност >.",
@@ -2632,6 +2812,7 @@
    "hu": "Genetikai károsodást okozhat < meg kell adni az expozíciós útvonalat, ha meggyőzően bizonyított, hogy más expozíciós útvonal nem okozza a veszélyt >.",
    "it": "Può provocare alterazioni genetiche <indicare la via di esposizione se è accertato che nessun'altra via di esposizione comporta il medesimo pericolo>.",
    "ja": "遺伝性疾患のおそれ（他の経路からのばく露が有害でないことが決定的に証明されている場合、有害なばく露経路を記載する）",
+   "ko": "유전적인 결함을 일으킬 수 있음",
    "lt": "Gali sukelti genetinius defektus <nurodyti veikimo būdą, jeigu įtikinamai nustatyta, kad kiti veikimo būdai nepavojingi>.",
    "lv": "Var izraisīt ģenētiskus bojājumus <norādīt iedarbības ceļu, ja ir nepārprotami pierādīts, ka citi iedarbības ceļi nerada bīstamību>.",
    "mt": "Jista’ jikkawża difetti ġenetiċi <semmi l-mod ta' espożizzjoni jekk ikun pruvat b'mod konklużiv li l-ebda mod ta' espożizzjoni ieħor ma jikkawża l-periklu>.",
@@ -2641,7 +2822,8 @@
    "ro": "Poate provoca anomalii genetice <indicați calea de expunere, dacă există probe concludente că nicio altă cale de expunere nu provoacă acest pericol>.",
    "sk": "Môže spôsobovať genetické poškodenie <uveďte spôsob expozície, ak sa presvedčivo preukáže, že iné spôsoby expozície nevyvolávajú nebezpečenstvo>.",
    "sl": "Lahko povzroči genetske okvare <navesti način izpostavljenosti, če je prepričljivo dokazano, da noben drug način izpostavljenosti ne povzroča takšne nevarnosti>.",
-   "sv": "Kan orsaka genetiska defekter <ange exponeringsväg om det är definitivt bevisat att faran inte kan orsakas av några andra exponeringsvägar>."
+   "sv": "Kan orsaka genetiska defekter <ange exponeringsväg om det är definitivt bevisat att faran inte kan orsakas av några andra exponeringsvägar>.",
+   "zh-tw": "可能造成遺傳性缺陷（如果最終證明沒有其他暴露途徑會產生此危害，則說明會產生此危害的暴露途徑）"
   },
   "H341": {
    "bg": "Предполага се, че причинява генетични дефекти < да се посочи пътят на експозицията, ако е доказано убедително, че няма друг път на експозиция, който води до същата опасност >.",
@@ -2659,6 +2841,7 @@
    "hu": "Feltehetően genetikai károsodást okoz < meg kell adni az expozíciós útvonalat, ha meggyőzően bizonyított, hogy más expozíciós útvonal nem okozza a veszélyt >.",
    "it": "Sospettato di provocare alterazioni genetiche <indicare la via di esposizione se è accertato che nessun'altra via di esposizione comporta il medesimo pericolo>.",
    "ja": "遺伝性疾患のおそれの疑い（他の経路からのばく露が有害でないことが決定的に証明されている場合、有害なばく露経路を記載する）",
+   "ko": "유전적인 결함을 일으킬 것으로 의심됨",
    "lt": "Įtariama, kad gali sukelti genetinius defektus <nurodyti veikimo būdą, jeigu įtikinamai nustatyta, kad kiti veikimo būdai nepavojingi>.",
    "lv": "Ir aizdomas, ka var izraisīt ģenētiskus bojājumus <norādīt iedarbības ceļu, ja ir nepārprotami pierādīts, ka citi iedarbības ceļi nerada bīstamību>.",
    "mt": "Suspettat li jikkawża difetti ġenetiċi <semmi l-mod ta' espożizzjoni jekk ikun pruvat b'mod konklużiv li l-ebda mod ta' espożizzjoni ieħor ma jikkawża l-periklu>.",
@@ -2668,7 +2851,8 @@
    "ro": "Susceptibil de a provoca anomalii genetice < indicați calea de expunere, dacă există probe concludente că nicio altă cale de expunere nu provoacă acest pericol>.",
    "sk": "Podozrenie, že spôsobuje genetické poškodenie <uveďte spôsob expozície, ak sa presvedčivo preukáže, že iné spôsoby expozície nevyvolávajú nebezpečenstvo>.",
    "sl": "Sum povzročitve genetskih okvar <navesti način izpostavljenosti, če je prepričljivo dokazano, da noben drug način izpostavljenosti ne povzroča takšne nevarnosti>.",
-   "sv": "Misstänks kunna orsaka genetiska defekter <ange exponeringsväg om det är definitivt bevisat att faran inte kan orsakas av några andra exponeringsvägar>."
+   "sv": "Misstänks kunna orsaka genetiska defekter <ange exponeringsväg om det är definitivt bevisat att faran inte kan orsakas av några andra exponeringsvägar>.",
+   "zh-tw": "懷疑造成遺傳性缺陷（如果最終證明沒有其他暴露途徑會產生此危害，則說明會產生此危害的暴露途徑）"
   },
   "H350": {
    "bg": "Може да причини рак < да се посочи пътят на експозицията, ако е доказано убедително, че няма друг път на експозиция, който води до същата опасност >.",
@@ -2686,6 +2870,7 @@
    "hu": "Rákot okozhat < meg kell adni az expozíciós útvonalat, ha meggyőzően bizonyított, hogy más expozíciós útvonal nem okozza a veszélyt >.",
    "it": "Può provocare il cancro<indicare la via di esposizione se è accertato che nessun'altra via di esposizione comporta il medesimo pericolo>.",
    "ja": "発がんのおそれ（他の経路からのばく露が有害でないことが決定的に証明されている場合、有害なばく露経路を記載する）",
+   "ko": "암을 일으킬 수 있음",
    "lt": "Gali sukelti vėžį <nurodyti veikimo būdą, jeigu įtikinamai nustatyta, kad kiti veikimo būdai nepavojingi>.",
    "lv": "Var izraisīt vēzi <norādīt iedarbības ceļu, ja ir nepārprotami pierādīts, ka citi iedarbības ceļi nerada bīstamību>.",
    "mt": "Jista’ jikkawża l-kanċer <semmi l-mod ta' espożizzjoni jekk ikun pruvat b'mod konklużiv li l-ebda mod ta' espożizzjoni ieħor ma jikkawża l-periklu>.",
@@ -2695,7 +2880,8 @@
    "ro": "Poate provoca cancer <indicați calea de expunere, dacă există probe concludente că nicio altă cale de expunere nu provoacă acest pericol>.",
    "sk": "Môže spôsobiť rakovinu <uveďte spôsob expozície, ak sa presvedčivo preukáže, že iné spôsoby expozície nevyvolávajú nebezpečenstvo>.",
    "sl": "Lahko povzroči raka <navesti način izpostavljenosti, če je prepričljivo dokazano, da noben drug način izpostavljenosti ne povzroča takšne nevarnosti>.",
-   "sv": "Kan orsaka cancer <ange exponeringsväg om det är definitivt bevisat att faran inte kan orsakas av några andra exponeringsvägar>."
+   "sv": "Kan orsaka cancer <ange exponeringsväg om det är definitivt bevisat att faran inte kan orsakas av några andra exponeringsvägar>.",
+   "zh-tw": "可能致癌（如果最終證明沒有其他暴露途徑會產生此危害，則說明會產生此危害的暴露途徑）"
   },
   "H351": {
    "bg": "Предполага се, че причинява рак < да се посочи пътят на експозицията, ако е доказано убедително, че няма друг път на експозиция, който води до същата опасност >.",
@@ -2713,6 +2899,7 @@
    "hu": "Feltehetően rákot okoz < meg kell adni az expozíciós útvonalat, ha meggyőzően bizonyított, hogy más expozíciós útvonal nem okozza a veszélyt >.",
    "it": "Sospettato di provocare il cancro <indicare la via di esposizione se è accertato che nessun'altra via di esposizione comporta il medesimo pericolo>.",
    "ja": "発がんのおそれの疑い（他の経路からのばく露が有害でないことが決定的に証明されている場合、有害なばく露経路を記載する）",
+   "ko": "암을 일으킬 것으로 의심됨",
    "lt": "Įtariama, kad sukelia vėžį <nurodyti veikimo būdą, jeigu įtikinamai nustatyta, kad kiti veikimo būdai nepavojingi>.",
    "lv": "Ir aizdomas, ka var izraisīt vēzi <norādīt iedarbības ceļu, ja ir nepārprotami pierādīts, ka citi iedarbības ceļi nerada bīstamību>.",
    "mt": "Suspettat li jikkawża l-kanċer <ara l-mod ta’ espożizzjoni jekk ikun pruvat b'mod konklużiv li l-ebda mod ta' espożizzjoni ieħor ma jikkawża l-periklu >.",
@@ -2722,7 +2909,8 @@
    "ro": "Susceptibil de a provoca cancer <indicați calea de expunere, dacă există probe concludente că nicio altă cale de expunere nu provoacă acest pericol>.",
    "sk": "Podozrenie, že spôsobuje rakovinu <uveďte spôsob expozície, ak sa presvedčivo preukáže, že iné spôsoby expozície nevyvolávajú nebezpečenstvo>.",
    "sl": "Sum povzročitve raka <navesti način izpostavljenosti, če je prepričljivo dokazano, da noben drug način izpostavljenosti ne povzroča takšne nevarnosti>.",
-   "sv": "Misstänks kunna orsaka cancer <ange exponeringsväg om det är definitivt bevisat att faran inte kan orsakas av några andra exponeringsvägar>."
+   "sv": "Misstänks kunna orsaka cancer <ange exponeringsväg om det är definitivt bevisat att faran inte kan orsakas av några andra exponeringsvägar>.",
+   "zh-tw": "懷疑致癌（如果最終證明沒有其他暴露途徑會產生此危害，則說明會產生此危害的暴露途徑）"
   },
   "H360": {
    "bg": "Може да увреди оплодителната способност или плода < да се посочи конкретното въздействие, ако е известно > < да се посочи пътят на експозицията, ако е доказано убедително, че няма друг път на експозиция, който води до същата опасност >.",
@@ -2740,6 +2928,7 @@
    "hu": "Károsíthatja a termékenységet vagy a születendő gyermeket < ha ismert, meg kell adni a konkrét hatást > < meg kell adni az expozíciós útvonalat, ha meggyőzően bizonyított, hogy más expozíciós útvonal nem okozza a veszélyt >.",
    "it": "Può nuocere alla fertilità o al feto <indicare l'effetto specifico, se noto><indicare la via di esposizione se è accertato che nessun'altra via di esposizione comporta il medesimo pericolo>.",
    "ja": "生殖能または胎児への悪影響のおそれ（もしわかればすべての影響を受ける臓器を挙げる）（他の経路からのばく露が有害でないことが決定的に証明されている場合、有害なばく露経路を記載する）",
+   "ko": "태아 또는 생식능력에 손상을 일으킬 수 있음",
    "lt": "Gali pakenkti vaisingumui arba negimusiam vaikui <nurodyti konkretų poveikį, jeigu žinomas> <nurodyti veikimo būdą, jeigu įtikinamai nustatyta, kad kiti veikimo būdai nepavojingi>.",
    "lv": "Var kaitēt auglībai vai nedzimušajam bērnam <norādīt īpašo ietekmi, ja tā ir zināma> <norādīt iedarbības ceļu, ja ir nepārprotami pierādīts, ka citi iedarbības ceļi nerada bīstamību>.",
    "mt": "Jista' jagħmel ħsara lill-fertilità jew lit-tarbija li għadha fil-ġuf <semmi l-effett speċifiku jekk ikun magħruf> <semmi l-mod ta' espożizzjoni jekk ikun pruvat b'mod konklużiv li l-ebda mod ta' espożizzjoni ieħor ma jikkawża l-periklu>.",
@@ -2749,7 +2938,8 @@
    "ro": "Poate dăuna fertilității sau fătului <indicați efectul specific, dacă este cunoscut><indicați calea de expunere, dacă există probe concludente că nicio altă cale de expunere nu provoacă acest pericol>.",
    "sk": "Môže spôsobiť poškodenie plodnosti alebo nenarodeného dieťaťa <uveďte konkrétny účinok, ak je známy > <uveďte spôsob expozície, ak sa presvedčivo preukáže, že iné spôsoby expozície nevyvolávajú nebezpečenstvo>.",
    "sl": "Lahko škoduje plodnosti ali nerojenemu otroku <navesti posebni učinek, če je znan> <navesti način izpostavljenosti, če je prepričljivo dokazano, da noben drug način izpostavljenosti ne povzroča takšne nevarnosti>.",
-   "sv": "Kan skada fertiliteten eller det ofödda barnet <ange specifik effekt om denna är känd> <ange exponeringsväg om det är definitivt bevisat att faran inte kan orsakas av några andra exponeringsvägar>."
+   "sv": "Kan skada fertiliteten eller det ofödda barnet <ange specifik effekt om denna är känd> <ange exponeringsväg om det är definitivt bevisat att faran inte kan orsakas av några andra exponeringsvägar>.",
+   "zh-tw": "可能對生育能力或對胎兒造成傷害（如果已知特定效應，則予以說明，如果最終證明沒有其他暴露途徑會產生此危害，則說明會產生此危害的暴露途徑）"
   },
   "H361": {
    "bg": "Предполага се, че уврежда оплодителната способност или плода < да се посочи конкретното въздействие, ако е известно > < да се посочи пътят на експозицията, ако е доказано убедително, че няма друг път на експозиция, който води до същата опасност >.",
@@ -2767,6 +2957,7 @@
    "hu": "Feltehetően károsítja a termékenységet vagy a születendő gyermeket < ha ismert, meg kell adni a konkrét hatást > < meg kell adni az expozíciós útvonalat, ha meggyőzően bizonyított, hogy más expozíciós útvonal nem okozza a veszélyt >.",
    "it": "Sospettato di nuocere alla fertilità o al feto <indicare l'effetto specifico, se noto> <indicare la via di esposizione se è accertato che nessun'altra via di esposizione comporta il medesimo pericolo>.",
    "ja": "生殖能または胎児への悪影響のおそれの疑い（もしわかればすべての影響を受ける臓器を挙げる）（他の経路からのばく露が有害でないことが決定的に証明されている場合、有害なばく露経路を記載する）",
+   "ko": "태아 또는 생식능력에 손상을 일으킬 것으로 의심됨",
    "lt": "Įtariama, kad kenkia vaisingumui arba negimusiam vaikui <nurodyti konkretų poveikį, jeigu žinomas> <nurodyti veikimo būdą, jeigu įtikinamai nustatyta, kad kiti veikimo būdai nepavojingi>.",
    "lv": "Ir aizdomas, ka var kaitēt auglībai vai nedzimušajam bērnam <norādīt īpašo ietekmi, ja tā ir zināma> <norādīt iedarbības ceļu, ja ir nepārprotami pierādīts, ka citi iedarbības ceļi nerada bīstamību>.",
    "mt": "Suspettat li jagħmel ħsara lill-fertilità jew lit-tarbija li għadha fil-ġuf <semmi l-effett speċifiku jekk ikun magħruf> <semmi l-mod ta' espożizzjoni jekk ikun pruvat b'mod konklużiv li l-ebda mod ta' espożizzjoni ieħor ma jikkawża l-periklu >.",
@@ -2776,7 +2967,8 @@
    "ro": "Susceptibil de a dăuna fertilității sau fătului <indicați efectul specific, dacă este cunoscut><indicați calea de expunere, dacă există probe concludente că nicio altă cale de expunere nu provoacă acest pericol>.",
    "sk": "Podozrenie, že spôsobuje poškodenie plodnosti alebo nenarodeného dieťaťa <uveďte konkrétny účinok, ak je známy > <uveďte spôsob expozície, ak sa presvedčivo preukáže, že iné spôsoby expozície nevyvolávajú nebezpečenstvo>.",
    "sl": "Sum škodljivosti za plodnost ali nerojenega otroka <navesti posebni učinek, če je znan> <navesti način izpostavljenosti, če je prepričljivo dokazano, da noben drug način izpostavljenosti ne povzroča takšne nevarnosti>.",
-   "sv": "Misstänks kunna skada fertiliteten eller det ofödda barnet <ange specifik effekt om denna är känd> <ange exponeringsväg om det är definitivt bevisat att faran inte kan orsakas av några andra exponeringsvägar>."
+   "sv": "Misstänks kunna skada fertiliteten eller det ofödda barnet <ange specifik effekt om denna är känd> <ange exponeringsväg om det är definitivt bevisat att faran inte kan orsakas av några andra exponeringsvägar>.",
+   "zh-tw": "懷疑對生育能力或對胎兒造成傷害（如果已知特定效應，則予以說明，如果最終證明沒有其他暴露途徑會產生此危害，則說明會產生此危害的暴露途徑）"
   },
   "H362": {
    "bg": "Може да бъде вреден за кърмачета.",
@@ -2794,6 +2986,7 @@
    "hu": "A szoptatott gyermeket károsíthatja.",
    "it": "Può essere nocivo per i lattanti allattati al seno.",
    "ja": "授乳中の子に害を及ぼすおそれ",
+   "ko": "모유를 먹는 아이에게 유해할 수 있음",
    "lt": "Gali pakenkti žindomam vaikui.",
    "lv": "Var radīt kaitējumu ar krūti barotam bērnam.",
    "mt": "Jista’ jagħmel ħsara lit-tfal imreddgħa.",
@@ -2803,7 +2996,8 @@
    "ro": "Poate dăuna copiilor alăptați la sân.",
    "sk": "Môže spôsobiť poškodenie u dojčených detí.",
    "sl": "Lahko škoduje dojenim otrokom.",
-   "sv": "Kan skada spädbarn som ammas."
+   "sv": "Kan skada spädbarn som ammas.",
+   "zh-tw": "可能對母乳餵養的兒童造成傷害"
   },
   "H370": {
    "bg": "Причинява увреждане на органите < или да се посочат всички засегнати органи, ако са известни> < да се посочи пътят на експозицията, ако е доказано убедително, че няма друг път на експозиция, който води до същата опасност >.",
@@ -2821,6 +3015,7 @@
    "hu": "Károsítja a szerveket < vagy meg kell adni az összes érintett szervet, ha ismertek > < meg kell adni az expozíciós útvonalat, ha meggyőzően bizonyított, hogy más expozíciós útvonal nem okozza a veszélyt >.",
    "it": "Provoca danni agli organi <o indicare tutti gli organi interessati, se noti> <indicare la via di esposizione se è accertato che nessun'altra via di esposizione comporta il medesimo pericolo>.",
    "ja": "臓器の障害 （もしわかればすべての影響を受ける臓器を挙げる）（他の経路からのばく露が有害でないことが決定的に証明されている場合、有害なばく露経路を記載する）",
+   "ko": "장기에 손상을 일으킴",
    "lt": "Kenkia organams <arba nurodyti visus veikiamus organus, jeigu žinomi> <nurodyti veikimo būdą, jeigu įtikinamai nustatyta, kad kiti veikimo būdai nepavojingi>.",
    "lv": "Rada orgānu bojājumus <vai norādīt visus skartos orgānus, ja tie ir zināmi> <norādīt iedarbības ceļu, ja ir nepārprotami pierādīts, ka citi iedarbības ceļi nerada bīstamību>.",
    "mt": "Jagħmel ħsara lill-organi <jew semmi l-organi kollha affettwati, jekk ikunu magħrufa> <semmi l-mod ta' espożizzjoni jekk ikun pruvat b'mod konklużiv li l-ebda mod ta' espożizzjoni ieħor ma jikkawża l-periklu>.",
@@ -2830,7 +3025,8 @@
    "ro": "Provoacă leziuni ale organelor <sau indicați toate organele afectate, dacă sunt cunoscute> <indicați calea de expunere, dacă există probe concludente că nicio altă cale de expunere nu provoacă acest pericol>.",
    "sk": "Spôsobuje poškodenie orgánov <alebo uveďte všetky zasiahnuté orgány, ak sú známe> <uveďte spôsob expozície, ak sa presvedčivo preukáže, že iné spôsoby expozície nevyvolávajú nebezpečenstvo>.",
    "sl": "Škoduje organom <ali navesti vse organe, na katere vpliva, če je znano> <navesti način izpostavljenosti, če je prepričljivo dokazano, da noben drug način izpostavljenosti ne povzroča takšne nevarnosti>.",
-   "sv": "Orsakar organskador <eller ange vilka organ som påverkas om detta är känt> <ange exponeringsväg om det är definitivt bevisat att faran inte kan orsakas av några andra exponeringsvägar>."
+   "sv": "Orsakar organskador <eller ange vilka organ som påverkas om detta är känt> <ange exponeringsväg om det är definitivt bevisat att faran inte kan orsakas av några andra exponeringsvägar>.",
+   "zh-tw": "會對器官造成傷害（如果已知，說明所有受影響器官；如果最終證明沒有其他暴露途徑會產生此危害，則說明會產生此危害的暴露途徑）"
   },
   "H371": {
    "bg": "Може да причини увреждане на органите < или да се посочат всички засегнати органи, ако са известни> < да се посочи пътят на експозицията, ако е доказано убедително, че няма друг път на експозиция, който води до същата опасност >.",
@@ -2848,6 +3044,7 @@
    "hu": "Károsíthatja a szerveket < vagy meg kell adni az összes érintett szervet, ha ismertek > < meg kell adni az expozíciós útvonalat, ha meggyőzően bizonyított, hogy más expozíciós útvonal nem okozza a veszélyt >.",
    "it": "Può provocare danni agli organi <o indicare tutti gli organi interessati, se noti> <indicare la via di esposizione se è accertato che nessun'altra via di esposizione comporta il medesimo pericolo>.",
    "ja": "臓器の障害のおそれ（もしわかればすべての影響を受ける臓器を挙げる）（他の経路からのばく露が有害でないことが決定的に証明されている場合、有害なばく露経路を記載する）",
+   "ko": "장기에 손상을 일으킬 수 있음",
    "lt": "Gali pakenkti organams <arba nurodyti visus veikiamus organus, jeigu žinomi> <nurodyti veikimo būdą, jeigu įtikinamai nustatyta, kad kiti veikimo būdai nepavojingi>.",
    "lv": "Var izraisīt orgānu bojājumus <vai norādīt visus skartos orgānus, ja tie ir zināmi> <norādīt iedarbības ceļu, ja ir nepārprotami pierādīts, ka citi iedarbības ceļi nerada bīstamību>.",
    "mt": "Jista’ jikkawża ħsara lill-organi <jew semmi l-organi kollha affettwati, jekk ikunu magħrufa> <semmi l-mod ta' espożizzjoni jekk ikun pruvat b'mod konklużiv li l-ebda mod ta'’ espożizzjoni ieħor ma jikkawża l-periklu>.",
@@ -2857,7 +3054,8 @@
    "ro": "Poate provoca leziuni ale organelor <sau indicați toate organele afectate, dacă sunt cunoscute> <indicați calea de expunere, dacă există probe concludente că nicio altă cale de expunere nu provoacă acest pericol>.",
    "sk": "Môže spôsobiť poškodenie orgánov <alebo uveďte všetky zasiahnuté orgány, ak sú známe> <uveďte spôsob expozície, ak sa presvedčivo preukáže, že iné spôsoby expozície nevyvolávajú nebezpečenstvo>.",
    "sl": "Lahko škoduje organom <ali navesti vse organe, na katere vpliva, če je znano> <navesti način izpostavljenosti, če je prepričljivo dokazano, da noben drug način izpostavljenosti ne povzroča takšne nevarnosti>.",
-   "sv": "Kan orsaka organskador <eller ange vilka organ som påverkas om detta är känt> <ange exponeringsväg om det är definitivt bevisat att faran inte kan orsakas av några andra exponeringsvägar>."
+   "sv": "Kan orsaka organskador <eller ange vilka organ som påverkas om detta är känt> <ange exponeringsväg om det är definitivt bevisat att faran inte kan orsakas av några andra exponeringsvägar>.",
+   "zh-tw": "可能會對器官造成傷害（如果已知，說明所有受影響器官；如果最終證明沒有其他暴露途徑會產生此危害，則說明會產生此危害的暴露途徑）"
   },
   "H372": {
    "bg": "Причинява увреждане на органите < или да се посочат всички засегнати органи, ако са известни > посредством продължителна или повтаряща се експозиция < да се посочи пътят на експозицията, ако е доказано убедително, че няма друг път на експозиция, който води до същата опасност >.",
@@ -2875,6 +3073,7 @@
    "hu": "Ismétlődő vagy hosszabb expozíció esetén < meg kell adni az expozíciós útvonalat, ha meggyőzően bizonyított, hogy más expozíciós útvonal nem okozza a veszélyt > károsítja a szerveket < vagy meg kell adni az összes érintett szervet, ha ismertek >.",
    "it": "Provoca danni agli organi <o indicare tutti gli organi interessati, se noti> in caso di esposizione prolungata o ripetuta <indicare la via di esposizione se è accertato che nessun'altra via di esposizione comporta il medesimo pericolo>.",
    "ja": "長期にわたる、または反復ばく露による臓器の障害 （もしわかればすべての影響を受ける臓器を挙げる）（他の経路からのばく露が有害でないことが決定的に証明されている場合、有害なばく露経路を記載する）",
+   "ko": "장기간 또는 반복노출 되면 장기에 손상을 일으킴",
    "lt": "Kenkia organams <arba nurodyti visus veikiamus organus, jeigu žinoma>, jeigu medžiaga veikia ilgai arba kartotinai <nurodyti veikimo būdą, jeigu įtikinamai nustatyta, kad kiti veikimo būdai nepavojingi>.",
    "lv": "Izraisa orgānu bojājumus <vai norādīt visus skartos orgānus, ja tie ir zināmi> ilgstošas vai atkārtotas iedarbības rezultātā <norādīt iedarbības ceļu, ja ir nepārprotami pierādīts, ka citi iedarbības ceļi nerada bīstamību>.",
    "mt": "Jikkawża ħsara lill-organi <jew semmi l-organi kollha affettwati, jekk ikunu magħrufa> minħabba espożizzjoni fit-tul jew ripetuta <semmi l-mod ta' espożizzjoni jekk ikun pruvat b'mod konklużiv li l-ebda mod ta' espożizzjoni ieħor ma jikkawża l-periklu>.",
@@ -2884,7 +3083,8 @@
    "ro": "Provoacă leziuni ale organelor <sau indicați toate organele afectate, dacă sunt cunoscute> în caz de expunere prelungită sau repetată <indicați calea de expunere, dacă există probe concludente că nicio altă cale de expunere nu provoacă acest pericol>.",
    "sk": "Spôsobuje poškodenie orgánov <alebo uveďte všetky zasiahnuté orgány, ak sú známe>pri dlhšej alebo opakovanej expozícii <uveďte spôsob expozície, ak sa presvedčivo preukáže, že iné spôsoby expozície nevyvolávajú nebezpečenstvo>.",
    "sl": "Škoduje organom <ali navesti vse organe, na katere vpliva, če je znano> pri dolgotrajni ali ponavljajoči se izpostavljenosti <navesti način izpostavljenosti, če je prepričljivo dokazano, da noben drug način izpostavljenosti ne povzroča takšne nevarnosti>.",
-   "sv": "Orsakar organskador <eller ange vilka organ som påverkas om detta är känt> genom lång eller upprepad exponering <ange exponeringsväg om det är definitivt bevisat att faran inte kan orsakas av några andra exponeringsvägar>."
+   "sv": "Orsakar organskador <eller ange vilka organ som påverkas om detta är känt> genom lång eller upprepad exponering <ange exponeringsväg om det är definitivt bevisat att faran inte kan orsakas av några andra exponeringsvägar>.",
+   "zh-tw": "長期或重複暴露會對器官造成傷害（如果已知，說明所有受影響器官；如果最終證明沒有其他暴露途徑會產生此危害，則說明會產生此危害的暴露途徑）"
   },
   "H373": {
    "bg": "Може да причини увреждане на органите < или да се посочат всички засегнати органи, ако са известни > при продължителна или повтаряща се експозиция < да се посочи пътят на експозицията, ако е доказано убедително, че няма друг път на експозиция, който води до същата опасност >.",
@@ -2902,6 +3102,7 @@
    "hu": "Ismétlődő vagy hosszabb expozíció esetén < meg kell adni az expozíciós útvonalat, ha meggyőzően bizonyított, hogy más expozíciós útvonal nem okozza a veszélyt > károsíthatja a szerveket > vagy meg kell adni az összes érintett szervet, ha ismertek >.",
    "it": "Può provocare danni agli organi <o indicare tutti gli organi interessati, se noti> in caso di esposizione prolungata o ripetuta <indicare la via di esposizione se è accertato che nessun'altra via di esposizione comporta il medesimo pericolo>.",
    "ja": "長期にわたる、または反復ばく露による臓器の障害のおそれ （もしわかればすべての影響を受ける臓器を挙げる）（他の経路からのばく露が有害でないことが決定的に証明されている場合、有害なばく露経路を記載する）",
+   "ko": "장기간 또는 반복노출 되면 장기에 손상을 일으킬 수 있음",
    "lt": "Gali pakenkti organams <arba nurodyti visus veikiamus organus, jeigu žinomi>, jeigu medžiaga veikia ilgai arba kartotinai <nurodyti veikimo būdą, jeigu įtikinamai nustatyta, kad kiti veikimo būdai nepavojingi>.",
    "lv": "Var izraisīt orgānu bojājumus <vai norādīt visus skartos orgānus, ja tie ir zināmi> ilgstošas vai atkārtotas iedarbības rezultātā <norādīt iedarbības ceļu, ja ir nepārprotami pierādīts, ka citi iedarbības ceļi nerada bīstamību>.",
    "mt": "Jista’ jikkawża ħsara lill-organi <jew semmi l-organi kollha affettwati, jekk ikunu magħrufa> minħabba espożizzjoni fit-tul jew ripetuta <semmi l-mod ta' espożizzjoni jekk ikun pruvat b'mod konklużiv li l-ebda mod ta' espożizzjoni ieħor ma jikkawża l-periklu>.",
@@ -2911,7 +3112,8 @@
    "ro": "Poate provoca leziuni ale organelor <sau indicați toate organele afectate, dacă sunt cunoscute> în caz de expunere prelungită sau repetată <indicați calea de expunere, dacă există probe concludente că nicio altă cale de expunere nu provoacă acest pericol>.",
    "sk": "Môže spôsobiť poškodenie orgánov <alebo uveďte všetky zasiahnuté orgány, ak sú známe>pri dlhšej alebo opakovanej expozícii <uveďte spôsob expozície, ak sa presvedčivo preukáže, že iné spôsoby expozície nevyvolávajú nebezpečenstvo>.",
    "sl": "Lahko škoduje organom <ali navesti vse organe, na katere vpliva, če je znano> pri dolgotrajni ali ponavljajoči se izpostavljenosti <navesti način izpostavljenosti, če je prepričljivo dokazano, da noben drug način izpostavljenosti ne povzroča takšne nevarnosti>.",
-   "sv": "Kan orsaka organskador <eller ange vilka organ som påverkas om detta är känt> genom lång eller upprepad exponering <ange exponeringsväg om det är definitivt bevisat att faran inte kan orsakas av några andra exponeringsvägar>."
+   "sv": "Kan orsaka organskador <eller ange vilka organ som påverkas om detta är känt> genom lång eller upprepad exponering <ange exponeringsväg om det är definitivt bevisat att faran inte kan orsakas av några andra exponeringsvägar>.",
+   "zh-tw": "長期或重複暴露可能對器官造成傷害（如果已知，說明所有受影響器官；如果最終證明沒有其他暴露途徑會產生此危害，則說明會產生此危害的暴露途徑）"
   },
   "H400": {
    "bg": "Силно токсичен за водните организми.",
@@ -2929,6 +3131,7 @@
    "hu": "Nagyon mérgező a vízi élővilágra.",
    "it": "Molto tossico per gli organismi acquatici.",
    "ja": "水生生物に非常に強い毒性",
+   "ko": "수생생물에 매우 유독함",
    "lt": "Labai toksiška vandens organizmams.",
    "lv": "Ļoti toksisks ūdens organismiem.",
    "mt": "Tossiku ħafna għall-organiżmi akwatiċi.",
@@ -2938,13 +3141,16 @@
    "ro": "Foarte toxic pentru mediul acvatic.",
    "sk": "Veľmi toxický pre vodné organizmy.",
    "sl": "Zelo strupeno za vodne organizme.",
-   "sv": "Mycket giftigt för vattenlevande organismer."
+   "sv": "Mycket giftigt för vattenlevande organismer.",
+   "zh-tw": "對水生生物毒性非常大"
   },
   "H401": {
-   "ja": "水生生物に毒性"
+   "ja": "水生生物に毒性",
+   "zh-tw": "對水生生物有毒"
   },
   "H402": {
-   "ja": "水生生物に有害"
+   "ja": "水生生物に有害",
+   "zh-tw": "對水生生物有害"
   },
   "H410": {
    "bg": "Силно токсичен за водните организми, с дълготраен ефект.",
@@ -2962,6 +3168,7 @@
    "hu": "Nagyon mérgező a vízi élővilágra, hosszan tartó károsodást okoz.",
    "it": "Molto tossico per gli organismi acquatici con effetti di lunga durata.",
    "ja": "長期継続的影響により水生生物に非常に強い毒性",
+   "ko": "장기적인 영향에 의해 수생생물에게 매우 유독함",
    "lt": "Labai toksiška vandens organizmams, sukelia ilgalaikius pakitimus.",
    "lv": "Ļoti toksisks ūdens organismiem ar ilgstošām sekām.",
    "mt": "Tossiku ħafna għall-organiżmi akwatiċi b'mod li jħalli effetti dejjiema.",
@@ -2971,7 +3178,8 @@
    "ro": "Foarte toxic pentru mediul acvatic cu efecte pe termen lung.",
    "sk": "Veľmi toxický pre vodné organizmy, s dlhodobými účinkami.",
    "sl": "Zelo strupeno za vodne organizme, z dolgotrajnimi učinki.",
-   "sv": "Mycket giftigt för vattenlevande organismer med långtidseffekter."
+   "sv": "Mycket giftigt för vattenlevande organismer med långtidseffekter.",
+   "zh-tw": "對水生生物毒性非常大並具有長期持續影響"
   },
   "H411": {
    "bg": "Токсичен за водните организми, с дълготраен ефект.",
@@ -2989,6 +3197,7 @@
    "hu": "Mérgező a vízi élővilágra, hosszan tartó károsodást okoz.",
    "it": "Tossico per gli organismi acquatici con effetti di lunga durata.",
    "ja": "長期継続的影響により水生生物に毒性",
+   "ko": "장기적인 영향에 의해 수생생물에게 유독함",
    "lt": "Toksiška vandens organizmams, sukelia ilgalaikius pakitimus.",
    "lv": "Toksisks ūdens organismiem ar ilgstošām sekām.",
    "mt": "Tossiku għall-organiżmi akwatiċi b'mod li jħalli effetti dejjiema.",
@@ -2998,7 +3207,8 @@
    "ro": "Toxic pentru mediul acvatic cu efecte pe termen lung.",
    "sk": "Toxický pre vodné organizmy, s dlhodobými účinkami.",
    "sl": "Strupeno za vodne organizme, z dolgotrajnimi učinki.",
-   "sv": "Giftigt för vattenlevande organismer med långtidseffekter."
+   "sv": "Giftigt för vattenlevande organismer med långtidseffekter.",
+   "zh-tw": "對水生生物有毒並具有長期持續影響"
   },
   "H412": {
    "bg": "Вреден за водните организми, с дълготраен ефект.",
@@ -3016,6 +3226,7 @@
    "hu": "Ártalmas a vízi élővilágra, hosszan tartó károsodást okoz.",
    "it": "Nocivo per gli organismi acquatici con effetti di lunga durata.",
    "ja": "長期継続的影響により水生生物に有害",
+   "ko": "장기적인 영향에 의해 수생생물에게 유해함",
    "lt": "Kenksminga vandens organizmams, sukelia ilgalaikius pakitimus.",
    "lv": "Kaitīgs ūdens organismiem ar ilgstošām sekām.",
    "mt": "Jagħmel ħsara lill-organiżmi akwatiċi b'mod li jħalli effetti dejjiema.",
@@ -3025,7 +3236,8 @@
    "ro": "Nociv pentru mediul acvatic cu efecte pe termen lung.",
    "sk": "Škodlivý pre vodné organizmy, s dlhodobými účinkami.",
    "sl": "Škodljivo za vodne organizme, z dolgotrajnimi učinki.",
-   "sv": "Skadliga långtidseffekter för vattenlevande organismer."
+   "sv": "Skadliga långtidseffekter för vattenlevande organismer.",
+   "zh-tw": "對水生生物有害並具有長期持續影響"
   },
   "H413": {
    "bg": "Може да причини дълготраен вреден ефект за водните организми.",
@@ -3043,6 +3255,7 @@
    "hu": "Hosszan tartó ártalmas hatást gyakorolhat a vízi élővilágra.",
    "it": "Può essere nocivo per gli organismi acquatici con effetti di lunga durata.",
    "ja": "長期継続的影響により水生生物に有害のおそれ",
+   "ko": "장기적인 영향에 의해 수생생물에 유해의 우려가 있음",
    "lt": "Gali sukelti ilgalaikį kenksmingą poveikį vandens organizmams.",
    "lv": "Var radīt ilgstošas kaitīgas sekas ūdens organismiem.",
    "mt": "Jista’ jikkawża effetti ta' ħsara dejjiema lill-organiżmi akwatiċi.",
@@ -3052,7 +3265,8 @@
    "ro": "Poate provoca efecte nocive pe termen lung asupra mediului acvatic.",
    "sk": "Môže mať dlhodobé škodlivé účinky na vodné organizmy.",
    "sl": "Lahko ima dolgotrajne škodljive učinke na vodne organizme.",
-   "sv": "Kan ge skadliga långtidseffekter på vattenlevande organismer."
+   "sv": "Kan ge skadliga långtidseffekter på vattenlevande organismer.",
+   "zh-tw": "可能對水生生物產生長期持續的有害影響"
   },
   "H420": {
    "bg": "Вреди на общественото здраве и на околната среда, като разрушава озона във високите слоеве на атмосферата",
@@ -3070,6 +3284,7 @@
    "hu": "Károsítja a közegészséget és a környezetet, mert a légkör felső rétegeiben lebontja az ózont",
    "it": "Nuoce alla salute pubblica e all'ambiente distruggendo l'ozono dello strato superiore dell'atmosfera",
    "ja": "オゾン層を破壊し、健康および環境に有害",
+   "ko": "대기 상층부의 오존층을 파괴하여 공공의 건강 및 환경에 유해함",
    "lt": "Kenkia visuomenės sveikatai ir aplinkai, nes naikina ozono sluoksnį viršutinėje atmosferoje",
    "lv": "Bīstams sabiedrības veselībai un videi, jo iznīcina ozonu atmosfēras augšējā slānī",
    "mt": "Tagħmel ħsara lis-saħħa tal-pubbliku u lill-ambjent billi teqred l-ożonu fl-atmosfera ta' fuq",
@@ -3079,7 +3294,8 @@
    "ro": "Dăunează sănătății publice și mediului înconjurător prin distrugerea ozonului în atmosfera superioară",
    "sk": "Poškodzuje verejné zdravie a životné prostredie tým, že ničí ozón vo vrchných vrstvách atmosféry",
    "sl": "Škodljivo za javno zdravje in okolje zaradi uničevanja ozona v zgornji atmosferi",
-   "sv": "Skadar folkhälsan och miljön genom förstöring av ozonet i övre delen av atmosfären"
+   "sv": "Skadar folkhälsan och miljön genom förstöring av ozonet i övre delen av atmosfären",
+   "zh-tw": "破壞高層大氣中的臭氧，危害公眾健康與環境"
   },
   "P101": {
    "bg": "При необходимост от медицинска помощ, носете опаковката или етикета на продукта.",
@@ -3106,7 +3322,8 @@
    "ro": "Dacă este necesară consultarea medicului, țineți la îndemână recipientul sau eticheta produsului.",
    "sk": "Ak je potrebná lekárska pomoc, majte k dispozícii obal alebo etiketu výrobku.",
    "sl": "Če je potreben zdravniški nasvet, mora biti na voljo posoda ali etiketa proizvoda.",
-   "sv": "Ha förpackningen eller etiketten till hands om du måste söka läkarvård."
+   "sv": "Ha förpackningen eller etiketten till hands om du måste söka läkarvård.",
+   "zh-tw": "如需醫囑，請將產品容器或標示備在手邊。"
   },
   "P102": {
    "bg": "Да се съхранява извън обсега на деца.",
@@ -3133,7 +3350,8 @@
    "ro": "A nu se lăsa la îndemâna copiilor.",
    "sk": "Uchovávajte mimo dosahu detí.",
    "sl": "Hraniti zunaj dosega otrok.",
-   "sv": "Förvaras oåtkomligt för barn."
+   "sv": "Förvaras oåtkomligt för barn.",
+   "zh-tw": "放在兒童無法取得之處。"
   },
   "P103": {
    "bg": "Преди употреба прочетете етикета.",
@@ -3160,7 +3378,8 @@
    "ro": "Citiți eticheta înainte de utilizare.",
    "sk": "Pred použitím si prečítajte etiketu.",
    "sl": "Pred uporabo preberite etiketo.",
-   "sv": "Läs etiketten före användning."
+   "sv": "Läs etiketten före användning.",
+   "zh-tw": "仔細閱讀並遵循所有說明。"
   },
   "P201": {
    "bg": "Преди употреба се снабдете със специални инструкции.",
@@ -3178,6 +3397,7 @@
    "hu": "Használat előtt ismerje meg az anyagra vonatkozó különleges utasításokat.",
    "it": "Procurarsi istruzioni specifiche prima dell’uso.",
    "ja": "使用前に取扱説明書を入手すること。",
+   "ko": "사용 전 취급 설명서를 확보하시오.",
    "lt": "Prieš naudojimą gauti specialias instrukcijas.",
    "lv": "Pirms lietošanas saņemt speciālu instruktāžu.",
    "mt": "Ikseb struzzjonijiet speċjali qabel l-użu.",
@@ -3205,6 +3425,7 @@
    "hu": "Ne használja addig, amíg az összes biztonsági óvintézkedést el nem olvasta és meg nem értette.",
    "it": "Non manipolare prima di avere letto e compreso tutte le avvertenze.",
    "ja": "全ての安全注意を読み理解するまで取り扱わないこと。",
+   "ko": "모든 안전 예방조치 문구를 읽고 이해하기 전에는 취급하지 마시오.",
    "lt": "Nenaudoti, jeigu neperskaityti ar nesuprasti visi saugos įspėjimai.",
    "lv": "Neizmantot pirms nav izlasīti un saprasti visi apzīmējumi.",
    "mt": "Tmissux qabel ma tkun qrajt u fhimt l-istruzzjonijiet kollha ta' prekawzjoni.",
@@ -3215,6 +3436,9 @@
    "sk": "Nepoužívajte, kým si neprečítate a nepochopíte všetky bezpečnostné opatrenia.",
    "sl": "Ne uporabljajte, dokler se ne seznanite z vsemi varnostnimi ukrepi.",
    "sv": "Använd inte produkten innan du har läst och förstått säkerhetsanvisningarna"
+  },
+  "P203": {
+   "zh-tw": "在使用前取得、閱讀及遵循所有安全說明"
   },
   "P210": {
    "bg": "Да се пази от топлина, нагорещени повърхности, искри, открит пламък, и други източници на запалване. Тютюнопушенето забранено.",
@@ -3232,6 +3456,7 @@
    "hu": "Hőtől, forró felületektől, szikrától, nyílt lángtól és más gyújtóforrástól távol tartandó. Tilos a dohányzás.",
    "it": "Tenere lontano da fonti di calore, superfici calde, scintille, fiamme libere o altre fonti di accensione. Non fumare.",
    "ja": "熱、高温のもの、火花、裸火および他の着火源から遠ざけること。禁煙。",
+   "ko": "열, 고온의 표면, 스파크, 화염 및 그 밖의 점화원으로부터 멀리하시오. 금연",
    "lt": "Laikyti atokiau nuo šilumos šaltinių, karštų paviršių, žiežirbų, atviros liepsnos arba kitų degimo šaltinių. Nerūkyti.",
    "lv": "Sargāt no karstuma, karstām virsmām, dzirkstelēm, atklātas uguns un citiem aizdegšanās avotiem. Nesmēķēt.",
    "mt": "Biegħed mis-sħana, uċuħ jaħarqu, xrar tan-nar, fjammi miftuħa u sorsi oħra li jaqbdu. Tpejjipx.",
@@ -3241,7 +3466,8 @@
    "ro": "A se păstra departe de surse de căldură, suprafețe fierbinți, scântei, flăcări și alte surse de aprindere. Fumatul interzis.",
    "sk": "Uchovávajte mimo dosahu tepla, horúcich povrchov, iskier, otvoreného ohňa a iných zdrojov zapálenia. Nefajčite.",
    "sl": "Hraniti ločeno od vročine, vročih površin, isker, odprtega ognja in drugih virov vžiga. Kajenje prepovedano.",
-   "sv": "Får inte utsättas för värme, heta ytor, gnistor, öppen låga eller andra antändningskällor. Rökning förbjuden."
+   "sv": "Får inte utsättas för värme, heta ytor, gnistor, öppen låga eller andra antändningskällor. Rökning förbjuden.",
+   "zh-tw": "遠離熱源、熱表面、火花、明火和其他點火源。禁止抽菸。"
   },
   "P211": {
    "bg": "Да не се пръска към открит пламък или друг източник на запалване.",
@@ -3259,6 +3485,7 @@
    "hu": "Tilos nyílt lángra vagy más gyújtóforrásra permetezni.",
    "it": "Non vaporizzare su una fiamma libera o altra fonte di accensione.",
    "ja": "裸火または他の着火源に噴霧しないこと。",
+   "ko": "화염 또는 그 밖의 점화원에 분사하지 마시오.",
    "lt": "Nepurkšti į atvirą liepsną arba kitus degimo šaltinius.",
    "lv": "Neizsmidzināt uz atklātas uguns vai citiem aizdegšanās avotiem.",
    "mt": "Tisprejjax fuq fjamma mikxufa jew sors ieħor li jaqbad.",
@@ -3268,7 +3495,8 @@
    "ro": "Nu pulverizați deasupra unei flăcări deschise sau unei alte surse de aprindere.",
    "sk": "Nestriekajte na otvorený oheň ani iný zdroj zapálenia.",
    "sl": "Ne pršiti proti odprtemu ognju ali drugemu viru vžiga.",
-   "sv": "Spreja inte över öppen låga eller andra antändningskällor."
+   "sv": "Spreja inte över öppen låga eller andra antändningskällor.",
+   "zh-tw": "切勿噴灑在明火或其他點火源上。"
   },
   "P212": {
    "bg": "Да се избягва нагряване в затворено пространство или понижаване на съдържанието на десенсибилизиращия агент.",
@@ -3295,7 +3523,8 @@
    "ro": "A se evita încălzirea în mediu confinat sau în caz de scădere a agentului de desensibilizare",
    "sk": "Zabráňte zahrievaniu v ohraničenom priestore alebo zníženiu obsahu desenzibilizačného činidla.",
    "sl": "Izogibati se segrevanju v zaprtem prostoru ali zmanjšanju vsebnosti desenzibilizatorja.“.",
-   "sv": "Undvik uppvärmning i sluten behållare eller reducering av det okänsliggörande ämnet."
+   "sv": "Undvik uppvärmning i sluten behållare eller reducering av det okänsliggörande ämnet.",
+   "zh-tw": "避免在密閉條件下加熱或避免退敏劑減少"
   },
   "P220": {
    "bg": "Да се държи далеч от облекло и други горими материали.",
@@ -3313,6 +3542,7 @@
    "hu": "Ruhától és más éghető anyagoktól távol tartandó.",
    "it": "Tenere lontano da indumenti e altri materiali combustibili.",
    "ja": "衣類および可燃物から遠ざけること。",
+   "ko": "의류 및 그 밖의 가연성 물질로부터 멀리하시오.",
    "lt": "Laikyti atokiau nuo drabužių bei kitų degiųjų medžiagų.",
    "lv": "Nepieļaut saskari ar apģērbu un citiem uzliesmojošiem materiāliem.",
    "mt": "Żomm 'il bogħod mill-ħwejjeġ u materjali oħra li jaqbdu.",
@@ -3322,7 +3552,8 @@
    "ro": "A se păstra departe de îmbrăcăminte și de alte materiale combustibile.",
    "sk": "Uchovávajte mimo odevov a iných horľavých materiálov.",
    "sl": "Hraniti ločeno od oblačil in drugih vnetljivih materialov.",
-   "sv": "Hålls åtskilt från kläder och andra brännbara material."
+   "sv": "Hålls åtskilt från kläder och andra brännbara material.",
+   "zh-tw": "遠離服裝和其他可然材料。"
   },
   "P222": {
    "bg": "Не допускайте конктакт с въздух.",
@@ -3340,6 +3571,7 @@
    "hu": "Nem érintkezhet levegővel.",
    "it": "Evitare il contatto con l’aria.",
    "ja": "空気に接触させないこと。",
+   "ko": "공기에 접촉시키지 마시오.",
    "lt": "Saugoti nuo kontakto su oru.",
    "lv": "Nepieļaut kontaktu ar gaisu.",
    "mt": "Tħallix li jkun hemm kuntatt ma' l-arja.",
@@ -3349,7 +3581,8 @@
    "ro": "A nu se lăsa în contact cu aerul.",
    "sk": "Zabráňte kontaktu so vzduchom.",
    "sl": "Preprečiti stik z zrakom.",
-   "sv": "Undvik kontakt med luft."
+   "sv": "Undvik kontakt med luft.",
+   "zh-tw": "不得與空氣接觸。"
   },
   "P223": {
    "bg": "Не допускайте контакт с вода.",
@@ -3367,6 +3600,7 @@
    "hu": "Nem érintkezhet vízzel.",
    "it": "Evitare qualunque contatto con l’acqua.",
    "ja": "水と接触させないこと。",
+   "ko": "물에 접촉시키지 마시오.",
    "lt": "Saugoti nuo sąlyčio su vandeniu.",
    "lv": "Nepieļaut saskari ar ūdeni.",
    "mt": "Tħallihx imiss mal-ilma.",
@@ -3376,7 +3610,8 @@
    "ro": "A nu se lăsa în contact cu apa.",
    "sk": "Zabráňte kontaktu s vodou.",
    "sl": "Preprečiti stik z vodo.",
-   "sv": "Undvik all kontakt med vatten."
+   "sv": "Undvik all kontakt med vatten.",
+   "zh-tw": "不得與水接觸。"
   },
   "P230": {
    "bg": "Да се държи навлажнен с…",
@@ -3394,6 +3629,7 @@
    "hu": "…-val/-vel nedvesítve tartandó.",
    "it": "Mantenere umido con…",
    "ja": "．．．にて湿らせておくこと。",
+   "ko": "…(으)로 젖은 상태를 유지하시오.",
    "lt": "Laikyti sudrėkintą (kuo)",
    "lv": "Vienmēr samitrināt ar …",
    "mt": "Żommu mxarrab bi …",
@@ -3403,7 +3639,8 @@
    "ro": "A se păstra umezit cu…",
    "sk": "Uchovávajte zvlhčené …",
    "sl": "Hraniti prepojeno z …",
-   "sv": "Ska hållas fuktigt med…"
+   "sv": "Ska hållas fuktigt med…",
+   "zh-tw": "用……保持濕潤。"
   },
   "P231": {
    "bg": "Да се използва и съхранява съдържанието под инертен газ/…",
@@ -3421,6 +3658,7 @@
    "hu": "Tartalma inert gázban /… használandó és tárolandó.",
    "it": "Manipolare e conservare in atmosfera di gas inerte/…",
    "ja": "不活性ガス/…で取扱い、保管すること。",
+   "ko": "불활성 기체/… 하에서 취급 및 저장하시오.",
    "lt": "Turinį tvarkyti ir laikyti inertinėse dujose/…",
    "lv": "Saturu izmantot un glabāt tikai inertas gāzes vidē/…",
    "mt": "Uża u aħżen il-kontenut taħt gass inerti /…",
@@ -3448,6 +3686,7 @@
    "hu": "Tartalma inert gázban / … használandó és tárolandó. Nedvességtől védendő.",
    "it": "Manipolare e conservare in atmosfera di gas inerte/…. Tenere al riparo dall'umidità.",
    "ja": "湿気を遮断し、不活性ガス/…下で取り扱い保管すること。",
+   "ko": "불활성 기체/… 하에서 취급 및 저장하시오. 습기를 방지하시오.",
    "lt": "Turinį tvarkyti ir laikyti inertinėse dujose/…Saugoti nuo drėgmės.",
    "lv": "Saturu izmantot un glabāt tikai inertas gāzes vidē/… Sargāt no mitruma.",
    "mt": "Uża u aħżen il-kontenut taħt gass inerti /…. Ipproteġi mill-umdità.",
@@ -3457,7 +3696,8 @@
    "ro": "A se manipula și a se depozita conținutul sub un gaz inert/…. A se proteja de umiditate.",
    "sk": "Manipulujte s obsahom a skladujte ho v prostredí s inertným plynom/… Chráňte pred vlhkosťou.",
    "sl": "Ravnati z vsebino in jo hraniti v ustreznem inertnem plinu/…. Zaščititi pred vlago.",
-   "sv": "Hantera och förvara innehållet under inert gas/…. Skyddas från fukt."
+   "sv": "Hantera och förvara innehållet under inert gas/…. Skyddas från fukt.",
+   "zh-tw": "內容物在惰性氣體/……中處置和儲存防潮。"
   },
   "P232": {
    "bg": "Да се пази от влага.",
@@ -3475,6 +3715,7 @@
    "hu": "Nedvességtől védendő.",
    "it": "Proteggere dall’umidità.",
    "ja": "湿気を遮断すること。",
+   "ko": "습기를 방지하시오.",
    "lt": "Saugoti nuo drėgmės.",
    "lv": "Aizsargāt no mitruma.",
    "mt": "Ipproteġi mill-umdità.",
@@ -3484,7 +3725,8 @@
    "ro": "A se proteja de umiditate.",
    "sk": "Chráňte pred vlhkosťou.",
    "sl": "Zaščititi pred vlago.",
-   "sv": "Skyddas från fukt."
+   "sv": "Skyddas från fukt.",
+   "zh-tw": "防潮。"
   },
   "P233": {
    "bg": "Съдът да се съхранява плътно затворен.",
@@ -3502,6 +3744,7 @@
    "hu": "Az edény szorosan lezárva tartandó.",
    "it": "Tenere il recipiente ben chiuso.",
    "ja": "容器を密閉しておくこと。",
+   "ko": "용기를 단단히 밀폐하시오.",
    "lt": "Talpyklą laikyti sandariai uždarytą.",
    "lv": "Tvertni stingri noslēgt.",
    "mt": "Żomm il-kontenitur magħluq sew.",
@@ -3511,7 +3754,8 @@
    "ro": "Păstrați recipientul închis etanș.",
    "sk": "Nádobu uchovávajte tesne uzavretú.",
    "sl": "Hraniti v tesno zaprti posodi.",
-   "sv": "Behållaren ska vara väl tillsluten."
+   "sv": "Behållaren ska vara väl tillsluten.",
+   "zh-tw": "保持容器密閉。"
   },
   "P234": {
    "bg": "Да се съхранява само в оригиналната опаковка.",
@@ -3529,6 +3773,7 @@
    "hu": "Az eredeti csomagolásban tartandó.",
    "it": "Conservare soltanto nell'imballaggio originale.",
    "ja": "他の容器に移し替えないこと。",
+   "ko": "원래의 용기에만 보관하시오.",
    "lt": "Laikyti tik originalioje pakuotėje.",
    "lv": "Turēt tikai oriģināliepakojumā.",
    "mt": "Żomm biss fl-imballaġġ oriġinali.",
@@ -3538,7 +3783,8 @@
    "ro": "A se păstra numai în ambalajul original.",
    "sk": "Uchovávajte iba v pôvodnom balení.",
    "sl": "Hraniti samo v originalni embalaži.",
-   "sv": "Förvaras endast i originalförpackningen."
+   "sv": "Förvaras endast i originalförpackningen.",
+   "zh-tw": "只能在原容器中存放。"
   },
   "P235": {
    "bg": "Да се държи на хладно.",
@@ -3556,6 +3802,7 @@
    "hu": "Hűvös helyen tartandó.",
    "it": "Conservare in luogo fresco.",
    "ja": "涼しいところに置くこと。",
+   "ko": "저온으로 유지하시오.",
    "lt": "Laikyti vėsioje vietoje.",
    "lv": "Turēt vēsumā.",
    "mt": "Żomm frisk.",
@@ -3565,7 +3812,8 @@
    "ro": "A se păstra la rece.",
    "sk": "Uchovávajte v chlade.",
    "sl": "Hraniti na hladnem.",
-   "sv": "Förvaras svalt."
+   "sv": "Förvaras svalt.",
+   "zh-tw": "保持低溫。"
   },
   "P240": {
    "bg": "Заземяване и еквипотенциална връзка на съда и приемателното устройство.",
@@ -3583,6 +3831,7 @@
    "hu": "A tárolóedényt és a fogadóedényt le kell földelni és át kell kötni.",
    "it": "Mettere a terra e a massa il contenitore e il dispositivo ricevente.",
    "ja": "容器を接地しアースを取ること",
+   "ko": "용기와 수용설비를 접지하시오.",
    "lt": "Įžeminti ir įtvirtinti talpyklą ir priėmimo įrangą.",
    "lv": "Tvertnes un saņēmējiekārtas iezemēt un savienot.",
    "mt": "Poġġi mal-art u waħħal il-kontenitur u t-tagħmir riċevitur.",
@@ -3592,7 +3841,8 @@
    "ro": "Legătură la pământ și conexiune echipotențială cu recipientul și cu echipamentul de recepție.",
    "sk": "Uzemnite a upevnite nádobu a plniace zariadenie.",
    "sl": "Ozemljiti posodo in opremo za sprejem tekočine ter izenačiti potenciale.",
-   "sv": "Jorda och potentialförbind behållare och mottagarutrustning."
+   "sv": "Jorda och potentialförbind behållare och mottagarutrustning.",
+   "zh-tw": "將容器和接收設備接地並連接。"
   },
   "P241": {
    "bg": "Използвайте [електрическо/вентилационно/осветително/…] оборудване, обезопасено срещу експлозия.",
@@ -3610,6 +3860,7 @@
    "hu": "Robbanásbiztos [elektromos/szellőztető/világító/…] berendezés használandó.",
    "it": "Utilizzare impianti [elettrici/di ventilazione/d'illuminazione/…] a prova di esplosione.",
    "ja": "防爆型の【電気機器/換気装置/照明機器/….】を使用すること。",
+   "ko": "방폭형 [전기/환기/조명/…]설비를 사용하시오.",
    "lt": "Naudoti sprogimui atsparią [elektros/ventiliacijos/apšvietimo/…] įrangą.",
    "lv": "Izmantot sprādziendrošas [elektriskās/ventilācijas/apgaismošanas/…] iekārtas.",
    "mt": "Uża' tagħmir [elettriku / ta' ventilazzjoni / ta' dawl/…] li jiflaħ għal splużjoni.",
@@ -3619,7 +3870,8 @@
    "ro": "Utilizați echipamente [electrice/de ventilare/de iluminat/…] antideflagrante.",
    "sk": "Používajte [elektrické/ventilačné/osvetľovacie/…] zariadenie do výbušného prostredia.",
    "sl": "Uporabiti [električno opremo/prezračevalno opremo/ opremo za razsvetljavo/…], odporno proti eksplozijam.",
-   "sv": "Använd explosionssäker [elektrisk/ventilations-/belysnings-/…]utrustning."
+   "sv": "Använd explosionssäker [elektrisk/ventilations-/belysnings-/…]utrustning.",
+   "zh-tw": "使用防爆的[電氣/通風/照明/……]設備。"
   },
   "P242": {
    "bg": "Използвайте инструменти, които не предизвикват искри.",
@@ -3637,6 +3889,7 @@
    "hu": "Szikramentes eszközök használandók.",
    "it": "Utilizzare utensili antiscintillamento.",
    "ja": "火花を発生させない工具を使用すること。",
+   "ko": "스파크가 발생하지 않는 도구를 사용하시오.",
    "lt": "Naudoti kibirkščių nekeliančius įrankius.",
    "lv": "Izmantot instrumentus, kas nerada dzirksteles.",
    "mt": "Uża għodda li ma ttajjarx żnied.",
@@ -3646,7 +3899,8 @@
    "ro": "Nu utilizați unelte care produc scântei.",
    "sk": "Používajte neiskriace prístroje.",
    "sl": "Uporabiti orodje, ki ne povzroča isker.",
-   "sv": "Använd verktyg som inte ger upphov till gnistor."
+   "sv": "Använd verktyg som inte ger upphov till gnistor.",
+   "zh-tw": "使用不產生火花的工具。"
   },
   "P243": {
    "bg": "Предприемете действия за предотвратяване на освобождаването на статично електричество.",
@@ -3664,6 +3918,7 @@
    "hu": "Az elektrosztatikus kisülés megakadályozására óvintézkedéseket kell tenni.",
    "it": "Fare in modo di prevenire le scariche elettrostatiche.",
    "ja": "静電気放電に対する措置を講ずること。",
+   "ko": "정전기 방지 조치를 취하시오.",
    "lt": "Imtis veiksmų statinei iškrovai išvengti.",
    "lv": "Nodrošināties pret statiskās enerģijas izlādi.",
    "mt": "Ħu azzjoni biex tipprevjeni l-ħruġ ta' elettriku statiku.",
@@ -3673,7 +3928,8 @@
    "ro": "Luați măsuri de precauție împotriva descărcărilor electrostatice.",
    "sk": "Vykonajte opatrenia na zabránenie výbojom statickej elektriny.",
    "sl": "Ukrepati za preprečitev statičnega naelektrenja.",
-   "sv": "Vidta åtgärder mot statisk elektricitet."
+   "sv": "Vidta åtgärder mot statisk elektricitet.",
+   "zh-tw": "採取防止靜電放電的措施。"
   },
   "P244": {
    "bg": "Поддържайте вентилите и фитингите чисти от масло и смазка.",
@@ -3691,6 +3947,7 @@
    "hu": "A szelepeket és szerelvényeket zsírtól és olajtól mentesen kell tartani.",
    "it": "Mantenere le valvole e i raccordi liberi da olio e grasso.",
    "ja": "バルブや付属品にはグリースおよび油を使用しないこと。",
+   "ko": "밸브 및 관이음쇠에 오일과 그리스가 묻지 않도록 하시오.",
    "lt": "Saugoti, kad ant vožtuvų ir jungiamųjų detalių nepatektų alyvos ir tepalų.",
    "lv": "Uzturēt ventiļus un savienojumus tīrus no eļļas un taukvielām.",
    "mt": "Żomm il-valvi u fittings ħielsa miż-żejt u l-grease.",
@@ -3700,7 +3957,8 @@
    "ro": "Feriți valvele și racordurile de ulei și grăsime.",
    "sk": "Udržujte ventily a príslušenstvo čisté, bez olejov a mazív.",
    "sl": "Preprečiti stik ventilov in opreme z oljem in mastjo.",
-   "sv": "Håll ventiler och anslutningar fria från olja och fett."
+   "sv": "Håll ventiler och anslutningar fria från olja och fett.",
+   "zh-tw": "閥和接頭不得帶有油或油脂。"
   },
   "P250": {
    "bg": "Да не се подлага на стържене/удар/триене…",
@@ -3718,6 +3976,7 @@
    "hu": "Tilos csiszolásnak/ütésnek/súrlódásnak/… kitenni.",
    "it": "Evitare le abrasioni/gli urti/gli attriti/… .",
    "ja": "粉砕/衝撃/摩擦/…のような取り扱いをしないこと。",
+   "ko": "연마/충격/마찰/…을(를) 가하지 마시오.",
    "lt": "Nešlifuoti/netrankyti/…/netrinti.",
    "lv": "Nepakļaut drupināšanai/triecienam/berzei/… .",
    "mt": "Tissottoponix għal brix / xokk / frizzjoni /… .",
@@ -3727,7 +3986,8 @@
    "ro": "A nu se supune la abraziuni/șocuri/frecare/… .",
    "sk": "Nevystavujte brúseniu/nárazu/treniu/… .",
    "sl": "Ne izpostavljati drgnjenju/udarcem/trenju/… .",
-   "sv": "Får inte utsättas för malning/stötar/friktion/… ."
+   "sv": "Får inte utsättas för malning/stötar/friktion/… .",
+   "zh-tw": "不得研磨/衝擊/摩擦/……"
   },
   "P251": {
    "bg": "Да не се пробива и изгаря дори след употреба.",
@@ -3745,6 +4005,7 @@
    "hu": "Ne lyukassza ki vagy égesse el, még használat után sem.",
    "it": "Non perforare né bruciare, neppure dopo l’uso.",
    "ja": "使用後を含め、穴を開けたり燃やしたりしないこと。",
+   "ko": "사용 후에도 구멍을 뚫거나 태우지 마시오.",
    "lt": "Nepradurti ir nedeginti net panaudoto.",
    "lv": "Nedurt vai nededzināt, arī pēc izlietošanas.",
    "mt": "Ittaqqbux u taħarqux, anki wara li tużah.",
@@ -3754,7 +4015,8 @@
    "ro": "Nu perforați sau ardeți, chiar și după utilizare.",
    "sk": "Neprepichujte alebo nespaľujte ju, a to ani po spotrebovaní obsahu.",
    "sl": "Ne preluknjajte ali sežigajte je niti, ko je prazna.",
-   "sv": "Får inte punkteras eller brännas, gäller även tömd behållare."
+   "sv": "Får inte punkteras eller brännas, gäller även tömd behållare.",
+   "zh-tw": "不得穿刺或燃燒，即使不再使用。"
   },
   "P260": {
    "bg": "Не вдишвайте прах/пушек/газ/дим/изпарения/аерозоли",
@@ -3772,6 +4034,7 @@
    "hu": "A por/füst/gáz/köd/gőzök/permet belélegzése tilos.",
    "it": "Non respirare la polvere/i fumi/i gas/la nebbia/i vapori/gli aerosol.",
    "ja": "粉じん/煙/ガス/ミスト/蒸気/スプレーを吸入しないこと。",
+   "ko": "분진/흄/가스/미스트/증기/스프레이를(을) 흡입하지 마시오.",
    "lt": "Neįkvėpti dulkių/dūmų/dujų/rūko/garų/aerozolio.",
    "lv": "Neieelpot putekļus/tvaikus/gāzi/dūmus/izgarojumus/smidzinājumu.",
    "mt": "Tiblax bin-nifs trabijiet/dħaħen/gass/raxx/fwar/sprej.",
@@ -3781,7 +4044,8 @@
    "ro": "Nu inspirați praful/fumul/gazul/ceața/vaporii/spray-ul.",
    "sk": "Nevdychujte prach/dym/plyn/hmlu/pary/aerosóly.",
    "sl": "Ne vdihavati prahu/dima/plina/meglice/hlapov/razpršila.",
-   "sv": "Inandas inte damm/rök/gaser/dimma/ångor/sprej."
+   "sv": "Inandas inte damm/rök/gaser/dimma/ångor/sprej.",
+   "zh-tw": "不要吸入粉塵/燻煙/氣體/霧滴/蒸氣/噴佈物。"
   },
   "P261": {
    "bg": "Избягвайте вдишване на прах/пушек/газ/дим/изпарения/аерозоли",
@@ -3799,6 +4063,7 @@
    "hu": "Kerülje a por/füst/gáz/köd/gőzök/permet belélegzését.",
    "it": "Evitare di respirare la polvere/i fumi/i gas/la nebbia/i vapori/gli aerosol.",
    "ja": "粉じん/煙/ガス/ミスト/蒸気/スプレーの吸入を避けること。",
+   "ko": "분진/흄/가스/미스트/증기/스프레이의 흡입을 피하시오.",
    "lt": "Stengtis neįkvėpti dulkių/dūmų/dujų/rūko/garų/aerozolio.",
    "lv": "Izvairīties ieelpot putekļus/tvaikus/gāzi/dūmus/izgarojumus/smidzinājumu.",
    "mt": "Evita li tibla' bin-nifs trabijiet/dħaħen/gass/raxx/fwar/sprej.",
@@ -3808,7 +4073,8 @@
    "ro": "Evitați să inspirați praful/fumul/gazul/ceața/vaporii/spray-ul.",
    "sk": "Zabráňte vdychovaniu prachu/dymu/plynu/hmly/pár/aerosólov.",
    "sl": "Ne vdihavati prahu/dima/plina/meglice/hlapov/razpršila.",
-   "sv": "Undvik att inandas damm/rök/gaser/dimma/ångor/sprej."
+   "sv": "Undvik att inandas damm/rök/gaser/dimma/ångor/sprej.",
+   "zh-tw": "避免吸入粉塵/燻煙/氣體/霧滴/蒸氣/噴佈物。"
   },
   "P262": {
    "bg": "Да се избягва контакт с очите, кожата или облеклото.",
@@ -3826,6 +4092,7 @@
    "hu": "Szembe, bőrre vagy ruhára nem kerülhet.",
    "it": "Evitare il contatto con gli occhi, la pelle o gli indumenti.",
    "ja": "眼、皮膚、衣類につけないこと。",
+   "ko": "눈, 피부, 의류에 묻지 않도록 하시오.",
    "lt": "Saugotis, kad nepatektų į akis, ant odos ar drabužių.",
    "lv": "Nepieļaut nokļūšanu acīs, uz ādas vai uz drēbēm.",
    "mt": "Iddaħħalx fl-għajnejn, fuq il-ġilda, jew fuq il-ħwejjeġ.",
@@ -3835,7 +4102,8 @@
    "ro": "Evitați orice contact cu ochii, pielea sau îmbrăcămintea.",
    "sk": "Zabráňte kontaktu s očami, pokožkou alebo odevom.",
    "sl": "Preprečiti stik z očmi, kožo ali oblačili.",
-   "sv": "Får inte komma i kontakt med ögonen, huden eller kläderna."
+   "sv": "Får inte komma i kontakt med ögonen, huden eller kläderna.",
+   "zh-tw": "嚴防進入眼睛、接觸皮膚或衣服。"
   },
   "P263": {
    "bg": "Да се избягва контакт по време на бременност и при кърмене.",
@@ -3853,6 +4121,7 @@
    "hu": "Terhesség és szoptatás alatt kerülni kell az anyaggal való érintkezést.",
    "it": "Evitare il contatto durante la gravidanza e l'allattamento.",
    "ja": "妊娠中および授乳期中は接触を避けること。",
+   "ko": "임신 및 수유 기간에는 접촉하지 마시오.",
    "lt": "Vengti kontakto nėštumo metu/maitinant krūtimi.",
    "lv": "Izvairīties no saskares grūtniecības laikā un barojot bērnu ar krūti.",
    "mt": "Evita l-kuntatt waqt it-tqala u t-treddigħ.",
@@ -3862,7 +4131,8 @@
    "ro": "Evitați contactul în timpul sarcinii și alăptării.",
    "sk": "Zabráňte kontaktu počas tehotenstva a dojčenia.",
    "sl": "Preprečiti stik med nosečnostjo in dojenjem.",
-   "sv": "Undvik kontakt under graviditet och amning."
+   "sv": "Undvik kontakt under graviditet och amning.",
+   "zh-tw": "懷孕/哺乳期間避免接觸。"
   },
   "P264": {
    "bg": "Да се измие… старателно след употреба.",
@@ -3880,6 +4150,7 @@
    "hu": "A használatot követően a(z) … -t alaposan meg kell mosni.",
    "it": "Lavare accuratamente … dopo l’uso.",
    "ja": "取扱後は…をよく洗うこと。",
+   "ko": "취급 후에는 …을(를) 철저히 씻으시오.",
    "lt": "Po naudojimo kruopščiai nuplauti …",
    "lv": "Pēc izmantošanas … kārtīgi nomazgāt.",
    "mt": "Aħsel … sew wara li timmaniġġjah.",
@@ -3889,7 +4160,8 @@
    "ro": "Spălați-vă … bine după utilizare.",
    "sk": "Po manipulácii starostlivo umyte…",
    "sl": "Po uporabi temeljito umiti …",
-   "sv": "Tvätta … grundligt efter användning."
+   "sv": "Tvätta … grundligt efter användning.",
+   "zh-tw": "處 置 後 徹 底 清洗……。"
   },
   "P270": {
    "bg": "Да не се яде, пие или пуши при употреба на продукта.",
@@ -3907,6 +4179,7 @@
    "hu": "A termék használata közben tilos enni, inni vagy dohányozni.",
    "it": "Non mangiare, né bere, né fumare durante l’uso.",
    "ja": "この製品を使用する時に、飲食または喫煙をしないこと。",
+   "ko": "이 제품을 사용할 때에는 먹거나, 마시거나 흡연하지 마시오.",
    "lt": "Naudojant šį produktą, nevalgyti, negerti ir nerūkyti.",
    "lv": "Neēst, nedzert un nesmēķēt produkta izmantošanas laikā.",
    "mt": "Tikolx, tixrobx u tpejjipx waqt li tuża’ dan il-prodott.",
@@ -3916,7 +4189,8 @@
    "ro": "A nu mânca, bea sau fuma în timpul utilizării produsului.",
    "sk": "Pri používaní výrobku nejedzte, nepite ani nefajčite.",
    "sl": "Ne jesti, piti ali kaditi med uporabo tega izdelka.",
-   "sv": "Ät inte, drick inte och rök inte när du använder produkten."
+   "sv": "Ät inte, drick inte och rök inte när du använder produkten.",
+   "zh-tw": "使用本產品時，不得飲食、喝水或抽菸。"
   },
   "P271": {
    "bg": "Да се използва само на открито или на добре проветривомясто.",
@@ -3934,6 +4208,7 @@
    "hu": "Kizárólag szabadban vagy jól szellőző helyiségben használható.",
    "it": "Utilizzare soltanto all’aperto o in luogo ben ventilato.",
    "ja": "屋外または換気の良い場所でのみ使用すること。",
+   "ko": "옥외 또는 환기가 잘 되는 곳에서만 취급하시오.",
    "lt": "Naudoti tik lauke arba gerai vėdinamoje patalpoje.",
    "lv": "Izmantot tikai ārā vai labi vēdināmās telpās.",
    "mt": "Uża biss barra jew f’post ventilat sew.",
@@ -3943,7 +4218,8 @@
    "ro": "A se utiliza numai în aer liber sau în spații bine ventilate.",
    "sk": "Používajte iba na voľnom priestranstve alebo v dobre vetranom priestore.",
    "sl": "Uporabljati le zunaj ali v dobro prezračevanem prostoru.",
-   "sv": "Används endast utomhus eller i väl ventilerade utrymmen."
+   "sv": "Används endast utomhus eller i väl ventilerade utrymmen.",
+   "zh-tw": "只能在室外或通風良好的環境使用。"
   },
   "P272": {
    "bg": "Да не се изнася замърсено работно облекло извън работното помещение.",
@@ -3961,6 +4237,7 @@
    "hu": "Szennyezett munkaruhát tilos kivinni a munkahely területéről.",
    "it": "Gli indumenti da lavoro contaminati non devono essere portati fuori dal luogo di lavoro.",
    "ja": "汚染された作業衣は作業場から出さないこと。",
+   "ko": "작업장 밖으로 오염된 의류를 반출하지 마시오.",
    "lt": "Užterštų darbo drabužių negalima išnešti iš darbo vietos.",
    "lv": "Piesārņoto darba apģērbu neiznest ārpus darba telpām.",
    "mt": "Ilbies tax-xogħol kontaminat m’għandux jitħalla joħroġ mill-post tax-xogħol.",
@@ -3970,7 +4247,8 @@
    "ro": "Nu scoateți îmbrăcămintea de lucru contaminată în afara locului de muncă.",
    "sk": "Je zakázané vyniesť kontaminovaný pracovný odev z pracoviska.",
    "sl": "Kontaminirana delovna oblačila niso dovoljena zunaj delovnega mesta.",
-   "sv": "Nedstänkta arbetskläder får inte avlägsnas från arbetsplatsen."
+   "sv": "Nedstänkta arbetskläder får inte avlägsnas från arbetsplatsen.",
+   "zh-tw": "受沾染的工作服不得帶出工作場所。"
   },
   "P273": {
    "bg": "Да се избягва изпускане в околната среда.",
@@ -3988,6 +4266,7 @@
    "hu": "Kerülni kell az anyagnak a környezetbe való kijutását.",
    "it": "Non disperdere nell’ambiente.",
    "ja": "環境への放出を避けること。",
+   "ko": "환경으로 배출하지 마시오.",
    "lt": "Saugoti, kad nepatektų į aplinką.",
    "lv": "Izvairīties no izplatīšanas apkārtējā vidē.",
    "mt": "Evita r-rilaxx fl-ambjent.",
@@ -3997,7 +4276,8 @@
    "ro": "Evitați dispersarea în mediu.",
    "sk": "Zabráňte uvoľneniu do životného prostredia.",
    "sl": "Preprečiti sproščanje v okolje.",
-   "sv": "Undvik utsläpp till miljön."
+   "sv": "Undvik utsläpp till miljön.",
+   "zh-tw": "避免排放至環境中。"
   },
   "P280": {
    "bg": "Използвайте предпазни ръкавици/предпазно облекло/предпазни очила/предпазна маска за лице.",
@@ -4015,6 +4295,7 @@
    "hu": "Védőkesztyű/védőruha/szemvédő/arcvédő használata kötelező.",
    "it": "Indossare guanti/indumenti protettivi/Proteggere gli occhi/il viso.",
    "ja": "保護手袋/保護衣/保護眼鏡/保護面/聴覚保護具/…を着用すること。",
+   "ko": "보호장갑/보호의/보안경/안면보호구를(을) 착용하시오.",
    "lt": "Mūvėti apsaugines pirštines/dėvėti apsauginius drabužius/naudoti akių (veido) apsaugos priemones.",
    "lv": "Izmantot aizsargcimdus/aizsargdrēbes/acu aizsargus/sejas aizsargus.",
    "mt": "Ilbes ingwanti protettivi/ilbies protettiv/protezzjoni għall-għajnejn/protezzjoni għall-wiċċ.",
@@ -4024,7 +4305,8 @@
    "ro": "Purtați mănuși de protecție/îmbrăcăminte de protecție/echipament de protecție a ochilor/echipament de protecție a feței.",
    "sk": "Noste ochranné rukavice/ochranný odev/ochranné okuliare/ochranu tváre.",
    "sl": "Nositi zaščitne rokavice/zaščitno obleko/zaščito za oči/zaščito za obraz.",
-   "sv": "Använd skyddshandskar/skyddskläder/ögonskydd/ansiktsskydd."
+   "sv": "Använd skyddshandskar/skyddskläder/ögonskydd/ansiktsskydd.",
+   "zh-tw": "穿戴防護手套/防護衣/眼睛防護具/臉部防護具/聽力防護裝置/……"
   },
   "P282": {
    "bg": "Носете предпазващи от студ ръкавици, както и маска за лице или защитни очила.",
@@ -4042,6 +4324,7 @@
    "hu": "Hidegszigetelő kesztyű és arcvédő vagy szemvédő használata kötelező.",
    "it": "Utilizzare guanti termici e schermo facciale o protezione per gli occhi.",
    "ja": "耐寒手袋および保護面または保護眼鏡を着用すること。",
+   "ko": "방한장갑 및 안면 보호구 또는 보안경을 착용하시오.",
    "lt": "Mūvėti nuo šalčio izoliuojančias pirštines ir naudoti veido skydelį arba akių apsaugos priemones.",
    "lv": "Izmantot aukstumizolējošus aizsargcimdus un sejas vai acu aizsargu.",
    "mt": "Ilbes ingwanti kiesħa li ma jinfidx minnhom u jew ilqugħ għall-wiċċ jew protezzjoni għall-għajnejn.",
@@ -4051,7 +4334,8 @@
    "ro": "Purtați mănuși izolante împotriva frigului și echipament de protecție a feței sau a ochilor.",
    "sk": "Používajte termostabilné rukavice a buď ochranný štít alebo ochranné okuliare.",
    "sl": "Nositi izolirne rokavice za zaščito pred mrazom in zaščito za obraz oziroma zaščito za oči.",
-   "sv": "Använd köldisolerande handskar och antingen visir eller ögonskydd."
+   "sv": "Använd köldisolerande handskar och antingen visir eller ögonskydd.",
+   "zh-tw": "穿戴防寒手套和面罩或眼睛防護具"
   },
   "P283": {
    "bg": "Носете огнеупорно или огнезащитно облекло.",
@@ -4069,6 +4353,7 @@
    "hu": "Tűzálló vagy lángkésleltető ruházat viselése kötelező.",
    "it": "Indossare indumenti completamente ignifughi o in tessuti ritardanti di fiamma.",
    "ja": "防火服または防炎服を着用すること。",
+   "ko": "방화복 또는 방염복을 입으시오",
    "lt": "Dėvėti ugniai atsparius arba antipireninius drabužius.",
    "lv": "Izmantot ugunsizturīgu vai liesmas aizturošu apģērbu.",
    "mt": "Ilbes ħwejjeġ reżistenti għan-nar u retardanti tal-fjammi.",
@@ -4078,7 +4363,8 @@
    "ro": "Purtați îmbrăcăminte rezistentă la foc sau ignifugă.",
    "sk": "Noste ohňovzdorný odev alebo odev so zníženou horľavosťou.",
    "sl": "Nositi negorljiva oblačila ali oblačila, odporna proti ognju.",
-   "sv": "Använd brandsäkra eller flamhämmande kläder."
+   "sv": "Använd brandsäkra eller flamhämmande kläder.",
+   "zh-tw": "穿 著 防 火 /阻 燃 服裝。"
   },
   "P284": {
    "bg": "[При недостатъчна вентилация] носете средства за защита на дихателните пътища.",
@@ -4096,6 +4382,7 @@
    "hu": "[Nem megfelelő szellőzés esetén] légzésvédelem kötelező.",
    "it": "[Quando la ventilazione del locale è insufficiente] indossare un apparecchio di protezione respiratoria.",
    "ja": "【換気が不十分な場合】呼吸用保護具を着用すること。",
+   "ko": "[환기가 잘 되지 않는 경우] 호흡기 보호구를 착용하시오.",
    "lt": "[Esant nepakankamam vėdinimui] naudoti kvėpavimo takų apsaugos priemones.",
    "lv": "[Neatbilstošas ventilācijas gadījumā] lietot elpošanas orgānu aizsargierīces.",
    "mt": "[F’każ ta’ ventilazzjoni inadegwata] ilbes protezzjoni respiratorja.",
@@ -4123,6 +4410,7 @@
    "hu": "LENYELÉS ESETÉN:",
    "it": "IN CASO DI INGESTIONE:",
    "ja": "飲み込んだ場合：",
+   "ko": "삼켰다면:",
    "lt": "PRARIJUS:",
    "lv": "NORĪŠANAS GADĪJUMĀ:",
    "mt": "JEKK JINBELA’:",
@@ -4132,7 +4420,8 @@
    "ro": "ÎN CAZ DE ÎNGHIȚIRE:",
    "sk": "PO POŽITÍ:",
    "sl": "PRI ZAUŽITJU:",
-   "sv": "VID FÖRTÄRING:"
+   "sv": "VID FÖRTÄRING:",
+   "zh-tw": "若不慎吞食："
   },
   "P301+P310": {
    "bg": "ПРИ ПОГЛЪЩАНЕ: Незабавно се обадете в ЦЕНТЪР ПО ТОКСИКОЛОГИЯ/на лекар/…",
@@ -4150,6 +4439,7 @@
    "hu": "LENYELÉS ESETÉN: Azonnal forduljon TOXIKOLÓGIAI KÖZPONTHOZ/orvoshoz/….",
    "it": "IN CASO DI INGESTIONE: contattare immediatamente un CENTRO ANTIVELENI/un medico/…",
    "ja": "飲み込んだ場合：直ちに医師/…に連絡すること。",
+   "ko": "삼켰다면: 즉시 의료기관/의사/…의 진찰을 받으시오.",
    "lt": "PRARIJUS: nedelsiant skambinti į APSINUODIJIMŲ KONTROLĖS IR INFORMACIJOS BIURĄ/kreiptis į gydytoją/…",
    "lv": "NORĪŠANAS GADĪJUMĀ: Nekavējoties sazinieties ar SAINDĒŠANĀS INFORMĀCIJAS CENTRU/ārstu/…",
    "mt": "JEKK JINBELA’: Sejjaħ minnufih ĊENTRU TAL-AVVELENAMENT/tabib/…",
@@ -4177,6 +4467,7 @@
    "hu": "LENYELÉS ESETÉN: Rosszullét esetén forduljon TOXIKOLÓGIAI KÖZPONTHOZ/orvoshoz/….",
    "it": "IN CASO DI INGESTIONE: in presenza di malessere, contattare un CENTRO ANTIVELENI/un medico/… .",
    "ja": "飲み込んだ場合：気分が悪い時は医師/…に連絡すること。",
+   "ko": "삼켰다면: 불편함을 느끼면 의료기관/의사/…의 진찰을 받으시오.",
    "lt": "PRARIJUS: pasijutus blogai, skambinti į APSINUODIJIMŲ KONTROLĖS IR INFORMACIJOS BIURĄ / kreiptis į gydytoją / …",
    "lv": "NORĪŠANAS GADĪJUMĀ: Sazinieties ar SAINDĒŠANĀS INFORMĀCIJAS CENTRU/ ārstu/…, ja jums ir slikta pašsajūta.",
    "mt": "JEKK JINBELA': Ikkuntattja ĊENTRU TAL-AVVELENAMENT / tabib /… jekk tħossok ma tiflaħx.",
@@ -4187,6 +4478,12 @@
    "sk": "PO POŽITÍ: Pri zdravotných problémoch volajte NÁRODNÉ TOXIKOLOGICKÉ INFORMAČNÉ CENTRUM/lekára/… .",
    "sl": "PRI ZAUŽITJU: Ob slabem počutju pokličite CENTER ZA ZASTRUPITVE/zdravnika/… .",
    "sv": "VID FÖRTÄRING: Vid obehag, kontakta GIFTINFORMATIONSCENTRALEN/läkare… ."
+  },
+  "P301+P316": {
+   "zh-tw": "若不慎吞食：立即尋求緊急醫療救助。"
+  },
+  "P301+P317": {
+   "zh-tw": "若不慎吞食：尋求醫療救助。"
   },
   "P301+P330+P331": {
    "bg": "ПРИ ПОГЛЪЩАНЕ: изплакнете устата. НЕ предизвиквайте повръщане.",
@@ -4204,6 +4501,7 @@
    "hu": "LENYELÉS ESETÉN: A szájat ki kell öblíteni. TILOS hánytatni.",
    "it": "IN CASO DI INGESTIONE: sciacquare la bocca. NON provocare il vomito.",
    "ja": "飲み込んだ場合：口をすすぐこと。無理に吐かせないこと。",
+   "ko": "삼켰다면: 입을 씻어내시오. 토하게 하지 마시오.",
    "lt": "PRARIJUS: išskalauti burną. NESKATINTI vėmimo.",
    "lv": "NORĪŠANAS GADĪJUMĀ: Izskalot muti. NEIZRAISĪT vemšanu.",
    "mt": "JEKK JINBELA': Laħlaħ il-ħalq. TIPPROVOKAX ir-remettar.",
@@ -4213,7 +4511,8 @@
    "ro": "ÎN CAZ DE ÎNGHIȚIRE: Clătiți gura. NU provocați voma.",
    "sk": "PO POŽITÍ: vypláchnite ústa. NEVYVOLÁVAJTE zvracanie.",
    "sl": "PRI ZAUŽITJU: Izprati usta. Ne izzivati bruhanja.",
-   "sv": "VID FÖRTÄRING: Skölj munnen. Framkalla INTE kräkning."
+   "sv": "VID FÖRTÄRING: Skölj munnen. Framkalla INTE kräkning.",
+   "zh-tw": "若不慎吞食：漱口。不得誘導嘔吐。"
   },
   "P302": {
    "bg": "ПРИ КОНТАКТ С КОЖАТА:",
@@ -4231,6 +4530,7 @@
    "hu": "HA BŐRRE KERÜL:",
    "it": "IN CASO DI CONTATTO CON LA PELLE:",
    "ja": "皮膚に付着した場合：",
+   "ko": "피부에 묻으면:",
    "lt": "PATEKUS ANT ODOS:",
    "lv": "SASKARĒ AR ĀDU:",
    "mt": "F'KAŻ TA' KUNTATT MAL-ĠILDA:",
@@ -4240,7 +4540,8 @@
    "ro": "ÎN CAZ DE CONTACT CU PIELEA:",
    "sk": "PRI KONTAKTE S POKOŽKOU:",
    "sl": "PRI STIKU S KOŽO:",
-   "sv": "VID HUDKONTAKT:"
+   "sv": "VID HUDKONTAKT:",
+   "zh-tw": "若沾到皮膚上："
   },
   "P302+P334": {
    "bg": "ПРИ КОНТАКТ С КОЖАТА: потопете в хладка вода или сложете мокри компреси.",
@@ -4258,6 +4559,7 @@
    "hu": "HA BŐRRE KERÜL: Hideg vízzel vagy nedves kötéssel kell hűteni.",
    "it": "IN CASO DI CONTATTO CON LA PELLE: immergere in acqua fredda o avvolgere con un bendaggio umido.",
    "ja": "皮膚に付着した場合：冷たい水に浸すこと【または湿った包帯で覆うこと】。",
+   "ko": "피부에 묻으면: 차가운 물에 담그시오[또는 젖은 붕대로 감싸시오].",
    "lt": "PATEKUS ANT ODOS: įmerkti į vėsų vandenį arba apvynioti šlapiais tvarsčiais.",
    "lv": "SASKARĒ AR ĀDU: Iegremdēt vēsā ūdenī vai ietīt mitros apsējos.",
    "mt": "JEKK FUQ IL-ĠILDA: Daħħal fl-ilma frisk jew kebbeb f'faxex imxarrbin.",
@@ -4267,7 +4569,8 @@
    "ro": "ÎN CAZ DE CONTACT CU PIELEA: Introduceți în apă rece sau acoperiți cu o compresă umedă.",
    "sk": "PRI KONTAKTE S POKOŽKOU: Ponorte do studenej vody alebo obviažte mokrými obväzmi.",
    "sl": "PRI STIKU S KOŽO: Potopiti v hladno vodo ali zaviti v mokre povoje.",
-   "sv": "VID HUDKONTAKT: Skölj under kallt vatten eller använd våta omslag."
+   "sv": "VID HUDKONTAKT: Skölj under kallt vatten eller använd våta omslag.",
+   "zh-tw": "若沾到皮膚上：浸入冷水中或用濕繃帶包紮"
   },
   "P302+P335+P334": {
    "bg": "ПРИ КОНТАКТ С КОЖАТА: отстранете от кожата посипаните частици. Потопете в хладка вода [или сложете мокри компреси].",
@@ -4285,6 +4588,7 @@
    "hu": "HA BŐRRE KERÜL: A bőrre lazán tapadó szemcséket óvatosan le kell kefélni. Hideg vízzel [vagy nedves kötéssel] kell hűteni.",
    "it": "IN CASO DI CONTATTO CON LA PELLE: rimuovere le particelle depositate sulla pelle. Immergere in acqua fredda [o avvolgere con un bendaggio umido].",
    "ja": "皮膚についた場合：固着していない粒子を皮膚から払いのけ、冷たい水に浸すこと【または湿った包帯で覆うこと】。",
+   "ko": "피부에 묻으면: 피부에 묻은 물질을 털어내시오. 차가운 물에 담그시오[또는 젖은 붕대로 감싸시오].",
    "lt": "PATEKUS ANT ODOS: neprilipusias daleles nuvalyti nuo odos. Įmerkti į vėsų vandenį [arba apvynioti šlapiais tvarsčiais].",
    "lv": "SASKARĒ AR ĀDU: Noslaucīt brīvās daļiņas no ādas. Iegremdēt vēsā ūdenī [vai ietīt mitros apsējos].",
    "mt": "JEKK FUQ IL-ĠILDA: Farfar il-frak mhux imwaħħal minn mal-ġilda. Daħħal fl-ilma frisk [jew kebbeb f'faxex imxarrbin].",
@@ -4294,7 +4598,8 @@
    "ro": "ÎN CAZ DE CONTACT CU PIELEA: Îndepărtați particulele depuse pe piele. Introduceți în apă rece [sau acoperiți cu o compresă umedă].",
    "sk": "PRI KONTAKTE S POKOŽKOU: Z pokožky oprášte sypké čiastočky. Ponorte do studenej vody [alebo obviažte mokrými obväzmi].",
    "sl": "PRI STIKU S KOŽO: S krtačo odstraniti razsute delce s kože. Potopiti v hladno vodo [ali zaviti v mokre povoje].",
-   "sv": "VID HUDKONTAKT: Borsta bort lösa partiklar från huden. Skölj under kallt vatten [eller använd våta omslag]."
+   "sv": "VID HUDKONTAKT: Borsta bort lösa partiklar från huden. Skölj under kallt vatten [eller använd våta omslag].",
+   "zh-tw": "若沾到皮膚上：彈掉皮膚上的細小顆粒。浸入冷水中[或用濕繃帶包紮]"
   },
   "P302+P352": {
    "bg": "ПРИ КОНТАКТ С КОЖАТА: Измийте обилно с вода/…",
@@ -4312,6 +4617,7 @@
    "hu": "HA BŐRRE KERÜL: Lemosás bő vízzel/….",
    "it": "IN CASO DI CONTATTO CON LA PELLE: lavare abbondantemente con acqua/…",
    "ja": "皮膚に付着した場合：多量の水/…で洗うこと。",
+   "ko": "피부에 묻으면: 다량의 물/…(으)로 씻으시오.",
    "lt": "PATEKUS ANT ODOS: plauti dideliu vandens kiekiu/…",
    "lv": "SASKARĒ AR ĀDU: nomazgāt ar lielu ūdens/.. daudzumu.",
    "mt": "JEKK JIĠI FUQ IL-ĠILDA: Baħbaħ b’ħafna ilma/…",
@@ -4321,7 +4627,8 @@
    "ro": "ÎN CAZ DE CONTACT CU PIELEA: spălați cu multă apă/…",
    "sk": "PRI KONTAKTE S POKOŽKOU: Umyte veľkým množstvom vody/…",
    "sl": "PRI STIKU S KOŽO: Umiti z veliko vode/…",
-   "sv": "VID HUDKONTAKT: Tvätta med mycket vatten/…"
+   "sv": "VID HUDKONTAKT: Tvätta med mycket vatten/…",
+   "zh-tw": "若沾到皮膚上：用大量水清洗/……。"
   },
   "P303": {
    "bg": "ПРИ КОНТАКТ С КОЖАТА (или косата):",
@@ -4339,6 +4646,7 @@
    "hu": "HA BŐRRE (vagy hajra) KERÜL:",
    "it": "IN CASO DI CONTATTO CON LA PELLE (o con i capelli):",
    "ja": "皮膚（または髪）に付着した場合：",
+   "ko": "피부(또는 머리카락)에 묻으면:",
    "lt": "PATEKUS ANT ODOS (arba plaukų):",
    "lv": "SASKARĒ AR ĀDU (vai matiem):",
    "mt": "F'KAŻ TA' KUNTATT MAL-ĠILDA (jew ix-xagħar):",
@@ -4348,7 +4656,8 @@
    "ro": "ÎN CAZ DE CONTACT CU PIELEA (sau părul):",
    "sk": "PRI KONTAKTE S POKOŽKOU (alebo vlasmi):",
    "sl": "PRI STIKU S KOŽO (ali lasmi):",
-   "sv": "VID HUDKONTAKT (även håret):"
+   "sv": "VID HUDKONTAKT (även håret):",
+   "zh-tw": "若皮膚（或頭髮）沾染："
   },
   "P303+P361+P353": {
    "bg": "ПРИ КОНТАКТ С КОЖАТА (или косата): незабавно свалете цялото замърсено облекло. Облейте кожата с вода [или вземете душ].",
@@ -4366,6 +4675,7 @@
    "hu": "HA BŐRRE (vagy hajra) KERÜL: Az összes szennyezett ruhadarabot azonnal le kell vetni. A bőrt le kell öblíteni vízzel [vagy zuhanyozás].",
    "it": "IN CASO DI CONTATTO CON LA PELLE (o con i capelli): togliersi di dosso immediatamente tutti gli indumenti contaminati. Sciacquare la pelle [o fare una doccia].",
    "ja": "皮膚（または髪）に付着した場合：直ちに汚染された衣類をすべて脱ぐこと。皮膚を水【またはシャワー】で洗うこと。",
+   "ko": "피부(또는 머리카락)에 묻으면: 오염된 모든 의류를 즉시 벗으시오. 피부를 물로 씻으시오[또는 샤워하시오].",
    "lt": "PATEKUS ANT ODOS (arba plaukų): nedelsiant nuvilkti visus užterštus drabužius. Odą nuplauti vandeniu [arba čiurkšle].",
    "lv": "SASKARĒ AR ĀDU (vai matiem): Nekavējoties novilkt visu piesārņoto apģērbu. Noskalot ādu ar ūdeni [vai iet dušā].",
    "mt": "JEKK FUQ IL-ĠILDA (jew ix-xagħar): Inża' minnufih l-ilbies kontaminat. Laħlaħ il-ġilda bl-ilma [jew bix-xawer].",
@@ -4375,7 +4685,8 @@
    "ro": "ÎN CAZ DE CONTACT CU PIELEA (sau cu părul): Scoateți imediat toată îmbrăcămintea contaminată. Clătiți pielea cu apă [sau faceți duș].",
    "sk": "PRI KONTAKTE S POKOŽKOU (alebo vlasmi): Vyzlečte všetky kontaminované časti odevu. Pokožku ihneď opláchnite vodou [alebo sprchou].",
    "sl": "PRI STIKU S KOŽO (ali lasmi): Takoj sleči vsa kontaminirana oblačila. Kožo izprati z vodo [ali prho].",
-   "sv": "VID HUDKONTAKT (även håret): Ta omedelbart av alla nedstänkta kläder. Skölj huden med vatten [eller duscha]."
+   "sv": "VID HUDKONTAKT (även håret): Ta omedelbart av alla nedstänkta kläder. Skölj huden med vatten [eller duscha].",
+   "zh-tw": "若皮膚（或頭髮）沾染：立即脫掉所有沾染的衣服。沖洗患處[或淋浴]。"
   },
   "P304": {
    "bg": "ПРИ ВДИШВАНЕ:",
@@ -4393,6 +4704,7 @@
    "hu": "BELÉLEGZÉS ESETÉN:",
    "it": "IN CASO DI INALAZIONE:",
    "ja": "吸入した場合：",
+   "ko": "흡입하면:",
    "lt": "ĮKVĖPUS:",
    "lv": "IEELPOJOT:",
    "mt": "JEKK JINĠIBED MAN-NIFS:",
@@ -4402,10 +4714,15 @@
    "ro": "ÎN CAZ DE INHALARE:",
    "sk": "PO VDÝCHNUTÍ:",
    "sl": "PRI VDIHAVANJU:",
-   "sv": "VID INANDNING:"
+   "sv": "VID INANDNING:",
+   "zh-tw": "若不慎吸入："
   },
   "P304+P312": {
-   "ja": "吸入した場合：気分が悪い時は、医師/…に連絡すること。"
+   "ja": "吸入した場合：気分が悪い時は、医師/…に連絡すること。",
+   "ko": "흡입하면: 불편함을 느끼면 의료기관/의사/…의 진찰을 받으시오."
+  },
+  "P304+P317": {
+   "zh-tw": "若不慎吸入：尋求醫療救助。"
   },
   "P304+P340": {
    "bg": "ПРИ ВДИШВАНЕ: Изведете лицето на чист въздух и го поставете в позиция, улесняваща дишането.",
@@ -4423,6 +4740,7 @@
    "hu": "BELÉLEGZÉS ESETÉN: Az érintett személyt friss levegőre kell vinni, és olyan nyugalmi testhelyzetbe kell helyezni, hogy könnyen tudjon lélegezni.",
    "it": "IN CASO DI INALAZIONE: trasportare l’infortunato all’aria aperta e mantenerlo a riposo in posizione che favorisca la respirazione.",
    "ja": "吸入した場合：空気の新鮮な場所に移し、呼吸しやすい姿勢で休息させること。",
+   "ko": "흡입하면: 신선한 공기가 있는 곳으로 옮기고 호흡하기 쉬운 자세로 안정을 취하시오.",
    "lt": "ĮKVĖPUS: išnešti nukentėjusįjį į gryną orą; jam būtina patogi padėtis, leidžianti laisvai kvėpuoti.",
    "lv": "IEELPOŠANAS GADĪJUMĀ: nogādāt cietušo svaigā gaisā un nodrošināt netraucētu elpošanu.",
    "mt": "JEKK JINĠIBED MAN-NIFS: Qiegħed lill-persuna għall-arja friska f’pożizzjoni komda biex tieħu n-nifs.",
@@ -4432,7 +4750,8 @@
    "ro": "ÎN CAZ DE INHALARE: transportați persoana la aer liber și mențineți-o într-o poziție confortabilă pentru respirație.",
    "sk": "PO VDÝCHNUTÍ: Presuňte osobu na čerstvý vzduch a umožnite jej pohodlne dýchať.",
    "sl": "PRI VDIHAVANJU: Prenesti osebo na svež zrak in jo pustiti v udobnem položaju, ki olajša dihanje.",
-   "sv": "VID INANDNING: Flytta personen till frisk luft och se till att andningen underlättas."
+   "sv": "VID INANDNING: Flytta personen till frisk luft och se till att andningen underlättas.",
+   "zh-tw": "若不慎吸入：將人轉移到空氣新鮮處，保持呼吸舒適的體位。"
   },
   "P305": {
    "bg": "ПРИ КОНТАКТ С ОЧИТЕ:",
@@ -4450,6 +4769,7 @@
    "hu": "SZEMBE KERÜLÉS ESETÉN:",
    "it": "IN CASO DI CONTATTO CON GLI OCCHI:",
    "ja": "眼に入った場合：",
+   "ko": "눈에 묻으면:",
    "lt": "PATEKUS Į AKIS:",
    "lv": "IEKĻŪSTOT ACĪS:",
    "mt": "JEKK JIDĦOL FL-GĦAJNEJN:",
@@ -4459,7 +4779,8 @@
    "ro": "ÎN CAZ DE CONTACT CU OCHII:",
    "sk": "PO ZASIAHNUTÍ OČÍ:",
    "sl": "PRI STIKU Z OČMI:",
-   "sv": "VID KONTAKT MED ÖGONEN:"
+   "sv": "VID KONTAKT MED ÖGONEN:",
+   "zh-tw": "若進入眼睛："
   },
   "P305+P351+P338": {
    "bg": "ПРИ КОНТАКТ С ОЧИТЕ: промивайте внимателно с вода в продължение на няколко минути. Свалете контактните лещи, ако има такива и доколкото това е възможно. Продължете с изплакването.",
@@ -4477,6 +4798,7 @@
    "hu": "SZEMBE KERÜLÉS ESETÉN: Több percig tartó óvatos öblítés vízzel. Adott esetben a kontaktlencsék eltávolítása, ha könnyen megoldható. Az öblítés folytatása.",
    "it": "IN CASO DI CONTATTO CON GLI OCCHI: sciacquare accuratamente per parecchi minuti. Togliere le eventuali lenti a contatto se è agevole farlo. Continuare a sciacquare.",
    "ja": "眼に入った場合：水で数分間注意深く洗うこと。次にコンタクトレンズを着用していて容易に外せる場合は外すこと。その後も洗浄を続けること。",
+   "ko": "눈에 묻으면: 몇 분간 물로 조심해서 씻으시오. 가능하면 콘택트렌즈를 제거하시오. 계속 씻으시오.",
    "lt": "PATEKUS Į AKIS: atsargiai plauti vandeniu kelias minutes. Išimti kontaktinius lęšius, jeigu jie yra ir jeigu lengvai galima tai padaryti. Toliau plauti akis.",
    "lv": "SASKARĒ AR ACĪM: Uzmanīgi izskalot ar ūdeni vairākas minūtes. Izņemt kontaktlēcas, ja tās ir ievietotas un ja to var vienkārši izdarīt. Turpināt skalot.",
    "mt": "JEKK JIDĦOL FL-GĦAJNEJN: Laħlaħ b'attenzjoni bl-ilma għal diversi minuti. Neħħi l-lentijiet tal-kuntatt, jekk ikun hemm u jkunu faċli biex tneħħihom. Kompli laħlaħ.",
@@ -4486,7 +4808,11 @@
    "ro": "ÎN CAZ DE CONTACT CU OCHII: Clătiți cu atenție cu apă timp de mai multe minute. Scoateți lentilele de contact, dacă este cazul și dacă acest lucru se poate face cu ușurință. Continuați să clătiți.",
    "sk": "PO ZASIAHNUTÍ OČÍ: Niekoľko minút ich opatrne vyplachujte vodou. Ak používate kontaktné šošovky a je to možné, odstráňte ich. Pokračujte vo vyplachovaní.",
    "sl": "PRI STIKU Z OČMI: Previdno izpirati z vodo nekaj minut. Odstranite kontaktne leče, če jih imate in če to lahko storite brez težav. Nadaljujte z izpiranjem.",
-   "sv": "VID KONTAKT MED ÖGONEN: Skölj försiktigt med vatten i flera minuter. Ta ur eventuella kontaktlinser om det går lätt. Fortsätt att skölja."
+   "sv": "VID KONTAKT MED ÖGONEN: Skölj försiktigt med vatten i flera minuter. Ta ur eventuella kontaktlinser om det går lätt. Fortsätt att skölja.",
+   "zh-tw": "若進入眼睛：用水小心沖洗幾分鐘。如戴隱形眼鏡並可方便地取出，取出隱形眼鏡，繼續沖洗。"
+  },
+  "P305+P354+P338": {
+   "zh-tw": "若進入眼睛：用水立即清洗幾分鐘。如戴隱形眼鏡並可方便地取出，取出隱形眼鏡，繼續沖洗。"
   },
   "P306": {
    "bg": "ПРИ ПОПАДАНЕ ВЪРХУ ОБЛЕКЛОТО:",
@@ -4504,6 +4830,7 @@
    "hu": "HA RUHÁRA KERÜL:",
    "it": "IN CASO DI CONTATTO CON GLI INDUMENTI:",
    "ja": "衣類にかかったっ場合：",
+   "ko": "의류에 묻으면:",
    "lt": "PATEKUS ANT DRABUŽIŲ:",
    "lv": "SASKARĒ AR APĢĒRBU:",
    "mt": "F'KAŻ TA' KUNTATT MA' L-ILBIES:",
@@ -4513,7 +4840,8 @@
    "ro": "ÎN CAZ DE CONTACT CU ÎMBRĂCĂMINTEA:",
    "sk": "PRI KONTAKTE S ODEVOM:",
    "sl": "PRI STIKU Z OBLAČILI:",
-   "sv": "VID KONTAKT MED KLÄDERNA:"
+   "sv": "VID KONTAKT MED KLÄDERNA:",
+   "zh-tw": "若沾染衣服："
   },
   "P306+P360": {
    "bg": "ПРИ ПОПАДАНЕ ВЪРХУ ОБЛЕКЛОТО: незабавно облейте замърсеното облекло и кожата обилно с вода, преди да свалите дрехите.",
@@ -4531,6 +4859,7 @@
    "hu": "HA RUHÁRA KERÜL: A ruhák levetése előtt a szennyezett ruházatot és a bőrt bő vízzel azonnal le kell öblíteni.",
    "it": "IN CASO DI CONTATTO CON GLI INDUMENTI: sciacquare immediatamente e abbondantemente gli indumenti contaminati e la pelle prima di togliersi gli indumenti.",
    "ja": "衣類にかかった場合：服を脱ぐ前に、直ちに汚染された衣類及び皮膚を多量の水で洗うこと。",
+   "ko": "의류에 묻으면: 의류를 벗기 전에 오염된 의류 및 피부를 다량의 물로 즉시 씻어내시오.",
    "lt": "PATEKUS ANT DRABUŽIŲ: Prieš nuvelkant užterštus drabužius, nedelsiant juos ir odą nuplauti dideliu kiekiu vandens.",
    "lv": "SASKARĒ AR APĢĒRBU: nekavējoties izskalot piesārņoto apģērbu un ādu ar lielu daudzumu ūdeni, pirms apģērba novilkšanas.",
    "mt": "JEKK FUQ L-ILBIES: laħlaħ mall-ewwel l-ilbies ikkontaminat u l-ġilda b’ħafna ilma qabel ma tneħħi l-ilbies.",
@@ -4540,7 +4869,8 @@
    "ro": "ÎN CAZ DE CONTACT CU ÎMBRĂCĂMINTEA: clătiți imediat îmbrăcămintea contaminată și pielea cu multă apă, înainte de scoaterea îmbrăcămintei.",
    "sk": "PRI KONTAKTE S ODEVOM: kontaminovaný odev a pokožku opláchnite veľkým množstvom vody a potom odev odstráňte.",
    "sl": "PRI STIKU Z OBLAČILI: takoj izprati kontaminirana oblačila in kožo z veliko vode pred odstranitvijo oblačil.",
-   "sv": "VID KONTAKT MED KLÄDERNA: Skölj omedelbart nedstänkta kläder och hud med mycket vatten innan du tar av dig kläderna."
+   "sv": "VID KONTAKT MED KLÄDERNA: Skölj omedelbart nedstänkta kläder och hud med mycket vatten innan du tar av dig kläderna.",
+   "zh-tw": "若沾染衣服：立即用大量水沖洗沾染的衣服和皮膚，然後除去衣服。"
   },
   "P308": {
    "bg": "ПРИ явна или предполагаема експозиция:",
@@ -4558,6 +4888,7 @@
    "hu": "Expozíció vagy annak gyanúja esetén:",
    "it": "IN CASO di esposizione o di possibile esposizione:",
    "ja": "ばく露またはばく露の懸念がある場合：",
+   "ko": "노출되거나 노출이 우려되면:",
    "lt": "Esant sąlyčiui arba jeigu numanomas sąlytis:",
    "lv": "Ja saskaras vai saistīts ar:",
    "mt": "JEKK espost jew konċernat:",
@@ -4585,6 +4916,7 @@
    "hu": "Expozíció vagy annak gyanúja esetén: Forduljon TOXIKOLÓGIAI KÖZPONTHOZ/orvoshoz/….",
    "it": "In caso di esposizione o di possibile esposizione: contattare un CENTRO ANTIVELENI/un medico/…",
    "ja": "ばく露またはばく露の懸念がある場合：医師/…に連絡する事。",
+   "ko": "노출되거나 노출이 우려되면: 의료기관/의사/…의 진찰을 받으시오.",
    "lt": "Esant poveikiui arba jeigu numanomas poveikis: skambinti į APSINUODIJIMŲ KONTROLĖS IR INFORMACIJOS BIURĄ/kreiptis į gydytoją/…",
    "lv": "JA saskaras vai saistīts ar: sazinieties ar SAINDĒŠANĀS INFORMĀCIJAS CENTRU/ārstu/…",
    "mt": "JEKK espost jew konċernat: Sejjaħ ĊENTRU TAL-AVVELENAMENT/tabib/…",
@@ -4612,6 +4944,7 @@
    "hu": "Expozíció vagy annak gyanúja esetén: orvosi ellátást kell kérni.",
    "it": "IN CASO di esposizione o di possibile esposizione, consultare un medico.",
    "ja": "ばく露またはばく露の懸念がある場合：医師の診察/手当てを受けること。",
+   "ko": "노출되거나 노출이 우려되면: 의학적인 조치/조언을 받으시오.",
    "lt": "Esant sąlyčiui arba jeigu numanomas sąlytis: kreiptis į gydytoją.",
    "lv": "Ja nokļūst saskarē vai saistīts ar to: lūdziet mediķu palīdzību.",
    "mt": "Jekk espost jew konċernat: Ikkonsulta tabib.",
@@ -4622,6 +4955,9 @@
    "sk": "Po expozícii alebo podozrení z nej: Vyhľadajte lekársku pomoc/starostlivosť.",
    "sl": "PRI izpostavljenosti ali sumu izpostavljenosti: poiščite zdravniško pomoč/oskrbo.",
    "sv": "Vid exponering eller misstanke om exponering Sök läkarhjälp."
+  },
+  "P308+P316": {
+   "zh-tw": "若接觸或有疑慮：立即尋求緊急醫療救助。"
   },
   "P310": {
    "bg": "Незабавно се обадете в ЦЕНТЪР ПО ТОКСИКОЛОГИЯ/на лекар/…",
@@ -4639,6 +4975,7 @@
    "hu": "Azonnal forduljon TOXIKOLÓGIAI KÖZPONTHOZ/orvoshoz/….",
    "it": "Contattare immediatamente un CENTRO ANTIVELENI/un medico…",
    "ja": "直ちに医師/…に連絡すること。",
+   "ko": "즉시 의료기관/의사/…의 진찰을 받으시오.",
    "lt": "Nedelsiant skambinti į APSINUODIJIMŲ KONTROLĖS IR INFORMACIJOS BIURĄ/kreiptis į gydytoją/….",
    "lv": "Nekavējoties sazinieties ar SAINDĒŠANĀS INFORMĀCIJAS CENTRU/ārstu/…",
    "mt": "Sejjaħ minnufih ĊENTRU TAL-AVVELENAMENT/tabib/…",
@@ -4666,6 +5003,7 @@
    "hu": "Forduljon TOXIKOLÓGIAI KÖZPONTHOZ/orvoshoz/….",
    "it": "Contattare un CENTRO ANTIVELENI/un medico/…",
    "ja": "医師/…に連絡すること。",
+   "ko": "의료기관/의사/…의 진찰을 받으시오.",
    "lt": "Skambinti į APSINUODIJIMŲ KONTROLĖS IR INFORMACIJOS BIURĄ/kreiptis į gydytoją/….",
    "lv": "Sazinieties ar SAINDĒŠANĀS INFORMĀCIJAS CENTRU/ārstu/…",
    "mt": "Sejjaħ ĊENTRU TAL-AVVELENAMENT/tabib/…",
@@ -4693,6 +5031,7 @@
    "hu": "Rosszullét esetén forduljon TOXIKOLÓGIAI KÖZPONTHOZ/orvoshoz/….",
    "it": "In caso di malessere, contattare un CENTRO ANTIVELENI/un medico/… .",
    "ja": "気分が悪い時は医師/…に連絡すること。",
+   "ko": "불편함을 느끼면 의료기관/의사/…의 진찰을 받으시오.",
    "lt": "Pasijutus blogai, skambinti į APSINUODIJIMŲ KONTROLĖS IR INFORMACIJOS BIURĄ / kreiptis į gydytoją / …",
    "lv": "Sazinieties ar SAINDĒŠANĀS INFORMĀCIJAS CENTRU/ārstu/…, ja jums ir slikta pašsajūta.",
    "mt": "Ikkuntattja ĊENTRU TAL-AVVELENAMENT / tabib / … jekk tħossok ma tiflaħx.",
@@ -4720,6 +5059,7 @@
    "hu": "Orvosi ellátást kell kérni.",
    "it": "Consultare un medico.",
    "ja": "医師の診察/手当を受けること。",
+   "ko": "의학적인 조치/조언을 받으시오.",
    "lt": "Kreiptis į gydytoją.",
    "lv": "Lūdziet palīdzību mediķiem.",
    "mt": "Ikkonsulta tabib.",
@@ -4747,6 +5087,7 @@
    "hu": "Rosszullét esetén orvosi ellátást kell kérni.",
    "it": "In caso di malessere, consultare un medico.",
    "ja": "気分が悪い時は、医師の診察/手当を受けること。",
+   "ko": "불편함을 느끼면 의학적인 조치/조언을 받으시오.",
    "lt": "Pasijutus blogai, kreiptis į gydytoją.",
    "lv": "Lūdziet palīdzību mediķiem, ja jums ir slikta pašsajūta.",
    "mt": "Ikkonsulta tabib jekk tħossok ma tiflaħx.",
@@ -4774,6 +5115,7 @@
    "hu": "Azonnal orvosi ellátást kell kérni.",
    "it": "Consultare immediatamente un medico.",
    "ja": "直ちに医師の診察/手当てを受けること。",
+   "ko": "즉시 의학적인 조치/조언을 받으시오.",
    "lt": "Nedelsiant kreiptis į gydytoją.",
    "lv": "Nekavējoties lūdziet palīdzību mediķiem.",
    "mt": "Ikkonsulta tabib minnufih.",
@@ -4784,6 +5126,18 @@
    "sk": "Okamžite vyhľadajte lekársku pomoc/starostlivosť.",
    "sl": "Takoj poiščite zdravniško pomoč/oskrbo.",
    "sv": "Sök omedelbart läkarhjälp."
+  },
+  "P316": {
+   "zh-tw": "立即尋求緊急醫療救助。"
+  },
+  "P317": {
+   "zh-tw": "尋求醫療救助。"
+  },
+  "P318": {
+   "zh-tw": "若接觸或有疑慮，尋求醫療救助。"
+  },
+  "P319": {
+   "zh-tw": "若感覺不適，需尋求醫療救助。"
   },
   "P320": {
    "bg": "Спешна нужда от специализирано лечение (вж… на този етикет).",
@@ -4801,6 +5155,7 @@
    "hu": "Sürgős szakellátás szükséges (lásd … a címkén).",
    "it": "Trattamento specifico urgente (vedere… su questa etichetta).",
    "ja": "特別な処置が緊急に必要である（このラベルの…を見よ）。",
+   "ko": "긴급히 …처치를 하시오.",
    "lt": "Būtinas skubus specialus gydymas (žr. … šioje etiketėje).",
    "lv": "Steidzami nepieciešama īpaša medicīniskā palīdzība (skat. … uz šīs etiķetes).",
    "mt": "Trattament speċifiku hu urġenti (ara … fuq din it-tikketta).",
@@ -4810,7 +5165,8 @@
    "ro": "Un tratament specific este urgent (a se vedea … de pe această etichetă).",
    "sk": "Odborné ošetrenie je naliehavé (pozri … na etikete).",
    "sl": "Posebno zdravljenje je nujno (glejte … na tej etiketi).",
-   "sv": "Särskild behandling krävs omedelbart (se … på etiketten)."
+   "sv": "Särskild behandling krävs omedelbart (se … på etiketten).",
+   "zh-tw": "緊急專門處置（見本標示上的……）"
   },
   "P321": {
    "bg": "Специализирано лечение (вж… на този етикет).",
@@ -4828,6 +5184,7 @@
    "hu": "Szakellátás (lásd … a címkén).",
    "it": "Trattamento specifico (vedere …su questa etichetta).",
    "ja": "特別な処置が必要である（このラベルの…を見よ）。",
+   "ko": "…처치를 하시오.",
    "lt": "Specialus gydymas (žr. … šioje etiketėje).",
    "lv": "Īpaša medicīniskā palīdzība (skat. … uz šīs etiķetes).",
    "mt": "Trattament speċifiku (ara … fuq din it-tikketta).",
@@ -4837,7 +5194,8 @@
    "ro": "Tratament specific (a se vedea … de pe această etichetă).",
    "sk": "Odborné ošetrenie (pozri … na etikete).",
    "sl": "Posebno zdravljenje (glejte … na tej etiketi).",
-   "sv": "Särskild behandling (se … på etiketten)."
+   "sv": "Särskild behandling (se … på etiketten).",
+   "zh-tw": "專門處置（見本標示上的……）"
   },
   "P330": {
    "bg": "Изплакнете устата.",
@@ -4855,6 +5213,7 @@
    "hu": "A szájat ki kell öblíteni.",
    "it": "Sciacquare la bocca.",
    "ja": "口をすすぐこと。",
+   "ko": "입을 씻어내시오.",
    "lt": "Išskalauti burną.",
    "lv": "Izskalot muti.",
    "mt": "Laħlaħ ħalqek.",
@@ -4864,7 +5223,8 @@
    "ro": "Clătiți gura.",
    "sk": "Vypláchnite ústa.",
    "sl": "Izprati usta.",
-   "sv": "Skölj munnen."
+   "sv": "Skölj munnen.",
+   "zh-tw": "漱口。"
   },
   "P331": {
    "bg": "НЕ предизвиквайте повръщане.",
@@ -4882,6 +5242,7 @@
    "hu": "TILOS hánytatni.",
    "it": "NON provocare il vomito.",
    "ja": "無理に吐かせないこと。",
+   "ko": "토하게 하지 마시오.",
    "lt": "NESKATINTI vėmimo.",
    "lv": "NEIZRAISĪT vemšanu.",
    "mt": "TIPPROVOKAX ir-remettar.",
@@ -4891,7 +5252,8 @@
    "ro": "NU provocați voma.",
    "sk": "Nevyvolávajte zvracanie.",
    "sl": "NE izzvati bruhanja.",
-   "sv": "Framkalla INTE kräkning."
+   "sv": "Framkalla INTE kräkning.",
+   "zh-tw": "不得誘導嘔吐。"
   },
   "P332": {
    "bg": "При поява на кожно дразнене:",
@@ -4909,6 +5271,7 @@
    "hu": "Bőrirritáció esetén:",
    "it": "In caso di irritazione della pelle:",
    "ja": "皮膚刺激が生じた場合：",
+   "ko": "피부 자극이 나타나면:",
    "lt": "Jeigu sudirginama oda:",
    "lv": "Ja rodas ādas iekaisums:",
    "mt": "Jekk ikun hemm irritazzjoni tal-ġilda:",
@@ -4918,7 +5281,8 @@
    "ro": "În caz de iritare a pielii:",
    "sk": "Ak sa prejaví podráždenie pokožky:",
    "sl": "Če nastopi draženje kože:",
-   "sv": "Vid hudirritation:"
+   "sv": "Vid hudirritation:",
+   "zh-tw": "若發生皮膚刺激："
   },
   "P332+P313": {
    "bg": "При поява на кожно дразнене: Потърсете медицински съвет/помощ.",
@@ -4936,6 +5300,7 @@
    "hu": "Bőrirritáció esetén: orvosi ellátást kell kérni.",
    "it": "In caso di irritazione della pelle: consultare un medico.",
    "ja": "皮膚刺激が生じた場合：医師の診察/手当てを受けること。",
+   "ko": "피부 자극이 나타나면: 의학적인 조치/조언을 받으시오.",
    "lt": "Jeigu sudirginama oda: kreiptis į gydytoją.",
    "lv": "Ja rodas ādas iekaisums: lūdziet mediķu palīdzību.",
    "mt": "Jekk ikun hemm irritazzjoni tal-ġilda: Ikkonsulta tabib.",
@@ -4946,6 +5311,9 @@
    "sk": "Ak sa objaví podráždenie pokožky, vyhľadajte lekársku pomoc/starostlivosť.",
    "sl": "Če nastopi draženje kože: poiščite zdravniško pomoč/oskrbo.",
    "sv": "Vid hudirritation: Sök läkarhjälp."
+  },
+  "P332+P317": {
+   "zh-tw": "若發生皮膚刺激：尋求醫療救助。"
   },
   "P333": {
    "bg": "При поява на кожно дразнене или обрив на кожата:",
@@ -4963,6 +5331,7 @@
    "hu": "Bőrirritáció vagy kiütések megjelenése esetén:",
    "it": "In caso di irritazione o eruzione della pelle:",
    "ja": "皮膚刺激または発疹が生じた場合：",
+   "ko": "피부 자극 또는 홍반이 나타나면:",
    "lt": "Jeigu sudirginama oda arba ją išberia.",
    "lv": "Ja rodas ādas iekaisums vai izsitumi:",
    "mt": "Jekk ikun hemm irritazzjoni jew raxx tal-ġilda:",
@@ -4972,7 +5341,8 @@
    "ro": "În caz de iritare a pielii sau de erupție cutanată:",
    "sk": "Ak sa prejaví podráždenie pokožky alebo sa vytvoria vyrážky:",
    "sl": "Če nastopi draženje kože ali se pojavi izpuščaj:",
-   "sv": "Vid hudirritation eller utslag:"
+   "sv": "Vid hudirritation eller utslag:",
+   "zh-tw": "若發生皮膚刺激或皮疹："
   },
   "P333+P313": {
    "bg": "При поява на кожно дразнене или обрив на кожата: Потърсете медицински съвет/помощ.",
@@ -4990,6 +5360,7 @@
    "hu": "Bőrirritáció vagy kiütések megjelenése esetén: orvosi ellátást kell kérni.",
    "it": "In caso di irritazione o eruzione della pelle: consultare un medico.",
    "ja": "皮膚刺激または発疹が生じた場合：医師の診察/手当てを受けること。",
+   "ko": "피부 자극 또는 홍반이 나타나면: 의학적인 조치/조언을 받으시오.",
    "lt": "Jeigu sudirginama oda arba ją išberia: kreiptis į gydytoją.",
    "lv": "Ja rodas ādas iekaisums vai izsitumi: lūdziet mediķu palīdzību.",
    "mt": "Jekk ikun hemm irritazzjoni jew raxx tal-ġilda: Ikkonsulta tabib.",
@@ -5000,6 +5371,9 @@
    "sk": "Ak sa prejaví podráždenie pokožky alebo sa vytvoria vyrážky: vyhľadajte lekársku pomoc/starostlivosť.",
    "sl": "Če nastopi draženje kože ali se pojavi izpuščaj: poiščite zdravniško pomoč/oskrbo.",
    "sv": "Vid hudirritation eller utslag: Sök läkarhjälp."
+  },
+  "P333+P317": {
+   "zh-tw": "若發生皮膚刺激或皮疹：尋求醫療救助。"
   },
   "P334": {
    "bg": "Потопете в хладка вода [или сложете мокри компреси].",
@@ -5017,6 +5391,7 @@
    "hu": "Hideg vízzel [vagy nedves kötéssel] kell hűteni.",
    "it": "Immergere in acqua fredda [o avvolgere con un bendaggio umido].",
    "ja": "冷たい水に浸すこと【または湿った包帯で覆うこと】。",
+   "ko": "차가운 물에 담그시오[또는 젖은 붕대로 감싸시오].",
    "lt": "Įmerkti į vėsų vandenį [arba apvynioti šlapiais tvarsčiais].",
    "lv": "Iegremdēt vēsā ūdenī [vai ietīt mitros apsējos].",
    "mt": "Daħħal fl-ilma kiesaħ [jew kebbeb f'faxex imxarrbin].",
@@ -5026,7 +5401,8 @@
    "ro": "Introduceți în apă rece [sau acoperiți cu o compresă umedă].",
    "sk": "Ponorte do studenej vody [alebo obviažte mokrými obväzmi].",
    "sl": "Potopiti v hladno vodo [ali zaviti v mokre povoje].",
-   "sv": "Skölj under kallt vatten [eller använd våta omslag]."
+   "sv": "Skölj under kallt vatten [eller använd våta omslag].",
+   "zh-tw": "浸入冷水中[或用濕繃帶包紮]"
   },
   "P335": {
    "bg": "Отстранете от кожата посипаните частици.",
@@ -5044,6 +5420,7 @@
    "hu": "A bőrre lazán tapadó szemcséket óvatosan le kell kefélni.",
    "it": "Rimuovere le particelle depositate sulla pelle.",
    "ja": "固着していない粒子を皮膚から払いのけること。",
+   "ko": "피부에 묻은 물질을 털어내시오.",
    "lt": "Neprilipusias daleles nuvalyti nuo odos.",
    "lv": "Noberzt no ādas nepiestiprinātās daļiņas.",
    "mt": "Farfar il-frak mhux imwaħħla minn fuq il-ġilda.",
@@ -5053,7 +5430,8 @@
    "ro": "Îndepărtați particulele depuse pe piele.",
    "sk": "Z pokožky oprášte sypké čiastočky.",
    "sl": "S krtačo odstraniti razsute delce s kože.",
-   "sv": "Borsta bort lösa partiklar från huden."
+   "sv": "Borsta bort lösa partiklar från huden.",
+   "zh-tw": "彈掉皮膚上的細小顆粒。"
   },
   "P336": {
    "bg": "Размразете замръзналите части в хладка вода. Не разтривайте засегнатото място.",
@@ -5071,6 +5449,7 @@
    "hu": "A fagyott részeket langyos vízzel fel kell melegíteni. Tilos az érintett terület dörzsölése.",
    "it": "Sgelare le parti congelate usando acqua tiepida. Non sfregare la parte interessata.",
    "ja": "凍った部分をぬるま湯でとかすこと。受傷部はこすらないこと。",
+   "ko": "미지근한 물로 언 부분을 녹이시오. 손상된 부위를 문지르지 마시오.",
    "lt": "Prišalusias daleles atitirpinti drungnu vandeniu. Netrinti paveiktos zonos.",
    "lv": "Atkausēt sasalušās daļas ar remdenu ūdeni. Skarto zonu neberzt.",
    "mt": "Ħoll il-partijiet kiesħa bl-ilma fietel. Togħrokx il-parti affettwata.",
@@ -5080,7 +5459,8 @@
    "ro": "Dezghețați părțile degerate cu apă călduță. Nu frecați zona afectată.",
    "sk": "Zmrznuté časti ošetrite vlažnou vodou. Postihnuté miesto netrite.",
    "sl": "Zamrznjene dele odtaliti z mlačno vodo. Ne drgniti prizadetega mesta.",
-   "sv": "Värm det köldskadade området med ljummet vatten. Gnid inte det skadade området."
+   "sv": "Värm det köldskadade området med ljummet vatten. Gnid inte det skadade området.",
+   "zh-tw": "用溫水立即解凍凍傷部位。不要搓揉受影響的區域。"
   },
   "P336+P315": {
    "bg": "Размразете замръзналите части в хладка вода. Не разтривайте засегнатото място. Незабавно потърсете медицински съвет/помощ.",
@@ -5098,6 +5478,7 @@
    "hu": "A fagyott részeket langyos vízzel fel kell melegíteni. Tilos az érintett terület dörzsölése. Azonnal orvosi ellátást kell kérni.",
    "it": "Sgelare le parti congelate usando acqua tiepida. Non sfregare la parte interessata. Consultare immediatamente un medico.",
    "ja": "凍った部分をぬるま湯でとかすこと。受傷部はこすらないこと。直ちに医師の診察/手当てを受けること。",
+   "ko": "미지근한 물로 언 부분을 녹이시오. 손상된 부위를 문지르지 마시오. 즉시 의학적인 조치/조언을 받으시오.",
    "lt": "Prišalusias daleles atitirpinti drungnu vandeniu. Netrinti paveiktos zonos. Nedelsiant kreiptis į gydytoją.",
    "lv": "Atkausēt sasalušās daļas ar remdenu ūdeni. Skarto zonu neberzt. Nekavējoties lūgt palīdzību mediķiem.",
    "mt": "Ħoll il-partijiet kiesħa bl-ilma fietel. Togħrokx il-parti affettwata. Ikkonsulta tabib minnufih.",
@@ -5108,6 +5489,9 @@
    "sk": "Zmrznuté časti ošetrite vlažnou vodou. Postihnuté miesto netrite. Okamžite vyhľadajte lekársku pomoc/starostlivosť.",
    "sl": "Zamrznjene dele odtaliti z mlačno vodo. Ne drgniti prizadetega mesta. Takoj poiščite zdravniško pomoč/oskrbo.",
    "sv": "Värm det köldskadade området med ljummet vatten. Gnid inte det skadade området. Sök omedelbart läkarhjälp."
+  },
+  "P336+P317": {
+   "zh-tw": "用溫水立即解凍凍傷部位。不要搓揉受影響的區域。尋求醫療救助。"
   },
   "P337": {
    "bg": "При продължително дразнене на очите:",
@@ -5125,6 +5509,7 @@
    "hu": "Ha a szemirritáció nem múlik el:",
    "it": "Se l’irritazione degli occhi persiste:",
    "ja": "眼の刺激が続く場合：",
+   "ko": "눈에 자극이 지속되면:",
    "lt": "Jei akių dirginimas nepraeina:",
    "lv": "Ja acu iekaisums nepāriet:",
    "mt": "Jekk l-irritazzjoni ta' l-għajnejn tibqa’:",
@@ -5134,7 +5519,8 @@
    "ro": "Dacă iritarea ochilor persistă:",
    "sk": "Ak podráždenie očí pretrváva:",
    "sl": "Če draženje oči ne preneha:",
-   "sv": "Vid bestående ögonirritation:"
+   "sv": "Vid bestående ögonirritation:",
+   "zh-tw": "若眼睛刺激持續："
   },
   "P337+P313": {
    "bg": "При продължително дразнене на очите: Потърсете медицински съвет/помощ.",
@@ -5152,6 +5538,7 @@
    "hu": "Ha a szemirritáció nem múlik el: orvosi ellátást kell kérni.",
    "it": "Se l’irritazione degli occhi persiste, consultare un medico.",
    "ja": "眼の刺激が続く場合：医師の診察/手当てを受けること。",
+   "ko": "눈에 자극이 지속되면: 의학적인 조치/조언을 받으시오.",
    "lt": "Jei akių dirginimas nepraeina: kreiptis į gydytoją.",
    "lv": "Ja acu iekaisums nepāriet: lūdziet mediķu palīdzību.",
    "mt": "Jekk l-irritazzjoni ta' l-għajnejn tippersisti: Ikkonsulta tabib.",
@@ -5162,6 +5549,9 @@
    "sk": "Ak podráždenie očí pretrváva: vyhľadajte lekársku pomoc/starostlivosť.",
    "sl": "Če draženje oči ne preneha: poiščite zdravniško pomoč/oskrbo.",
    "sv": "Vid bestående ögonirritation: Sök läkarhjälp."
+  },
+  "P337+P317": {
+   "zh-tw": "若眼睛刺激持續：尋求醫療救助。"
   },
   "P338": {
    "bg": "Свалете контактните лещи, ако има такива и доколкото това е възможно. Продължете с изплакването.",
@@ -5179,6 +5569,7 @@
    "hu": "Adott esetben kontaktlencsék eltávolítása, ha könnyen megoldható. Az öblítés folytatása.",
    "it": "Togliere le eventuali lenti a contatto se è agevole farlo. Continuare a sciacquare.",
    "ja": "コンタクトレンズを着用していて容易に外せる場合は外すこと。その後も洗浄を続けること。",
+   "ko": "가능하면 콘택트렌즈를 제거하시오. 계속 씻으시오.",
    "lt": "Išimti kontaktinius lęšius, jeigu jie yra ir jeigu lengvai galima tai padaryti. Toliau plauti akis.",
    "lv": "Izņemiet kontaktlēcas, ja tās ir ievietotas un to ir viegli izdarīt. Turpiniet skalot.",
    "mt": "Neħħi l-lentijiet tal-kuntatt, jekk ikun hemm u jkunu faċli biex tneħħihom. Kompli laħlaħ.",
@@ -5188,7 +5579,8 @@
    "ro": "Scoateți lentilele de contact, dacă este cazul și dacă acest lucru se poate face cu ușurință. Continuați să clătiți.",
    "sk": "Ak používate kontaktné šošovky a ak je to možné, odstráňte ich. Pokračujte vo vyplachovaní.",
    "sl": "Odstranite kontaktne leče, če jih imate in če to lahko storite brez težav. Nadaljujte z izpiranjem.",
-   "sv": "Ta ur eventuella kontaktlinser om det går lätt. Fortsätt att skölja."
+   "sv": "Ta ur eventuella kontaktlinser om det går lätt. Fortsätt att skölja.",
+   "zh-tw": "如戴隱形眼鏡並可方便地取出，取出隱形眼鏡，繼續沖洗。"
   },
   "P340": {
    "bg": "Изведете лицето на чист въздух и го поставете в позиция, улесняваща дишането.",
@@ -5206,6 +5598,7 @@
    "hu": "Az érintett személyt friss levegőre kell vinni, és olyan nyugalmi testhelyzetbe kell helyezni, hogy könnyen tudjon lélegezni.",
    "it": "Trasportare l’infortunato all’aria aperta e mantenerlo a riposo in posizione che favorisca la respirazione.",
    "ja": "空気の新鮮な場所に移し、呼吸しやすい姿勢で休息させること。",
+   "ko": "신선한 공기가 있는 곳으로 옮기고 호흡하기 쉬운 자세로 안정을 취하시오.",
    "lt": "Išnešti nukentėjusįjį į gryną orą; jam būtina patogi padėtis, leidžianti laisvai kvėpuoti.",
    "lv": "Nogādāt cietušo svaigā gaisā un nodrošināt netraucētu elpošanu.",
    "mt": "Qiegħed lill-persuna għall-arja friska f’pożizzjoni komda biex tieħu n-nifs.",
@@ -5215,7 +5608,8 @@
    "ro": "Transportați persoana la aer liber și mențineți-o într-o poziție confortabilă pentru respirație.",
    "sk": "Presuňte osobu na čerstvý vzduch a umožnite jej pohodlne dýchať.",
    "sl": "Prenesti osebo na svež zrak in jo pustiti v udobnem položaju, ki olajša dihanje.",
-   "sv": "Flytta personen till frisk luft och se till att andningen underlättas."
+   "sv": "Flytta personen till frisk luft och se till att andningen underlättas.",
+   "zh-tw": "將人轉移到空氣新鮮處，保持呼吸舒適的體位。"
   },
   "P342": {
    "bg": "При симптоми на затруднено дишане:",
@@ -5233,6 +5627,7 @@
    "hu": "Légzési problémák esetén:",
    "it": "In caso di sintomi respiratori:",
    "ja": "呼吸に関する症状が出た場合：",
+   "ko": "호흡기 증상이 나타나면:",
    "lt": "Jeigu pasireiškia kvėpavimo sutrikimo simptomai:",
    "lv": "Ja rodas elpošanas traucējumu simptomi:",
    "mt": "Jekk tkun qed tbati minn sintomi respiratorji:",
@@ -5242,7 +5637,8 @@
    "ro": "În caz de simptome respiratorii:",
    "sk": "Pri sťaženom dýchaní:",
    "sl": "Pri respiratornih simptomih:",
-   "sv": "Vid besvär i luftvägarna:"
+   "sv": "Vid besvär i luftvägarna:",
+   "zh-tw": "如有呼吸系統症狀："
   },
   "P342+P311": {
    "bg": "При симптоми на затруднено дишане: Обадете се в ЦЕНТЪР ПО ТОКСИКОЛОГИЯ/на лекар/…",
@@ -5260,6 +5656,7 @@
    "hu": "Légzési problémák esetén: Forduljon TOXIKOLÓGIAI KÖZPONTHOZ/orvoshoz/….",
    "it": "In caso di sintomi respiratori: contattare un CENTRO ANTIVELENI/un medico/…",
    "ja": "呼吸に関する症状が出た場合：医師/…に連絡すること。",
+   "ko": "호흡기 증상이 나타나면: 의료기관/의사/…의 진찰을 받으시오.",
    "lt": "Jeigu pasireiškia respiraciniai simptomai: skambinti į APSINUODIJIMŲ KONTROLĖS IR INFORMACIJOS BIURĄ/kreiptis į gydytoją/…",
    "lv": "Ja rodas elpas trūkuma simptomi: sazinieties ar SAINDĒŠANĀS INFORMĀCIJAS CENTRU/ārstu/…",
    "mt": "Jekk ikollok sintomi respiratorji: Sejjaħ ĊENTRU TAL-AVVELENAMENT/tabib/…",
@@ -5270,6 +5667,9 @@
    "sk": "Pri sťaženom dýchaní: Volajte TOXIKOLOGICKÉ INFORMAČNÉ CENTRUM/lekára/…",
    "sl": "Pri respiratornih simptomih: Pokličite CENTER ZA ZASTRUPITVE/zdravnika/…",
    "sv": "Vid besvär i luftvägarna: Kontakta GIFTINFORMATIONSCENTRALEN/läkare/…"
+  },
+  "P342+P316": {
+   "zh-tw": "如有呼吸系統症狀：立即尋求緊急醫療救助。"
   },
   "P351": {
    "bg": "Промивайте внимателно с вода в продължение на няколко минути.",
@@ -5287,6 +5687,7 @@
    "hu": "Óvatos öblítés vízzel több percen keresztül.",
    "it": "Sciacquare accuratamente per parecchi minuti.",
    "ja": "水で数分間注意深く洗うこと。",
+   "ko": "몇 분간 물로 조심해서 씻으시오.",
    "lt": "Atsargiai plauti vandeniu kelias minutes.",
    "lv": "Uzmanīgi skalot ar ūdeni vairākas minūtes.",
    "mt": "Laħlaħ b'attenzjoni bl-ilma għal diversi minuti.",
@@ -5296,7 +5697,8 @@
    "ro": "Clătiți cu atenție cu apă, timp de mai multe minute.",
    "sk": "Opatrne niekoľko minút oplachujte vodou.",
    "sl": "Previdno izpirati z vodo nekaj minut.",
-   "sv": "Skölj försiktigt med vatten i flera minuter."
+   "sv": "Skölj försiktigt med vatten i flera minuter.",
+   "zh-tw": "用水小心沖洗幾分鐘。"
   },
   "P352": {
    "bg": "Измийте обилно с вода/…",
@@ -5314,6 +5716,7 @@
    "hu": "Lemosás bő vízzel/….",
    "it": "Lavare abbondantemente con acqua/…",
    "ja": "多量の水/…で洗うこと",
+   "ko": "다량의 물/…(으)로 씻으시오.",
    "lt": "Plauti dideliu vandens kiekiu/…",
    "lv": "Nomazgāt ar lielu ūdens/.. daudzumu.",
    "mt": "Baħbaħ b’ħafna ilma/…",
@@ -5323,7 +5726,8 @@
    "ro": "Spălați cu multă apă/…",
    "sk": "Umyte veľkým množstvom vody/…",
    "sl": "Umiti z veliko vode/…",
-   "sv": "Tvätta med mycket vatten/…"
+   "sv": "Tvätta med mycket vatten/…",
+   "zh-tw": "用大量水清洗/……。"
   },
   "P353": {
    "bg": "Облейте кожата с вода [или вземете душ].",
@@ -5341,6 +5745,7 @@
    "hu": "A bőrt le kell öblíteni vízzel [vagy zuhanyozás].",
    "it": "Sciacquare la pelle [o fare una doccia].",
    "ja": "皮膚を水【またはシャワー】で洗うこと。",
+   "ko": "피부를 물로 씻으시오[또는 샤워하시오].",
    "lt": "Odą nuplauti vandeniu [arba čiurkšle].",
    "lv": "Noskalot ādu ar ūdeni [vai iet dušā].",
    "mt": "Laħlaħ il-ġilda bl-ilma [jew bix-xawer].",
@@ -5368,6 +5773,7 @@
    "hu": "A ruhák levetése előtt a szennyezett ruházatot és a bőrt bő vízzel azonnal le kell öblíteni.",
    "it": "Sciacquare immediatamente e abbondantemente gli indumenti contaminati e la pelle prima di togliersi gli indumenti.",
    "ja": "服を脱ぐ前に、直ちに汚染された衣類及び皮膚を多量の水で洗うこと。",
+   "ko": "의류를 벗기 전에 오염된 의류 및 피부를 다량의 물로 즉시 씻어내시오.",
    "lt": "Prieš nuvelkant užterštus drabužius, nedelsiant juos ir odą nuplauti dideliu kiekiu vandens.",
    "lv": "Nekavējoties noskalot piesārņoto apģērbu un skarto ādu ar lielu daudzumu ūdens pirms apģērba novilkšanas.",
    "mt": "Laħlaħ mall-ewwel l-ilbies ikkontaminat u l-ġilda b’ħafna ilma qabel ma tneħħi l-ilbies.",
@@ -5377,7 +5783,8 @@
    "ro": "Clătiți imediat îmbrăcămintea contaminată și pielea cu multă apă, înainte de scoaterea îmbrăcămintei.",
    "sk": "Kontaminovaný odev a pokožku ihneď opláchnite veľkým množstvom vody a potom odev odstráňte.",
    "sl": "Takoj izprati kontaminirana oblačila in kožo z veliko vode pred odstranitvijo oblačil.",
-   "sv": "Skölj genast nedstänkta kläder och hud med mycket vatten innan du tar av dig kläderna."
+   "sv": "Skölj genast nedstänkta kläder och hud med mycket vatten innan du tar av dig kläderna.",
+   "zh-tw": "立即用大量水沖洗沾染的衣服和皮膚，然後除去衣服。"
   },
   "P361": {
    "bg": "Незабавно свалете цялото замърсено облекло.",
@@ -5395,6 +5802,7 @@
    "hu": "Az összes szennyezett ruhadarabot azonnal le kell vetni.",
    "it": "Togliere immediatamente tutti gli indumenti contaminati.",
    "ja": "汚染された衣類を直ちにすべて脱ぐこと。",
+   "ko": "오염된 모든 의류를 즉시 벗으시오.",
    "lt": "Nedelsiant nuvilkti visus užterštus drabužius.",
    "lv": "Novilkt nekavējoties visu piesārņoto apģērbu.",
    "mt": "Neħħi minnufih il-ħwejjeg kontaminati kollha.",
@@ -5404,7 +5812,8 @@
    "ro": "Scoateți imediat toată îmbrăcămintea contaminată.",
    "sk": "Všetky kontaminované časti odevu okamžite vyzlečte.",
    "sl": "Takoj sleči vsa kontaminirana oblačila.",
-   "sv": "Ta omedelbart av alla nedstänkta kläder."
+   "sv": "Ta omedelbart av alla nedstänkta kläder.",
+   "zh-tw": "立即脫掉所有沾染的衣服。"
   },
   "P361+P364": {
    "bg": "Незабавно свалете цялото замърсено облекло и го изперете преди повторна употреба.",
@@ -5422,6 +5831,7 @@
    "hu": "Az összes szennyezett ruhadarabot azonnal le kell vetni és újbóli használat előtt ki kell mosni.",
    "it": "Togliere immediatamente tutti gli indumenti contaminati e lavarli prima di indossarli nuovamente.",
    "ja": "汚染された衣類を直ちにすべて脱ぎ、再使用する場合には洗濯をすること。",
+   "ko": "오염된 모든 의류를 즉시 벗고 다시 사용 전 세척하시오.",
    "lt": "Nedelsiant nusivilkti visus užterštus drabužius ir išskalbti prieš vėl apsivelkant.",
    "lv": "Nekavējoties novilkt visu piesārņoto apģērbu un pirms atkārtotas lietošanas izmazgāt.",
    "mt": "Neħħi minnufih il-ħwejjeġ kontaminati kollha u aħsilhom qabel terġa’ tilbishom.",
@@ -5431,7 +5841,8 @@
    "ro": "Scoateți imediat toată îmbrăcămintea contaminată și spalați-o înainte de reutilizare.",
    "sk": "Všetky kontaminované časti odevu okamžite vyzlečte a pred ďalším použitím vyperte.",
    "sl": "Takoj sleči vsa kontaminirana oblačila in jih oprati pred ponovno uporabo.",
-   "sv": "Ta omedelbart av alla nedstänkta kläder och tvätta dem innan de används igen."
+   "sv": "Ta omedelbart av alla nedstänkta kläder och tvätta dem innan de används igen.",
+   "zh-tw": "立即脫掉所有沾染的衣服。洗滌後，方可重新使用。"
   },
   "P362": {
    "bg": "Свалете замърсеното облекло.",
@@ -5449,6 +5860,7 @@
    "hu": "A szennyezett ruhadarabot le kell vetni.",
    "it": "Togliere gli indumenti contaminati.",
    "ja": "汚染された衣類を脱ぐこと。",
+   "ko": "오염된 의류를 벗으시오.",
    "lt": "Nuvilkti užterštus drabužius.",
    "lv": "Novilkt piesārņoto apģērbu.",
    "mt": "Neħħi l-ħwejjeġ kontaminati.",
@@ -5458,7 +5870,8 @@
    "ro": "Scoateți îmbrăcămintea contaminată.",
    "sk": "Kontaminovaný odev vyzlečte.",
    "sl": "Sleči kontaminirana oblačila.",
-   "sv": "Ta av nedstänkta kläder."
+   "sv": "Ta av nedstänkta kläder.",
+   "zh-tw": "脫掉沾染的衣服。"
   },
   "P362+P364": {
    "bg": "Свалете замърсеното облекло и го изперете преди повторна употреба.",
@@ -5476,6 +5889,7 @@
    "hu": "A szennyezett ruhadarabot le kell vetni és újbóli használat előtt ki kell mosni.",
    "it": "Togliere tutti gli indumenti contaminati e lavarli prima di indossarli nuovamente.",
    "ja": "汚染された衣類を脱ぎ、再使用する場合には洗濯をすること。",
+   "ko": "오염된 의류를 벗고 다시 사용 전 세척하시오.",
    "lt": "Nusivilkti užterštus drabužius ir išskalbti prieš vėl apsivelkant.",
    "lv": "Novilkt piesārņoto apģērbu un pirms atkārtotas lietošanas izmazgāt.",
    "mt": "Neħħi l-ħwejjeġ kontaminati kollha u aħsilhom qabel terġa’ tilbishom.",
@@ -5485,7 +5899,8 @@
    "ro": "Scoateți îmbrăcămintea contaminată și spalați-o înainte de reutilizare.",
    "sk": "Kontaminovaný odev vyzlečte a pred ďalším použitím vyperte.",
    "sl": "Sleči kontaminirana oblačila in jih oprati pred ponovno uporabo.",
-   "sv": "Ta av nedstänkta kläder och tvätta dem innan de används igen."
+   "sv": "Ta av nedstänkta kläder och tvätta dem innan de används igen.",
+   "zh-tw": "脫掉沾染的衣服。洗滌後，方可重新使用。"
   },
   "P363": {
    "bg": "Изперете замърсеното облекло преди повторна употреба.",
@@ -5503,6 +5918,7 @@
    "hu": "A szennyezett ruhát újbóli használat előtt ki kell mosni.",
    "it": "Lavare gli indumenti contaminati prima di indossarli nuovamente.",
    "ja": "汚染された衣類を再使用する場合には洗濯をすること。",
+   "ko": "다시 사용 전 오염된 의류를 세척하시오.",
    "lt": "Užterštus drabužius išskalbti prieš vėl juos apsivelkant.",
    "lv": "Pirms atkārtotas lietošanas piesārņoto apģērbu izmazgāt.",
    "mt": "Aħsel il-ħwejjeġ kontaminati qabel terġa’ tużahom.",
@@ -5512,7 +5928,8 @@
    "ro": "Spălați îmbracămintea contaminată, înainte de reutilizare.",
    "sk": "Kontaminovaný odev pred ďalším použitím vyperte.",
    "sl": "Kontaminirana oblačila oprati pred ponovno uporabo.",
-   "sv": "Nedstänkta kläder ska tvättas innan de används igen."
+   "sv": "Nedstänkta kläder ska tvättas innan de används igen.",
+   "zh-tw": "沾染的衣服清洗後，方可重新使用。"
   },
   "P364": {
    "bg": "И го изперете преди повторна употреба.",
@@ -5530,6 +5947,7 @@
    "hu": "És újbóli használat előtt ki kell mosni.",
    "it": "E lavarli prima di indossarli nuovamente.",
    "ja": "そして再使用する場合には洗濯をすること。",
+   "ko": "다시 사용 전 세척하시오.",
    "lt": "Taip pat išskalbti prieš vėl apsivelkant.",
    "lv": "Un pirms atkārtotas lietošanas izmazgāt.",
    "mt": "U aħslu qabel terġa’ tużah.",
@@ -5539,7 +5957,8 @@
    "ro": "Și spălați înainte de reutilizare.",
    "sk": "A pred ďalším použitím vyperte.",
    "sl": "In jih oprati pred ponovno uporabo.",
-   "sv": "Och tvätta dem innan de används igen."
+   "sv": "Och tvätta dem innan de används igen.",
+   "zh-tw": "洗滌後，方可重新使用。"
   },
   "P370": {
    "bg": "При пожар:",
@@ -5557,6 +5976,7 @@
    "hu": "Tűz esetén:",
    "it": "In caso di incendio:",
    "ja": "火災の場合：",
+   "ko": "화재 시:",
    "lt": "Gaisro atveju:",
    "lv": "Ugunsgrēka gadījumā:",
    "mt": "F’każ ta' nar:",
@@ -5566,7 +5986,8 @@
    "ro": "În caz de incendiu:",
    "sk": "V prípade požiaru:",
    "sl": "Ob požaru:",
-   "sv": "Vid brand:"
+   "sv": "Vid brand:",
+   "zh-tw": "若起火："
   },
   "P370+P372+P380+P373": {
    "bg": "При пожар: опасност от експлозия. Евакуирайте зоната. НЕ се опитвайте да гасите пожара, ако огънят наближи експлозиви.",
@@ -5584,6 +6005,7 @@
    "hu": "Tűz esetén: Robbanásveszély. A területet ki kell üríteni. TILOS a tűz oltása, ha az robbanóanyagra átterjedt.",
    "it": "Rischio di esplosione in caso di incendio. Evacuare la zona. NON utilizzare mezzi estinguenti se l'incendio raggiunge materiali esplosivi.",
    "ja": "火災の場合：爆発する危険性あり。区域より退避させること。炎が爆発物に届いたら消火活動をしないこと。",
+   "ko": "화재 시: 폭발 위험성이 있음. 주변 지역의 사람을 대피시키시오. 화염이 폭발성 물질에 도달하면 불을 끄려하지 마시오.",
    "lt": "Gaisro atveju: sprogimo pavojus. Evakuoti zoną. NEGESINTI gaisro, jeigu ugnis pasiekia sprogmenis.",
    "lv": "Ugunsgrēka gadījumā: Eksplozijas risks. Evakuēt zonu. NECENSTIES dzēst ugunsgrēku, ja uguns piekļūst sprādzienbīstamām vielām.",
    "mt": "F'każ ta' nar: Riskju ta' splużjoni. Evakwa ż-żona. TIPPRUVAX TITFI n-nar meta n-nar jilħaq l-isplussivi.",
@@ -5593,7 +6015,8 @@
    "ro": "În caz de incendiu: Risc de explozie. Evacuați zona. NU încercați să stingeți incendiul atunci când focul a ajuns la explozivi.",
    "sk": "V prípade požiaru: Riziko výbuchu. Priestory evakuujte. Požiar NEHASTE, ak sa oheň priblížil k výbušninám.",
    "sl": "Ob požaru: Nevarnost eksplozije. Izprazniti območje. NE gasiti, ko ogenj doseže eksploziv.",
-   "sv": "Vid brand: Explosionsrisk. Utrym området. Försök INTE bekämpa branden när den når explosiva varor."
+   "sv": "Vid brand: Explosionsrisk. Utrym området. Försök INTE bekämpa branden när den når explosiva varor.",
+   "zh-tw": "若起火：爆炸風險。撤離現場。火燒到爆炸物時切勿滅火。"
   },
   "P370+P376": {
    "bg": "При пожар: Спрете теча, ако е безопасно.",
@@ -5611,6 +6034,7 @@
    "hu": "Tűz esetén: Meg kell szüntetni a szivárgást, ha ez biztonságosan megtehető.",
    "it": "In caso di incendio: bloccare la perdita se non c’è pericolo.",
    "ja": "火災の場合：安全に対処できるならば漏洩を止めること。",
+   "ko": "화재 시: 안전하게 처리하는 것이 가능하면 누출을 막으시오.",
    "lt": "Gaisro atveju: sustabdyti nuotėkį, jeigu galima saugiai tai padaryti.",
    "lv": "Ugunsgrēka gadījumā: apturiet noplūdi, ja to darīt ir droši.",
    "mt": "F’każ ta' nar: Waqqaf it-tnixxija sakemm ma jkunx ta' periklu.",
@@ -5620,7 +6044,8 @@
    "ro": "În caz de incendiu: opriți scurgerea, dacă acest lucru se poate face în siguranță.",
    "sk": "V prípade požiaru: ak je to bezpečné, zastavte únik.",
    "sl": "Ob požaru: zaustaviti puščanje, če je varno.",
-   "sv": "Vid brand: Stoppa läckan om det kan göras på ett säkert sätt."
+   "sv": "Vid brand: Stoppa läckan om det kan göras på ett säkert sätt.",
+   "zh-tw": "若起火：如能保證安全，可設法堵塞洩漏。"
   },
   "P370+P378": {
    "bg": "При пожар: Използвайте…, за да загасите.",
@@ -5638,6 +6063,7 @@
    "hu": "Tűz esetén: oltásra …használandó.",
    "it": "In caso d’incendio: utilizzare…per estinguere.",
    "ja": "火災の場合：消火するために…を使用すること。",
+   "ko": "화재 시: 불을 끄기 위해 …을(를) 사용하시오.",
    "lt": "Gaisro atveju: gesinimui naudoti …",
    "lv": "Ugunsgrēka gadījumā: dzēšanai izmantojiet …",
    "mt": "F’każ ta’ nar: Uża… biex titfi.",
@@ -5647,7 +6073,8 @@
    "ro": "În caz de incendiu: a se utiliza… pentru a stinge.",
    "sk": "V prípade požiaru: Na hasenie použite…",
    "sl": "Ob požaru: Za gašenje se uporabi …",
-   "sv": "Vid brand: Släck med…"
+   "sv": "Vid brand: Släck med…",
+   "zh-tw": "若起火：使用.....滅火。"
   },
   "P370+P380+P375": {
    "bg": "При пожар: Евакуирайте зоната. Гасете пожара от разстояние поради опасност от експлозия.",
@@ -5665,6 +6092,7 @@
    "hu": "Tűz esetén: Ki kell üríteni a területet. A tűz oltását robbanásveszély miatt távolból kell végezni.",
    "it": "In caso di incendio: evacuare la zona. Rischio di esplosione. Utilizzare i mezzi estinguenti a grande distanza.",
    "ja": "火災の場合：区域より退避させ、爆発の危険性があるため、離れた距離から消火すること。",
+   "ko": "화재 시: 주변 지역의 사람을 대피시키시오. 폭발의 위험이 있으므로 거리를 유지하면서 불을 끄시오.",
    "lt": "Gaisro atveju: evakuoti zoną. Gaisrą gesinti iš toli dėl sprogimo pavojaus.",
    "lv": "Ugunsgrēka gadījumā: evakuēt zonu. Dzēst uguni no attāluma eksplozijas riska dēļ.",
    "mt": "F’każ ta' nar: Evakwa ż-żona. Itfi n-nar mill-bogħod minħabba r-riskju ta' splużjoni.",
@@ -5674,7 +6102,8 @@
    "ro": "În caz de incendiu: evacuați zona. Stingeți incendiul de la distanță din cauza pericolului de explozie.",
    "sk": "V prípade požiaru: priestory evakuujte. Z dôvodu nebezpečenstva výbuchu požiar haste z diaľky.",
    "sl": "Ob požaru: izprazniti območje. Gasiti z večje razdalje zaradi nevarnosti eksplozije.",
-   "sv": "Vid brand: Utrym området. Bekämpa branden på avstånd på grund av explosionsrisken."
+   "sv": "Vid brand: Utrym området. Bekämpa branden på avstånd på grund av explosionsrisken.",
+   "zh-tw": "若起火：撤離現場。因有爆炸風險，須遠距離滅火。"
   },
   "P371": {
    "bg": "При голям пожар и значителни количества:",
@@ -5692,6 +6121,7 @@
    "hu": "Nagyobb tűz és nagy mennyiség esetén:",
    "it": "In caso di incendio grave e di quantità rilevanti:",
    "ja": "大火災の場合で大量にある場合：",
+   "ko": "대형 화재 시:",
    "lt": "Didelio gaisro ir didelių kiekių atveju:",
    "lv": "Ugunsgrēka un lielu apjomu gadījumā:",
    "mt": "F’każ ta' nar kbir u kwantitajiet kbar:",
@@ -5701,7 +6131,8 @@
    "ro": "În caz de incendiu de proporții și de cantități mari de produs:",
    "sk": "V prípade veľkého požiaru a veľkého množstva:",
    "sl": "Ob velikem požaru in velikih količinah:",
-   "sv": "Vid större brand och stora mängder:"
+   "sv": "Vid större brand och stora mängder:",
+   "zh-tw": "在發生大火和大量洩漏的情況時："
   },
   "P371+P380+P375": {
    "bg": "При голям пожар и значителни количества: Евакуирайте зоната. Гасете пожара от разстояние поради опасност от експлозия.",
@@ -5719,6 +6150,7 @@
    "hu": "Nagyobb tűz és nagy mennyiség esetén: Ki kell üríteni a területet. A tűz oltását robbanásveszély miatt távolból kell végezni.",
    "it": "In caso di incendio grave e di grandi quantità: evacuare la zona. Rischio di esplosione. Utilizzare i mezzi estinguenti a grande distanza.",
    "ja": "大火災の場合で大量にある場合：区域より退避させ、爆発の危険性があるため、離れた距離から消火すること。",
+   "ko": "대형 화재 시: 주변 지역의 사람을 대피시키시오. 폭발의 위험이 있으므로 거리를 유지하면서 불을 끄시오.",
    "lt": "Didelio gaisro ir didelių kiekių atveju: evakuoti zoną. Gaisrą gesinti iš toli dėl sprogimo pavojaus.",
    "lv": "Ugunsgrēka vai liela apjoma gadījumā: evakuēt zonu. Dzēst uguni no attāluma eksplozijas riska dēļ.",
    "mt": "F’każ ta' nar kbir u kwantitajiet kbar: Evakwa ż-żona. Itfi n-nar mill-bogħod minħabba r-riskju ta' splużjoni.",
@@ -5728,7 +6160,8 @@
    "ro": "În caz de incendiu de proporții și de cantități mari de produs: evacuați zona. Stingeți incendiul de la distanță din cauza pericolului de explozie.",
    "sk": "V prípade veľkého požiaru a značného množstva: priestory evakuujte. Z dôvodu nebezpečenstva výbuchu požiar haste z diaľky.",
    "sl": "Ob velikem požaru in velikih količinah: izprazniti območje. Gasiti z večje razdalje zaradi nevarnosti eksplozije.",
-   "sv": "Vid större brand och stora mängder: Utrym området. Bekämpa branden på avstånd på grund av explosionsrisken."
+   "sv": "Vid större brand och stora mängder: Utrym området. Bekämpa branden på avstånd på grund av explosionsrisken.",
+   "zh-tw": "在發生大火和大量洩漏的情況時：撤離現場。因有爆炸風險，須遠距離滅火。"
   },
   "P372": {
    "bg": "Опасност от експлозия.",
@@ -5746,6 +6179,7 @@
    "hu": "Robbanásveszély.",
    "it": "Rischio di esplosione.",
    "ja": "爆発する危険性あり。",
+   "ko": "폭발 위험성이 있음",
    "lt": "Sprogimo pavojus.",
    "lv": "Eksplozijas risks.",
    "mt": "Riskju ta' splużjoni.",
@@ -5755,7 +6189,8 @@
    "ro": "Risc de explozie.",
    "sk": "Riziko výbuchu.",
    "sl": "Nevarnost eksplozije.",
-   "sv": "Explosionsrisk."
+   "sv": "Explosionsrisk.",
+   "zh-tw": "爆炸風險。"
   },
   "P373": {
    "bg": "НЕ се опитвайте да гасите пожара, ако огънят наближи експлозиви.",
@@ -5773,6 +6208,7 @@
    "hu": "TILOS a tűz oltása, ha az robbanóanyagra átterjedt.",
    "it": "NON utilizzare mezzi estinguenti se l’incendio raggiunge materiali esplosivi.",
    "ja": "炎が爆発物に届いたら消火活動をしないこと。",
+   "ko": "화염이 폭발성 물질에 도달하면 불을 끄려 하지 마시오.",
    "lt": "NEGESINTI gaisro, jeigu ugnis pasiekia sprogmenis.",
    "lv": "NECENSTIES dzēst ugunsgrēku, ja uguns piekļūst sprādzienbīstamām vielām.",
    "mt": "TIPPRUVAX TITFI n-nar meta n-nar jilħaq l-isplussivi.",
@@ -5782,7 +6218,8 @@
    "ro": "NU încercați să stingeți incendiul atunci când focul a ajuns la explozivi.",
    "sk": "Požiar NEHASTE, ak sa oheň priblížil k výbušninám.",
    "sl": "NE gasiti, ko ogenj doseže eksploziv.",
-   "sv": "Försök INTE bekämpa branden när den når explosiva varor."
+   "sv": "Försök INTE bekämpa branden när den når explosiva varor.",
+   "zh-tw": "火燒到爆炸物時切勿滅火。"
   },
   "P375": {
    "bg": "Гасете пожара от разстояние поради опасност от експлозия.",
@@ -5800,6 +6237,7 @@
    "hu": "A tűz oltását robbanásveszély miatt távolból kell végezni.",
    "it": "Rischio di esplosione. Utilizzare i mezzi estinguenti a grande distanza.",
    "ja": "爆発の危険性があるため、離れた距離から消火すること。",
+   "ko": "폭발의 위험이 있으므로 거리를 유지하면서 불을 끄시오.",
    "lt": "Gaisrą gesinti iš toli dėl sprogimo pavojaus.",
    "lv": "Dzēst ugunsgrēku no attāluma eksplozijas riska dēļ.",
    "mt": "Itfi n-nar mill-bogħod minħabba r-riskju ta' splużjoni.",
@@ -5809,7 +6247,8 @@
    "ro": "Stingeți incendiul de la distanță din cauza pericolului de explozie.",
    "sk": "Z dôvodu nebezpečenstva výbuchu požiar haste z diaľky.",
    "sl": "Gasiti z večje razdalje zaradi nevarnosti eksplozije.",
-   "sv": "Bekämpa branden på avstånd på grund av explosionsrisken."
+   "sv": "Bekämpa branden på avstånd på grund av explosionsrisken.",
+   "zh-tw": "因有爆炸風險，須遠距離滅火。"
   },
   "P376": {
    "bg": "Спрете теча, ако е безопасно.",
@@ -5827,6 +6266,7 @@
    "hu": "Meg kell szüntetni a szivárgást, ha ez biztonságosan megtehető.",
    "it": "Bloccare la perdita se non c’è pericolo.",
    "ja": "安全に対処できるならば漏洩を止めること。",
+   "ko": "안전하게 처리하는 것이 가능하면 누출을 막으시오.",
    "lt": "Sustabdyti nuotėkį, jeigu galima saugiai tai padaryti.",
    "lv": "Apstādināt noplūdi, ja to var izdarīt drošā veidā.",
    "mt": "Waqqaf it-tnixxija jekk ma jkunx hemm periklu.",
@@ -5836,7 +6276,8 @@
    "ro": "Opriți scurgerea, dacă acest lucru se poate face în siguranță.",
    "sk": "Zastavte únik, ak je to bezpečné.",
    "sl": "Zaustaviti puščanje, če je varno.",
-   "sv": "Stoppa läckan om det kan göras på ett säkert sätt."
+   "sv": "Stoppa läckan om det kan göras på ett säkert sätt.",
+   "zh-tw": "如能保證安全，可設法堵塞洩漏。"
   },
   "P377": {
    "bg": "Пожар от изтекъл газ: Не гасете освен при възможност за безопасно отстраняване на теча.",
@@ -5854,6 +6295,7 @@
    "hu": "Égő szivárgó gáz: Csak akkor szabad a tüzet oltani, ha a szivárgás biztonságosan megszüntethető.",
    "it": "In caso d’incendio dovuto a perdita di gas, non estinguere a meno che non sia possibile bloccare la perdita senza pericolo.",
    "ja": "漏洩ガス火災の場合：漏えいが安全に停止されない限り消火しないこと。",
+   "ko": "가스 누출 화재; 누출을 안전하게 막을 수 없다면, 불을 끄려하지 마시오.",
    "lt": "Dujų nuotėkio sukeltas gaisras: Negesinti, nebent nuotėkį būtų galima saugiai sustabdyti.",
    "lv": "Degšanas gāzes noplūde: Nedzēst, ja vien noplūdi var apstādināt drošā veidā.",
    "mt": "Tnixxija ta' gass tan-nar: Tippruvax titfiha, sakemm it-tnixxija ma tkunx tista' titwaqqaf bla periklu.",
@@ -5863,7 +6305,8 @@
    "ro": "Incendiu cauzat de o scurgere de gaz: nu încercați să stingeți, decât dacă scurgerea poate fi oprită în siguranță.",
    "sk": "Požiar unikajúceho plynu: Nehaste, pokiaľ únik nemožno bezpečne zastaviť.",
    "sl": "Požar zaradi uhajanja plina: Ne gasiti, če puščanja ni mogoče varno zaustaviti.",
-   "sv": "Läckande gas som brinner: Försök inte släcka branden om inte läckan kan stoppas på ett säkert sätt."
+   "sv": "Läckande gas som brinner: Försök inte släcka branden om inte läckan kan stoppas på ett säkert sätt.",
+   "zh-tw": "漏氣著火：切勿滅火，除非能安全地停止洩漏。"
   },
   "P378": {
    "bg": "Използвайте…, за да загасите.",
@@ -5881,6 +6324,7 @@
    "hu": "Oltásra …használandó.",
    "it": "Utilizzare….per estinguere.",
    "ja": "消火するために…を使用すること。",
+   "ko": "불을 끄기 위해 …을(를) 사용하시오.",
    "lt": "Gesinimui naudoti …",
    "lv": "Dzēšanai izmantojiet ….",
    "mt": "Uża… biex titfi.",
@@ -5890,7 +6334,8 @@
    "ro": "A se utiliza… pentru a stinge.",
    "sk": "Na hasenie použite…",
    "sl": "Za gašenje se uporabi…",
-   "sv": "Släck med…"
+   "sv": "Släck med…",
+   "zh-tw": "使用.....滅火。"
   },
   "P380": {
    "bg": "Евакуирайте зоната.",
@@ -5908,6 +6353,7 @@
    "hu": "A területet ki kell üríteni.",
    "it": "Evacuare la zona.",
    "ja": "区域より退避させること。",
+   "ko": "주변 지역의 사람을 대피시키시오.",
    "lt": "Evakuoti zoną.",
    "lv": "Evakuēt zonu.",
    "mt": "Evakwa ż-żona.",
@@ -5917,7 +6363,8 @@
    "ro": "Evacuați zona.",
    "sk": "Priestory evakuujte.",
    "sl": "Izprazniti območje.",
-   "sv": "Utrym området."
+   "sv": "Utrym området.",
+   "zh-tw": "撤離現場。"
   },
   "P381": {
    "bg": "В случай на изтичане премахнете всички източници на запалване.",
@@ -5935,6 +6382,7 @@
    "hu": "Szivárgás esetén meg kell szüntetni az összes gyújtóforrást.",
    "it": "In caso di perdita, eliminare ogni fonte di accensione.",
    "ja": "漏えいした場合、着火源を除去すること。",
+   "ko": "누출 시 모든 점화원을 제거하시오.",
    "lt": "Nuotėkio atveju, pašalinti visus uždegimo šaltinius.",
    "lv": "Noplūdes gadījumā novērst visus uzliesmošanas avotus.",
    "mt": "F'każ ta' tnixxija, elimina s-sorsi kollha li jqabbdu.",
@@ -5944,7 +6392,8 @@
    "ro": "În caz de scurgeri, eliminați toate sursele de aprindere.",
    "sk": "V prípade úniku odstráňte všetky zdroje zapálenia.",
    "sl": "V primeru uhajanja odstraniti vse vire vžiga.",
-   "sv": "Vid läckage, avlägsna alla antändningskällor."
+   "sv": "Vid läckage, avlägsna alla antändningskällor.",
+   "zh-tw": "萬一洩漏，除去所有點火源。"
   },
   "P390": {
    "bg": "Попийте разлятото, за да се предотвратят материални вреди.",
@@ -5962,6 +6411,7 @@
    "hu": "A kiömlött anyagot fel kell itatni a körülvevő anyagok károsodásának megelőzése érdekében.",
    "it": "Assorbire la fuoriuscita per evitare danni materiali.",
    "ja": "物的被害を防止するためにも流出したものを吸収すること。",
+   "ko": "물질손상을 방지하기 위해 누출물을 흡수시키시오.",
    "lt": "Absorbuoti išsiliejusią medžiagą, siekiant išvengti materialinės žalos.",
    "lv": "Uzsūkt izšļakstījumus, lai novērstu materiālus zaudējumus.",
    "mt": "Assorbi t-tixrid biex tipprevjeni ħsara fil-materjal.",
@@ -5971,7 +6421,8 @@
    "ro": "Absorbiți scurgerile de produs, pentru a nu afecta materialele din apropiere.",
    "sk": "Absorbujte uniknutý produkt, aby sa zabránilo materiálnym škodám.",
    "sl": "Odpraviti razlitje, da se prepreči materialna škoda.",
-   "sv": "Sug upp spill för att undvika materiella skador."
+   "sv": "Sug upp spill för att undvika materiella skador.",
+   "zh-tw": "吸收溢出物，防止材料損壞。"
   },
   "P391": {
    "bg": "Съберете разлятото.",
@@ -5989,6 +6440,7 @@
    "hu": "A kiömlött anyagot össze kell gyűjteni.",
    "it": "Raccogliere il materiale fuoriuscito.",
    "ja": "漏出物を回収すること。",
+   "ko": "누출물을 모으시오.",
    "lt": "Surinkti ištekėjusią medžiagą.",
    "lv": "Savākt izšļakstīto šķidrumu.",
    "mt": "Iġbor it-tixrid.",
@@ -5998,7 +6450,8 @@
    "ro": "Colectați scurgerile de produs.",
    "sk": "Zozbierajte uniknutý produkt.",
    "sl": "Prestreči razlito tekočino.",
-   "sv": "Samla upp spill."
+   "sv": "Samla upp spill.",
+   "zh-tw": "收集溢出物。"
   },
   "P401": {
    "bg": "Да се съхранява съгласно…",
@@ -6016,6 +6469,7 @@
    "hu": "A … -nak/-nek megfelelően tárolandó.",
    "it": "Conservare secondo… .",
    "ja": "…にしたがって保管すること。",
+   "ko": "관련 법규에 명시된 내용에 따라 보관하시오.",
    "lt": "Laikyti, vadovaujantis…",
    "lv": "Glabāt saskaņā ar … .",
    "mt": "Aħżen skont… .",
@@ -6025,7 +6479,8 @@
    "ro": "A se depozita în conformitate cu… .",
    "sk": "Skladujte v súlade s… .",
    "sl": "Hraniti v skladu s/z… .",
-   "sv": "Förvaras enligt … ."
+   "sv": "Förvaras enligt … .",
+   "zh-tw": "需遵照……儲存。"
   },
   "P402": {
    "bg": "Да се съхранява на сухо място.",
@@ -6043,6 +6498,7 @@
    "hu": "Száraz helyen tárolandó.",
    "it": "Conservare in luogo asciutto.",
    "ja": "乾燥した場所に保管すること。",
+   "ko": "건조한 장소에 보관하시오.",
    "lt": "Laikyti sausoje vietoje.",
    "lv": "Glabāt sausā vietā.",
    "mt": "Aħżen f’post niexef.",
@@ -6052,7 +6508,8 @@
    "ro": "A se depozita într-un loc uscat.",
    "sk": "Uchovávajte na suchom mieste.",
    "sl": "Hraniti na suhem.",
-   "sv": "Förvaras torrt."
+   "sv": "Förvaras torrt.",
+   "zh-tw": "儲存於乾燥處。"
   },
   "P402+P404": {
    "bg": "Да се съхранява на сухо място. Да се съхранява в затворен съд.",
@@ -6070,6 +6527,7 @@
    "hu": "Száraz helyen tárolandó. Zárt edényben tárolandó.",
    "it": "Conservare in luogo asciutto e in recipiente chiuso.",
    "ja": "乾燥した場所または密閉容器に保管すること。",
+   "ko": "건조한 장소에 보관하시오. 밀폐된 용기에 보관하시오.",
    "lt": "Laikyti sausoje vietoje. Laikyti uždaroje talpykloje.",
    "lv": "Glabāt sausā vietā. Glabāt aizvērtā tvertnē.",
    "mt": "Aħżen f’post niexef. Aħżen f’kontenitur magħluq.",
@@ -6079,7 +6537,8 @@
    "ro": "A se depozita într-un loc uscat, într-un recipient închis.",
    "sk": "Uchovávajte na suchom mieste. Uchovávajte v uzavretej nádobe.",
    "sl": "Hraniti na suhem. Hraniti v zaprti posodi.",
-   "sv": "Förvaras torrt. Förvaras i sluten behållare."
+   "sv": "Förvaras torrt. Förvaras i sluten behållare.",
+   "zh-tw": "儲存於乾燥處。儲存於密閉的容器中。"
   },
   "P403": {
    "bg": "Да се съхранява на добре проветриво място.",
@@ -6097,6 +6556,7 @@
    "hu": "Jól szellőző helyen tárolandó.",
    "it": "Conservare in luogo ben ventilato.",
    "ja": "換気の良い場所で保管すること。",
+   "ko": "환기가 잘 되는 곳에 보관하시오.",
    "lt": "Laikyti gerai vėdinamoje vietoje.",
    "lv": "Glabāt labi vēdināmā vietā.",
    "mt": "Aħżen f’post b'ventilazzjoni tajba.",
@@ -6106,7 +6566,8 @@
    "ro": "A se depozita într-un spațiu bine ventilat.",
    "sk": "Uchovávajte na dobre vetranom mieste.",
    "sl": "Hraniti na dobro prezračevanem mestu.",
-   "sv": "Förvaras på väl ventilerad plats."
+   "sv": "Förvaras på väl ventilerad plats.",
+   "zh-tw": "儲存在通風良好的地方。"
   },
   "P403+P233": {
    "bg": "Да се съхранява на добре проветриво място. Съдът да се съхранява плътно затворен.",
@@ -6124,6 +6585,7 @@
    "hu": "Jól szellőző helyen tárolandó. Az edény szorosan lezárva tartandó.",
    "it": "Tenere il recipiente ben chiuso e in luogo ben ventilato.",
    "ja": "換気の良い場所で保管すること。容器を密閉しておくこと。",
+   "ko": "환기가 잘 되는 곳에 보관하시오. 용기를 단단히 밀폐하시오.",
    "lt": "Laikyti gerai vėdinamoje vietoje. Talpyklą laikyti sandariai uždarytą.",
    "lv": "Glabāt labi vēdināmās telpās. Tvertni turēt cieši noslēgtu.",
    "mt": "Aħżen f'post b'ventilazzjoni tajba. Żomm il-kontenitur magħluq sew.",
@@ -6133,7 +6595,8 @@
    "ro": "A se depozita într-un spațiu bine ventilat. Păstrați recipientul închis etanș.",
    "sk": "Uchovávajte na dobre vetranom mieste. Nádobu uchovávajte tesne uzavretú.",
    "sl": "Hraniti na dobro prezračevanem mestu. Hraniti v tesno zaprti posodi.",
-   "sv": "Förvaras på väl ventilerad plats. Förpackningen ska förvaras väl tillsluten."
+   "sv": "Förvaras på väl ventilerad plats. Förpackningen ska förvaras väl tillsluten.",
+   "zh-tw": "儲存在通風良好的地方。保持容器密閉。"
   },
   "P403+P235": {
    "bg": "Да се съхранява на добре проветриво място. Да се съхранява на хладно.",
@@ -6151,6 +6614,7 @@
    "hu": "Jól szellőző helyen tárolandó. Hűvös helyen tartandó.",
    "it": "Conservare in luogo fresco e ben ventilato.",
    "ja": "換気の良い場所で保管すること。涼しいところに置くこと。",
+   "ko": "환기가 잘 되는 곳에 보관하시오. 저온으로 유지하시오.",
    "lt": "Laikyti gerai vėdinamoje vietoje. Laikyti vėsioje vietoje.",
    "lv": "Glabāt labi vēdināmās telpās. Turēt vēsumā.",
    "mt": "Aħżen f'post b'ventilazzjoni tajba. Żomm frisk.",
@@ -6160,7 +6624,8 @@
    "ro": "A se depozita într-un spațiu bine ventilat. A se păstra la rece.",
    "sk": "Uchovávajte na dobre vetranom mieste. Uchovávajte v chlade.",
    "sl": "Hraniti na dobro prezračevanem mestu. Hraniti na hladnem.",
-   "sv": "Förvaras på väl ventilerad plats. Förvaras svalt."
+   "sv": "Förvaras på väl ventilerad plats. Förvaras svalt.",
+   "zh-tw": "儲存在通風良好的地方。保持低溫。"
   },
   "P404": {
    "bg": "Да се съхранява в затворен съд.",
@@ -6178,6 +6643,7 @@
    "hu": "Zárt edényben tárolandó.",
    "it": "Conservare in un recipiente chiuso.",
    "ja": "密閉容器に保管すること。",
+   "ko": "밀폐된 용기에 보관하시오.",
    "lt": "Laikyti uždaroje talpykloje.",
    "lv": "Glabāt slēgtā tvertnē.",
    "mt": "Aħżen f’kontenitur magħluq.",
@@ -6187,7 +6653,8 @@
    "ro": "A se depozita într-un recipient închis.",
    "sk": "Uchovávajte v uzavretej nádobe.",
    "sl": "Hraniti v zaprti posodi.",
-   "sv": "Förvaras i sluten behållare."
+   "sv": "Förvaras i sluten behållare.",
+   "zh-tw": "儲存於密閉的容器中。"
   },
   "P405": {
    "bg": "Да се съхранява под ключ.",
@@ -6205,6 +6672,7 @@
    "hu": "Elzárva tárolandó.",
    "it": "Conservare sotto chiave.",
    "ja": "施錠して保管すること。",
+   "ko": "잠금장치를 하여 저장하시오.",
    "lt": "Laikyti užrakintą.",
    "lv": "Glabāt slēgtā veidā.",
    "mt": "Aħżen f'post imsakkar.",
@@ -6214,7 +6682,8 @@
    "ro": "A se depozita sub cheie.",
    "sk": "Uchovávajte uzamknuté.",
    "sl": "Hraniti zaklenjeno.",
-   "sv": "Förvaras inlåst."
+   "sv": "Förvaras inlåst.",
+   "zh-tw": "加鎖儲存。"
   },
   "P406": {
    "bg": "Да се съхранява в устойчив на разяждане съд/… съд с устойчива вътрешна облицовка.",
@@ -6232,6 +6701,7 @@
    "hu": "Saválló/saválló bélésű … edényben tárolandó.",
    "it": "Conservare in recipiente resistente alla corrosione/… provvisto di rivestimento interno resistente.",
    "ja": "耐腐食性/耐腐食性内張りのある．．．容器に保管すること。",
+   "ko": "금속부식성 물질이므로 제조자 또는 행정관청에서 정한 내부식성 용기 등에 보관하시오.",
    "lt": "Laikyti korozijai atsparioje talpykloje/…, turinčioje atsparią vidinę dangą.",
    "lv": "Glabāt korozijizturīgā/… tvertnē ar iekšējo pretkorozijas izolāciju.",
    "mt": "Aħżen f'post reżistenti għall-korrużjoni /… kontenitur li huwa infurrat minn ġewwa b'materjal reżistenti.",
@@ -6241,7 +6711,8 @@
    "ro": "A se depozita într-un recipient rezistent la coroziune/recipient din… cu dublură interioară rezistentă la coroziune.",
    "sk": "Uchovávajte v nádobe odolnej proti korózii/… nádobe s odolnou vnútornou vrstvou.",
    "sl": "Hraniti v posodi, odporni proti koroziji/…, z odporno notranjo oblogo.",
-   "sv": "Förvaras i korrosionsbeständig/… behållare med beständigt innerhölje."
+   "sv": "Förvaras i korrosionsbeständig/… behållare med beständigt innerhölje.",
+   "zh-tw": "儲存於抗腐蝕/……有抗腐蝕襯裡的容器中。"
   },
   "P407": {
    "bg": "Да се остави въздушно пространство между купчините или палетите.",
@@ -6259,6 +6730,7 @@
    "hu": "A rakatok vagy raklapok között térközt kell hagyni.",
    "it": "Mantenere uno spazio libero tra gli scaffali o i pallet.",
    "ja": "積荷またはパレット間にすきまをあけること。",
+   "ko": "적재물 또는 팔레트 사이의 간격을 유지하시오.",
    "lt": "Palikti oro tarpą tarp eilių arba palečių.",
    "lv": "Saglabāt gaisa spraugu starp krāvumiem vai paletēm.",
    "mt": "Ħalli l-arja tgħaddi bejn l-imniezel jew il-palits.",
@@ -6268,7 +6740,8 @@
    "ro": "Păstrați un spațiu gol între stive sau paleți.",
    "sk": "Medzi regálmi alebo paletami ponechajte vzduchovú medzeru.",
    "sl": "Ohraniti zračno režo med skladi ali paletami.",
-   "sv": "Se till att det finns luft mellan staplar eller pallar."
+   "sv": "Se till att det finns luft mellan staplar eller pallar.",
+   "zh-tw": "堆疊或堆置架之間應留有空隙。"
   },
   "P410": {
    "bg": "Да се пази от пряка слънчева светлина.",
@@ -6286,6 +6759,7 @@
    "hu": "Napfénytől védendő.",
    "it": "Proteggere dai raggi solari.",
    "ja": "日光から遮断すること。",
+   "ko": "직사광선을 피하시오.",
    "lt": "Saugoti nuo saulės šviesos.",
    "lv": "Aizsargāt no saules gaismas.",
    "mt": "Ipproteġi mid-dawl tax-xemx.",
@@ -6295,7 +6769,8 @@
    "ro": "A se proteja de lumina solară.",
    "sk": "Chráňte pred slnečným žiarením.",
    "sl": "Zaščititi pred sončno svetlobo.",
-   "sv": "Skyddas från solljus."
+   "sv": "Skyddas från solljus.",
+   "zh-tw": "避免日曬。"
   },
   "P410+P403": {
    "bg": "Да се пази от пряка слънчева светлина. Да се съхранява на добре проветриво място.",
@@ -6313,6 +6788,7 @@
    "hu": "Napfénytől védendő. Jól szellőző helyen tárolandó.",
    "it": "Proteggere dai raggi solari. Conservare in luogo ben ventilato.",
    "ja": "日光から遮断し、換気の良い場所で保管すること。",
+   "ko": "직사광선을 피하시오. 환기가 잘 되는 곳에 보관하시오.",
    "lt": "Saugoti nuo saulės šviesos. Laikyti gerai vėdinamoje vietoje.",
    "lv": "Aizsargāt no saules gaismas. Glabāt labi vēdināmās telpās.",
    "mt": "Ipproteġi mid-dawl tax-xemx. Aħżen f'post b'ventilazzjoni tajba.",
@@ -6322,7 +6798,8 @@
    "ro": "A se proteja de lumina solară. A se depozita într-un spațiu bine ventilat.",
    "sk": "Chráňte pred slnečným žiarením. Uchovávajte na dobre vetranom mieste.",
    "sl": "Zaščititi pred sončno svetlobo. Hraniti na dobro prezračevanem mestu.",
-   "sv": "Skyddas från solljus. Förvaras på väl ventilerad plats."
+   "sv": "Skyddas från solljus. Förvaras på väl ventilerad plats.",
+   "zh-tw": "避免日曬。儲存在通風良好的地方。"
   },
   "P410+P412": {
    "bg": "Да се пази от пряка слънчева светлина. Да не се излага на температури, по-високи от 50 oC/122oF.",
@@ -6340,6 +6817,7 @@
    "hu": "Napfénytől védendő. Nem érheti 50 oC/122oF hőmérsékletet meghaladó hő.",
    "it": "Proteggere dai raggi solari. Non esporre a temperature superiori a 50 oC/122oF.",
    "ja": "日光から遮断し、50°C 以上の温度にばく露しないこと。",
+   "ko": "직사광선을 피하시오. 50℃ 이상의 온도에 노출시키지 마시오.",
    "lt": "Saugoti nuo saulės šviesos. Nelaikyti aukštesnėje kaip 50 oC/122oF temperatūroje.",
    "lv": "Aizsargāt no saules gaismas. Nepakļaut temperatūrai, kas pārsniedz 50 oC/122oF.",
    "mt": "Ipproteġi mid-dawl tax-xemx. Tesponix għal temperatura li teċċedi l-50 oC/122oF.",
@@ -6349,7 +6827,8 @@
    "ro": "A se proteja de lumina solară. Nu expuneți la temperaturi care depășesc 50 oC/122 oF.",
    "sk": "Chráňte pred slnečným žiarením. Nevystavujte teplotám nad 50 oC/122 oF.",
    "sl": "Zaščititi pred sončno svetlobo. Ne izpostavljati temperaturam nad 50 oC/122 oF.",
-   "sv": "Skyddas från solljus. Får inte utsättas för temperaturer över 50 oC/122 oF."
+   "sv": "Skyddas från solljus. Får inte utsättas för temperaturer över 50 oC/122 oF.",
+   "zh-tw": "避免日曬。不可暴露在超過 50 ºC/122ºF 的溫度下。"
   },
   "P411": {
    "bg": "Да се съхранява при температури, не по-високи от … oC/…oF.",
@@ -6367,6 +6846,7 @@
    "hu": "A tárolási hőmérséklet legfeljebb … oC/…oF lehet.",
    "it": "Conservare a temperature non superiori a … oC/…oF.",
    "ja": "…°C以下の温度で保管すること。",
+   "ko": "반응성이 높은 물질이므로 보관 시 …℃를 넘지 않도록 유의하시오.",
    "lt": "Laikyti ne aukštesnėje kaip … oC/…oF temperatūroje.",
    "lv": "Uzglabāt temperatūrā, kas nepārsniedz … oC/…oF.",
    "mt": "Aħżen f’temperaturi li ma jeċċedux … oC/…oF.",
@@ -6376,7 +6856,8 @@
    "ro": "A se depozita la temperaturi care să nu depășească … oC/…oF.",
    "sk": "Uchovávajte pri teplotách do … oC/…oF",
    "sl": "Hraniti pri temperaturi do … oC/… oF.",
-   "sv": "Förvaras vid högst … oC/…oF."
+   "sv": "Förvaras vid högst … oC/…oF.",
+   "zh-tw": "儲存溫度不超過……°C/……°F。"
   },
   "P412": {
    "bg": "Да не се излага на температури, по-високи от 50 oC/122oF.",
@@ -6394,6 +6875,7 @@
    "hu": "Nem érheti 50 oC/122oF hőmérsékletet meghaladó hő.",
    "it": "Non esporre a temperature superiori a 50 oC/122oF.",
    "ja": "50°C以上の温度にばく露しないこと。",
+   "ko": "50℃ 이상의 온도에 노출시키지 마시오.",
    "lt": "Nelaikyti aukštesnėje kaip 50 oC/122oF temperatūroje.",
    "lv": "Nepakļaut temperatūrai, kas pārsniedz 50 oC/122oF.",
    "mt": "Tesponix għal temperaturi li jeċċedu l-50 oC/122oF.",
@@ -6403,7 +6885,8 @@
    "ro": "Nu expuneți la temperaturi care depășesc 50 oC/122 oF.",
    "sk": "Nevystavujte teplotám nad 50 oC/122 oF.",
    "sl": "Ne izpostavljati temperaturam nad 50 oC/122 oF.",
-   "sv": "Får inte utsättas för temperaturer över 50 oC/122 oF."
+   "sv": "Får inte utsättas för temperaturer över 50 oC/122 oF.",
+   "zh-tw": "不可暴露在超過 50 ºC/122 ºF 的溫度下。"
   },
   "P413": {
    "bg": "При насипни количества, по-големи от … kg/… фунта, да се съхранява при температури, не по-високи от … oC/…oF.",
@@ -6421,6 +6904,7 @@
    "hu": "A … kg/… lb tömeget meghaladó ömlesztett anyag tárolási hőmérséklete legfeljebb … oC/…oF lehet.",
    "it": "Conservare le rinfuse di peso superiore a …kg/…lb a temperature non superiori a … oC/oF.",
    "ja": "…kg以上の大量品は、．．．°C以下の温度で保管すること。",
+   "ko": "반응성이 높은 물질이므로 …㎏ 이상으로 보관 시 …℃를 넘지 않도록 하시오.",
    "lt": "Didesnius kaip … kg/… lbs medžiagos kiekius laikyti ne aukštesnėje kaip … oC/…oF temperatūroje.",
    "lv": "Lielus apjomus, kas pārsniedz … kg/… lbs, uzglabāt temperatūrā, kas nepārsniedz … oC/…oF.",
    "mt": "Aħżen il-kwantitajiet f’massa ta' akbar minn … kg/… lbs f’temperaturi ta' mhux aktar minn … oC/…oF.",
@@ -6430,7 +6914,8 @@
    "ro": "Depozitați cantitățile în vrac mai mari de … kg/… lbs la temperaturi care să nu depășească … oC/…oF.",
    "sk": "Veľké množstvo s hmotnosťou nad … kg/… lbs uchovávajte pri teplote do … oC/…oF.",
    "sl": "Razsute količine, večje od … kg/… lbs, hraniti pri temperaturi do … oC/… oF.",
-   "sv": "Bulkprodukter som väger mer än … kg/… lbs förvaras vid högst … oC/…oF."
+   "sv": "Bulkprodukter som väger mer än … kg/… lbs förvaras vid högst … oC/…oF.",
+   "zh-tw": "儲存散貨品量大於……公斤/磅，溫度不得超過……°C/……°F。"
   },
   "P420": {
    "bg": "Да се съхранява отделно.",
@@ -6448,6 +6933,7 @@
    "hu": "Elkülönítve tárolandó.",
    "it": "Conservare separatamente.",
    "ja": "隔離して保管すること。",
+   "ko": "격리하여 보관하시오.",
    "lt": "Laikyti atskirai.",
    "lv": "Glabāt atsevišķi.",
    "mt": "Aħżen separatament.",
@@ -6457,7 +6943,8 @@
    "ro": "A se depozita separat.",
    "sk": "Skladujte jednotlivo.",
    "sl": "Hraniti ločeno.",
-   "sv": "Förvaras separat."
+   "sv": "Förvaras separat.",
+   "zh-tw": "單獨儲存。"
   },
   "P501": {
    "bg": "Съдържанието/съдът да се изхвърли в …",
@@ -6475,6 +6962,7 @@
    "hu": "A tartalom/edény elhelyezése hulladékként: …",
    "it": "Smaltire il prodotto/recipiente in …",
    "ja": "内容物/容器を…に廃棄すること。",
+   "ko": "폐기물 관련 법령에 따라 내용물/용기를 폐기하시오",
    "lt": "Turinį/talpyklą šalinti …",
    "lv": "Atbrīvoties no satura/tvertnes…",
    "mt": "Armi l-kontenut/il-kontenitur fi …",
@@ -6502,6 +6990,7 @@
    "hu": "A gyártó vagy a szállító határozza meg a hasznosításra vagy az újrafeldolgozásra vonatkozó információkat.",
    "it": "Chiedere informazioni al produttore o fornitore per il recupero o il riciclaggio.",
    "ja": "回収またはリサイクルに関する情報について製造者または供給者に問い合わせる。",
+   "ko": "제조자 또는 공급자가 제공한 재생 또는 재활용에 대한 정보를 참조 하시오",
    "lt": "Kreiptis į gamintoją arba tiekėją dėl informacijos apie surinkimą arba recirkuliavimą.",
    "lv": "Informācija par rekuperāciju vai pārstrādi saņemama pie ražotāja vai piegādātāja.",
    "mt": "Irreferi għall-manifattur jew il-fornitur għal informazzjoni dwar l-irkupru jew ir-riċiklaġġ.",
@@ -6511,10 +7000,12 @@
    "ro": "Adresați-vă producătorului sau furnizorului pentru informații privind recuperarea/reciclarea.",
    "sk": "Obráťte sa na výrobcu alebo dodávateľa s požiadavkou o informácie týkajúce sa obnovenia alebo recyklácie.",
    "sl": "Za podatke glede predelave ali reciklaže se obrnite na proizvajalca ali dobavitelja.",
-   "sv": "Rådfråga tillverkare eller leverantör om återvinning eller återanvändning."
+   "sv": "Rådfråga tillverkare eller leverantör om återvinning eller återanvändning.",
+   "zh-tw": "有關回收或再利用的資訊請諮詢製造商/供應商"
   },
   "P503": {
-   "ja": "廃棄/回収/リサイクルに関する情報について製造者/供給者/…に問い合わせる。"
+   "ja": "廃棄/回収/リサイクルに関する情報について製造者/供給者/…に問い合わせる。",
+   "zh-tw": "有關廢棄/回收/再利用的資訊請諮詢製造商/供應商……"
   }
  },
  "signal_words": {
@@ -6574,6 +7065,10 @@
    "danger": "危険",
    "warning": "警告"
   },
+  "ko": {
+   "danger": "위험",
+   "warning": "경고"
+  },
   "lt": {
    "danger": "Pavojinga",
    "warning": "Atsargiai"
@@ -6613,6 +7108,10 @@
   "sv": {
    "danger": "Fara",
    "warning": "Varning"
+  },
+  "zh-tw": {
+   "danger": "危險",
+   "warning": "警告"
   }
  },
  "headings": {
@@ -7500,6 +7999,24 @@
    "15.1": "Disposizioni legislative e regolamentari su salute, sicurezza e ambiente specifiche per la sostanza o la miscela",
    "15.2": "Valutazione della sicurezza chimica"
   },
+  "ko": {
+   "1": "화학제품과 회사에 관한 정보",
+   "2": "유해성·위험성",
+   "3": "구성성분의 명칭 및 함유량",
+   "4": "응급조치 요령",
+   "5": "폭발·화재시 대처방법",
+   "6": "누출 사고 시 대처방법",
+   "7": "취급 및 저장방법",
+   "8": "노출방지 및 개인보호구",
+   "9": "물리화학적 특성",
+   "10": "안정성 및 반응성",
+   "11": "독성에 관한 정보",
+   "12": "환경에 미치는 영향",
+   "13": "폐기시 주의사항",
+   "14": "운송에 필요한 정보",
+   "15": "법적 규제현황",
+   "16": "그 밖의 참고사항"
+  },
   "lt": {
    "1": "Medžiagos arba mišinio ir bendrovės arba įmonės identifikavimas",
    "2": "Galimi pavojai",
@@ -8179,6 +8696,24 @@
    "14.7": "Bulktransport till sjöss enligt IMO:s instrument",
    "15.1": "Föreskrifter/lagstiftning om ämnet eller blandningen när det gäller säkerhet, hälsa och miljö",
    "15.2": "Kemikaliesäkerhetsbedömning"
+  },
+  "zh-tw": {
+   "1": "化學品與廠商資料",
+   "2": "危害辨識資料",
+   "3": "成分辨識資訊",
+   "4": "急救措施",
+   "5": "滅火措施",
+   "6": "洩漏處理方法",
+   "7": "安全處置和儲存方法",
+   "8": "暴露預防措施",
+   "9": "物理及化學性質",
+   "10": "安定性及反應性",
+   "11": "毒性資料",
+   "12": "生態資料",
+   "13": "廢棄處置方法",
+   "14": "運送資料",
+   "15": "法規資料",
+   "16": "其它資料"
   }
  }
 }

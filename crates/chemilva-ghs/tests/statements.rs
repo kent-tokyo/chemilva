@@ -22,6 +22,10 @@ fn published_wording_in_several_languages() {
             .starts_with("EN CAS DE CONTACT")
     );
     assert!(text("EUH066", "es").is_some());
+    assert_eq!(text("H225", "ko"), Some("고인화성 액체 및 증기"));
+    assert_eq!(text("H225", "zh-TW"), Some("高度易燃液體和蒸氣"));
+    // Taiwan's annex leaves the P501 cell empty.
+    assert_eq!(text("P501", "zh-tw"), None);
 }
 
 #[test]
@@ -34,14 +38,14 @@ fn absent_texts_are_none_and_unknown_languages_are_errors() {
     // Parts are never joined into a combination the source does not print.
     assert_eq!(statement("H225+H319", "en").unwrap(), None);
     assert!(statement("H225", "zh-cn").is_err());
-    assert!(signal_word(Signal::Danger, "ko").is_err());
+    assert!(signal_word(Signal::Danger, "zh-cn").is_err());
     assert!("fine".parse::<Signal>().is_err());
 }
 
 #[test]
 fn every_language_has_the_common_codes_signal_words_and_headings() {
     for lang in STATEMENT_LANGUAGES {
-        for code in ["H225", "H318", "H411", "P210", "P280", "P501"] {
+        for code in ["H225", "H318", "H411", "P210", "P280"] {
             assert!(statement(code, lang).unwrap().is_some(), "{code} {lang}");
         }
         let words = signal_word(Signal::Danger, lang).unwrap();
@@ -72,7 +76,7 @@ fn every_language_has_the_common_codes_signal_words_and_headings() {
 #[test]
 fn published_section_titles_tell_the_language_of_a_data_sheet() {
     use chemilva_ghs::detect_sds_language;
-    for lang in ["de", "en", "es", "fr", "it", "nl", "pl"] {
+    for lang in ["de", "en", "es", "fr", "it", "ko", "nl", "pl", "zh-tw"] {
         let text: String = (1..=5)
             .map(|n| {
                 format!(

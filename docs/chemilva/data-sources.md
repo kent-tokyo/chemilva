@@ -50,7 +50,7 @@ Originals are the publisher's files as retrieved; processed files are derived fr
 
 `crates/chemilva-ghs/data/statements.json`: statement wording, signal words and
 SDS headings, built by `scripts/generators/import_ghs_statements.py` from the
-files it lists. Each source URL and SHA-256 is recorded in the file; the
+files it lists (EU, Japan, Korea, Taiwan). Each source URL and SHA-256 is recorded in the file; the
 originals are not committed. Retrieved 2026-12-29.
 
 ## chemilva-hs

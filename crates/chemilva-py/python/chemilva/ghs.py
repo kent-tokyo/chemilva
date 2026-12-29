@@ -77,10 +77,10 @@ def signal_word(word: str, lang: str = "ja") -> str | None:
 
 
 def sds_heading(number: str, lang: str = "en") -> str | None:
-    """SDS section ("2") or subsection ("2.2") title in an EU language."""
+    """SDS section ("2") or subsection ("2.2") title in an EU language, ko or zh-tw."""
     return _ext._sds_heading(number, lang)
 
 
 def detect_sds_language(text: str) -> str | None:
-    """EU language of an SDS text, from the section titles it prints."""
+    """Language of an SDS text, from the section titles it prints."""
     return _ext._detect_sds_language(text)

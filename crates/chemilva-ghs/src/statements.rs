@@ -2,10 +2,12 @@
 //! safety data sheet headings, as published. Nothing is translated or composed
 //! here: a code or language the sources do not give returns `None`.
 //!
-//! Sources: CLP Regulation (EC) 1272/2008 (consolidated 2025-09-01), REACH Annex
-//! II (Regulation (EU) 2020/878) and, for Japanese, the MHLW provisional
-//! translation of UN GHS Rev.10 annex 3. `ja` is therefore the UN wording and
-//! the other languages are the EU wording, which differ in places.
+//! Sources: CLP Regulation (EC) 1272/2008 (consolidated 2025-09-01) and REACH
+//! Annex II (Regulation (EU) 2020/878) for the EU languages; the MHLW
+//! provisional translation of UN GHS Rev.7 annex 3 for `ja`; the Korean
+//! Ministry of Employment and Labor notice on classification and MSDS for `ko`;
+//! Taiwan OSHA's Traditional Chinese UN GHS annexes for `zh-tw`. They differ in
+//! places, as do the codes each one covers.
 
 use crate::Error;
 use serde::Deserialize;
@@ -13,9 +15,9 @@ use std::collections::BTreeMap;
 use std::sync::LazyLock;
 
 /// Languages with statement texts. Irish (`ga`) has no signal words or headings.
-pub const STATEMENT_LANGUAGES: [&str; 25] = [
-    "bg", "cs", "da", "de", "el", "en", "es", "et", "fi", "fr", "ga", "hr", "hu", "it", "ja", "lt",
-    "lv", "mt", "nl", "pl", "pt", "ro", "sk", "sl", "sv",
+pub const STATEMENT_LANGUAGES: [&str; 27] = [
+    "bg", "cs", "da", "de", "el", "en", "es", "et", "fi", "fr", "ga", "hr", "hu", "it", "ja", "ko",
+    "lt", "lv", "mt", "nl", "pl", "pt", "ro", "sk", "sl", "sv", "zh-tw",
 ];
 
 /// The signal word of a label.
@@ -91,7 +93,8 @@ pub fn signal_word(signal: Signal, lang: &str) -> Result<Option<&'static str>, E
 }
 
 /// The title of a safety data sheet section (`"2"`) or subsection (`"2.2"`)
-/// from REACH Annex II, in an EU language. There is no Japanese text.
+/// from REACH Annex II in an EU language, or a section title in `ko` or `zh-tw`.
+/// There is no Japanese text.
 pub fn sds_heading(number: &str, lang: &str) -> Result<Option<&'static str>, Error> {
     Ok(DATA
         .headings
@@ -126,8 +129,8 @@ pub fn has_blank(text: &str) -> bool {
     text.contains(['…', '<']) || text.contains("...") || text.contains("．．．")
 }
 
-/// The EU language of a safety data sheet, told by the Annex II section titles
-/// it prints. `None` unless one language has at least four of the sixteen titles
+/// The language of a safety data sheet (an EU language, `ko` or `zh-tw`), told by
+/// the section titles it prints. `None` unless one language has at least four of the sixteen titles
 /// and more than every other language. Japanese is not detected.
 pub fn detect_sds_language(text: &str) -> Option<&'static str> {
     let folded = |s: &str| {

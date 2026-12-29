@@ -63,7 +63,7 @@ pub fn ghs_signal_word(signal: &str, lang: &str) -> JsResult<Option<String>> {
         .map(Into::into))
 }
 
-/// SDS section (`"2"`) or subsection (`"2.2"`) title in an EU language.
+/// SDS section (`"2"`) or subsection (`"2.2"`) title in an EU language, `ko` or `zh-tw`.
 #[wasm_bindgen]
 pub fn ghs_sds_heading(number: &str, lang: &str) -> JsResult<Option<String>> {
     Ok(chemilva_ghs::sds_heading(number, lang)
@@ -71,7 +71,7 @@ pub fn ghs_sds_heading(number: &str, lang: &str) -> JsResult<Option<String>> {
         .map(Into::into))
 }
 
-/// EU language of an SDS text, from the Annex II section titles it prints.
+/// Language of an SDS text, from the section titles it prints.
 #[wasm_bindgen]
 pub fn ghs_detect_sds_language(text: &str) -> Option<String> {
     chemilva_ghs::detect_sds_language(text).map(Into::into)

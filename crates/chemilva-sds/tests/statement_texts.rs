@@ -30,7 +30,7 @@ fn stated_texts_are_compared_and_never_judged_wrong() {
         [Differs, Differs, NoPublishedText, NoStatedText, HasBlank]
     );
     assert_eq!(statuses("en")[1], Same);
-    assert!(check_statement_texts(&document(), "ko").is_err());
+    assert!(check_statement_texts(&document(), "zh-cn").is_err());
     assert!(check_statement_texts("not json", "en").is_err());
 }
 

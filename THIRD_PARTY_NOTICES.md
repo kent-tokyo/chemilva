@@ -24,10 +24,16 @@ and SDS headings extracted from Regulation (EC) No 1272/2008 (consolidated
 attribution under Commission Decision 2011/833/EU
 (https://eur-lex.europa.eu/content/legal-notice/legal-notice.html). Only the
 texts published in the Official Journal are authentic. The Japanese statements
-are extracted from the provisional translation of UN GHS Rev.10 annex 3 on the
+are extracted from the provisional translation of UN GHS Rev.7 annex 3 on the
 MHLW website, under the Public Data License 1.0: 出典：厚生労働省ホームページ
 （https://www.mhlw.go.jp/bunya/roudoukijun/anzeneisei55/）を加工して作成.
-Not created or endorsed by the publishers. URLs and SHA-256 hashes are in the file.
+The Korean texts are extracted from the Ministry of Employment and Labor notice
+on the National Law Information Center (https://www.law.go.kr/; notices are not
+protected works under Copyright Act article 7). The Traditional Chinese texts are
+extracted from the UN GHS annexes published by Taiwan's Occupational Safety and
+Health Administration (https://ghs.osha.gov.tw/, © 勞動部職業安全衛生署),
+reproduced with attribution. Not created or endorsed by the publishers. URLs and
+SHA-256 hashes are in the file.
 
 ## Japan Customs tariff tables
 

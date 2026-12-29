@@ -6,15 +6,15 @@ use serde_json::{Map, Value, json};
 pub struct Options {
     /// Hazard or precautionary codes, for example H225 or P305+P351+P338.
     codes: Vec<String>,
-    /// bg, cs, da, de, el, en, es, et, fi, fr, ga, hr, hu, it, ja, lt, lv, mt,
-    /// nl, pl, pt, ro, sk, sl or sv.
+    /// bg, cs, da, de, el, en, es, et, fi, fr, ga, hr, hu, it, ja, ko, lt, lv,
+    /// mt, nl, pl, pt, ro, sk, sl, sv or zh-tw.
     #[arg(long, required_unless_present = "detect_language")]
     lang: Option<String>,
-    /// Instead, tell the EU language of an SDS text file (- for stdin) from its
+    /// Instead, tell the language of an SDS text file (- for stdin) from its
     /// section titles.
     #[arg(long, value_name = "FILE", conflicts_with_all = ["codes", "lang", "heading"])]
     detect_language: Option<std::path::PathBuf>,
-    /// SDS section or subsection number, for example 2 or 2.2 (EU languages).
+    /// SDS section or subsection number, for example 2 or 2.2.
     #[arg(long)]
     heading: Vec<String>,
 }
