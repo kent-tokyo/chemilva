@@ -15,6 +15,22 @@
    "amended_as_of": "2026-12-23",
    "sha256": "94ce6fd7f0dc03b068d52879b49a90dd25ae6def985c5b63d0a5badb34a17939",
    "note": "US government work. Extracted and restructured; not the official legal edition."
+  },
+  {
+   "title": "49 CFR 176.83 General segregation table",
+   "publisher": "Office of the Federal Register, eCFR",
+   "url": "https://www.ecfr.gov/api/versioner/v1/full/2026-12-23/title-49.xml?part=176",
+   "amended_as_of": "2026-12-23",
+   "sha256": "4272fdad62d35d11a21e9cddd3e81e176cd97bb43eb7bb742405a0571c757ca6",
+   "note": "US government work. Extracted and restructured; not the official legal edition."
+  },
+  {
+   "title": "49 CFR 175.78 Segregation table",
+   "publisher": "Office of the Federal Register, eCFR",
+   "url": "https://www.ecfr.gov/api/versioner/v1/full/2026-12-23/title-49.xml?part=175",
+   "amended_as_of": "2026-12-23",
+   "sha256": "e0d6e1abdb4691e907aea437ea6403ad7af5266bd22dd29719146d74f496ea17",
+   "note": "US government work. Extracted and restructured; not the official legal edition."
   }
  ],
  "precedence": {
@@ -868,6 +884,564 @@
      "O",
      "O",
      "X",
+     "",
+     ""
+    ]
+   }
+  ]
+ },
+ "vessel_segregation": {
+  "rows": [
+   {
+    "name": "Explosives, 1.1, 1.2, 1.5",
+    "values": [
+     "(*)",
+     "(*)",
+     "(*)",
+     "4",
+     "2",
+     "2",
+     "4",
+     "4",
+     "4",
+     "4",
+     "4",
+     "4",
+     "2",
+     "4",
+     "2",
+     "4",
+     "X"
+    ]
+   },
+   {
+    "name": "Explosives, 1.3",
+    "values": [
+     "(*)",
+     "(*)",
+     "(*)",
+     "4",
+     "2",
+     "2",
+     "4",
+     "3",
+     "3",
+     "4",
+     "4",
+     "4",
+     "2",
+     "4",
+     "2",
+     "2",
+     "X"
+    ]
+   },
+   {
+    "name": "Explosives, 1.4, 1.6",
+    "values": [
+     "(*)",
+     "(*)",
+     "(*)",
+     "2",
+     "1",
+     "1",
+     "2",
+     "2",
+     "2",
+     "2",
+     "2",
+     "2",
+     "X",
+     "4",
+     "2",
+     "2",
+     "X"
+    ]
+   },
+   {
+    "name": "Flammable gases 2.1",
+    "values": [
+     "4",
+     "4",
+     "2",
+     "X",
+     "X",
+     "X",
+     "2",
+     "1",
+     "2",
+     "2",
+     "2",
+     "2",
+     "X",
+     "4",
+     "2",
+     "1",
+     "X"
+    ]
+   },
+   {
+    "name": "Non-toxic, non-flammable gases 2.2",
+    "values": [
+     "2",
+     "2",
+     "1",
+     "X",
+     "X",
+     "X",
+     "1",
+     "X",
+     "1",
+     "X",
+     "X",
+     "1",
+     "X",
+     "2",
+     "1",
+     "X",
+     "X"
+    ]
+   },
+   {
+    "name": "Poisonous gases 2.3",
+    "values": [
+     "2",
+     "2",
+     "1",
+     "X",
+     "X",
+     "X",
+     "2",
+     "X",
+     "2",
+     "X",
+     "X",
+     "2",
+     "X",
+     "2",
+     "1",
+     "X",
+     "X"
+    ]
+   },
+   {
+    "name": "Flammable liquids 3",
+    "values": [
+     "4",
+     "4",
+     "2",
+     "2",
+     "1",
+     "2",
+     "X",
+     "X",
+     "2",
+     "2",
+     "2",
+     "2",
+     "X",
+     "3",
+     "2",
+     "X",
+     "X"
+    ]
+   },
+   {
+    "name": "Flammable solids 4.1",
+    "values": [
+     "4",
+     "3",
+     "2",
+     "1",
+     "X",
+     "X",
+     "X",
+     "X",
+     "1",
+     "X",
+     "1",
+     "2",
+     "X",
+     "3",
+     "2",
+     "1",
+     "X"
+    ]
+   },
+   {
+    "name": "Spontaneously combustible substances 4.2",
+    "values": [
+     "4",
+     "3",
+     "2",
+     "2",
+     "1",
+     "2",
+     "2",
+     "1",
+     "X",
+     "1",
+     "2",
+     "2",
+     "1",
+     "3",
+     "2",
+     "1",
+     "X"
+    ]
+   },
+   {
+    "name": "Substances which are dangerous when wet 4.3",
+    "values": [
+     "4",
+     "4",
+     "2",
+     "2",
+     "X",
+     "X",
+     "2",
+     "X",
+     "1",
+     "X",
+     "2",
+     "2",
+     "X",
+     "2",
+     "2",
+     "1",
+     "X"
+    ]
+   },
+   {
+    "name": "Oxidizing substances 5.1",
+    "values": [
+     "4",
+     "4",
+     "2",
+     "2",
+     "X",
+     "X",
+     "2",
+     "1",
+     "2",
+     "2",
+     "X",
+     "2",
+     "1",
+     "3",
+     "1",
+     "2",
+     "X"
+    ]
+   },
+   {
+    "name": "Organic peroxides 5.2",
+    "values": [
+     "4",
+     "4",
+     "2",
+     "2",
+     "1",
+     "2",
+     "2",
+     "2",
+     "2",
+     "2",
+     "2",
+     "X",
+     "1",
+     "3",
+     "2",
+     "2",
+     "X"
+    ]
+   },
+   {
+    "name": "Poisons 6.1",
+    "values": [
+     "2",
+     "2",
+     "X",
+     "X",
+     "X",
+     "X",
+     "X",
+     "X",
+     "1",
+     "X",
+     "1",
+     "1",
+     "X",
+     "1",
+     "X",
+     "X",
+     "X"
+    ]
+   },
+   {
+    "name": "Infectious substances 6.2",
+    "values": [
+     "4",
+     "4",
+     "4",
+     "4",
+     "2",
+     "2",
+     "3",
+     "3",
+     "3",
+     "2",
+     "3",
+     "3",
+     "1",
+     "X",
+     "3",
+     "3",
+     "X"
+    ]
+   },
+   {
+    "name": "Radioactive materials 7",
+    "values": [
+     "2",
+     "2",
+     "2",
+     "2",
+     "1",
+     "1",
+     "2",
+     "2",
+     "2",
+     "2",
+     "1",
+     "2",
+     "X",
+     "3",
+     "X",
+     "2",
+     "X"
+    ]
+   },
+   {
+    "name": "Corrosives 8",
+    "values": [
+     "4",
+     "2",
+     "2",
+     "1",
+     "X",
+     "X",
+     "X",
+     "1",
+     "1",
+     "1",
+     "2",
+     "2",
+     "X",
+     "3",
+     "2",
+     "X",
+     "X"
+    ]
+   },
+   {
+    "name": "Miscellaneous dangerous substances 9",
+    "values": [
+     "X",
+     "X",
+     "X",
+     "X",
+     "X",
+     "X",
+     "X",
+     "X",
+     "X",
+     "X",
+     "X",
+     "X",
+     "X",
+     "X",
+     "X",
+     "X",
+     "X"
+    ]
+   }
+  ]
+ },
+ "aircraft_segregation": {
+  "rows": [
+   {
+    "name": "1",
+    "values": [
+     "Note 1",
+     "Note 2",
+     "Note 2",
+     "Note 2",
+     "Note 2",
+     "Note 2",
+     "Note 2",
+     "Note 2",
+     "Note 2",
+     "Note 2",
+     "Note 2"
+    ]
+   },
+   {
+    "name": "2.1",
+    "values": [
+     "Note 2",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "X"
+    ]
+   },
+   {
+    "name": "2.2, 2.3",
+    "values": [
+     "Note 2",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   {
+    "name": "3",
+    "values": [
+     "Note 2",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "X (Note 3)",
+     "",
+     "",
+     "X"
+    ]
+   },
+   {
+    "name": "4.1",
+    "values": [
+     "Note 2",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "X"
+    ]
+   },
+   {
+    "name": "4.2",
+    "values": [
+     "Note 2",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "X",
+     "",
+     "",
+     ""
+    ]
+   },
+   {
+    "name": "4.3",
+    "values": [
+     "Note 2",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "X",
+     ""
+    ]
+   },
+   {
+    "name": "5.1",
+    "values": [
+     "Note 2",
+     "",
+     "",
+     "X (Note 3)",
+     "",
+     "X",
+     "",
+     "",
+     "",
+     "",
+     "X"
+    ]
+   },
+   {
+    "name": "5.2",
+    "values": [
+     "Note 2",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   {
+    "name": "8",
+    "values": [
+     "Note 2",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "X",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   {
+    "name": "9 see (b)(2)",
+    "values": [
+     "Note 2",
+     "X",
+     "",
+     "X",
+     "X",
+     "",
+     "",
+     "X",
+     "",
      "",
      ""
     ]

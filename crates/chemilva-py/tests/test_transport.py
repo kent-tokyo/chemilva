@@ -23,6 +23,18 @@ def test_us49_matches_the_shared_golden_result():
     assert transport.us49(request) == expected
 
 
+def test_jp_ship_matches_the_shared_golden_result():
+    request = json.loads((ROOT / "inputs/synthetic-jp-ship.json").read_text(encoding="utf-8"))
+    expected = json.loads((ROOT / "jp-ship-expected.json").read_text(encoding="utf-8"))
+    assert transport.jp_ship(request) == expected
+
+
+def test_jp_air_matches_the_shared_golden_result():
+    request = json.loads((ROOT / "inputs/synthetic-jp-air.json").read_text(encoding="utf-8"))
+    expected = json.loads((ROOT / "jp-air-expected.json").read_text(encoding="utf-8"))
+    assert transport.jp_air(request) == expected
+
+
 def test_sds_section_14_is_compared_with_the_us_table():
     from chemilva import sds
 

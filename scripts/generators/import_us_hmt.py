@@ -84,6 +84,21 @@ def segregation(xml):
     return {"columns": columns, "rows": body}
 
 
+def square(xml, number, size):
+    """The first table of a section, as a symmetric size x size table."""
+    table = section(xml, number).find(".//TABLE")
+    rows = [[text(c) for c in tr] for tr in table.findall(".//TR")]
+    body = [r for r in rows if len(r) == size + 1][-size:]
+    if len(body) != size:
+        raise ValueError(f"{number}: segregation table changed")
+    values = [r[1:] for r in body]
+    for i in range(size):
+        for j in range(size):
+            if values[i][j] != values[j][i]:
+                raise ValueError(f"{number}: not symmetric at {i},{j}")
+    return {"rows": [{"name": r[0], "values": r[1:]} for r in body]}
+
+
 def header(title, url, date, xml):
     return {
         "title": title,
@@ -144,9 +159,9 @@ def parse(xml):
 def main():
     args = argparse.ArgumentParser()
     args.add_argument("date")
-    args.add_argument("--xml-dir", type=Path, help="directory holding part172/173/177.xml")
+    args.add_argument("--xml-dir", type=Path, help="directory holding part172/173/175/176/177.xml")
     options = args.parse_args()
-    urls = {p: URL.format(date=options.date, part=p) for p in (172, 173, 177)}
+    urls = {p: URL.format(date=options.date, part=p) for p in (172, 173, 175, 176, 177)}
     xml = {
         p: (options.xml_dir / f"part{p}.xml").read_bytes() if options.xml_dir else fetch(u)
         for p, u in urls.items()
@@ -161,9 +176,13 @@ def main():
         "sources": [
             header("49 CFR 173.2a Precedence of hazards", urls[173], options.date, xml[173]),
             header("49 CFR 177.848 Segregation table", urls[177], options.date, xml[177]),
+            header("49 CFR 176.83 General segregation table", urls[176], options.date, xml[176]),
+            header("49 CFR 175.78 Segregation table", urls[175], options.date, xml[175]),
         ],
         "precedence": precedence(xml[173]),
         "segregation": segregation(xml[177]),
+        "vessel_segregation": square(xml[176], "176.83", 17),
+        "aircraft_segregation": square(xml[175], "175.78", 11),
     }
     (DATA / "us-tables.json").write_text(json.dumps(tables, indent=1) + "\n", encoding="utf-8")
 
