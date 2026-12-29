@@ -4,6 +4,18 @@
 
 ## [Unreleased]
 
+### Added
+
+- `suggest_names` and `bundled_laws` in `chemilva-regulatory`
+  (`regulatory_suggest_json` and `regulatory_laws_json` in JavaScript) list the
+  substances of the bundled Japanese lists whose names contain a text, and the
+  laws with a bundled list and their coverage periods
+  ([#42](https://github.com/kent-tokyo/chemilva/issues/42)).
+- `chemilva_regulatory::composition` and `composition_expand_json` (JavaScript)
+  expand a product made of materials into per-substance ranges, with every
+  contributing path and the undisclosed or unlisted share kept as unknown
+  ([#40](https://github.com/kent-tokyo/chemilva/issues/40)).
+
 ### Changed
 
 - `chemilva-classify` now refuses a mixture declared `complete` whose maximum

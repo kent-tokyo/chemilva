@@ -9,10 +9,12 @@
 use wasm_bindgen::prelude::*;
 
 mod classify;
+mod composition;
 mod ghs;
 mod hs;
 mod regulatory;
 mod sds;
+mod suggest;
 mod transport;
 
 type JsResult<T = String> = Result<T, JsValue>;
