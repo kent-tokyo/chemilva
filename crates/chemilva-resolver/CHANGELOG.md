@@ -5,6 +5,7 @@ All notable changes to this project will be documented in this file.
 ## [Unreleased]
 
 ### Fixed
+- `inchi`, `inchi_key`, `smiles_to_inchi()` and `smiles_to_inchikey()` return the IUPAC standard values, which match other databases. They were a simplified format with a non-standard key; stored values must be regenerated.
 - Names with a locant of 0 (e.g. `0-chlorobutane`) return an error instead of panicking.
 - ベンゼン, トルエン, クロロホルム and ジエチルエーテル now resolve.
 
@@ -13,7 +14,9 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 - **Breaking:** the crate, Rust library and Python module are now `chemilva-resolver` / `chemilva_resolver`.
-- Clarified that the InChIKey returned by this crate is not the IUPAC standard InChIKey.
+- **Breaking:** the public module `parser::inchi` is removed. InChI comes from the new default feature `inchi`, which compiles the IUPAC InChI C library and needs a C compiler. Without it, `resolve()` returns `None` for both fields and `smiles_to_inchi()` / `smiles_to_inchikey()` are not available.
+- `inchi` and `inchi_key` are also filled for names stored in the dictionary as SMILES (e.g. benzene, water), and the two functions accept rings, aromatic atoms, charges and stereochemistry.
+- The minimum Rust version is 1.88.
 
 ---
 

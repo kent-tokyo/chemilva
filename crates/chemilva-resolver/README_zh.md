@@ -1,6 +1,6 @@
 # chemilva-resolver
 
-纯 Rust 编写的 IUPAC 化学名称解析库，可将化学名称解析为 SMILES 字符串、IUPAC 名称、InChI 标识符和分子属性。功能相当于 Java 的 [OPSIN](https://opsin.ch.cam.ac.uk/)，同时支持 Pure Rust + WebAssembly。
+用 Rust 编写的 IUPAC 化学名称解析库，可将化学名称解析为 SMILES 字符串、IUPAC 名称、InChI 标识符和分子属性。功能相当于 Java 的 [OPSIN](https://opsin.ch.cam.ac.uk/)，同时支持 WebAssembly。
 
 ## 为何选择本库？
 
@@ -15,11 +15,11 @@
 | IUPAC 解析器 | ✓ (最佳) | ✗ | ✗ | ✗ | ✗ | 词典查询 | ✗ | ✓ (神经网络) | ✗ | **✓** |
 | 反向转换 (SMILES→IUPAC) | ✗ | △ | △ | ✗ | ✗ | △ | ✗ | ✓ (神经网络) | ✗ | **✓** |
 | 许可证 | MIT | BSD-3 | GPL-2 | LGPL-2.1 | Apache-2 | 公共领域 | BSD | MIT | MIT | **MIT/Apache-2** |
-| 备注 | 需要 JVM | 二进制 ~50 MB；需要 C++ 工具链；rdkit-js WASM 功能受限 | C++ FFI；Copyleft；WASM 实验性 | 需要 JVM；IUPAC 解析委托给 OPSIN | 官方 WASM (npm)；仅结构操作 | 依赖网络；6700 万+ 化合物 | PubChem REST 的薄封装 | 推荐 GPU；非确定性；模型 ~GB | 2020 年起停止维护；SMILES 不完整 | Pure Rust；零原生依赖 |
+| 备注 | 需要 JVM | 二进制 ~50 MB；需要 C++ 工具链；rdkit-js WASM 功能受限 | C++ FFI；Copyleft；WASM 实验性 | 需要 JVM；IUPAC 解析委托给 OPSIN | 官方 WASM (npm)；仅结构操作 | 依赖网络；6700 万+ 化合物 | PubChem REST 的薄封装 | 推荐 GPU；非确定性；模型 ~GB | 2020 年起停止维护；SMILES 不完整 | Rust；内置 InChI C 库（可选） |
 
 △ = 部分支持 / 实验性
 
-**本库填补的空缺**：目前尚无同时满足 Pure Rust、WASM 支持、离线运行、CJK 支持的 IUPAC↔SMILES 引擎。
+**本库填补的空缺**：目前尚无同时满足 Rust、WASM 支持、离线运行、CJK 支持的 IUPAC↔SMILES 引擎。
 
 **典型使用场景：**
 
@@ -30,11 +30,11 @@
 
 ## 特性
 
-- **Pure Rust** — 无 C/C++ 依赖（无需 RDKit/Boost）
+- **无需 RDKit/Boost** — 只有 `inchi` feature 会编译 C 代码（内置的 IUPAC InChI 库）；关闭后即为纯 Rust
 - **WASM 支持** — 可编译为 `wasm32-unknown-unknown` 目标
 - **CJK 支持** — 支持片假名化学名称（メタン、エタノール 等）及汉字（甲烷、乙醇 等）的规范化与解析
 - **双向转换**：IUPAC→SMILES (`resolve`) **及** SMILES→IUPAC (`smiles_to_iupac`)
-- **InChI/InChIKey** 生成（从 SMILES）
+- **标准 InChI/InChIKey** — 由化学名称和 SMILES 生成，可用于查询 PubChem、ChEMBL 等数据库
 - **置信度评分** — 每个结果附带 `0.0～1.0` 的质量信号
 - **零拷贝规范化** — 输入已规范化时返回 `Cow::Borrowed`，零内存分配
 - **JSON 输出** — `ResolveResult` 实现 `serde::Serialize`
@@ -50,8 +50,8 @@ assert_eq!(r.smiles, "CC(=O)C");
 assert_eq!(r.molecular_formula.as_deref(), Some("C3H6O"));
 assert!((r.molecular_weight.unwrap() - 58.08).abs() < 0.01);
 assert_eq!(r.confidence, 0.85);              // 由 IUPAC 引擎解析
-assert!(r.inchi.as_deref().unwrap().starts_with("InChI=1S/"));
-assert_eq!(r.inchi_key.as_deref().unwrap().len(), 27);
+assert_eq!(r.inchi.as_deref(), Some("InChI=1S/C3H6O/c1-3(2)4/h1-2H3"));
+assert_eq!(r.inchi_key.as_deref(), Some("CSCPPACGZOOCGX-UHFFFAOYSA-N"));
 
 // 俗名（词典）
 let r = resolve("acetone").unwrap();
@@ -160,10 +160,12 @@ smiles_to_iupac("CC(C)CC") // → Err（支链）
 
 ```rust
 smiles_to_inchi("CCO")    // → "InChI=1S/C2H6O/c1-2-3/h3H,2H2,1H3"
-smiles_to_inchikey("CCO") // → "XXXXXXXXXXXXXX-XXXXXXXXXX-N"（27 个字符）
+smiles_to_inchikey("CCO") // → "LFQSCWFLJHTTHZ-UHFFFAOYSA-N"
 ```
 
-> **注意**：InChI 由简化算法生成，可能与 IUPAC 标准 InChI 不同。InChIKey **并非**标准 InChIKey（乙醇得到 `VEORAAOGUKQEMM-PQGCLZBTCP-N`，而不是 `LFQSCWFLJHTTHZ-UHFFFAOYSA-N`），请勿用于查询外部数据库。
+这些值是 IUPAC 标准值，由 [`chematic-inchi`](https://crates.io/crates/chematic-inchi) 内置的 InChI 1.07.5 库生成。支持 SMILES 中的环、芳香原子、电荷和立体化学。
+
+该功能由默认启用的 `inchi` feature 提供，需要 C 编译器（`wasm32-unknown-unknown` 需要 clang）。设置 `default-features = false` 后不编译 C 代码，`resolve` 的这两个字段为 `None`，且这两个函数不可用。
 
 ### 输出字段
 
@@ -175,12 +177,12 @@ pub struct ResolveResult {
     pub molecular_formula: Option<String>, // Hill 表示法（例："C2H6O"）
     pub molecular_weight: Option<f64>,     // g/mol
     pub confidence: f64,                   // 0.0..=1.0
-    pub inchi: Option<String>,             // InChI 字符串（简化版）
-    pub inchi_key: Option<String>,         // 27 字符 InChIKey
+    pub inchi: Option<String>,             // 标准 InChI
+    pub inchi_key: Option<String>,         // 标准 InChIKey
 }
 ```
 
-通过 `DirectSmiles` 解析（如 benzene，不构建分子图）时，`molecular_formula`、`molecular_weight`、`inchi`、`inchi_key` 均为 `None`。
+通过 `DirectSmiles` 解析（如 benzene，不构建分子图）时，`molecular_formula` 和 `molecular_weight` 均为 `None`。
 
 ### 置信度评分
 
@@ -250,7 +252,7 @@ chem resolve ethanol
 #   "molecular_weight": 46.069,
 #   "confidence": 0.95,
 #   "inchi": "InChI=1S/C2H6O/c1-2-3/h3H,2H2,1H3",
-#   "inchi_key": "XXXXXXXXXXXXXX-XXXXXXXXXX-N"
+#   "inchi_key": "LFQSCWFLJHTTHZ-UHFFFAOYSA-N"
 # }
 
 chem resolve --smiles "propan-2-one"
@@ -262,7 +264,6 @@ chem resolve --smiles "propan-2-one"
 - 解析器仅支持 `cyclo-` 形式的环状化合物；芳香族名称仅支持词典查询
 - 不支持立体化学（R/S、E/Z）
 - `smiles_to_iupac` 仅支持直链分子（支链 → 错误）
-- InChI 可能与标准值不同，InChIKey 并非标准 InChIKey
 
 ## 路线图
 

@@ -1,8 +1,8 @@
 //! # chemilva-resolver
 //!
-//! Pure-Rust library for resolving chemical names → SMILES, IUPAC names, InChI identifiers,
+//! Library for resolving chemical names → SMILES, IUPAC names, InChI identifiers,
 //! and molecular properties. Supports CJK (Japanese Katakana, Chinese Hanzi) synonyms,
-//! trivial names, and systematic IUPAC nomenclature. WASM-compatible (no C/C++ deps).
+//! trivial names, and systematic IUPAC nomenclature. WASM-compatible.
 //!
 //! ## Quick start
 //!
@@ -20,9 +20,16 @@
 //! 1. **Normalize** — CJK full-width, katakana prolonged mark, Greek letters, whitespace
 //! 2. **Dictionary lookup** — Perfect-hash map of ~200 common synonyms (incl. CJK)
 //! 3. **IUPAC parser** — Recursive-descent parser for systematic names (C1-C20, basic func. groups)
+//!
+//! ## Features
+//!
+//! - `inchi` (default) — standard InChI and InChIKey. It compiles the IUPAC InChI C
+//!   library, so it needs a C compiler (clang for `wasm32-unknown-unknown`).
 
 pub mod dict;
 mod error;
+#[cfg(feature = "inchi")]
+mod inchi;
 pub mod normalizer;
 pub mod parser;
 
@@ -48,9 +55,9 @@ pub enum ResolveSource {
 
 /// The result of resolving a chemical name.
 ///
-/// All fields that require a molecular graph (formula, weight, InChI) are `None`
-/// when the name was resolved via a `DirectSmiles` dictionary entry, because no
-/// graph is built in that path.
+/// The formula and weight require a molecular graph and are `None` when the name was
+/// resolved via a `DirectSmiles` dictionary entry, because no graph is built in
+/// that path.
 #[derive(Debug, Clone, serde::Serialize)]
 pub struct ResolveResult {
     /// Canonical SMILES string.
@@ -74,11 +81,11 @@ pub struct ResolveResult {
     /// | Dict match after normalization  | 0.90 |
     /// | IUPAC parser                   | 0.85 |
     pub confidence: f64,
-    /// Simplified InChI identifier (e.g. `"InChI=1S/C2H6O/c1-2-3/h3H,2H2,1H3"`).
-    /// `None` for DirectSmiles dictionary entries.
+    /// Standard InChI (e.g. `"InChI=1S/C2H6O/c1-2-3/h3H,2H2,1H3"`).
+    /// `None` without the `inchi` feature, or when it cannot be generated.
     pub inchi: Option<String>,
-    /// 27-character InChIKey (SHA-256-based hash of the InChI).
-    /// `None` for DirectSmiles dictionary entries.
+    /// Standard InChIKey (e.g. `"LFQSCWFLJHTTHZ-UHFFFAOYSA-N"`).
+    /// `None` whenever `inchi` is.
     pub inchi_key: Option<String>,
 }
 
@@ -128,16 +135,19 @@ pub fn resolve(name: &str) -> Result<ResolveResult, ResolveError> {
                 ResolveSource::Dictionary,
                 if was_normalized { 0.90 } else { 0.95 },
             ),
-            dict::DictEntry::DirectSmiles(smiles) => Ok(ResolveResult {
-                smiles: smiles.to_string(),
-                canonical_name,
-                source: ResolveSource::Dictionary,
-                molecular_formula: None,
-                molecular_weight: None,
-                confidence: if was_normalized { 0.90 } else { 1.00 },
-                inchi: None,
-                inchi_key: None,
-            }),
+            dict::DictEntry::DirectSmiles(smiles) => {
+                let (inchi, inchi_key) = inchi_pair(smiles);
+                Ok(ResolveResult {
+                    smiles: smiles.to_string(),
+                    canonical_name,
+                    source: ResolveSource::Dictionary,
+                    molecular_formula: None,
+                    molecular_weight: None,
+                    confidence: if was_normalized { 0.90 } else { 1.00 },
+                    inchi,
+                    inchi_key,
+                })
+            }
         };
     }
 
@@ -152,17 +162,29 @@ fn from_graph(
     source: ResolveSource,
     confidence: f64,
 ) -> Result<ResolveResult, ResolveError> {
-    let (inchi, inchi_key) = parser::inchi::mol_to_inchi_pair(graph);
+    let smiles = parser::smiles::to_smiles(graph);
+    let (inchi, inchi_key) = inchi_pair(&smiles);
     Ok(ResolveResult {
-        smiles: parser::smiles::to_smiles(graph),
+        smiles,
         canonical_name,
         source,
         molecular_formula: Some(parser::formula::molecular_formula(graph)),
         molecular_weight: Some(parser::formula::molecular_weight(graph)),
         confidence,
-        inchi: Some(inchi),
-        inchi_key: Some(inchi_key),
+        inchi,
+        inchi_key,
     })
+}
+
+/// InChI and InChIKey of a resolved structure, both `None` when unavailable.
+#[cfg(feature = "inchi")]
+fn inchi_pair(smiles: &str) -> (Option<String>, Option<String>) {
+    inchi::from_smiles(smiles).ok().unzip()
+}
+
+#[cfg(not(feature = "inchi"))]
+fn inchi_pair(_smiles: &str) -> (Option<String>, Option<String>) {
+    (None, None)
 }
 
 /// Resolve a batch of chemical names, returning one result per input in order.
@@ -243,45 +265,42 @@ pub fn smiles_to_iupac(smiles: &str) -> Result<String, ResolveError> {
     parser::iupac_namer::mol_to_iupac(&graph)
 }
 
-/// Generate a simplified InChI identifier from a SMILES string.
+/// Generate the standard InChI of a SMILES string.
 ///
-/// Scope matches [`smiles_to_iupac`]: non-aromatic acyclic molecules with
-/// C, H, N, O, S, F, Cl, Br, I atoms.
+/// Unlike [`smiles_to_iupac`], this accepts rings, aromatic atoms, charges and
+/// stereochemistry.
 ///
 /// # Errors
 ///
-/// Returns [`ResolveError::ParseError`] if the SMILES cannot be parsed.
+/// Returns [`ResolveError::ParseError`] if the SMILES cannot be parsed or the
+/// InChI library rejects the structure.
 ///
 /// # Examples
 ///
 /// ```rust
 /// use chemilva_resolver::smiles_to_inchi;
 ///
-/// let inchi = smiles_to_inchi("CCO").unwrap();
-/// assert!(inchi.starts_with("InChI=1S/C2H6O/"));
+/// assert_eq!(smiles_to_inchi("CCO").unwrap(), "InChI=1S/C2H6O/c1-2-3/h3H,2H2,1H3");
 /// ```
+#[cfg(feature = "inchi")]
 pub fn smiles_to_inchi(smiles: &str) -> Result<String, ResolveError> {
-    let graph = parser::smiles_parser::parse_smiles(smiles)?;
-    Ok(parser::inchi::mol_to_inchi(&graph))
+    Ok(inchi::from_smiles(smiles)?.0)
 }
 
-/// Generate an InChIKey (27-character SHA-256-based hash) from a SMILES string.
+/// Generate the standard InChIKey of a SMILES string.
 ///
 /// # Errors
 ///
-/// Returns [`ResolveError::ParseError`] if the SMILES cannot be parsed.
+/// Same as [`smiles_to_inchi`].
 ///
 /// # Examples
 ///
 /// ```rust
 /// use chemilva_resolver::smiles_to_inchikey;
 ///
-/// let key = smiles_to_inchikey("CCO").unwrap();
-/// assert_eq!(key.len(), 27);
-/// assert!(key.chars().all(|c| c.is_ascii_uppercase() || c == '-'));
+/// assert_eq!(smiles_to_inchikey("CCO").unwrap(), "LFQSCWFLJHTTHZ-UHFFFAOYSA-N");
 /// ```
+#[cfg(feature = "inchi")]
 pub fn smiles_to_inchikey(smiles: &str) -> Result<String, ResolveError> {
-    let graph = parser::smiles_parser::parse_smiles(smiles)?;
-    let inchi = parser::inchi::mol_to_inchi(&graph);
-    Ok(parser::inchi::inchi_to_key(&inchi))
+    Ok(inchi::from_smiles(smiles)?.1)
 }
