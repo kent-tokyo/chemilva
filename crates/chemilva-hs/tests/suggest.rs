@@ -144,7 +144,10 @@ fn preparations_go_by_function() {
     for (function, expected) in [
         (
             "antifreeze",
-            (Status::SingleCandidate, vec!["382000".to_owned()]),
+            (
+                Status::MultipleCandidates,
+                vec!["382000".to_owned(), "3824".to_owned()],
+            ),
         ),
         ("other", (Status::Unknown, vec![])),
     ] {
@@ -296,4 +299,54 @@ fn subheading_is_named_only_when_the_table_settles_it() {
         assert_eq!(found.candidates.len(), 1, "{name}");
         assert_eq!(found.candidates[0].code.as_str(), code);
     }
+}
+
+#[test]
+fn a_fertiliser_use_asks_about_chapter_31_without_dropping_candidates() {
+    let ask = |input: &str| estimator().suggest(&product(input)).unwrap();
+    let s = ask(
+        r#"{"cas":"7783-20-2","intended_use":"fertiliser","composition":{"kind":"substance"}}"#,
+    );
+    assert_ne!(s.status, Status::OutOfScope);
+    assert!(
+        s.missing_information
+            .contains(&"chapter_31_listed_goods".into())
+    );
+    assert!(s.notes.iter().any(|n| n.detail.contains("chapter 31")));
+    let s = ask(
+        r#"{"name":"硫酸苦土肥料","intended_use":"fertiliser","composition":{"kind":"preparation"}}"#,
+    );
+    assert_eq!(s.status, Status::NeedsInformation);
+    assert!(
+        s.missing_information
+            .contains(&"preparation_function".into())
+    );
+}
+
+#[cfg(feature = "structure")]
+#[test]
+fn vitamins_and_the_acid_side_of_an_ester() {
+    let first = |smiles: &str| {
+        let input = format!(r#"{{"smiles":"{smiles}","composition":{{"kind":"substance"}}}}"#);
+        let s = estimator().suggest(&product(&input)).unwrap();
+        s.candidates.first().map(|c| c.code.as_str().to_owned())
+    };
+    assert_eq!(first("Cl.Cc1ncc(CO)c(CO)c1O").as_deref(), Some("293625"));
+    assert_eq!(
+        first("OC(=O)CCCCC1SCC2NC(=O)NC12").as_deref(),
+        Some("293629")
+    );
+    // A ring in the alcohol does not make the acid cyclic.
+    assert_eq!(
+        first("OC(=O)/C=C/C(=O)OC1CCCCC1").as_deref(),
+        Some("291719")
+    );
+    assert_eq!(first("C=CC(=O)OCc1ccccc1").as_deref(), Some("291612"));
+    // A nitrate ester is not a hydroxylamine, however its charges are written.
+    assert_eq!(
+        first("O=[N+]([O-])OCCO[N+](=O)[O-]")
+            .as_deref()
+            .map(|c| &c[..4]),
+        Some("2920")
+    );
 }

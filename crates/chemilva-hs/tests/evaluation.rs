@@ -54,6 +54,13 @@ fn published_cases() {
         correct[1],
         correct[2]
     );
+    // Floors at the measured result: a change that answers less or less well
+    // fails here. Raise them when the result improves.
+    assert!(answered >= 9, "answered {answered}");
+    assert!(
+        correct[0] >= 9 && correct[1] >= 9 && correct[2] >= 4,
+        "{correct:?}"
+    );
     // Holding back is acceptable; naming a wrong single candidate is not.
     assert!(wrong.is_empty(), "{wrong:?}");
 }

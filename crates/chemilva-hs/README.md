@@ -114,31 +114,34 @@ the figures below are not a blind measure.
 | Cases answered with a candidate | 9 of 19 |
 | Chapter and heading correct, of those answered | 9 of 9 |
 | Six digits correct | 3 of 19 (6 more stop at the heading and list its subheadings) |
-| Held back (`unknown`) | 9 |
-| Wrongly `out_of_scope` | 1 (a magnesium sulphate fertiliser that is 38.24) |
+| Held back, no candidate | 10 |
 
 This is a small sample and does not show how the tool performs on other goods.
 
 ### Set-aside rulings
 
 Half of the 392 published advance rulings for these chapters (by a hash of the
-registration number) was not read while the rules were written.
-`tests/rulings_evaluation.rs` runs a random 68 of them, typed by hand after the
-rules were fixed, with the ruled code hidden. This is the only blind figure
-here; the inputs were typed by the same author as the rules.
+registration number) was not read while the rules were written. Inputs are typed
+by hand from each description with the ruled code hidden, by the same author as
+the rules. `tests/rulings_evaluation.rs` runs them and fails if a result drops.
 
-| Measure | Result |
-|---|---|
-| Cases answered with a candidate | 26 of 68 |
-| Chapter correct, of those answered | 26 of 26 |
-| Heading correct, of those answered | 22 of 26 |
-| Six digits correct, where six were given | 12 of 15 |
-| Wrong single candidate | 5 |
+| Measure | 68 rulings, first run | 30 more, first run | 68, now |
+|---|---|---|---|
+| Cases answered with a candidate | 26 of 68 | 9 of 30 | 26 of 68 |
+| Chapter correct, of those answered | 26 of 26 | 9 of 9 | 26 of 26 |
+| Heading correct, of those answered | 22 of 26 | 7 of 9 | 24 of 26 |
+| Six digits correct, where six were given | 12 of 15 | 3 of 4 | 15 of 17 |
+| Wrong single candidate | 5 | 2 | 0 |
 
-The wrong ones: two vitamins (29.36 cannot be seen in a structure), a culture
-medium and an antifreeze that customs put in 38.24, and an unsaturated
-dicarboxylic ester read as cyclic (29.17). Check a candidate before relying on
-it.
+The two first-run columns are the independent measures. The wrong answers of the
+68 were then read and the rules corrected, so the last column is a regression
+result, not accuracy on unseen goods. The second sample was typed after those
+corrections; one of its two wrong answers was a bug in reading nitrate esters,
+since fixed (now heading 8 of 9, one wrong single candidate: a foaming agent
+that customs put in 38.24). Check a candidate before relying on it.
+
+A stated use as a fertiliser does not settle the chapter: candidates are kept and
+`chapter_31_listed_goods` is asked for.
 
 ## What a lookup means
 
