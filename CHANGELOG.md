@@ -23,6 +23,7 @@
 - Sections that were not extracted are labelled in the output language in HTML.
 - `sds --screen` reports `review_due` when a document listing an ISHL notified
   substance was issued more than five years before the basis date.
+- `RuleBook::Jis` / `--rule-book jis` / `rule_book="jis"`: JIS Z 7252:2019 rule set for `chemilva-classify` (numbers checked against NITE-Gmiccs logic Ver.2.0): acute toxicity category 5 conversion values and aquatic Acute 2 and 3 summation.
 - `chemilva classify`, `chemilva.classify.classify` (Python) and `classify_mixture_json` (JavaScript) return the same JSON; one golden file checks all four.
 
 ### Changed

@@ -54,7 +54,7 @@ command line versions. Dates are `YYYY-MM-DD`. Errors are thrown as strings. Cal
 | `mixture_evaluate_json(mixture, as_of, rules?)` | concentration rules; default Japanese PRTR/SDS products |
 | `ghs_lookup_json(query, jurisdiction, as_of, datasets)` | published classifications in your dataset; none is bundled |
 | `new GhsCatalog(datasets)`: `lookup` | the same with a reusable index |
-| `classify_mixture_json(mixture, "clp")` | rule-based GHS classification of a mixture; missing data give `undetermined` |
+| `classify_mixture_json(mixture, "clp" \| "jis")` | rule-based GHS classification of a mixture; missing data give `undetermined` |
 | `sds_validate_json`, `sds_validate_detailed_json` | consistency checks, overall and by area |
 | `sds_roundtrip_json(document)` | read and write back without adding anything |
 | `sds_compare_json(old, new)` | differences between revisions |

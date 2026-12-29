@@ -5,7 +5,12 @@ use pyo3::{exceptions::PyValueError, prelude::*};
 fn _classify_json(mixture_json: &str, rule_book: &str) -> PyResult<String> {
     let book = match rule_book {
         "clp" => RuleBook::Clp,
-        _ => return Err(PyValueError::new_err("unknown rule book; use 'clp'")),
+        "jis" => RuleBook::Jis,
+        _ => {
+            return Err(PyValueError::new_err(
+                "unknown rule book; use 'clp' or 'jis'",
+            ));
+        }
     };
     classify_json(mixture_json, book).map_err(|e| PyValueError::new_err(e.to_string()))
 }
