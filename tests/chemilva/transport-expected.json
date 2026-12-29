@@ -1,0 +1,150 @@
+{
+  "complete": false,
+  "designated_quantity_measures": "undetermined",
+  "items": [
+    {
+      "candidates": null,
+      "category": "petroleum1",
+      "cautions": [
+        "火気厳禁"
+      ],
+      "class": 4,
+      "coverings": [],
+      "designated_quantity": 200,
+      "grade": "II",
+      "id": "solvent-a",
+      "missing": [],
+      "multiple": "0.6"
+    },
+    {
+      "candidates": null,
+      "category": "alcohols",
+      "cautions": [
+        "火気厳禁"
+      ],
+      "class": 4,
+      "coverings": [],
+      "designated_quantity": 400,
+      "grade": "II",
+      "id": "alcohol-b",
+      "missing": [],
+      "multiple": "0.1"
+    },
+    {
+      "candidates": null,
+      "category": "oxidizing_liquid",
+      "cautions": [
+        "可燃物接触注意"
+      ],
+      "class": 6,
+      "coverings": [
+        "light-shielding (遮光性)"
+      ],
+      "designated_quantity": 300,
+      "grade": "I",
+      "id": "oxidizer-c",
+      "missing": [],
+      "multiple": "0.05"
+    },
+    {
+      "candidates": null,
+      "category": "combustible_solid_type2",
+      "cautions": [
+        "火気注意",
+        "禁水"
+      ],
+      "class": 2,
+      "coverings": [
+        "waterproof (防水性)"
+      ],
+      "designated_quantity": 500,
+      "grade": "III",
+      "id": "solid-d",
+      "missing": [],
+      "multiple": "0.2"
+    },
+    {
+      "candidates": {
+        "categories": [
+          "petroleum1"
+        ],
+        "conditions": [
+          "saturated monohydric alcohols of one to three carbons are アルコール類",
+          "an ignition point of 100 °C or less would make it a special flammable"
+        ]
+      },
+      "category": null,
+      "cautions": [],
+      "class": null,
+      "coverings": [],
+      "designated_quantity": null,
+      "grade": null,
+      "id": "unsorted-e",
+      "missing": [
+        "category"
+      ],
+      "multiple": null
+    }
+  ],
+  "limitations": [
+    "categories are taken as supplied; the judgement tests of the Act are not performed",
+    "combined packaging of different classes allowed by notification (規則 第43条の3) is not considered",
+    "container material, construction, fill ratio, stacking height, small-container labelling exceptions and local ordinances are not checked",
+    "goods of the High Pressure Gas Safety Act must not share the vehicle except as notified (規則 第46条); not checked",
+    "the one-tenth exemption is applied only when all goods of that class together are within it, which is stricter than a per-item reading"
+  ],
+  "load_id": "synthetic-load",
+  "mixed_loading": [
+    {
+      "first": "solvent-a",
+      "second": "oxidizer-c",
+      "sharing": "undetermined"
+    },
+    {
+      "first": "solvent-a",
+      "second": "solid-d",
+      "sharing": "allowed"
+    },
+    {
+      "first": "solvent-a",
+      "second": "unsorted-e",
+      "sharing": "undetermined"
+    },
+    {
+      "first": "alcohol-b",
+      "second": "oxidizer-c",
+      "sharing": "undetermined"
+    },
+    {
+      "first": "alcohol-b",
+      "second": "solid-d",
+      "sharing": "allowed"
+    },
+    {
+      "first": "alcohol-b",
+      "second": "unsorted-e",
+      "sharing": "undetermined"
+    },
+    {
+      "first": "oxidizer-c",
+      "second": "solid-d",
+      "sharing": "undetermined"
+    },
+    {
+      "first": "oxidizer-c",
+      "second": "unsorted-e",
+      "sharing": "undetermined"
+    },
+    {
+      "first": "solid-d",
+      "second": "unsorted-e",
+      "sharing": "undetermined"
+    }
+  ],
+  "sources": [
+    "消防法 323AC1000000186_20261218_508AC0000000098",
+    "危険物の規制に関する政令 334CO0000000306_20261221_508CO0000000375",
+    "危険物の規制に関する規則 334M50000002055_20260630_508M60000008083"
+  ],
+  "total_multiple": "0.95"
+}

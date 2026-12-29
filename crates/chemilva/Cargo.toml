@@ -20,6 +20,8 @@ ghs = ["dep:chemilva-ghs"]
 classify = ["dep:chemilva-classify", "ghs"]
 # An SDS document embeds GHS records and regulatory claims.
 sds = ["dep:chemilva-sds", "ghs", "regulatory"]
+# Road carriage checks (Japan, Fire Service Act). Not a default.
+transport = ["dep:chemilva-transport"]
 # HS code tables. Not a default; it does not need SDS or GHS.
 hs = ["dep:chemilva-hs"]
 # Read SMILES in HS suggestions.
@@ -27,7 +29,7 @@ hs-structure = ["hs", "chemilva-hs/structure"]
 # Turn an SDS document into HS input. Nothing flows from HS back to SDS.
 hs-sds = ["hs", "sds", "chemilva-hs/sds"]
 # Every area. Nothing here starts network access by itself.
-full = ["sds", "ghs", "classify", "regulatory", "hs", "hs-structure", "hs-sds"]
+full = ["sds", "ghs", "classify", "regulatory", "transport", "hs", "hs-structure", "hs-sds"]
 
 [dependencies]
 chemilva-core = { path = "../chemilva-core", version = "0.2.0" }
@@ -35,4 +37,5 @@ chemilva-regulatory = { path = "../chemilva-regulatory", version = "0.2.0", opti
 chemilva-ghs = { path = "../chemilva-ghs", version = "0.2.0", optional = true }
 chemilva-classify = { path = "../chemilva-classify", version = "0.2.0", optional = true }
 chemilva-sds = { path = "../chemilva-sds", version = "0.2.0", optional = true }
+chemilva-transport = { path = "../chemilva-transport", version = "0.2.0", optional = true }
 chemilva-hs = { path = "../chemilva-hs", version = "0.2.0", optional = true }

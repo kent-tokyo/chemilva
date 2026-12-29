@@ -1,6 +1,6 @@
 # chemilva (Python)
 
-`import chemilva` gives `sds`, `ghs`, `classify`, `regulatory`, `hs` and `evaluate_mixture`. See [the Chemilva documentation](https://github.com/kent-tokyo/chemilva/blob/master/docs/chemilva/README.md).
+`import chemilva` gives `sds`, `ghs`, `classify`, `transport`, `regulatory`, `hs` and `evaluate_mixture`. See [the Chemilva documentation](https://github.com/kent-tokyo/chemilva/blob/master/docs/chemilva/README.md).
 
 ```sh
 pip install chemilva
