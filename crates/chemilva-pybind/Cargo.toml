@@ -19,6 +19,6 @@ chemilva-regulatory = { path = "../chemilva-regulatory" }
 chemilva-ghs = { path = "../chemilva-ghs" }
 chemilva-classify = { path = "../chemilva-classify" }
 chemilva-transport = { path = "../chemilva-transport" }
-chemilva-sds = { path = "../chemilva-sds" }
+chemilva-sds = { path = "../chemilva-sds", features = ["transport"] }
 pyo3 = { version = "0.29", features = ["multiple-pymethods"] }
 serde_json = "1.0"

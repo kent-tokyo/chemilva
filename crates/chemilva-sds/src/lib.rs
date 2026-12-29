@@ -12,6 +12,8 @@ mod properties;
 mod quantity;
 mod review;
 mod structured;
+#[cfg(feature = "transport")]
+mod us49;
 mod validate;
 pub use chemilva_core::Error;
 pub use compare::{Change, ChangeArea, Diff, Impact, compare};
@@ -24,6 +26,8 @@ pub use quantity::{QuantityComparison, compare_quantities};
 pub use review::{CheckStatus, Checks, Review};
 use serde::{Deserialize, Serialize};
 pub use structured::*;
+#[cfg(feature = "transport")]
+pub use us49::*;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
