@@ -15,3 +15,9 @@ def test_matches_the_shared_golden_result():
 def test_errors_are_value_errors():
     with pytest.raises(ValueError):
         transport.check_jp_road({"id": "x", "items": []})
+
+
+def test_us49_matches_the_shared_golden_result():
+    request = json.loads((ROOT / "inputs/synthetic-us49.json").read_text(encoding="utf-8"))
+    expected = json.loads((ROOT / "us49-expected.json").read_text(encoding="utf-8"))
+    assert transport.us49(request) == expected

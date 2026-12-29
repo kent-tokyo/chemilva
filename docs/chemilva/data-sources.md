@@ -60,3 +60,10 @@ exchange format item-definition workbook, and `src/ghs_codes.rs` holds GHS H/P
 statements, as published in sdsforge-core 0.6.0. Neither the workbook nor any
 corpus file is in this repository. MHLW content is reusable under PDL 1.0 with
 attribution and a note that it was modified; the crate README carries both.
+
+## chemilva-transport
+
+`crates/chemilva-transport/data/us-hmt.json` and `us-tables.json` are extracted
+from 49 CFR parts 172, 173 and 177 as published by eCFR, amended to 2026-12-23,
+by `scripts/generators/import_us_hmt.py`. They are a US government work. Each
+file records the URL and the SHA-256 of the source XML; the XML is not committed.

@@ -15,6 +15,10 @@
   settles them, and reads salts, more functional groups (acetals, sulphonamides,
   nitriles and other nitrogen, sulphur, phosphorus and silicon functions) and
   the compounds lines name.
+- `chemilva-transport` `us49`: UN number and name lookup in the Hazardous
+  Materials Table of 49 CFR 172.101 (amended to 2026-12-23), packing groups,
+  precedence of hazards and highway segregation. `chemilva transport --rules us49`,
+  `chemilva.transport.us49` and `us49_transport_json`.
 - `chemilva-transport` (facade feature `transport`): road carriage of Fire Service
   Act dangerous goods in Japan. Multiple of the designated quantity, hazard grade,
   container cautions, coverings, mixed loading and candidate class 4 categories.
