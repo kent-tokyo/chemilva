@@ -1,7 +1,10 @@
 # Moving from chematic to Chemilva
 
-Existing code keeps working. The old crates, features, commands, Python modules
-and WASM exports remain, and old and new Rust paths name the same types.
+With chematic 1.3.x, existing code keeps working. The old crates, features,
+commands, Python modules and WASM exports remain, and old and new Rust paths name
+the same types when both use the same Chemilva version (chematic 1.3.17 uses
+Chemilva 0.1). chematic 1.4.0 removes them, so move to the Chemilva names below
+before you upgrade to it.
 
 | Existing | Chemilva |
 |---|---|
@@ -9,7 +12,7 @@ and WASM exports remain, and old and new Rust paths name the same types.
 | `chematic_ghs::*` | `chemilva_ghs::*` or `chemilva::ghs::*` |
 | `chematic_sds::*` | `chemilva_sds::*` or `chemilva::sds::*` |
 | `Date`, `Source`, `Identifier`, `Error` in those crates | also `chemilva_core::*` |
-| `chematic` features `regulatory`, `ghs`, `sds`, `full` | unchanged (or depend on `chemilva`) |
+| `chematic` features `regulatory`, `ghs`, `sds`, `full` | depend on `chemilva` (unchanged in chematic 1.3.x) |
 | `chematic sds` / `ghs` / `regulatory` / `mixture` | `chemilva sds` / `ghs` / `regulatory` / `mixture` |
 | `from chematic import sds, ghs, regulatory` | `from chemilva import sds, ghs, regulatory` |
 | `chematic.regulatory.evaluate_mixture` | `chemilva.evaluate_mixture` (also `chemilva.regulatory.evaluate_mixture`) |

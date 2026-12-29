@@ -70,7 +70,7 @@ command line versions. Dates are `YYYY-MM-DD`. Errors are thrown as strings. Cal
 SDS document conversion with an LLM (`chemilva-mhlw`) and name resolution
 (`chemilva-resolver`) are not included.
 
-The WebAssembly file is about 14 MB, or 1.8 MB with gzip, because the lists are
+The WebAssembly file is about 17 MB, or 2.2 MB with gzip, because the lists are
 bundled. Serve it compressed.
 
 ## Moving from chematic-wasm

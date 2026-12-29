@@ -1,6 +1,6 @@
 [package]
 name = "chemilva-mhlw"
-version = "0.2.0"
+version = "0.3.0"
 # Kept at 2021 so the code ported from sdsforge stays unchanged.
 edition = "2021"
 # elixcee needs 1.95.
