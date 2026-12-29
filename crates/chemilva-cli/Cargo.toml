@@ -1,6 +1,6 @@
 [package]
 name = "chemilva-cli"
-version = "0.5.1"
+version = "0.6.0"
 edition.workspace = true
 rust-version.workspace = true
 authors.workspace = true
@@ -33,7 +33,7 @@ mhlw = [
 ]
 
 [dependencies]
-chemilva-mhlw = { path = "../chemilva-mhlw", version = "0.5.1", optional = true }
+chemilva-mhlw = { path = "../chemilva-mhlw", version = "0.6.0", optional = true }
 anyhow = { version = "1.0", optional = true }
 chrono = { version = "0.4", features = ["clock"], optional = true }
 futures = { version = "0.3", optional = true }
@@ -45,12 +45,12 @@ tracing = { version = "0.1", optional = true }
 tracing-subscriber = { version = "0.3", features = ["env-filter"], optional = true }
 walkdir = { version = "2", optional = true }
 tempfile = { version = "3", optional = true }
-chemilva-regulatory = { path = "../chemilva-regulatory", version = "0.5.1" }
-chemilva-ghs = { path = "../chemilva-ghs", version = "0.5.1" }
-chemilva-classify = { path = "../chemilva-classify", version = "0.5.1" }
-chemilva-transport = { path = "../chemilva-transport", version = "0.5.1" }
-chemilva-sds = { path = "../chemilva-sds", version = "0.5.1", features = ["transport"] }
-chemilva-hs = { path = "../chemilva-hs", version = "0.5.1", optional = true }
+chemilva-regulatory = { path = "../chemilva-regulatory", version = "0.6.0" }
+chemilva-ghs = { path = "../chemilva-ghs", version = "0.6.0" }
+chemilva-classify = { path = "../chemilva-classify", version = "0.6.0" }
+chemilva-transport = { path = "../chemilva-transport", version = "0.6.0" }
+chemilva-sds = { path = "../chemilva-sds", version = "0.6.0", features = ["transport"] }
+chemilva-hs = { path = "../chemilva-hs", version = "0.6.0", optional = true }
 clap = { version = "4.5", features = ["derive"] }
 serde_json = "1.0"
 

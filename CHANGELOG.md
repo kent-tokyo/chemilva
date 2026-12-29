@@ -4,6 +4,31 @@
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-30
+
+### Added
+
+- `chemilva-transport` `jp_ship`: the amendment to 別表第一 of 2026-11-30, in force
+  from 2027-01-01 (54 UN numbers changed, among them new entries UN3561 to
+  UN3564 and the deletion of UN2941).
+- `jp_ship` and `jp_air` requests take an optional `as_of` date. It chooses the
+  edition; a date no bundled edition covers is an error. Responses carry `as_of`
+  and `edition`.
+
+### Changed
+
+- Without `as_of`, `jp_ship` now answers from the 2027 list.
+- `chemilva-classify` JIS rule book: skin corrosion now returns the sub-categories
+  1A, 1B or 1C like the CLP book (the note on cumulative sums is part of
+  JIS Z 7252). An ingredient published as "not classified" without an ATE now
+  counts in the acute toxicity sum with the category 5 conversion value
+  (JIS includes the category 5 range in "not classified"); one published as
+  outside the scope of classification is still ignored. Checked against
+  NITE-Gmiccs classification logic Ver.3.1 (2025-01); the numbers of
+  figure 3.5.10 are unchanged from Ver.2.0.
+- Task guides in `docs/guides/`, fuller crate READMEs, and clearer package
+  descriptions, keywords, links and PyPI classifiers. No behaviour changes.
+
 ## [0.5.1] - 2026-12-30
 
 ### Fixed
