@@ -47,7 +47,7 @@ fn skin_corrosive_limits_are_exact() {
     let ep = "skin_corrosion_irritation";
     let corrosive = |c: &str| comp("a", c, c, json!({ ep: "Category 1A" }));
     let o = run(&mixture(true, vec![corrosive("5"), water("95")]), ep);
-    assert_eq!(category(&o), Some("1"));
+    assert_eq!(category(&o), Some("1A"));
     // 4.999999999 % is below 5 % but reaches 1 %: category 2.
     let o = run(
         &mixture(true, vec![corrosive("4.999999999"), water("95.000000001")]),
@@ -424,4 +424,170 @@ fn a_complete_mixture_must_be_able_to_reach_100_percent() {
     };
     assert!(short(true).unwrap_err().0.contains("less than 100 percent"));
     assert!(short(false).is_ok());
+}
+
+fn cat_of(m: &Mixture, ep: &str) -> Option<String> {
+    category(&run(m, ep)).map(str::to_string)
+}
+
+#[test]
+fn skin_corrosion_sub_categories_follow_the_cumulative_note() {
+    let ep = "skin_corrosion_irritation";
+    let c = |id: &str, cat: &str, conc: &str| comp(id, conc, conc, json!({ ep: cat }));
+    let sum = |a: &str, b: &str, cat_b: &str| {
+        let rest = 100.0 - a.parse::<f64>().unwrap() - b.parse::<f64>().unwrap();
+        mixture(
+            true,
+            vec![
+                c("a", "Category 1A", a),
+                c("b", cat_b, b),
+                water(&rest.to_string()),
+            ],
+        )
+    };
+    // 1A alone reaches 5 %.
+    assert_eq!(
+        cat_of(&sum("5", "5", "Category 1B"), ep).as_deref(),
+        Some("1A")
+    );
+    // 1A below 5 % but 1A + 1B at 5 %: 1B.
+    assert_eq!(
+        cat_of(&sum("2", "3", "Category 1B"), ep).as_deref(),
+        Some("1B")
+    );
+    // Only the sum of all three reaches 5 %: 1C.
+    let m = mixture(
+        true,
+        vec![
+            c("a", "Category 1A", "1"),
+            c("b", "Category 1B", "2"),
+            c("c", "Category 1C", "2"),
+            water("95"),
+        ],
+    );
+    assert_eq!(cat_of(&m, ep).as_deref(), Some("1C"));
+    // An ingredient without sub-category makes the mixture plain category 1.
+    assert_eq!(
+        cat_of(&sum("2", "3", "Category 1"), ep).as_deref(),
+        Some("1")
+    );
+    // Below 5 % the mixture is category 2, as before.
+    assert_eq!(
+        cat_of(&sum("2", "2", "Category 1B"), ep).as_deref(),
+        Some("2")
+    );
+}
+
+#[test]
+fn jis_keeps_skin_category_one_undivided() {
+    let ep = "skin_corrosion_irritation";
+    let m = mixture(
+        true,
+        vec![
+            comp("a", "6", "6", json!({ ep: "Category 1A" })),
+            water("94"),
+        ],
+    );
+    let report = classify(&m, RuleBook::Jis).unwrap();
+    let o = report.outcomes.iter().find(|o| o.endpoint == ep).unwrap();
+    assert_eq!(category(o), Some("1"));
+}
+
+#[test]
+fn single_limit_classes_use_their_clp_limits() {
+    let build = |key: &str, val: &str, conc: &str, rest: &str| {
+        let mut clear = water(rest);
+        clear["classifications"][key] = json!("not classified");
+        mixture(
+            true,
+            vec![comp("a", conc, conc, json!({ key: val })), clear],
+        )
+    };
+    // Lactation: 0.3 %.
+    assert_eq!(
+        cat_of(
+            &build("lactation", "classified", "0.3", "99.7"),
+            "lactation"
+        )
+        .as_deref(),
+        Some("classified")
+    );
+    assert_eq!(
+        run(
+            &build("lactation", "classified", "0.299999999", "99.700000001"),
+            "lactation"
+        )
+        .verdict,
+        Verdict::NotClassified
+    );
+    // Ozone layer, endocrine disruptors, PBT family: 0.1 %.
+    assert_eq!(
+        cat_of(
+            &build("ozone_layer", "Category 1", "0.1", "99.9"),
+            "ozone_layer"
+        )
+        .as_deref(),
+        Some("1")
+    );
+    assert_eq!(
+        run(
+            &build("ozone_layer", "Category 1", "0.099999999", "99.900000001"),
+            "ozone_layer"
+        )
+        .verdict,
+        Verdict::NotClassified
+    );
+    for key in ["pbt", "vpvb", "pmt", "vpvm"] {
+        assert_eq!(
+            cat_of(&build(key, "classified", "0.1", "99.9"), key).as_deref(),
+            Some("classified"),
+            "{key}"
+        );
+    }
+    // Endocrine disruptors: category 1 at 0.1 %, category 2 at 1 %.
+    let ed = "endocrine_disruption_human";
+    assert_eq!(
+        cat_of(&build(ed, "Category 1", "0.1", "99.9"), ed).as_deref(),
+        Some("1")
+    );
+    assert_eq!(
+        run(&build(ed, "Category 2", "0.9", "99.1"), ed).verdict,
+        Verdict::NotClassified
+    );
+    assert_eq!(
+        cat_of(&build(ed, "Category 2", "1", "99"), ed).as_deref(),
+        Some("2")
+    );
+    let env = "endocrine_disruption_environment";
+    assert_eq!(
+        cat_of(&build(env, "Category 1", "0.1", "99.9"), env).as_deref(),
+        Some("1")
+    );
+}
+
+#[test]
+fn an_unclassified_small_ingredient_can_hide_a_point_one_percent_class() {
+    // 0.5 % of an ingredient with no PBT statement could still reach 0.1 %.
+    let m = mixture(
+        true,
+        vec![
+            comp("a", "0.5", "0.5", json!({})),
+            comp("b", "99.5", "99.5", json!({ "pbt": "not classified" })),
+        ],
+    );
+    assert!(matches!(
+        run(&m, "pbt").verdict,
+        Verdict::Undetermined {
+            reason: Reason::UnknownComponents,
+            ..
+        }
+    ));
+}
+
+#[test]
+fn classes_nobody_states_are_listed_not_guessed() {
+    let m = mixture(true, vec![water("100")]);
+    let report = classify(&m, RuleBook::Clp).unwrap();
+    assert!(report.outcomes.iter().all(|o| o.endpoint != "pbt"));
+    assert!(report.not_evaluated.iter().any(|s| s.starts_with("pbt:")));
 }

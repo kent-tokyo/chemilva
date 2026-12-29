@@ -6,6 +6,13 @@
 
 ### Added
 
+- `chemilva-classify` (CLP rule book) now evaluates skin corrosion sub-categories
+  1A, 1B and 1C, the lactation category, ozone layer, endocrine disruption for
+  human health and the environment, and PBT, vPvB, PMT and vPvM, with limits
+  checked against the consolidated CLP text of 2025-09-01. The skin corrosion
+  verdict can now be `1A`, `1B` or `1C` (it was `1`); the JIS rule book is
+  unchanged. These classes appear only when an ingredient states a
+  classification for them and are otherwise listed in `not_evaluated`.
 - Korean (`ko`) and Traditional Chinese (`zh-tw`) statement wording, signal words
   and SDS section titles, from the Korean Ministry of Employment and Labor notice
   and Taiwan OSHA's UN GHS annexes. `detect_sds_language` also tells both.
