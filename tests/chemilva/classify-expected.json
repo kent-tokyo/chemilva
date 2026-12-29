@@ -57,7 +57,7 @@
         }
       ],
       "cutoffs": [
-        "Cat. 1: corrosives ≥ 5 % (1A, 1B, 1C by the cumulative sums of the note to Table 3.2.3, CLP rule book)",
+        "Cat. 1: corrosives ≥ 5 % (1A, 1B, 1C by the cumulative sums of the note to the table)",
         "Cat. 2: corrosives ≥ 1 % and < 5 %, irritants ≥ 10 %, 10 × corrosives + irritants ≥ 10 %",
         "no additivity: corrosives ≥ 1 %, irritants ≥ 3 %"
       ],

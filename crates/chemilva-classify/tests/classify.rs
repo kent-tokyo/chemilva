@@ -479,18 +479,21 @@ fn skin_corrosion_sub_categories_follow_the_cumulative_note() {
 }
 
 #[test]
-fn jis_keeps_skin_category_one_undivided() {
+fn jis_derives_skin_sub_categories_by_the_same_note() {
+    // JIS Z 7252 carries the CLP/GHS note on cumulative sums (quoted in
+    // NITE-Gmiccs logic Ver.3.1, Table 3.5.22).
     let ep = "skin_corrosion_irritation";
     let m = mixture(
         true,
         vec![
-            comp("a", "6", "6", json!({ ep: "Category 1A" })),
+            comp("a", "3", "3", json!({ ep: "区分1A" })),
+            comp("b", "3", "3", json!({ ep: "区分1B" })),
             water("94"),
         ],
     );
     let report = classify(&m, RuleBook::Jis).unwrap();
     let o = report.outcomes.iter().find(|o| o.endpoint == ep).unwrap();
-    assert_eq!(category(o), Some("1"));
+    assert_eq!(category(o), Some("1B"));
 }
 
 #[test]
@@ -607,4 +610,32 @@ fn a_small_very_toxic_ingredient_still_counts_in_the_ate_sum() {
         ],
     );
     assert_eq!(cat_of(&m, ep).as_deref(), Some("3"));
+}
+
+#[test]
+fn jis_counts_not_classified_ingredients_at_the_category_five_value() {
+    // 10 % of an oral category 4 ingredient (converted ATE 500) in a base that
+    // is published as "not classified" (JIS: category 5 range, converted 2500):
+    // ATEmix = 100 / (10 / 500 + 90 / 2500) = 1786 mg/kg, category 4.
+    let ep = "acute_toxicity_oral";
+    let build = |base: &str| {
+        mixture(
+            true,
+            vec![
+                comp("a", "10", "10", json!({ ep: "Category 4" })),
+                comp("base", "90", "90", json!({ ep: base })),
+            ],
+        )
+    };
+    let o = run_jis(&build("区分に該当しない"), ep);
+    assert_eq!(category(&o), Some("4"));
+    // Outside the scope of classification: ignored, ATEmix = 5000, not classified.
+    assert_eq!(
+        run_jis(&build("分類対象外"), ep).verdict,
+        Verdict::NotClassified
+    );
+    // CLP has no category 5: a not-classified ingredient is ignored.
+    let report = classify(&build("not classified"), RuleBook::Clp).unwrap();
+    let o = report.outcomes.iter().find(|o| o.endpoint == ep).unwrap();
+    assert_eq!(o.verdict, Verdict::NotClassified);
 }
