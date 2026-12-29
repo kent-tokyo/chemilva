@@ -1,6 +1,7 @@
 [workspace]
 members = [
     "crates/chemilva",
+    "crates/chemilva-classify",
     "crates/chemilva-cli",
     "crates/chemilva-core",
     "crates/chemilva-ghs",

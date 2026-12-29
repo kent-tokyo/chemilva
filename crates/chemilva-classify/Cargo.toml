@@ -1,0 +1,19 @@
+[package]
+name = "chemilva-classify"
+version = "0.2.0"
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Rule-based GHS hazard classification of mixtures from published ingredient categories (not a compliance decision)"
+readme = "README.md"
+keywords = ["chemistry", "ghs", "clp", "mixture", "classification"]
+categories = ["science"]
+include = ["src/**", "README.md"]
+
+[dependencies]
+chemilva-core = { path = "../chemilva-core", version = "0.2.0" }
+chemilva-ghs = { path = "../chemilva-ghs", version = "0.2.0" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

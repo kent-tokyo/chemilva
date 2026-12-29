@@ -3,8 +3,10 @@
 
 mod date;
 mod lang;
+mod percent;
 pub use date::Date;
 pub use lang::Lang;
+pub use percent::Percent;
 use serde::{Deserialize, Serialize};
 use std::fmt;
 

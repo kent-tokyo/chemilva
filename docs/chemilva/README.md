@@ -25,9 +25,10 @@ npm install @kent-tokyo/chemilva
 
 | Crate | Owns |
 |---|---|
-| `chemilva-core` | `Date`, `Source`, `Identifier`, `Error` |
+| `chemilva-core` | `Date`, `Source`, `Identifier`, `Percent`, `Error` |
 | `chemilva-regulatory` | lists, laws, screening, mixture evaluation, rule data |
 | `chemilva-ghs` | published classifications and label evidence (no regulatory engine) |
+| `chemilva-classify` | rule-based GHS classification of a mixture from ingredient categories (facade feature `classify`, not a default) |
 | `chemilva-sds` | document model, validation, mixture export |
 | `chemilva-mhlw` | MHLW-format SDS generation, conversion and rendering (from sdsforge; opt-in) |
 | `chemilva-hs` | HS and Japanese statistical code tables for chapters 28, 29 and 38 (facade feature `hs`, not a default) |

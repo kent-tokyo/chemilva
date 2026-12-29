@@ -4,6 +4,19 @@
 
 ## [Unreleased]
 
+### Added
+
+- `chemilva-classify` (facade feature `classify`): rule-based GHS classification of a
+  mixture from published ingredient categories and concentrations, with the
+  provision, limits and contributing ingredients in every result. The rule set is
+  Regulation (EC) No 1272/2008, Annex I (consolidated 2025-09-01). Data that are
+  missing give `undetermined`, never "not classified". Physical hazards are
+  listed as needing tests.
+
+### Changed
+
+- `Percent` moved to `chemilva-core`. `chemilva_regulatory::mixture::Percent` is the same type.
+
 ## [0.2.0] - 2026-12-29
 
 ### Breaking changes

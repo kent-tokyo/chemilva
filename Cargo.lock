@@ -384,11 +384,22 @@ dependencies = [
 name = "chemilva"
 version = "0.2.0"
 dependencies = [
+ "chemilva-classify",
  "chemilva-core",
  "chemilva-ghs",
  "chemilva-hs",
  "chemilva-regulatory",
  "chemilva-sds",
+]
+
+[[package]]
+name = "chemilva-classify"
+version = "0.2.0"
+dependencies = [
+ "chemilva-core",
+ "chemilva-ghs",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]

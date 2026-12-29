@@ -62,8 +62,8 @@ fn assess(rs: &RuleSet, r: &Rule, m: &Mixture, date: &Date) -> Assessment {
     }
     let (low, high) = Interval::totals(a.contributions.iter().map(|c| &c.interval));
     a.total = Interval {
-        min: Percent(low.min(percent::FULL as u128) as u64),
-        max: Percent(high.min(percent::FULL as u128) as u64),
+        min: Percent::from_units(low.min(percent::FULL as u128) as u64),
+        max: Percent::from_units(high.min(percent::FULL as u128) as u64),
     };
     let above = if r.threshold.inclusive {
         a.total.min >= r.threshold.value
@@ -189,7 +189,8 @@ fn convert(c: &Component, r: &Rule, v: &mut Contribution) {
     };
     let denom = f.denominator as u128;
     let num = f.numerator as u128;
-    v.interval.min = Percent((v.interval.min.0 as u128 * num / denom) as u64);
-    v.interval.max = Percent((v.interval.max.0 as u128 * num).div_ceil(denom) as u64);
+    v.interval.min = Percent::from_units((v.interval.min.units() as u128 * num / denom) as u64);
+    v.interval.max =
+        Percent::from_units((v.interval.max.units() as u128 * num).div_ceil(denom) as u64);
     v.references.extend(f.references.clone());
 }

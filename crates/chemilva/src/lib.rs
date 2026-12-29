@@ -1,7 +1,9 @@
 //! Chemilva: SDS, GHS, chemical regulation and mixture screening, offline.
 //!
-//! It checks supplied, sourced information. It does not certify legal compliance,
-//! author SDS text or derive a product classification from ingredients.
+//! It checks supplied, sourced information. It does not certify legal compliance
+//! or author SDS text. A mixture classification is calculated from ingredient
+//! categories only with the `classify` feature, by the calculation rules and
+//! without test data or expert judgement; it is not a classification decision.
 //!
 //! ```
 //! # #[cfg(feature = "regulatory")] {
@@ -25,6 +27,8 @@
 //! ```
 #![forbid(unsafe_code)]
 
+#[cfg(feature = "classify")]
+pub use chemilva_classify as classify;
 pub use chemilva_core as core;
 #[cfg(feature = "ghs")]
 pub use chemilva_ghs as ghs;
