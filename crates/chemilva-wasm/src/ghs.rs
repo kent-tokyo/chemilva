@@ -70,3 +70,9 @@ pub fn ghs_sds_heading(number: &str, lang: &str) -> JsResult<Option<String>> {
         .map_err(error)?
         .map(Into::into))
 }
+
+/// EU language of an SDS text, from the Annex II section titles it prints.
+#[wasm_bindgen]
+pub fn ghs_detect_sds_language(text: &str) -> Option<String> {
+    chemilva_ghs::detect_sds_language(text).map(Into::into)
+}

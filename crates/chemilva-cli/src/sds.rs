@@ -43,6 +43,16 @@ pub struct Options {
     /// carry goes to standard error.
     #[arg(long, conflicts_with_all = ["roundtrip", "compare", "strict", "screen", "impact", "from_mhlw"])]
     to_mhlw: bool,
+    /// The input is MHLW exchange-format JSON. Compare its H and P statement
+    /// texts with the published wording in this language.
+    #[arg(long, value_name = "LANG",
+          conflicts_with_all = ["roundtrip", "compare", "strict", "screen", "impact", "from_mhlw", "to_mhlw", "us49"])]
+    check_statements: Option<String>,
+    /// The input is MHLW exchange-format JSON. Print it with the published
+    /// wording as the text of each H and P code, to render it in this language.
+    #[arg(long, value_name = "LANG",
+          conflicts_with_all = ["roundtrip", "compare", "strict", "screen", "impact", "from_mhlw", "to_mhlw", "us49", "check_statements"])]
+    fill_statements: Option<String>,
 }
 
 fn load(path: &Path) -> Result<chemilva_sds::StructuredDocument, String> {
@@ -161,6 +171,17 @@ pub fn run(o: Options) -> Result<(), String> {
     }
     if o.to_mhlw {
         return to_mhlw(&o.input);
+    }
+    if let Some(lang) = &o.check_statements {
+        let checks = chemilva_sds::check_statement_texts(&read(&o.input)?, lang)
+            .map_err(|e| e.to_string())?;
+        let text = serde_json::to_string_pretty(&checks).map_err(|e| e.to_string())?;
+        return crate::write_output(None, &text);
+    }
+    if let Some(lang) = &o.fill_statements {
+        let text = chemilva_sds::with_published_statements(&read(&o.input)?, lang)
+            .map_err(|e| e.to_string())?;
+        return crate::write_output(None, &text);
     }
     let d = load(&o.input)?;
     if o.roundtrip {

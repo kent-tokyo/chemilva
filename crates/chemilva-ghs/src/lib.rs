@@ -15,7 +15,10 @@ use chematic_resolver::{is_valid_cas, normalize_name};
 pub use chemilva_core::{Date, Error, Identifier, Lang, Source};
 pub use model::*;
 pub use normalize::normalize;
-pub use statements::{STATEMENT_LANGUAGES, Signal, sds_heading, signal_word, statement};
+pub use statements::{
+    STATEMENT_LANGUAGES, Signal, detect_sds_language, has_blank, same_statement_text, sds_heading,
+    signal_word, statement,
+};
 use std::collections::{BTreeMap, HashMap, HashSet};
 
 type Positions = Vec<(usize, usize)>;

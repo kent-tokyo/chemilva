@@ -11,3 +11,12 @@ def test_published_wording():
     assert ghs.sds_heading("2", "en") == "Hazards identification"
     with pytest.raises(ValueError):
         ghs.statement("H225", "ko")
+
+
+def test_statement_texts_of_mhlw_json():
+    from chemilva import sds
+
+    document = {"HazardStatement": [{"HazardStatementCode": "H225", "FullText": "old"}]}
+    assert sds.check_statements(document, "en")[0]["status"] == "differs"
+    assert "Highly flammable" in sds.with_published_statements(document, "en")
+    assert ghs.detect_sds_language("nothing here") is None

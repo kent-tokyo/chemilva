@@ -177,6 +177,12 @@ differ from the EU wording and from JIS Z 7253. EUH statements have no Japanese
 text, and UN categories that CLP does not adopt have no EU text. EUH201/201A and
 EUH209/209A are not included. Chinese and Korean are not included.
 
+`chemilva sds --check-statements ja document.json` compares the statement texts
+of an MHLW exchange-format document with this wording, and
+`--fill-statements ja` writes it into the document before rendering.
+`chemilva statement --detect-language sds.txt` names the EU language of a data
+sheet from its section titles.
+
 A combined code such as `P305+P351+P338` is returned only when the source prints
 it. Blanks such as `…` and `<…>` stay as published.
 

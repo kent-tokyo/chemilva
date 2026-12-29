@@ -85,10 +85,16 @@ fn _sds_heading(number: &str, lang: &str) -> PyResult<Option<&'static str>> {
     chemilva_ghs::sds_heading(number, lang).map_err(error)
 }
 
+#[pyfunction]
+fn _detect_sds_language(text: &str) -> Option<&'static str> {
+    chemilva_ghs::detect_sds_language(text)
+}
+
 pub(crate) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(_endpoint_label, m)?)?;
     m.add_function(wrap_pyfunction!(_statement, m)?)?;
     m.add_function(wrap_pyfunction!(_signal_word, m)?)?;
     m.add_function(wrap_pyfunction!(_sds_heading, m)?)?;
+    m.add_function(wrap_pyfunction!(_detect_sds_language, m)?)?;
     m.add_class::<PyGhsCatalog>()
 }

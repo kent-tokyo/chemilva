@@ -210,3 +210,10 @@ test('official statement wording is returned or absent, never translated', () =>
   assert.equal(w.ghs_sds_heading('2', 'en'), 'Hazards identification')
   assert.throws(() => w.ghs_statement('H225', 'ko'))
 })
+
+test('statement texts of MHLW JSON are compared and filled', () => {
+  const doc = JSON.stringify({HazardStatement: [{HazardStatementCode: 'H225', FullText: 'old'}]})
+  assert.equal(JSON.parse(w.sds_check_statements_json(doc, 'en'))[0].status, 'differs')
+  assert.match(w.sds_with_published_statements_json(doc, 'en'), /Highly flammable/)
+  assert.equal(w.ghs_detect_sds_language('nothing here'), undefined)
+})

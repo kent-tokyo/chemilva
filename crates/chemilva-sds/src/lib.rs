@@ -11,6 +11,7 @@ mod model;
 mod properties;
 mod quantity;
 mod review;
+mod statement_texts;
 mod structured;
 #[cfg(feature = "transport")]
 mod us49;
@@ -25,6 +26,9 @@ pub use properties::property_key;
 pub use quantity::{QuantityComparison, compare_quantities};
 pub use review::{CheckStatus, Checks, Review};
 use serde::{Deserialize, Serialize};
+pub use statement_texts::{
+    StatementCheck, TextStatus, check_statement_texts, with_published_statements,
+};
 pub use structured::*;
 #[cfg(feature = "transport")]
 pub use us49::*;

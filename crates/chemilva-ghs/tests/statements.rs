@@ -68,3 +68,38 @@ fn every_language_has_the_common_codes_signal_words_and_headings() {
         Some("Attention")
     );
 }
+
+#[test]
+fn published_section_titles_tell_the_language_of_a_data_sheet() {
+    use chemilva_ghs::detect_sds_language;
+    for lang in ["de", "en", "es", "fr", "it", "nl", "pl"] {
+        let text: String = (1..=5)
+            .map(|n| {
+                format!(
+                    "{n}. {}\n",
+                    sds_heading(&n.to_string(), lang).unwrap().unwrap()
+                )
+            })
+            .collect();
+        assert_eq!(detect_sds_language(&text), Some(lang));
+    }
+    assert_eq!(
+        detect_sds_language("Safety data sheet, hazards identification"),
+        None
+    );
+    assert_eq!(detect_sds_language("安全データシート"), None);
+}
+
+#[test]
+fn text_comparison_ignores_only_layout() {
+    use chemilva_ghs::{has_blank, same_statement_text};
+    assert!(same_statement_text(
+        "Causes skin irritation.",
+        "causes  skin irritation"
+    ));
+    assert!(!same_statement_text(
+        "May cause cancer",
+        "Suspected of causing cancer"
+    ));
+    assert!(has_blank("Use… to extinguish.") && !has_blank("Store locked up."));
+}

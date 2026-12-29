@@ -13,6 +13,12 @@
   and `sds_heading`, `chemilva statement`, `chemilva.ghs.statement` (Python) and
   `ghs_statement` (JavaScript). Nothing is translated or composed; a text the
   sources do not give is absent.
+- `chemilva sds --check-statements LANG` compares the H and P texts of MHLW
+  exchange-format JSON with the published wording, and `--fill-statements LANG`
+  prints the document with that wording (kept as stated where the published text
+  has a blank). Rust, Python and JavaScript have the same functions.
+- `detect_sds_language` (and `chemilva statement --detect-language`) tells the
+  EU language of an SDS text from its Annex II section titles.
 - `suggest_names` and `bundled_laws` in `chemilva-regulatory`
   (`regulatory_suggest_json` and `regulatory_laws_json` in JavaScript) list the
   substances of the bundled Japanese lists whose names contain a text, and the

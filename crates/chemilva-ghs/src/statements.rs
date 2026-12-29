@@ -99,3 +99,59 @@ pub fn sds_heading(number: &str, lang: &str) -> Result<Option<&'static str>, Err
         .and_then(|titles| titles.get(number.trim()))
         .map(String::as_str))
 }
+
+/// Fold full-width ASCII, drop spaces and a final full stop, ignore case.
+fn comparable(text: &str) -> String {
+    let folded: String = text
+        .chars()
+        .map(|c| match c {
+            '\u{FF01}'..='\u{FF5E}' => char::from_u32(c as u32 - 0xFEE0).unwrap_or(c),
+            _ => c,
+        })
+        .filter(|c| !c.is_whitespace())
+        .flat_map(char::to_lowercase)
+        .collect();
+    folded.trim_end_matches(['.', '。']).into()
+}
+
+/// Whether two statement texts differ only in spacing, case, width or the final
+/// full stop.
+pub fn same_statement_text(a: &str, b: &str) -> bool {
+    comparable(a) == comparable(b)
+}
+
+/// Whether a published text leaves something for the author to fill in or
+/// choose, such as `…` or `<state route of exposure>`.
+pub fn has_blank(text: &str) -> bool {
+    text.contains(['…', '<']) || text.contains("...") || text.contains("．．．")
+}
+
+/// The EU language of a safety data sheet, told by the Annex II section titles
+/// it prints. `None` unless one language has at least four of the sixteen titles
+/// and more than every other language. Japanese is not detected.
+pub fn detect_sds_language(text: &str) -> Option<&'static str> {
+    let folded = |s: &str| {
+        s.split_whitespace()
+            .collect::<Vec<_>>()
+            .join(" ")
+            .to_lowercase()
+    };
+    let text = folded(text);
+    let mut best = None;
+    let (mut first, mut second) = (0, 0);
+    for lang in STATEMENT_LANGUAGES {
+        let Some(titles) = DATA.headings.get(lang) else {
+            continue;
+        };
+        let found = (1..=16)
+            .filter_map(|n| titles.get(&n.to_string()))
+            .filter(|title| text.contains(&folded(title.trim_end_matches('.'))))
+            .count();
+        if found > first {
+            (second, first, best) = (first, found, Some(lang));
+        } else if found > second {
+            second = found;
+        }
+    }
+    best.filter(|_| first >= 4 && first > second)
+}
