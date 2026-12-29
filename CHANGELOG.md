@@ -4,14 +4,14 @@
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-30
+
 ### Added
 
-- `chemilva-classify` (CLP rule book) now evaluates skin corrosion sub-categories
-  1A, 1B and 1C, the lactation category, ozone layer, endocrine disruption for
-  human health and the environment, and PBT, vPvB, PMT and vPvM, with limits
-  checked against the consolidated CLP text of 2025-09-01. The skin corrosion
-  verdict can now be `1A`, `1B` or `1C` (it was `1`); the JIS rule book is
-  unchanged. These classes appear only when an ingredient states a
+- `chemilva-classify` (CLP rule book) evaluates the lactation category, ozone
+  layer, endocrine disruption for human health and the environment, and PBT,
+  vPvB, PMT and vPvM, with limits checked against the consolidated CLP text of
+  2025-09-01. These classes appear only when an ingredient states a
   classification for them and are otherwise listed in `not_evaluated`.
 - Korean (`ko`) and Traditional Chinese (`zh-tw`) statement wording, signal words
   and SDS section titles, from the Korean Ministry of Employment and Labor notice
@@ -29,6 +29,15 @@
   has a blank). Rust, Python and JavaScript have the same functions.
 - `detect_sds_language` (and `chemilva statement --detect-language`) tells the
   EU language of an SDS text from its Annex II section titles.
+
+### Changed
+
+- `chemilva-classify` (CLP rule book): the skin corrosion verdict can now be `1A`,
+  `1B` or `1C`; it was always `1`. Code that compares the category with `1` needs
+  to accept these. An ingredient without a sub-category still gives `1`, and the
+  JIS rule book is unchanged.
+- `chemilva-classify`: the texts in `not_evaluated` changed, with one entry per
+  class under the CLP rule book.
 
 ## [0.4.0] - 2026-12-29
 
