@@ -6,9 +6,10 @@ rust-version.workspace = true
 authors.workspace = true
 license.workspace = true
 repository.workspace = true
-description = "Structured sixteen-section SDS JSON and offline consistency validation"
+homepage.workspace = true
+description = "Safety data sheet (SDS) as structured sixteen-section JSON, with offline consistency validation"
 readme = "README.md"
-keywords = ["chemistry", "sds", "ghs", "regulatory"]
+keywords = ["sds", "safety-data-sheet", "msds", "ghs", "chemistry"]
 categories = ["science"]
 include = ["src/**", "README.md"]
 

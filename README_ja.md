@@ -7,7 +7,7 @@
 
 [English](README.md) | **日本語** | [中文](README_zh.md)
 
-Chemilva（ケミルヴァ）は、化学物質の法規制、SDS、GHS、混合物の情報をオフラインで点検するライブラリです。Rust、Python、コマンドラインから使えます。結果には必ず、出典、判定の基準日、未確認の事項が付きます。法令適合を保証するものではありません。
+Chemilva（ケミルヴァ）は、化学物質の法規制（化管法・安衛法など）、SDS（安全データシート）、GHS分類、混合物の情報をオフラインで点検するオープンソースのライブラリ・コマンドラインツールです。Rust、Python、JavaScript から使えます。結果には必ず、出典、判定の基準日、未確認の事項が付きます。法令適合を保証するものではありません。
 
 ## はじめに
 
@@ -61,8 +61,9 @@ assert regulatory.lookup(cas="71-43-2", as_of="2026-12-27").status == "needs_rev
 
 `chemilva` は、法規制、GHS、SDS と、`classify`・`transport`・`hs` feature による分類、運搬、HS のクレートをまとめて再公開します。`chemilva-mhlw`、`chemilva-resolver`、[コマンドライン](crates/chemilva-cli/README.md)、[Python パッケージ](crates/chemilva-py/README.md)、[JavaScript パッケージ](crates/chemilva-wasm/README.md)は独立しています。
 
-## ドキュメント（英語）
+## ドキュメント
 
+- [ガイド](docs/guides/README_ja.md)（日本語）：CAS番号から法規制を調べる、混合物のGHS分類、SDSの検査、危険物の運搬、HSコード検索
 - [概要と使用例](docs/chemilva/README.md)
 - [同梱データの出典と利用条件](docs/chemilva/data-sources.md)
 - [chematic からの移行](docs/chemilva/migration.md)、[sdsforge からの移行](docs/chemilva/sdsforge.md)

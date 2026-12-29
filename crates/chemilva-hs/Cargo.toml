@@ -7,9 +7,10 @@ rust-version.workspace = true
 authors.workspace = true
 license.workspace = true
 repository.workspace = true
-description = "Offline HS code tables for chemicals (Japan, HS 2022), with sources; not a classification decision"
+homepage.workspace = true
+description = "Offline HS code search for chemicals (Japan, HS 2022), with sources; not a classification decision"
 readme = "README.md"
-keywords = ["chemistry", "hs-code", "customs", "tariff"]
+keywords = ["hs-code", "customs", "tariff", "chemistry", "japan"]
 categories = ["science"]
 include = ["src/**", "data/*.json", "README.md"]
 

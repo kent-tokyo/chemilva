@@ -7,7 +7,7 @@
 
 [English](README.md) | [日本語](README_ja.md) | **中文**
 
-Chemilva 离线检查化学品法规、SDS、GHS 和混合物信息，可在 Rust、Python 和命令行中使用。每个结果都附带来源、基准日期和尚未确认的事项。它不保证法规符合性。
+Chemilva 是一个开源的库和命令行工具，离线检查化学品法规、安全数据表（SDS）、GHS 分类和混合物信息，可在 Rust、Python 和 JavaScript 中使用。每个结果都附带来源、基准日期和尚未确认的事项。它不保证法规符合性。
 
 ## 快速开始
 
@@ -61,8 +61,9 @@ assert regulatory.lookup(cas="71-43-2", as_of="2026-12-27").status == "needs_rev
 
 `chemilva` 统一再导出法规、GHS、SDS 以及（`classify`、`transport`、`hs` feature）分类、运输和 HS 各 crate。`chemilva-mhlw`、`chemilva-resolver`、[命令行](crates/chemilva-cli/README.md)、[Python 包](crates/chemilva-py/README.md)和 [JavaScript 包](crates/chemilva-wasm/README.md)是独立的。
 
-## 文档（英文）
+## 文档
 
+- [指南](docs/guides/README.md)（英文，另有[日文版](docs/guides/README_ja.md)）：按 CAS 号查询日本法规、混合物 GHS 分类、SDS 校验、危险货物运输、HS 编码检索
 - [概述与示例](docs/chemilva/README.md)
 - [内置数据的来源与使用条款](docs/chemilva/data-sources.md)
 - [从 chematic 迁移](docs/chemilva/migration.md)、[从 sdsforge 迁移](docs/chemilva/sdsforge.md)

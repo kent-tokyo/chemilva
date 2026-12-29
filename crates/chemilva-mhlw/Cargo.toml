@@ -8,9 +8,10 @@ rust-version = "1.95"
 authors.workspace = true
 license.workspace = true
 repository.workspace = true
-description = "Generate, convert, validate and render SDS documents in the Japanese MHLW JSON format (ported from sdsforge)"
+homepage.workspace = true
+description = "Generate, convert, validate and render safety data sheets (SDS) in the Japanese MHLW JSON format (ported from sdsforge)"
 readme = "README.md"
-keywords = ["chemistry", "sds", "mhlw", "ghs", "llm"]
+keywords = ["sds", "safety-data-sheet", "ghs", "mhlw", "llm"]
 categories = ["science"]
 include = ["src/**", "README.md"]
 

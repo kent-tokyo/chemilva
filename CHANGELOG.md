@@ -4,6 +4,11 @@
 
 ## [Unreleased]
 
+### Changed
+
+- Task guides in `docs/guides/`, fuller crate READMEs, and clearer package
+  descriptions, keywords, links and PyPI classifiers. No behaviour changes.
+
 ## [0.5.0] - 2026-12-30
 
 ### Added

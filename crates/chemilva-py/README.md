@@ -1,12 +1,33 @@
 # chemilva (Python)
 
-`import chemilva` gives `sds`, `ghs`, `classify`, `transport`, `regulatory`, `hs` and `evaluate_mixture`. See [the Chemilva documentation](https://github.com/kent-tokyo/chemilva/blob/master/docs/chemilva/README.md).
+Chemilva checks safety data sheets (SDS), GHS classifications, chemical
+regulation and mixtures offline in Python. Results carry their source, basis
+date and what is still unconfirmed. It does not certify legal compliance.
 
 ```sh
 pip install chemilva
 ```
 
-It needs Python 3.9 or later.
+```python
+from chemilva import regulatory
+
+assert regulatory.lookup(cas="71-43-2", as_of="2026-12-27").status == "needs_review"
+```
+
+It needs Python 3.9 or later. `import chemilva` gives `sds`, `ghs`, `classify`,
+`transport`, `regulatory`, `hs` and `evaluate_mixture`.
+
+## Guides
+
+- [Look up Japanese chemical regulations by CAS number](https://github.com/kent-tokyo/chemilva/blob/master/docs/guides/japan-chemical-regulation-by-cas.md)
+- [GHS classification of mixtures (CLP and JIS)](https://github.com/kent-tokyo/chemilva/blob/master/docs/guides/ghs-mixture-classification.md)
+- [Validate a safety data sheet (SDS) as JSON](https://github.com/kent-tokyo/chemilva/blob/master/docs/guides/validate-sds-json.md)
+- [Dangerous goods: Fire Service Act and US 49 CFR](https://github.com/kent-tokyo/chemilva/blob/master/docs/guides/dangerous-goods-transport.md)
+- [HS code search for chemicals](https://github.com/kent-tokyo/chemilva/blob/master/docs/guides/hs-code-search.md)
+
+[Full documentation](https://github.com/kent-tokyo/chemilva/blob/master/docs/chemilva/README.md) | [日本語ガイド](https://github.com/kent-tokyo/chemilva/blob/master/docs/guides/README_ja.md)
+
+Also available: [Rust](https://crates.io/crates/chemilva), [command line](https://crates.io/crates/chemilva-cli), [Python](https://pypi.org/project/chemilva/) and [JavaScript](https://www.npmjs.com/package/@kent-tokyo/chemilva).
 
 ## `chemilva.mhlw`
 
