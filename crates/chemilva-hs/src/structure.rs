@@ -2,7 +2,7 @@
 //! table's own split settles them. Every atom other than carbon and hydrogen has
 //! to belong to a recognised group, otherwise there is no answer: an
 //! unrecognised group could move the product to a later heading.
-use crate::named::NAMED;
+use crate::named::{NAMED, VITAMINS};
 use chematic_core::{BondOrder, Molecule};
 use chematic_smarts::{MatchConfig, find_match_atom_sets_perceived, parse_smarts};
 use chemilva_core::Error;
@@ -34,7 +34,7 @@ const GROUPS: &[(&str, &str, &str)] = &[
     ("diazonium or azide", "2927", "[NX2]=[N+]=[N-]"),
     ("hydrazine derivative", "2928", "[NX3][NX3]"),
     ("oxime or hydroxylamine", "2928", "[#6]=[NX2][OX2]"),
-    ("hydroxylamine", "2928", "[NX3][OX2H,OX2][#6,#1]"),
+    ("hydroxylamine", "2928", "[NX3;!$(N=O)][OX2H,OX2][#6,#1]"),
     ("isocyanate", "2929", "[NX2]=C=O"),
     ("aldehyde", "2912", "[CX3H1](=O)[#6]"),
     ("formaldehyde", "2912", "[CX3H2]=O"),
@@ -162,7 +162,11 @@ fn flat(smiles: &str) -> String {
 /// The uncharged form of an anion or ammonium salt, so that it takes the same
 /// line as the acid or base.
 fn neutral(fragment: &str) -> String {
-    if fragment.contains("[N+](=O)[O-]") || fragment.contains("[N+]([O-])=O") {
+    // The charges of a nitro group or nitrate ester are part of the group.
+    if ["[N+](=O)[O-]", "[N+]([O-])", "[O-][N+]"]
+        .iter()
+        .any(|nitro| fragment.contains(nitro))
+    {
         return fragment.to_owned();
     }
     fragment
@@ -223,6 +227,27 @@ fn acid_side(mol: &Molecule, start: usize, acids: &[usize]) -> BTreeSet<usize> {
                 && acids.contains(&next)
                 && is_element(mol, atom, "O");
             if !barrier.contains(&next) && !esterifying && side.insert(next) {
+                queue.push(next);
+            }
+        }
+    }
+    side
+}
+
+/// The acids' own atoms, without what lies beyond any of their single-bonded
+/// oxygens.
+fn acid_skeleton(mol: &Molecule, acids: &[usize]) -> BTreeSet<usize> {
+    let barrier: BTreeSet<usize> = acids
+        .iter()
+        .flat_map(|&a| neighbours(mol, a))
+        .filter(|&(n, order)| order == BondOrder::Single && is_element(mol, n, "O"))
+        .map(|(n, _)| n)
+        .collect();
+    let mut side: BTreeSet<usize> = acids.iter().copied().collect();
+    let mut queue: Vec<usize> = acids.to_vec();
+    while let Some(atom) = queue.pop() {
+        for (next, _) in neighbours(mol, atom) {
+            if !barrier.contains(&next) && side.insert(next) {
                 queue.push(next);
             }
         }
@@ -460,6 +485,16 @@ fn acid_subheading(
         .flat_map(|x| carbonyls(mol, &x.2))
         .collect();
     let all: Vec<usize> = acids.iter().copied().collect();
+    // Whether the line's ring split applies is decided by the acid's own side:
+    // a ring in an ester's alcohol does not make the acid cyclic.
+    let in_side = acid_skeleton(mol, &all);
+    let in_acid = |smarts: &str| -> Result<bool, Error> {
+        Ok(matches(smarts, mol)?
+            .iter()
+            .flatten()
+            .any(|a| in_side.contains(a)))
+    };
+    let (ring, aromatic) = (in_acid("[R]")?, in_acid("a")?);
     let side_carbons = match acids.iter().next() {
         Some(&start) if acids.len() == 1 => Some(
             acid_side(mol, start, &all)
@@ -483,13 +518,13 @@ fn acid_subheading(
             Some(_) => Some("291590"),
             None => None,
         },
-        "2916" if !f.ring => match side_carbons {
+        "2916" if !ring => match side_carbons {
             Some(3) if ester && !f.halogen => Some("291612"),
             Some(4) if ester && !f.halogen && has("C=C(C)C=O", mol)? => Some("291614"),
             Some(_) if !labelled("acid anhydride") => Some("291619"),
             _ => None,
         },
-        "2916" if !f.aromatic => Some("291620"),
+        "2916" if !aromatic => Some("291620"),
         "2916" => {
             if has("c[CX3](=O)[OX2,OX1-]", mol)? && side_carbons == Some(7) && !f.halogen {
                 Some("291631")
@@ -499,8 +534,8 @@ fn acid_subheading(
                 Some("291639")
             }
         }
-        "2917" if !f.ring => Some("291719"),
-        "2917" if !f.aromatic => Some("291720"),
+        "2917" if !ring => Some("291719"),
+        "2917" if !aromatic => Some("291720"),
         "2917" => {
             if has("c1c(C(=O)OC)c(C(=O)OC)ccc1", mol)? {
                 // Orthophthalates: dioctyl and dinonyl or didecyl are named.
@@ -708,6 +743,16 @@ fn analyse(mol: &Molecule, salt: bool) -> Result<Reading, Error> {
     if mol.bonds().any(|(_, b)| b.order == BondOrder::Zero) {
         return Ok(outside("a coordination compound"));
     }
+    let key = flat(&canonical(mol));
+    for &(listed, smiles) in VITAMINS {
+        if flat(&canonical(&parse(smiles)?)) == key {
+            return Ok(Reading {
+                code: Some(listed.to_owned()),
+                groups: vec!["vitamin"],
+                reason: None,
+            });
+        }
+    }
     if let Some(reason) = special(mol)? {
         return Ok(outside(reason));
     }
@@ -724,7 +769,6 @@ fn analyse(mol: &Molecule, salt: bool) -> Result<Reading, Error> {
     {
         return Ok(outside("a phosphorus group these rules do not recognise"));
     }
-    let key = flat(&canonical(mol));
     let mut code = None;
     for &(listed, smiles) in NAMED {
         if listed.starts_with(heading) && flat(&canonical(&parse(smiles)?)) == key {

@@ -1,3 +1,4 @@
+use crate::detailed::units;
 use crate::*;
 use Severity::{Error, Warning};
 use chematic_resolver::{is_valid_cas, normalize_name};
@@ -240,9 +241,23 @@ fn composition_totals(d: &Document, r: &mut ValidationReport) {
         );
         return;
     }
-    let low: f64 = cs.iter().map(|c| c.concentration.min).sum();
-    let high: f64 = cs.iter().map(|c| c.concentration.max).sum();
-    if low > 100.0 + 1e-9 || (d.composition.complete && high < 100.0 - 1e-9) {
+    // Exact fixed-point sums, as in the detailed checks: no float tolerance.
+    let sum = |side: fn(&Concentration) -> f64| {
+        cs.iter().try_fold(0u64, |total, c| {
+            Some(total.saturating_add(units(side(&c.concentration))?))
+        })
+    };
+    let (Some(low), Some(high)) = (sum(|c| c.min), sum(|c| c.max)) else {
+        r.add(
+            Warning,
+            "composition_basis",
+            "composition",
+            "a percentage with more than nine decimals cannot be summed",
+        );
+        return;
+    };
+    let full = 100 * 1_000_000_000;
+    if low > full || (d.composition.complete && high < full) {
         r.add(
             Error,
             "composition_total",

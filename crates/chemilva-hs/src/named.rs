@@ -203,3 +203,38 @@ pub(crate) const NAMED: &[(&str, &str)] = &[
     ("293371", "O=C1CCCCCN1"),
     ("293361", "Nc1nc(N)nc(N)n1"),
 ];
+
+/// Vitamins and provitamins of 29.36. The heading takes them whatever their
+/// functional groups or ring systems would otherwise say. Only the common forms
+/// are listed; other derivatives are not recognised.
+pub(crate) const VITAMINS: &[(&str, &str)] = &[
+    // A, B1, B2, B5, B6
+    ("293621", "CC1=C(C=CC(C)=CC=CC(C)=CCO)C(C)(C)CCC1"),
+    ("293622", "Cc1ncc(C[n+]2csc(CCO)c2C)c(N)n1"),
+    (
+        "293623",
+        "Cc1cc2nc3c(=O)[nH]c(=O)nc-3n(CC(O)C(O)C(O)CO)c2cc1C",
+    ),
+    ("293624", "CC(C)(CO)C(O)C(=O)NCCC(=O)O"),
+    ("293625", "Cc1ncc(CO)c(CO)c1O"),
+    ("293625", "Cc1ncc(CO)c(C=O)c1O"),
+    ("293625", "Cc1ncc(CO)c(CN)c1O"),
+    // C, E
+    ("293627", "O=C1OC(C(O)CO)C(O)=C1O"),
+    (
+        "293628",
+        "Cc1c(C)c2c(c(C)c1O)CCC(C)(CCCC(C)CCCC(C)CCCC(C)C)O2",
+    ),
+    (
+        "293628",
+        "CC(=O)Oc1c(C)c(C)c2c(c1C)CCC(C)(CCCC(C)CCCC(C)CCCC(C)C)O2",
+    ),
+    // Niacin, niacinamide, biotin, folic acid
+    ("293629", "OC(=O)c1cccnc1"),
+    ("293629", "NC(=O)c1cccnc1"),
+    ("293629", "OC(=O)CCCCC1SCC2NC(=O)NC12"),
+    (
+        "293629",
+        "Nc1nc2ncc(CNc3ccc(C(=O)NC(CCC(=O)O)C(=O)O)cc3)nc2c(=O)[nH]1",
+    ),
+];

@@ -81,6 +81,12 @@ impl PreparationFunction {
         })
     }
 
+    /// Headings that take only the prepared product, so that a raw material or
+    /// another form of it is left to the residual heading 38.24.
+    pub(crate) fn residual_alternative(self) -> Option<&'static str> {
+        matches!(self, Self::Antifreeze | Self::CultureMedium).then_some("3824")
+    }
+
     /// What still has to be checked before the code is used.
     pub(crate) fn caution(self) -> &'static str {
         match self {

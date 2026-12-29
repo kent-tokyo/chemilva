@@ -33,6 +33,16 @@ impl Estimator {
     }
 
     pub fn suggest(&self, product: &Product) -> Result<Suggestion, Error> {
+        let mut result = self.estimate(product)?;
+        if product.intended_use == Some(IntendedUse::Fertiliser)
+            && result.status != Status::OutOfScope
+        {
+            ask_about_chapter_31(&mut result);
+        }
+        Ok(result)
+    }
+
+    fn estimate(&self, product: &Product) -> Result<Suggestion, Error> {
         if product.direction != self.table.dataset().direction {
             return Err(Error("product and table trade directions differ".into()));
         }
@@ -132,10 +142,9 @@ impl Estimator {
         }
         let by_use = match product.intended_use {
             Some(IntendedUse::DosedMedicament) => Some("chapter 30 (dosed or retail medicaments)"),
-            Some(IntendedUse::Fertiliser) => Some("chapter 31 (fertilisers)"),
             Some(IntendedUse::Colouring) => Some("chapter 32 (colouring matter and paints)"),
             Some(IntendedUse::Cosmetic) => Some("chapter 33 (perfumery and cosmetics)"),
-            Some(IntendedUse::Chemical) | None => None,
+            Some(IntendedUse::Chemical | IntendedUse::Fertiliser) | None => None,
         };
         if let Some(chapter) = by_use {
             return Some(format!("check {chapter}"));
@@ -170,10 +179,26 @@ impl Estimator {
                 .ok()
                 .and_then(|c| self.candidate(&c, evidence)),
         );
-        result.status = if result.candidates.is_empty() {
-            Status::Unknown
-        } else {
-            Status::SingleCandidate
+        if !result.candidates.is_empty()
+            && let Some(other) = function.residual_alternative()
+        {
+            let evidence = Evidence {
+                kind: EvidenceKind::ChapterNote,
+                detail: format!(
+                    "{heading} takes the prepared product only; a raw material or another form may be {other}"
+                ),
+            };
+            result.candidates.extend(
+                other
+                    .parse()
+                    .ok()
+                    .and_then(|c| self.candidate(&c, evidence)),
+            );
+        }
+        result.status = match result.candidates.len() {
+            0 => Status::Unknown,
+            1 => Status::SingleCandidate,
+            _ => Status::MultipleCandidates,
         };
         ask_for_subheading(result);
     }
@@ -371,6 +396,21 @@ impl Estimator {
             });
         }
         Ok(())
+    }
+}
+
+/// Chapter 31 takes only the goods its notes list, so a stated use as a
+/// fertiliser does not settle the chapter either way.
+fn ask_about_chapter_31(result: &mut Suggestion) {
+    result.notes.push(note(
+        "check chapter 31 first: 31.02 to 31.05 take only the goods their notes list; \
+         other fertilisers stay where their composition puts them",
+    ));
+    result
+        .missing_information
+        .push("chapter_31_listed_goods".into());
+    if result.status == Status::SingleCandidate {
+        result.status = Status::NeedsInformation;
     }
 }
 

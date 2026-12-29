@@ -4,6 +4,25 @@
 
 ## [Unreleased]
 
+### Changed
+
+- `chemilva-classify` now refuses a mixture declared `complete` whose maximum
+  concentrations add up to less than 100 percent. Such input used to be
+  classified as if nothing were unknown.
+- `chemilva-sds` consistency checks add concentrations as exact fixed-point
+  values, without a float tolerance. A value built in code with more than nine
+  decimals is not summed and gives a `composition_basis` warning.
+- `chemilva-hs`: a fertiliser use no longer returns `out_of_scope`; candidates
+  are kept and `chapter_31_listed_goods` is asked for. An antifreeze or culture
+  medium stated by function also offers 38.24, so it is no longer a single
+  candidate.
+
+### Fixed
+
+- `chemilva-hs` reads common vitamins as 29.36, takes the ring or aromatic split
+  of an acid from the acid and not from an ester's alcohol, and no longer reads a
+  nitrate ester written `O=[N+]([O-])O` as a hydroxylamine.
+
 ## [0.3.0] - 2026-12-29
 
 ### Breaking changes

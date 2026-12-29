@@ -281,11 +281,11 @@
     "sds",
     "-"
    ],
-   "exit": 0,
+   "exit": 2,
    "input_sha256": {},
-   "stderr": "",
+   "stderr": "chematic: SDS consistency errors; inspect JSON report\n",
    "stdin_sha256": "c0ba59a07127e0703e5e192b64341e11f39f36feade74647b9a8101afa4fda9a",
-   "stdout": "{\"checks\":{\"composition\":\"passed\",\"document_structure\":\"passed\",\"ghs_classification\":\"passed\",\"properties\":\"passed\",\"provenance\":\"passed\",\"regulatory\":\"not_evaluated\",\"substance_identity\":\"needs_review\"},\"consistent\":true,\"issues\":[{\"code\":\"product_cas_mixture\",\"message\":\"a multi-component product CAS does not identify every ingredient\",\"path\":\"product.cas\",\"severity\":\"warning\"}],\"status\":\"needs_review\"}"
+   "stdout": "{\"checks\":{\"composition\":\"failed\",\"document_structure\":\"passed\",\"ghs_classification\":\"passed\",\"properties\":\"passed\",\"provenance\":\"passed\",\"regulatory\":\"not_evaluated\",\"substance_identity\":\"needs_review\"},\"consistent\":false,\"issues\":[{\"code\":\"composition_total\",\"message\":\"component intervals cannot account for the declared product total\",\"path\":\"composition\",\"severity\":\"error\"},{\"code\":\"product_cas_mixture\",\"message\":\"a multi-component product CAS does not identify every ingredient\",\"path\":\"product.cas\",\"severity\":\"warning\"}],\"status\":\"failed\"}"
   },
   "sds/schema-99": {
    "argv": [
@@ -314,11 +314,11 @@
     "sds",
     "-"
    ],
-   "exit": 0,
+   "exit": 2,
    "input_sha256": {},
-   "stderr": "",
+   "stderr": "chematic: SDS consistency errors; inspect JSON report\n",
    "stdin_sha256": "4ad7d8b158d40f1b1517f798b020fea438a9ebf1f2c7a94f21737c98033677e4",
-   "stdout": "{\"checks\":{\"composition\":\"passed\",\"document_structure\":\"passed\",\"ghs_classification\":\"passed\",\"properties\":\"passed\",\"provenance\":\"passed\",\"regulatory\":\"not_evaluated\",\"substance_identity\":\"passed\"},\"consistent\":true,\"issues\":[],\"status\":\"needs_review\"}"
+   "stdout": "{\"checks\":{\"composition\":\"failed\",\"document_structure\":\"passed\",\"ghs_classification\":\"passed\",\"properties\":\"passed\",\"provenance\":\"passed\",\"regulatory\":\"not_evaluated\",\"substance_identity\":\"passed\"},\"consistent\":false,\"issues\":[{\"code\":\"composition_total\",\"message\":\"component intervals cannot account for the declared product total\",\"path\":\"composition\",\"severity\":\"error\"}],\"status\":\"failed\"}"
   },
   "sds/unverified-claim": {
    "argv": [

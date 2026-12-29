@@ -493,7 +493,7 @@ fn acute(m: &Mixture, sel: Sel, route: Route, key: &'static str, jis: bool) -> E
 
 fn validate(m: &Mixture) -> Result<(), Error> {
     let mut ids = HashSet::new();
-    let mut total = 0u128;
+    let (mut total, mut total_max) = (0u128, 0u128);
     for c in &m.components {
         if !ids.insert(&c.id) {
             return Err(Error(format!("duplicate component id: {}", c.id)));
@@ -513,6 +513,7 @@ fn validate(m: &Mixture) -> Result<(), Error> {
             }
         }
         total += u128::from(c.concentration.min.units());
+        total_max += u128::from(c.concentration.max.units());
     }
     if let Some(v) = m.kinematic_viscosity_40c
         && !(v.is_finite() && v >= 0.0)
@@ -524,6 +525,13 @@ fn validate(m: &Mixture) -> Result<(), Error> {
     if total > u128::from(Percent::FULL_UNITS) {
         return Err(Error(
             "the minimum concentrations add up to more than 100 percent".into(),
+        ));
+    }
+    if m.complete && total_max < u128::from(Percent::FULL_UNITS) {
+        return Err(Error(
+            "the maximum concentrations of a complete mixture add up to less than 100 percent; \
+             list the remaining ingredients or set complete to false"
+                .into(),
         ));
     }
     Ok(())
