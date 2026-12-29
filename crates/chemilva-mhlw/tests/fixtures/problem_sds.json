@@ -1,0 +1,48 @@
+{
+  "Datasheet": {"IssueDate": "soon", "RevisionDate": ["later"]},
+  "Identification": {
+    "TradeProductIdentity": {"TradeNameJP": "テスト溶剤", "TradeNameEN": "N/A"},
+    "SupplierInformation": {"CompanyName": "サンプル化学", "Phone": "03-0000-0000"}
+  },
+  "HazardIdentification": {
+    "Classification": {"PhysicochemicalEffect": {"FlammableLiquids": "Category 2"}},
+    "HazardLabelling": {
+      "AdditionalInfo": {"FullText": ["See section 11."]},
+      "HazardStatement": [
+        {"HazardStatementCode": "H999", "FullText": "Highly flammable liquid and vapour."},
+        {"HazardStatementCode": "H225", "FullText": "Highly flammable liquid and vapour."},
+        {"HazardStatementCode": "h225", "FullText": "Highly flammable liquid and vapour."}
+      ],
+      "PrecautionaryStatements": {
+        "Prevention": [{"PrecautionaryStatementCode": "P210", "FullText": "Keep away from heat."},
+                       {"PrecautionaryStatementCode": "P210", "FullText": "Keep away from heat."}],
+        "Response": [{"PrecautionaryStatementCode": "P999", "FullText": "If swallowed: call a doctor."}],
+        "Storage": [{"PrecautionaryStatementCode": "P403+P235", "FullText": "Keep cool."}],
+        "Disposal": [{"PrecautionaryStatementCode": "P501", "FullText": "Dispose of contents."}]
+      }
+    }
+  },
+  "Composition": {
+    "CompositionType": "Mixture",
+    "CompositionAndConcentration": [
+      {"SubstanceIdentifiers": {
+         "SubstanceNames": {"IupacName": "架空化合物"},
+         "SubstanceIdentity": {"CASno": {"FullText": ["64-17-4", "bad"]}}},
+       "Concentration": {"NumericRangeWithUnitAndQualifier": {"ExactValue": {"Value": 120}, "Unit": "%"}}},
+      {"SubstanceIdentifiers": {"SubstanceNames": {"GenericName": "Nameless"}},
+       "Concentration": {"NumericRangeWithUnitAndQualifier":
+         {"LowerValue": {"Value": 1}, "UpperValue": {"Value": 5}, "Unit": "%"}}},
+      {"SubstanceIdentifiers": {"SubstanceIdentity": {"CASno": {"FullText": ["7732-18-5"]}}}}
+    ]
+  },
+  "PhysicalChemicalProperties": {
+    "BasePhysicalChemicalProperties": {"PhysicalState": "liquid", "Colour": "colourless"},
+    "MeltingPointRelated": [{"NumericRangeWithUnitAndQualifier": {"ExactValue": {"Value": -95}}}]
+  },
+  "StabilityReactivity": {},
+  "ToxicologicalInformation": [],
+  "EcologicalInformation": [],
+  "TransportInformation": {
+    "InternationalRegulations": [{"RegulationName": [{"UnNo": "1993"}]}]
+  }
+}
