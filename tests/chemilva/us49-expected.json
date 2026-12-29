@@ -1,0 +1,41 @@
+{
+  "limitation": "US highway rules only (49 CFR, not the official legal edition); IMDG, IATA, ADR and Japanese rules are not checked; special provisions, approvals and exceptions are not applied",
+  "result": {
+    "assumptions": [],
+    "pairs": [
+      {
+        "first": "acetone",
+        "rule": "no_restriction",
+        "second": "acid"
+      },
+      {
+        "first": "acetone",
+        "rule": "separate",
+        "second": "peroxide"
+      },
+      {
+        "first": "acid",
+        "rule": "separate",
+        "second": "peroxide"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "amended_as_of": "2026-12-23",
+      "note": "US government work. Extracted and restructured; not the official legal edition.",
+      "publisher": "Office of the Federal Register, eCFR",
+      "sha256": "8816b5da7073175ffe9765bc4fb9d5afabfc47c704ce610e8a3a2021601b183f",
+      "title": "49 CFR 172.101 Hazardous Materials Table",
+      "url": "https://www.ecfr.gov/api/versioner/v1/full/2026-12-23/title-49.xml?part=172"
+    },
+    {
+      "amended_as_of": "2026-12-23",
+      "note": "US government work. Extracted and restructured; not the official legal edition.",
+      "publisher": "Office of the Federal Register, eCFR",
+      "sha256": "94ce6fd7f0dc03b068d52879b49a90dd25ae6def985c5b63d0a5badb34a17939",
+      "title": "49 CFR 177.848 Segregation table",
+      "url": "https://www.ecfr.gov/api/versioner/v1/full/2026-12-23/title-49.xml?part=177"
+    }
+  ]
+}

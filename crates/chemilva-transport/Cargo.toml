@@ -10,7 +10,7 @@ description = "Offline checks for carrying dangerous goods, starting with Japan'
 readme = "README.md"
 keywords = ["chemistry", "transport", "dangerous-goods", "japan"]
 categories = ["science"]
-include = ["src/**", "README.md"]
+include = ["src/**", "data/**", "README.md"]
 
 [dependencies]
 chemilva-core = { path = "../chemilva-core", version = "0.2.0" }

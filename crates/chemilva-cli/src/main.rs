@@ -28,7 +28,7 @@ enum Command {
     Ghs(ghs::Options),
     /// Classify a mixture from ingredient categories by the CLP calculation rules (not a classification decision).
     Classify(classify::Options),
-    /// Check a road load of Fire Service Act dangerous goods, Japan (not a compliance decision).
+    /// Check dangerous goods for transport: Japan road loads or US 49 CFR (not a compliance decision).
     Transport(transport::Options),
     /// Look up and search HS and Japanese statistical codes (not a classification).
     #[cfg(feature = "hs")]

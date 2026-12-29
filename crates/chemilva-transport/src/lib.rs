@@ -6,9 +6,12 @@
 //! does not decide whether a shipment is lawful, and data that are missing are
 //! reported as undetermined, never as "not regulated".
 //!
-//! International rules (UN numbers, sea and air) are not covered here.
+//! [`us49`] looks up UN numbers in the US Hazardous Materials Table and applies
+//! its packing group, precedence and highway segregation provisions. Sea and air
+//! rules are not covered.
 #![forbid(unsafe_code)]
 
 pub mod jp_road;
+pub mod us49;
 
 pub use chemilva_core::Error;
