@@ -6,6 +6,10 @@
 
 ### Added
 
+- `chemilva-hs` reads six-digit subheadings from a SMILES where the table's split
+  settles them, and reads salts, more functional groups (acetals, sulphonamides,
+  nitriles and other nitrogen, sulphur, phosphorus and silicon functions) and
+  the compounds lines name.
 - `chemilva-classify` (facade feature `classify`): rule-based GHS classification of a
   mixture from published ingredient categories and concentrations, with the
   provision, limits and contributing ingredients in every result. The rule set is
@@ -27,6 +31,8 @@
 
 ### Changed
 
+- `chemilva-hs` no longer gives a single wrong heading for halogenated phenols
+  and aldehydes, acetals, aspirin, sugars and steroids.
 - `Percent` moved to `chemilva-core`. `chemilva_regulatory::mixture::Percent` is the same type.
 - `sds --detailed` and `validate_detailed` in Python and JavaScript also run the
   checks across sections that `sds` already ran.

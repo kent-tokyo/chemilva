@@ -7,6 +7,8 @@ mod code;
 mod estimate;
 mod input;
 mod model;
+#[cfg(feature = "structure")]
+mod named;
 mod preparation;
 #[cfg(feature = "sds")]
 mod sds;

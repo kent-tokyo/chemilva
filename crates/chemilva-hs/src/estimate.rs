@@ -312,7 +312,7 @@ impl Estimator {
             return Ok(());
         };
         let reading = crate::structure::read(smiles)?;
-        let Some(heading) = reading.heading else {
+        let Some(code) = reading.code else {
             notes.push(Evidence {
                 kind: EvidenceKind::Structure,
                 detail: format!(
@@ -322,22 +322,19 @@ impl Estimator {
             });
             return Ok(());
         };
+        // Note 3 decides the heading; a subheading only refines it.
+        let heading = &code[..4];
         let detail = if reading.groups.is_empty() {
-            format!("hydrocarbon: heading {heading}")
+            format!("hydrocarbon: code {code}")
         } else {
-            format!("{}: heading {heading}", reading.groups.join(", "))
+            format!("{}: code {code}", reading.groups.join(", "))
         };
         let evidence = Evidence {
             kind: EvidenceKind::Structure,
             detail,
         };
         if candidates.is_empty() {
-            candidates.extend(
-                heading
-                    .parse()
-                    .ok()
-                    .and_then(|c| self.candidate(&c, evidence)),
-            );
+            candidates.extend(code.parse().ok().and_then(|c| self.candidate(&c, evidence)));
             return Ok(());
         }
         for c in candidates.iter_mut() {
