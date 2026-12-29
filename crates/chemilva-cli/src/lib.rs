@@ -18,6 +18,7 @@ pub mod mhlw;
 pub mod mixture;
 pub mod regulatory;
 pub mod sds;
+pub mod transport;
 
 const MAX_INPUT_BYTES: usize = 64 * 1024 * 1024;
 const MAX_OUTPUT_BYTES: usize = 64 * 1024 * 1024;

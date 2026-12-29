@@ -53,12 +53,13 @@ assert regulatory.lookup(cas="71-43-2", as_of="2026-12-27").status == "needs_rev
 | 混合物 | 出典つきの規則による濃度のしきい値、群の合算、適用除外の評価 | [`chemilva-regulatory`](crates/chemilva-regulatory/README.md) |
 | GHS | 公表された分類とラベル情報の検索と、出典ごとの比較 | [`chemilva-ghs`](crates/chemilva-ghs/README.md) |
 | GHS 分類 | 成分の公表区分から、CLP の計算規則で混合物を分類（分類の決定ではない。データが足りない場合は「該当しない」とせず `undetermined`） | [`chemilva-classify`](crates/chemilva-classify/README.md) |
+| 陸上運搬（日本） | 消防法の危険物：指定数量の倍数、危険等級、容器の注意表示、混載の可否（法令適合の判定ではない） | [`chemilva-transport`](crates/chemilva-transport/README.md) |
 | SDS | 16 項目の構造化 JSON と整合性の検証 | [`chemilva-sds`](crates/chemilva-sds/README.md) |
 | 厚労省形式の SDS | 作成、変換、検証、出力（選択制。変換には利用者が選ぶ LLM を使用） | [`chemilva-mhlw`](crates/chemilva-mhlw/README.md) |
 | HS コード | HS 第 28・29・38 類と日本の統計品目番号の参照、検索、確認用の候補の提示（選択制） | [`chemilva-hs`](crates/chemilva-hs/README.md) |
 | 化学名の解決 | IUPAC 名、日本語名、中国語名 ↔ SMILES（crates.io には未公開） | [`chemilva-resolver`](crates/chemilva-resolver/README_ja.md) |
 
-`chemilva` は、法規制、GHS、SDS と、`classify`・`hs` feature による分類と HS のクレートをまとめて再公開します。`chemilva-mhlw`、`chemilva-resolver`、[コマンドライン](crates/chemilva-cli/README.md)、[Python パッケージ](crates/chemilva-py/README.md)、[JavaScript パッケージ](crates/chemilva-wasm/README.md)は独立しています。
+`chemilva` は、法規制、GHS、SDS と、`classify`・`transport`・`hs` feature による分類、運搬、HS のクレートをまとめて再公開します。`chemilva-mhlw`、`chemilva-resolver`、[コマンドライン](crates/chemilva-cli/README.md)、[Python パッケージ](crates/chemilva-py/README.md)、[JavaScript パッケージ](crates/chemilva-wasm/README.md)は独立しています。
 
 ## ドキュメント（英語）
 

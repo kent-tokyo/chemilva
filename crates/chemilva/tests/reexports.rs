@@ -35,3 +35,11 @@ fn ghs_types_are_the_same() {
     let same = |c: chemilva_ghs::Catalog| -> chemilva::ghs::Catalog { c };
     let _ = same;
 }
+
+#[test]
+#[cfg(feature = "transport")]
+fn transport_types_are_the_same() {
+    let same =
+        |a: chemilva_transport::jp_road::Amount| -> chemilva::transport::jp_road::Amount { a };
+    let _ = same;
+}

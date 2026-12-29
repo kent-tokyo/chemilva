@@ -32,6 +32,7 @@ npm install @kent-tokyo/chemilva
 | `chemilva-regulatory` | lists, laws, screening, mixture evaluation, rule data |
 | `chemilva-ghs` | published classifications and label evidence (no regulatory engine) |
 | `chemilva-classify` | rule-based GHS classification of a mixture from ingredient categories (facade feature `classify`, not a default) |
+| `chemilva-transport` | road carriage of Fire Service Act dangerous goods in Japan (facade feature `transport`, not a default) |
 | `chemilva-sds` | document model, validation, mixture export |
 | `chemilva-mhlw` | MHLW-format SDS generation, conversion and rendering (from sdsforge; opt-in) |
 | `chemilva-hs` | HS and Japanese statistical code tables for chapters 28, 29 and 38 (facade feature `hs`, not a default) |
@@ -60,6 +61,7 @@ cargo run -p chemilva-cli -- ghs --catalog tests/chemilva/inputs/synthetic-catal
 
 ```bash
 cargo run -p chemilva-cli -- classify tests/chemilva/inputs/synthetic-classify.json
+cargo run -p chemilva-cli -- transport tests/chemilva/inputs/synthetic-transport.json
 ```
 
 The synthetic mixture shows each kind of verdict: `classified`, `undetermined`
