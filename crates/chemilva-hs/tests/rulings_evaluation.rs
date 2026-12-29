@@ -18,6 +18,7 @@ struct Score {
     cases: usize,
     answered: usize,
     correct: [usize; 3],
+    deepest: [usize; 3],
     wrong_single: usize,
 }
 
@@ -67,6 +68,7 @@ fn score(data: &str) -> Score {
         cases: cases.len(),
         answered,
         correct,
+        deepest,
         wrong_single,
     }
 }
@@ -79,6 +81,33 @@ fn set_aside_rulings() {
     assert!(s.cases == 68 && s.answered >= 26, "answered {}", s.answered);
     assert!(s.correct[0] >= 26 && s.correct[1] >= 24 && s.correct[2] >= 15);
     assert_eq!(s.wrong_single, 0);
+    // The table in the README is what users read: keep it at the measured values.
+    let readme = include_str!("../README.md");
+    let readme = &readme[readme
+        .find("### Set-aside rulings")
+        .expect("README section")..];
+    let row = |name: &str| {
+        let line = readme
+            .lines()
+            .find(|l| l.starts_with(&format!("| {name}")))
+            .unwrap_or_else(|| panic!("README has no row {name}"));
+        line.trim_end_matches('|')
+            .rsplit('|')
+            .next()
+            .unwrap()
+            .trim()
+    };
+    assert_eq!(
+        row("Cases answered"),
+        format!("{} of {}", s.answered, s.cases)
+    );
+    for (n, name) in ["Chapter correct", "Heading correct", "Six digits correct"]
+        .into_iter()
+        .enumerate()
+    {
+        assert_eq!(row(name), format!("{} of {}", s.correct[n], s.deepest[n]));
+    }
+    assert_eq!(row("Wrong single candidate"), s.wrong_single.to_string());
 }
 
 /// A second sample of 30 set-aside rulings, typed with the code hidden after the

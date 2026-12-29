@@ -59,6 +59,12 @@ classification for it (`lactation`, `pbt`, `vpvb`, `pmt` and `vpvm` are stated a
 `undetermined`. The `jis` book does not evaluate them and keeps skin category 1
 undivided.
 
+Concentration limits are w/w for solids and liquids and v/v for gases, and
+nothing is converted. Where components mix the two, or the kind does not fit the
+stated physical state, every outcome is `undetermined` (`unsupported_input`).
+With no state and only volume percent, the mixture is taken to be a gas and the
+report says so.
+
 Not evaluated: sensitiser sub-categories, category 3 of target organ toxicity
 (a 20 % guide value that CLP leaves to expert judgement) and physical hazards.
 

@@ -563,6 +563,21 @@ fn acute(m: &Mixture, sel: Sel, route: Route, key: &'static str, jis: bool) -> E
     e
 }
 
+/// Why the concentrations cannot be compared with the limits, which are w/w for
+/// solids and liquids and v/v for gases. Nothing is converted.
+fn unit_problem(m: &Mixture) -> Option<&'static str> {
+    let has = |basis| m.components.iter().any(|c| c.basis == basis);
+    let (mass, volume) = (has(Basis::MassPercent), has(Basis::VolumePercent));
+    match m.state {
+        _ if mass && volume => Some("components mix mass and volume percent"),
+        Some(PhysicalState::SolidOrLiquid) if volume => {
+            Some("volume percent is stated for a solid or liquid mixture")
+        }
+        Some(PhysicalState::Gas) if mass => Some("mass percent is stated for a gas mixture"),
+        _ => None,
+    }
+}
+
 fn validate(m: &Mixture) -> Result<(), Error> {
     let mut ids = HashSet::new();
     let (mut total, mut total_max) = (0u128, 0u128);
@@ -593,6 +608,10 @@ fn validate(m: &Mixture) -> Result<(), Error> {
         return Err(Error(
             "kinematic viscosity must be a non-negative number".into(),
         ));
+    }
+    // Percentages of different kinds cannot be added up.
+    if unit_problem(m).is_some() {
+        return Ok(());
     }
     if total > u128::from(Percent::FULL_UNITS) {
         return Err(Error(
@@ -935,10 +954,21 @@ pub fn classify(mixture: &Mixture, book: RuleBook) -> Result<Report, Error> {
         limitations.insert("JIS rule book: acute-toxicity category 5 and skin category 3 are not adopted; ingredients published as not classified contribute nothing".into());
     }
     limitations.insert("ingredient categories are taken as published; their source, edition and conditions are not checked".into());
-    if m.components.iter().any(|c| c.basis == Basis::VolumePercent)
-        && m.components.iter().any(|c| c.basis == Basis::MassPercent)
-    {
-        limitations.insert("components mix mass and volume percent; the rules assume w/w for solids and liquids and v/v for gases".into());
+    if let Some(problem) = unit_problem(m) {
+        for o in &mut outcomes {
+            o.verdict = Verdict::Undetermined {
+                reason: Reason::UnsupportedInput,
+                detail: format!("{problem}; convert with the densities first"),
+                at_lower: None,
+                at_upper: None,
+            };
+            o.contributions.clear();
+        }
+    } else if m.state.is_none() && m.components.iter().any(|c| c.basis == Basis::VolumePercent) {
+        limitations.insert(
+            "volume percent with no physical state stated; the rules take it to be a gas mixture"
+                .into(),
+        );
     }
     Ok(Report {
         mixture_id: m.id.clone(),
