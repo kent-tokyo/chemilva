@@ -1,6 +1,6 @@
 [package]
 name = "chemilva"
-version = "0.5.0"
+version = "0.5.1"
 edition.workspace = true
 rust-version.workspace = true
 authors.workspace = true
@@ -34,10 +34,10 @@ hs-sds = ["hs", "sds", "chemilva-hs/sds"]
 full = ["sds", "ghs", "classify", "regulatory", "transport", "sds-transport", "hs", "hs-structure", "hs-sds"]
 
 [dependencies]
-chemilva-core = { path = "../chemilva-core", version = "0.5.0" }
-chemilva-regulatory = { path = "../chemilva-regulatory", version = "0.5.0", optional = true }
-chemilva-ghs = { path = "../chemilva-ghs", version = "0.5.0", optional = true }
-chemilva-classify = { path = "../chemilva-classify", version = "0.5.0", optional = true }
-chemilva-sds = { path = "../chemilva-sds", version = "0.5.0", optional = true }
-chemilva-transport = { path = "../chemilva-transport", version = "0.5.0", optional = true }
-chemilva-hs = { path = "../chemilva-hs", version = "0.5.0", optional = true }
+chemilva-core = { path = "../chemilva-core", version = "0.5.1" }
+chemilva-regulatory = { path = "../chemilva-regulatory", version = "0.5.1", optional = true }
+chemilva-ghs = { path = "../chemilva-ghs", version = "0.5.1", optional = true }
+chemilva-classify = { path = "../chemilva-classify", version = "0.5.1", optional = true }
+chemilva-sds = { path = "../chemilva-sds", version = "0.5.1", optional = true }
+chemilva-transport = { path = "../chemilva-transport", version = "0.5.1", optional = true }
+chemilva-hs = { path = "../chemilva-hs", version = "0.5.1", optional = true }

@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-30
+
 ### Fixed
 
 - `chemilva-classify` left an ingredient below 1 % out of the acute toxicity
