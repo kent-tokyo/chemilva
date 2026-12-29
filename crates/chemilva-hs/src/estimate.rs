@@ -1,3 +1,4 @@
+use crate::precedent::Rulings;
 use crate::substances::{Substance, Substances, is_valid_cas};
 use crate::{
     Candidate, Code, Composition, Evidence, EvidenceKind, IntendedUse, Level, MatchKind, National,
@@ -12,6 +13,7 @@ const NOTE_1: &str = "chapter 29 note 1 / chapter 28 note 1";
 pub struct Estimator {
     table: Table,
     substances: Substances,
+    rulings: Rulings,
 }
 
 fn note(detail: impl Into<String>) -> Evidence {
@@ -26,6 +28,7 @@ impl Estimator {
         Ok(Self {
             table,
             substances: Substances::bundled()?,
+            rulings: Rulings::bundled()?,
         })
     }
 
@@ -56,6 +59,7 @@ impl Estimator {
             candidates: Vec::new(),
             missing_information: Vec::new(),
             notes: Vec::new(),
+            precedents: name.map_or_else(Vec::new, |n| self.rulings.about(n)),
             requires_review: true,
             basis: self.table.basis(&product.as_of),
         };
@@ -149,7 +153,7 @@ impl Estimator {
             result.missing_information = vec!["preparation_function".into()];
             return;
         };
-        let Some(heading) = function.heading() else {
+        let Some(heading) = function.code() else {
             result.status = Status::Unknown;
             result.notes.push(note(
                 "38.24 is residual: rule out the headings of other chapters first",
@@ -158,9 +162,7 @@ impl Estimator {
         };
         let evidence = Evidence {
             kind: EvidenceKind::ChapterNote,
-            detail: format!(
-                "stated function: {function:?}; check that no more specific heading applies"
-            ),
+            detail: format!("stated function: {function:?}; {}", function.caution()),
         };
         result.candidates.extend(
             heading

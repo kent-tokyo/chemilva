@@ -72,6 +72,19 @@ With the `sds` feature (`chemilva`'s `hs-sds`), `Product::from_sds` reads a
 `chemilva-sds` document. It sets the composition only for a complete list with one
 substance of at least 99 %, or one substance in water.
 
+### Published rulings
+
+`Suggestion::precedents` lists up to five of Japan Customs' advance rulings
+(事前教示回答事例, chapters 28, 29 and 38) whose description mentions the
+product's name, those naming it first. A ruling binds customs only towards its
+applicant, for a limited time and under the tariff of that time. It is something
+to read: it never adds, removes or ranks a candidate.
+
+`preparation_function` also reaches chapter 38 headings such as
+`culture_medium` or `biodiesel`, and six digits for `insecticide`, `herbicide`,
+`fungicide`, `disinfectant` and the catalyst kinds. `residual` (38.24) means you
+have ruled out every other heading.
+
 | Status | Meaning |
 |---|---|
 | `single_candidate` / `multiple_candidates` | Candidates that meet the conditions checked. |
@@ -106,6 +119,27 @@ the figures below are not a blind measure.
 
 This is a small sample and does not show how the tool performs on other goods.
 
+### Set-aside rulings
+
+Half of the 392 published advance rulings for these chapters (by a hash of the
+registration number) was not read while the rules were written.
+`tests/rulings_evaluation.rs` runs a random 68 of them, typed by hand after the
+rules were fixed, with the ruled code hidden. This is the only blind figure
+here; the inputs were typed by the same author as the rules.
+
+| Measure | Result |
+|---|---|
+| Cases answered with a candidate | 26 of 68 |
+| Chapter correct, of those answered | 26 of 26 |
+| Heading correct, of those answered | 22 of 26 |
+| Six digits correct, where six were given | 12 of 15 |
+| Wrong single candidate | 5 |
+
+The wrong ones: two vitamins (29.36 cannot be seen in a structure), a culture
+medium and an antifreeze that customs put in 38.24, and an unsaturated
+dicarboxylic ester read as cyclic (29.17). Check a candidate before relying on
+it.
+
 ## What a lookup means
 
 | State | Meaning |
@@ -126,12 +160,14 @@ parent codes, so both are returned.
 |---|---|---|
 | `jp-import` | 実行関税率表 (Japanese and English) | 2026-12-03 |
 | `jp-export` | 輸出統計品目表 (Japanese) | 2026-01-01 |
+| `jp-rulings` | 事前教示回答事例 (392 rulings, short extracts) | retrieved 2026-12-29 |
 
 Retrieved from Japan Customs on 2026-12-28 and reused under the Public Data
 License 1.0 (<https://www.customs.go.jp/kyotsu/rules.htm>). The descriptions were
 extracted and reformatted; duty rates, units and other columns are omitted.
 出典：税関ホームページ（<https://www.customs.go.jp/>）を加工して作成。 Each file
 records the URL and SHA-256 of every page it came from. Rebuild them with
-`scripts/build_data.py`.
+`scripts/build_data.py` and
+`scripts/build_rulings.py`.
 
 The WCO's nomenclature text and Explanatory Notes are not included.

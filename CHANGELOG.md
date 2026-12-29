@@ -6,6 +6,11 @@
 
 ### Added
 
+- `chemilva-hs` shows Japan Customs' published advance rulings that mention a
+  product (`Suggestion::precedents`), and reaches more of chapter 38 by
+  `preparation_function`. Katakana and hiragana spellings of a name now match.
+  Breaking for exhaustive matches: `PreparationFunction` has new variants and
+  `Suggestion` a new field.
 - `chemilva-hs` reads six-digit subheadings from a SMILES where the table's split
   settles them, and reads salts, more functional groups (acetals, sulphonamides,
   nitriles and other nitrogen, sulphur, phosphorus and silicon functions) and

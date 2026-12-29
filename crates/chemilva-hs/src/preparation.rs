@@ -16,12 +16,40 @@ pub enum PreparationFunction {
     /// Pickling preparation, soldering or welding flux.
     MetalTreatment,
     FuelOrOilAdditive,
+    Graphite,
+    ActivatedCarbon,
+    /// Finishing agent, dye carrier or mordant.
+    FinishingAgent,
+    /// Rubber accelerator, or a plasticiser or stabiliser for rubber or
+    /// plastics.
+    RubberOrPlasticsAdditive,
+    FireExtinguisherCharge,
+    RefractoryCement,
+    CultureMedium,
+    /// Industrial fatty acid or fatty alcohol.
+    IndustrialFattyAcidOrAlcohol,
+    Biodiesel,
+    Insecticide,
+    Fungicide,
+    Herbicide,
+    Disinfectant,
+    /// Catalyst on a support with nickel as the active substance.
+    NickelCatalyst,
+    /// Catalyst on a support with a precious metal as the active substance.
+    PreciousMetalCatalyst,
+    /// Catalyst on a support with another active substance.
+    SupportedCatalyst,
+    /// Catalyst or reaction initiator without a support.
+    UnsupportedCatalyst,
+    /// Every other heading, in any chapter, has been ruled out.
+    Residual,
     /// None of the above. Many chapters have to be ruled out first.
     Other,
 }
 
 impl PreparationFunction {
-    pub(crate) fn heading(self) -> Option<&'static str> {
+    /// The heading, or the subheading where the function settles it.
+    pub(crate) fn code(self) -> Option<&'static str> {
         Some(match self {
             Self::Solvent => "3814",
             Self::Antifreeze => "3820",
@@ -31,7 +59,36 @@ impl PreparationFunction {
             Self::DiagnosticReagent => "3822",
             Self::MetalTreatment => "3810",
             Self::FuelOrOilAdditive => "3811",
+            Self::Graphite => "3801",
+            Self::ActivatedCarbon => "3802",
+            Self::FinishingAgent => "3809",
+            Self::RubberOrPlasticsAdditive => "3812",
+            Self::FireExtinguisherCharge => "3813",
+            Self::RefractoryCement => "3816",
+            Self::CultureMedium => "3821",
+            Self::IndustrialFattyAcidOrAlcohol => "3823",
+            Self::Biodiesel => "3826",
+            Self::Insecticide => "380891",
+            Self::Fungicide => "380892",
+            Self::Herbicide => "380893",
+            Self::Disinfectant => "380894",
+            Self::NickelCatalyst => "381511",
+            Self::PreciousMetalCatalyst => "381512",
+            Self::SupportedCatalyst => "381519",
+            Self::UnsupportedCatalyst => "381590",
+            Self::Residual => "3824",
             Self::Other => return None,
         })
+    }
+
+    /// What still has to be checked before the code is used.
+    pub(crate) fn caution(self) -> &'static str {
+        match self {
+            Self::Insecticide | Self::Fungicide | Self::Herbicide | Self::Disinfectant => {
+                "goods with a substance listed in the subheading notes go to 3808.52 to 3808.69"
+            }
+            Self::Residual => "3824 is residual: this relies on the other headings being ruled out",
+            _ => "check that no more specific heading applies",
+        }
     }
 }

@@ -9,6 +9,7 @@ mod input;
 mod model;
 #[cfg(feature = "structure")]
 mod named;
+mod precedent;
 mod preparation;
 #[cfg(feature = "sds")]
 mod sds;
@@ -24,6 +25,7 @@ pub use code::{Code, Level};
 pub use estimate::Estimator;
 pub use input::{Composition, IntendedUse, Product};
 pub use model::*;
+pub use precedent::Precedent;
 pub use preparation::PreparationFunction;
 pub use substances::{Substance, Substances};
 pub use suggestion::{Candidate, Evidence, EvidenceKind, National, Status, Subheading, Suggestion};

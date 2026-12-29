@@ -69,6 +69,9 @@ pub struct Suggestion {
     pub missing_information: Vec<String>,
     /// Why there is no candidate, or what still has to be checked.
     pub notes: Vec<Evidence>,
+    /// Published rulings that mention the product's name. They bind no one
+    /// but their applicant and do not decide the candidates.
+    pub precedents: Vec<crate::Precedent>,
     /// Always true: only customs can rule on a classification.
     pub requires_review: bool,
     pub basis: Basis,
