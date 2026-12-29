@@ -10,7 +10,7 @@ description = "Source-attributed published GHS classifications and label evidenc
 readme = "README.md"
 keywords = ["chemistry", "sds", "ghs", "regulatory"]
 categories = ["science"]
-include = ["src/**", "README.md"]
+include = ["src/**", "data/**", "README.md"]
 
 [dependencies]
 chemilva-core = { path = "../chemilva-core", version = "0.3.0" }

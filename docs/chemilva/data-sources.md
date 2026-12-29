@@ -46,6 +46,13 @@ Originals are the publisher's files as retrieved; processed files are derived fr
 | `registry/pdscl-act.json` | original | `debf2748cccb476fbc0bfab80aba87b4490a064e83e87d6883d28dca5028d0fd` |
 | `registry/poisons-law.json` | original | `9dd465f2d0c672997482f983ad1f137d49fb581e610c67a638eecdfe679de338` |
 
+## chemilva-ghs
+
+`crates/chemilva-ghs/data/statements.json`: statement wording, signal words and
+SDS headings, built by `scripts/generators/import_ghs_statements.py` from the
+files it lists. Each source URL and SHA-256 is recorded in the file; the
+originals are not committed. Retrieved 2026-12-29.
+
 ## chemilva-hs
 
 `crates/chemilva-hs/data/jp-{import,export}.json` are extracted from Japan

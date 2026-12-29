@@ -1,0 +1,70 @@
+use chemilva_ghs::{STATEMENT_LANGUAGES, Signal, sds_heading, signal_word, statement};
+
+#[test]
+fn published_wording_in_several_languages() {
+    let text = |c, l| statement(c, l).unwrap();
+    assert_eq!(
+        text("H225", "en"),
+        Some("Highly flammable liquid and vapour.")
+    );
+    assert_eq!(
+        text("H225", "de"),
+        Some("Flüssigkeit und Dampf leicht entzündbar.")
+    );
+    assert_eq!(text("H225", "ja"), Some("引火性の高い液体および蒸気"));
+    assert_eq!(
+        text("P305 + P351 + P338", "JA"),
+        text("P305+P351+P338", "ja")
+    );
+    assert!(
+        text("P305+P351+P338", "fr")
+            .unwrap()
+            .starts_with("EN CAS DE CONTACT")
+    );
+    assert!(text("EUH066", "es").is_some());
+}
+
+#[test]
+fn absent_texts_are_none_and_unknown_languages_are_errors() {
+    assert_eq!(statement("H999", "en").unwrap(), None);
+    // EU statements have no UN translation, and UN category 3 is not in CLP.
+    assert_eq!(statement("EUH066", "ja").unwrap(), None);
+    assert_eq!(statement("H227", "de").unwrap(), None);
+    assert!(statement("H227", "ja").unwrap().is_some());
+    // Parts are never joined into a combination the source does not print.
+    assert_eq!(statement("H225+H319", "en").unwrap(), None);
+    assert!(statement("H225", "zh-cn").is_err());
+    assert!(signal_word(Signal::Danger, "ko").is_err());
+    assert!("fine".parse::<Signal>().is_err());
+}
+
+#[test]
+fn every_language_has_the_common_codes_signal_words_and_headings() {
+    for lang in STATEMENT_LANGUAGES {
+        for code in ["H225", "H318", "H411", "P210", "P280", "P501"] {
+            assert!(statement(code, lang).unwrap().is_some(), "{code} {lang}");
+        }
+        let words = signal_word(Signal::Danger, lang).unwrap();
+        assert_eq!(words.is_some(), lang != "ga", "{lang}");
+        for section in 1..=16 {
+            let title = sds_heading(&section.to_string(), lang).unwrap();
+            assert_eq!(
+                title.is_some(),
+                lang != "ga" && lang != "ja",
+                "{section} {lang}"
+            );
+        }
+    }
+    assert_eq!(
+        sds_heading("2", "en").unwrap(),
+        Some("Hazards identification")
+    );
+    assert_eq!(
+        sds_heading("2.2", "de").unwrap(),
+        Some("Kennzeichnungselemente")
+    );
+    assert_eq!(
+        signal_word(Signal::Warning, "fr").unwrap(),
+        Some("Attention")
+    );
+}

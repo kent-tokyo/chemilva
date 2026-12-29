@@ -6,6 +6,13 @@
 
 ### Added
 
+- Official wording of hazard and precautionary statements in the 24 EU
+  languages (CLP Regulation, consolidated 2025-09-01) and in Japanese (MHLW
+  translation of UN GHS Rev.10), with signal words and the SDS section and
+  subsection titles of REACH Annex II: `chemilva_ghs::statement`, `signal_word`
+  and `sds_heading`, `chemilva statement`, `chemilva.ghs.statement` (Python) and
+  `ghs_statement` (JavaScript). Nothing is translated or composed; a text the
+  sources do not give is absent.
 - `suggest_names` and `bundled_laws` in `chemilva-regulatory`
   (`regulatory_suggest_json` and `regulatory_laws_json` in JavaScript) list the
   substances of the bundled Japanese lists whose names contain a text, and the

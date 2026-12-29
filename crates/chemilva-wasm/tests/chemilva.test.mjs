@@ -202,3 +202,11 @@ test('SDS section 14 is compared with the US table', () => {
   const report = JSON.parse(w.sds_check_us49_json(input('synthetic-sds.json')));
   assert.equal(report.status, 'not_evaluated');
 });
+
+test('official statement wording is returned or absent, never translated', () => {
+  assert.equal(w.ghs_statement('H225', 'de'), 'Flüssigkeit und Dampf leicht entzündbar.')
+  assert.equal(w.ghs_statement('H999', 'en'), undefined)
+  assert.equal(w.ghs_signal_word('warning', 'fr'), 'Attention')
+  assert.equal(w.ghs_sds_heading('2', 'en'), 'Hazards identification')
+  assert.throws(() => w.ghs_statement('H225', 'ko'))
+})

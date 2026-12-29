@@ -16,6 +16,19 @@ the code license. Transformation details and source hash are in the
 [crate README](crates/chemilva-regulatory/README.md) and each lookup result.
 CAS RN is a registered trademark of the American Chemical Society.
 
+## GHS statement wording
+
+`crates/chemilva-ghs/data/statements.json` holds statement texts, signal words
+and SDS headings extracted from Regulation (EC) No 1272/2008 (consolidated
+2025-09-01) and Regulation (EU) 2020/878, © European Union, reusable with
+attribution under Commission Decision 2011/833/EU
+(https://eur-lex.europa.eu/content/legal-notice/legal-notice.html). Only the
+texts published in the Official Journal are authentic. The Japanese statements
+are extracted from the provisional translation of UN GHS Rev.10 annex 3 on the
+MHLW website, under the Public Data License 1.0: 出典：厚生労働省ホームページ
+（https://www.mhlw.go.jp/bunya/roudoukijun/anzeneisei55/）を加工して作成.
+Not created or endorsed by the publishers. URLs and SHA-256 hashes are in the file.
+
 ## Japan Customs tariff tables
 
 `crates/chemilva-hs/data/` holds code and description columns extracted from

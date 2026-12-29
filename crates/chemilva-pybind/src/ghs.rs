@@ -69,7 +69,26 @@ fn _endpoint_label(key: &str, lang: &str) -> PyResult<Option<&'static str>> {
     Ok(chemilva_ghs::endpoint_label(key, lang))
 }
 
+#[pyfunction]
+fn _statement(code: &str, lang: &str) -> PyResult<Option<&'static str>> {
+    chemilva_ghs::statement(code, lang).map_err(error)
+}
+
+#[pyfunction]
+fn _signal_word(signal: &str, lang: &str) -> PyResult<Option<&'static str>> {
+    let signal = signal.parse().map_err(error)?;
+    chemilva_ghs::signal_word(signal, lang).map_err(error)
+}
+
+#[pyfunction]
+fn _sds_heading(number: &str, lang: &str) -> PyResult<Option<&'static str>> {
+    chemilva_ghs::sds_heading(number, lang).map_err(error)
+}
+
 pub(crate) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(_endpoint_label, m)?)?;
+    m.add_function(wrap_pyfunction!(_statement, m)?)?;
+    m.add_function(wrap_pyfunction!(_signal_word, m)?)?;
+    m.add_function(wrap_pyfunction!(_sds_heading, m)?)?;
     m.add_class::<PyGhsCatalog>()
 }

@@ -45,3 +45,28 @@ impl GhsCatalog {
         json(&result)
     }
 }
+
+/// Official wording of a hazard or precautionary statement code; `undefined`
+/// when the sources give none. See `STATEMENT_LANGUAGES` for the languages.
+#[wasm_bindgen]
+pub fn ghs_statement(code: &str, lang: &str) -> JsResult<Option<String>> {
+    Ok(chemilva_ghs::statement(code, lang)
+        .map_err(error)?
+        .map(Into::into))
+}
+
+/// The signal word `danger` or `warning` in one language.
+#[wasm_bindgen]
+pub fn ghs_signal_word(signal: &str, lang: &str) -> JsResult<Option<String>> {
+    Ok(chemilva_ghs::signal_word(parse(signal)?, lang)
+        .map_err(error)?
+        .map(Into::into))
+}
+
+/// SDS section (`"2"`) or subsection (`"2.2"`) title in an EU language.
+#[wasm_bindgen]
+pub fn ghs_sds_heading(number: &str, lang: &str) -> JsResult<Option<String>> {
+    Ok(chemilva_ghs::sds_heading(number, lang)
+        .map_err(error)?
+        .map(Into::into))
+}
