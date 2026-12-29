@@ -134,9 +134,9 @@ test('HS lookup, search and suggestions', () => {
   const product = {
     smiles: 'CC(C)=O', composition: { kind: 'substance' }, direction: 'import', as_of: '2026-12-28',
   };
-  // A structure alone gives the heading; a listed CAS number gives the line.
+  // A structure and a listed CAS number both reach the line here.
   const first = p => JSON.parse(table.suggest(JSON.stringify(p))).candidates[0].code;
-  assert.equal(first(product), '2914');
+  assert.equal(first(product), '291411');
   assert.equal(first({ ...product, smiles: undefined, cas: '67-64-1' }), '291411');
   assert.throws(() => table.suggest(JSON.stringify({ ...product, direction: 'export' })));
   table.free();
@@ -163,4 +163,9 @@ test('US transport answers match the shared golden result', () => {
   const expected = JSON.parse(
     readFileSync(new URL('../../../tests/chemilva/us49-expected.json', import.meta.url), 'utf8'));
   assert.deepEqual(JSON.parse(w.us49_transport_json(input('synthetic-us49.json'))), expected);
+});
+
+test('SDS section 14 is compared with the US table', () => {
+  const report = JSON.parse(w.sds_check_us49_json(input('synthetic-sds.json')));
+  assert.equal(report.status, 'not_evaluated');
 });

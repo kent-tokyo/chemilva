@@ -47,6 +47,6 @@ fn suggest_reads_a_product_file() {
     std::fs::remove_file(path).unwrap();
     assert_eq!(status, Some(0));
     assert_eq!(found["status"], "single_candidate");
-    assert_eq!(found["candidates"][0]["code"], "2905");
+    assert_eq!(found["candidates"][0]["code"], "290519");
     assert_eq!(found["requires_review"], true);
 }

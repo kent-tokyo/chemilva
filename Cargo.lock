@@ -452,6 +452,7 @@ name = "chemilva-hs"
 version = "0.2.0"
 dependencies = [
  "chematic-core",
+ "chematic-perception",
  "chematic-smarts",
  "chematic-smiles",
  "chemilva-core",
@@ -546,6 +547,7 @@ dependencies = [
  "chemilva-core",
  "chemilva-ghs",
  "chemilva-regulatory",
+ "chemilva-transport",
  "serde",
  "serde_json",
 ]

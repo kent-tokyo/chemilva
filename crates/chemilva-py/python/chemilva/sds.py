@@ -8,7 +8,7 @@ from . import _native as _ext
 
 __all__ = [
     "Change", "Diff", "Issue", "ValidationReport",
-    "assess_changes", "compare", "dumps", "from_mhlw", "load", "loads", "screen",
+    "assess_changes", "check_us49", "compare", "dumps", "from_mhlw", "load", "loads", "screen",
     "to_mhlw", "validate",
 ]
 
@@ -157,3 +157,9 @@ def validate_detailed(document: str | dict[str, Any]) -> dict[str, Any]:
 
 
 __all__.append("validate_detailed")
+
+
+def check_us49(document: str) -> dict[str, Any]:
+    """Compare section 14 of the SDS JSON ``document`` with the US Hazardous
+    Materials Table. A difference asks for review; it is not an error."""
+    return json.loads(_ext._sds_check_us49_json(document))

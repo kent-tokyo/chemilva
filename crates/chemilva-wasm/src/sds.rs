@@ -22,6 +22,13 @@ pub fn sds_roundtrip_json(document_json: &str) -> JsResult {
         .map_err(error)
 }
 
+/// Compare section 14 with the US Hazardous Materials Table; a difference asks
+/// for review.
+#[wasm_bindgen]
+pub fn sds_check_us49_json(document_json: &str) -> JsResult {
+    chemilva_sds::check_us49_json(document_json).map_err(error)
+}
+
 /// Differences between two revisions.
 #[wasm_bindgen]
 pub fn sds_compare_json(old_json: &str, new_json: &str) -> JsResult {
