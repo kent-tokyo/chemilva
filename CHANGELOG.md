@@ -4,6 +4,20 @@
 
 ## [Unreleased]
 
+### Added
+
+- SDS checks of section 2 label elements against the declared category: missing
+  or mismatched hazard statements, signal word and pictograms.
+- SDS checks of boiling point, pH, kinematic viscosity, LD50 and acute aquatic
+  values against the declared category.
+- `sds --screen` reports `review_due` when a document listing an ISHL notified
+  substance was issued more than five years before the basis date.
+
+### Changed
+
+- `sds --detailed` and `validate_detailed` in Python and JavaScript also run the
+  checks across sections that `sds` already ran.
+
 ## [0.2.0] - 2026-12-29
 
 ### Breaking changes

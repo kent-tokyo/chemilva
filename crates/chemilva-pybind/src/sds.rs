@@ -14,7 +14,7 @@ fn _sds_roundtrip_json(document_json: &str) -> PyResult<String> {
 
 #[pyfunction]
 fn _sds_validate_detailed_json(document_json: &str) -> PyResult<String> {
-    chemilva_sds::Document::from_json(document_json)
+    chemilva_sds::StructuredDocument::from_json(document_json)
         .and_then(|d| {
             serde_json::to_string(&d.validate_detailed())
                 .map_err(|e| chemilva_sds::Error(e.to_string()))

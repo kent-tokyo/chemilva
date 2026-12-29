@@ -2,10 +2,16 @@
 //! sections 1, 2, 3, 14 and 15. Version 1 input is read unchanged.
 mod checks;
 mod diff;
+mod labels;
 mod model;
+mod values;
 
 pub use diff::compare_structured;
 pub use model::*;
+
+pub(crate) fn details_checks(d: &Document, x: &Details, r: &mut ValidationReport) {
+    checks::details(d, x, r);
+}
 
 use crate::{Document, Error, Review, ValidationReport};
 use serde::de::{Deserializer, MapAccess, Visitor};
@@ -100,6 +106,11 @@ impl StructuredDocument {
         let mut report = self.document.validate();
         checks::details(&self.document, &self.details, &mut report);
         report
+    }
+
+    /// [`Document::validate_detailed`] with the checks across sections.
+    pub fn validate_detailed(&self) -> crate::DetailedReport {
+        crate::detailed::build(&self.document, Some(&self.details))
     }
 
     pub fn review(&self) -> Review {

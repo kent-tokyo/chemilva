@@ -4,8 +4,8 @@
 //! that area. Nothing is verified against an outside source.
 
 use crate::{
-    Basis, Document, InformationState, Issue, Reference, Severity, Subject, ValueKind,
-    concentration::decimal,
+    Basis, Details, Document, InformationState, Issue, Reference, Severity, Subject,
+    ValidationReport, ValueKind, concentration::decimal,
 };
 use chemilva_core::Date;
 use chemilva_ghs::{Classification, ClassificationState};
@@ -92,22 +92,28 @@ impl Document {
     /// Explain the consistency of each area, treating missing evidence as not
     /// yet established rather than as success.
     pub fn validate_detailed(&self) -> DetailedReport {
-        let mut d = Diagnosis {
-            doc: self,
-            findings: Vec::new(),
-        };
-        d.legacy();
-        d.sections();
-        d.identity();
-        d.composition();
-        d.ghs();
-        d.regulations();
-        d.finish()
+        build(self, None)
     }
+}
+
+pub(crate) fn build(doc: &Document, details: Option<&Details>) -> DetailedReport {
+    let mut d = Diagnosis {
+        doc,
+        details,
+        findings: Vec::new(),
+    };
+    d.legacy();
+    d.sections();
+    d.identity();
+    d.composition();
+    d.ghs();
+    d.regulations();
+    d.finish()
 }
 
 struct Diagnosis<'a> {
     doc: &'a Document,
+    details: Option<&'a Details>,
     findings: Vec<Finding>,
 }
 
@@ -164,7 +170,7 @@ impl Diagnosis<'_> {
             code,
             path,
             message,
-        } in self.doc.validate().issues
+        } in self.report().issues
         {
             if matches!(
                 code.as_str(),
@@ -185,6 +191,15 @@ impl Diagnosis<'_> {
             };
             self.add(area, level, &code, &path, &message);
         }
+    }
+
+    /// The version 1 report, or that of the structured document.
+    fn report(&self) -> ValidationReport {
+        let mut report = self.doc.validate();
+        if let Some(x) = self.details {
+            crate::structured::details_checks(self.doc, x, &mut report);
+        }
+        report
     }
 
     fn sections(&mut self) {
@@ -403,11 +418,13 @@ impl Diagnosis<'_> {
                 .all(|p| p.kind == ValueKind::NotAvailable)
                 .then(|| reason(&[8, 9, 10, 11, 12], "no_property_values"))
                 .flatten(),
-            Area::Ghs => d
-                .ghs
-                .is_empty()
-                .then(|| reason(&[2], "no_ghs_evidence"))
-                .flatten(),
+            Area::Ghs => (d.ghs.is_empty()
+                && self
+                    .details
+                    .and_then(|x| x.hazard_summary.as_ref())
+                    .is_none_or(|h| h.classifications.is_empty()))
+            .then(|| reason(&[2], "no_ghs_evidence"))
+            .flatten(),
             Area::Regulatory => d
                 .regulations
                 .is_empty()
