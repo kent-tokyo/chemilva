@@ -13,9 +13,11 @@ pub(super) fn details(d: &Document, x: &Details, r: &mut ValidationReport) {
         label_format(h, r);
         label_elements(h, &product, r);
         statements(h, &product, r);
+        super::labels::check(h, &product, r);
     }
     components(d, x, r);
     flash_point(d, x, &product, r);
+    super::values::check(d, x, &product, r);
     unclassified(d, x, r);
     if let Some(t) = &x.transport {
         transport_format(t, r);

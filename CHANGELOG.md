@@ -12,10 +12,20 @@
   Regulation (EC) No 1272/2008, Annex I (consolidated 2025-09-01). Data that are
   missing give `undetermined`, never "not classified". Physical hazards are
   listed as needing tests.
+- SDS checks of section 2 label elements against the declared category: missing
+  or mismatched hazard statements, signal word and pictograms.
+- SDS checks of boiling point, pH, kinematic viscosity, LD50 and acute aquatic
+  values against the declared category.
+- `sds --screen` reports `review_due` when a document listing an ISHL notified
+  substance was issued more than five years before the basis date.
 
 ### Changed
 
 - `Percent` moved to `chemilva-core`. `chemilva_regulatory::mixture::Percent` is the same type.
+
+
+- `sds --detailed` and `validate_detailed` in Python and JavaScript also run the
+  checks across sections that `sds` already ran.
 
 ## [0.2.0] - 2026-12-29
 
