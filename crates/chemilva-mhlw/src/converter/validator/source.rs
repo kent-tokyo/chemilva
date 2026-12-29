@@ -87,36 +87,42 @@ fn verify_cas_numbers(sds: &SdsRoot, source_text: &str, skip_cas: &[String], w: 
     }
 }
 
+/// The IUPAC and generic names of every composition row, with the row index.
+fn composition_names(sds: &SdsRoot) -> impl Iterator<Item = (usize, &'static str, &str)> {
+    sds.composition
+        .iter()
+        .flat_map(|c| c.composition_and_concentration.iter().flatten())
+        .enumerate()
+        .filter_map(|(i, item)| {
+            let names = item
+                .substance_identifiers
+                .as_ref()?
+                .substance_names
+                .as_ref()?;
+            Some((i, names))
+        })
+        .flat_map(|(i, names)| {
+            [
+                ("IupacName", names.iupac_name.as_deref()),
+                ("GenericName", names.generic_name.as_deref()),
+            ]
+            .into_iter()
+            .filter_map(move |(field, name)| Some((i, field, name?)))
+        })
+}
+
 fn verify_substance_names(sds: &SdsRoot, source_text: &str, w: &mut Vec<String>) {
     // ── Substance names ──────────────────────────────────────────────────────
-    if let Some(comp) = &sds.composition {
-        for (i, item) in comp
-            .composition_and_concentration
-            .iter()
-            .flatten()
-            .enumerate()
+    for (i, field, name) in composition_names(sds) {
+        if name.trim().len() >= 3
+            && !is_placeholder(name)
+            && !source_contains_name(source_text, name)
         {
-            if let Some(ids) = &item.substance_identifiers {
-                if let Some(names) = &ids.substance_names {
-                    for (field, val) in [
-                        ("IupacName", names.iupac_name.as_deref()),
-                        ("GenericName", names.generic_name.as_deref()),
-                    ] {
-                        if let Some(name) = val {
-                            if name.trim().len() >= 3
-                                && !is_placeholder(name)
-                                && !source_contains_name(source_text, name)
-                            {
-                                w.push(format!(
-                                    "[SourceVerify] Section 3 (Composition[{i}].{field}): \
-                                     '{}' not found verbatim in source text.",
-                                    truncate(name, 60)
-                                ));
-                            }
-                        }
-                    }
-                }
-            }
+            w.push(format!(
+                "[SourceVerify] Section 3 (Composition[{i}].{field}): \
+                 '{}' not found verbatim in source text.",
+                truncate(name, 60)
+            ));
         }
     }
 }
@@ -144,32 +150,14 @@ fn verify_kana(sds: &SdsRoot, source_text: &str, w: &mut Vec<String>) {
             }
         }
         // IupacName / GenericName with kana
-        if let Some(comp) = &sds.composition {
-            for (i, item) in comp
-                .composition_and_concentration
-                .iter()
-                .flatten()
-                .enumerate()
-            {
-                if let Some(ids) = &item.substance_identifiers {
-                    if let Some(names) = &ids.substance_names {
-                        for (field, val) in [
-                            ("IupacName", names.iupac_name.as_deref()),
-                            ("GenericName", names.generic_name.as_deref()),
-                        ] {
-                            if let Some(name) = val {
-                                if has_kana(name) {
-                                    w.push(format!(
-                                        "[SourceVerify] Section 3 (Composition[{i}].{field}): \
-                                         '{}' contains Japanese kana but source has none — \
-                                         possible language hallucination.",
-                                        truncate(name, 60)
-                                    ));
-                                }
-                            }
-                        }
-                    }
-                }
+        for (i, field, name) in composition_names(sds) {
+            if has_kana(name) {
+                w.push(format!(
+                    "[SourceVerify] Section 3 (Composition[{i}].{field}): \
+                     '{}' contains Japanese kana but source has none — \
+                     possible language hallucination.",
+                    truncate(name, 60)
+                ));
             }
         }
         // SupplierInformation.CompanyName with kana

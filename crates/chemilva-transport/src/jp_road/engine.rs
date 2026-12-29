@@ -115,95 +115,56 @@ fn marks(r: &mut ItemReport, item: &Item, category: Category) {
     r.coverings = coverings.into_iter().map(String::from).collect();
 }
 
-/// Check one load. Errors are invalid input only; missing facts are reported.
-pub fn check(load: &Load) -> Result<Report, Error> {
-    if load.id.trim().is_empty() || load.items.is_empty() {
-        return Err(Error("a load needs an id and at least one item".into()));
-    }
-    if load.items.len() > 1000 {
-        return Err(Error("a load is limited to 1000 items".into()));
-    }
-    let mut seen = BTreeSet::new();
-    let mut items = Vec::new();
-    // Exact multiple of each categorised item, and of each class.
-    let mut units: Vec<Option<u128>> = Vec::new();
-    let mut by_class: BTreeMap<u8, u128> = BTreeMap::new();
-    for item in &load.items {
-        if item.id.trim().is_empty() || !seen.insert(item.id.as_str()) {
-            return Err(Error("item ids must be nonempty and unique".into()));
-        }
-        let mut r = ItemReport {
-            id: item.id.clone(),
-            category: item.category,
-            class: None,
-            grade: None,
-            designated_quantity: None,
-            multiple: None,
-            cautions: BTreeSet::new(),
-            coverings: BTreeSet::new(),
-            missing: BTreeSet::new(),
-            candidates: None,
-        };
-        let Some(category) = item.category else {
-            r.missing.insert("category".into());
-            r.candidates = item.liquid.as_ref().map(class4_candidates);
-            items.push(r);
-            units.push(None);
-            continue;
-        };
-        let soluble_matters = matches!(
-            category,
-            Category::Petroleum1 | Category::Petroleum2 | Category::Petroleum3
-        );
-        let soluble = if soluble_matters {
-            needs(&mut r, item.water_soluble, "water_soluble")
-        } else {
-            None
-        };
-        // An unstated solubility takes the smaller (non-soluble) quantity, so
-        // the multiple is not understated.
-        let (class, designated, unit, grade) = tables::entry(category, soluble == Some(true));
-        if item.unit != unit {
-            return Err(Error(format!(
-                "item {}: this category is measured in {}",
-                item.id,
-                if unit == Unit::L { "l" } else { "kg" }
-            )));
-        }
-        let multiple = u128::from(item.quantity.micros()) * (DENOMINATOR / u128::from(designated));
-        r.class = Some(class);
-        r.grade = Some(grade);
-        r.designated_quantity = Some(designated);
-        r.multiple = Some(multiple_text(multiple));
-        marks(&mut r, item, category);
-        *by_class.entry(class).or_default() += multiple;
-        units.push(Some(multiple));
-        items.push(r);
-    }
-    let total: u128 = units.iter().flatten().sum();
-    let complete = units.iter().all(Option::is_some);
-    // Where water solubility is unstated, the multiple is an upper bound and
-    // half of it the lower bound.
-    let lower: u128 = items
-        .iter()
-        .zip(&units)
-        .filter_map(|(r, u)| {
-            u.map(|u| {
-                if r.missing.contains("water_soluble") {
-                    u / 2
-                } else {
-                    u
-                }
-            })
-        })
-        .sum();
-    let measures = if lower >= ONE {
-        Applies::Required
-    } else if complete && total < ONE {
-        Applies::NotRequired
-    } else {
-        Applies::Undetermined
+/// The class, multiple and marks of one item, and its exact multiple when the
+/// category is stated.
+fn check_item(item: &Item) -> Result<(ItemReport, Option<u128>), Error> {
+    let mut r = ItemReport {
+        id: item.id.clone(),
+        category: item.category,
+        class: None,
+        grade: None,
+        designated_quantity: None,
+        multiple: None,
+        cautions: BTreeSet::new(),
+        coverings: BTreeSet::new(),
+        missing: BTreeSet::new(),
+        candidates: None,
     };
+    let Some(category) = item.category else {
+        r.missing.insert("category".into());
+        r.candidates = item.liquid.as_ref().map(class4_candidates);
+        return Ok((r, None));
+    };
+    let soluble_matters = matches!(
+        category,
+        Category::Petroleum1 | Category::Petroleum2 | Category::Petroleum3
+    );
+    let soluble = if soluble_matters {
+        needs(&mut r, item.water_soluble, "water_soluble")
+    } else {
+        None
+    };
+    // An unstated solubility takes the smaller (non-soluble) quantity, so the
+    // multiple is not understated.
+    let (class, designated, unit, grade) = tables::entry(category, soluble == Some(true));
+    if item.unit != unit {
+        return Err(Error(format!(
+            "item {}: this category is measured in {}",
+            item.id,
+            if unit == Unit::L { "l" } else { "kg" }
+        )));
+    }
+    let multiple = u128::from(item.quantity.micros()) * (DENOMINATOR / u128::from(designated));
+    r.class = Some(class);
+    r.grade = Some(grade);
+    r.designated_quantity = Some(designated);
+    r.multiple = Some(multiple_text(multiple));
+    marks(&mut r, item, category);
+    Ok((r, Some(multiple)))
+}
+
+/// Whether each pair of items of different classes may share the vehicle.
+fn mixed_loading(items: &[ItemReport], by_class: &BTreeMap<u8, u128>, complete: bool) -> Vec<Pair> {
     let mut mixed_loading = Vec::new();
     for (i, a) in items.iter().enumerate() {
         for b in &items[i + 1..] {
@@ -230,6 +191,58 @@ pub fn check(load: &Load) -> Result<Report, Error> {
             });
         }
     }
+    mixed_loading
+}
+
+/// Check one load. Errors are invalid input only; missing facts are reported.
+pub fn check(load: &Load) -> Result<Report, Error> {
+    if load.id.trim().is_empty() || load.items.is_empty() {
+        return Err(Error("a load needs an id and at least one item".into()));
+    }
+    if load.items.len() > 1000 {
+        return Err(Error("a load is limited to 1000 items".into()));
+    }
+    let mut seen = BTreeSet::new();
+    let mut items = Vec::new();
+    // Exact multiple of each categorised item, and of each class.
+    let mut units: Vec<Option<u128>> = Vec::new();
+    let mut by_class: BTreeMap<u8, u128> = BTreeMap::new();
+    for item in &load.items {
+        if item.id.trim().is_empty() || !seen.insert(item.id.as_str()) {
+            return Err(Error("item ids must be nonempty and unique".into()));
+        }
+        let (report, multiple) = check_item(item)?;
+        if let (Some(class), Some(multiple)) = (report.class, multiple) {
+            *by_class.entry(class).or_default() += multiple;
+        }
+        units.push(multiple);
+        items.push(report);
+    }
+    let total: u128 = units.iter().flatten().sum();
+    let complete = units.iter().all(Option::is_some);
+    // Where water solubility is unstated, the multiple is an upper bound and
+    // half of it the lower bound.
+    let lower: u128 = items
+        .iter()
+        .zip(&units)
+        .filter_map(|(r, u)| {
+            u.map(|u| {
+                if r.missing.contains("water_soluble") {
+                    u / 2
+                } else {
+                    u
+                }
+            })
+        })
+        .sum();
+    let measures = if lower >= ONE {
+        Applies::Required
+    } else if complete && total < ONE {
+        Applies::NotRequired
+    } else {
+        Applies::Undetermined
+    };
+    let mixed_loading = mixed_loading(&items, &by_class, complete);
     Ok(Report {
         load_id: load.id.clone(),
         items,

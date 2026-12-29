@@ -8,7 +8,7 @@ use crate::normalize::{ChemicalNormalizer, NormalizationIssue, NormalizationStat
 use crate::schema::SdsRoot;
 
 use super::draft::{draft_sections_from_resolved_input, SectionDraftResult};
-use super::input::ProductInput;
+use super::input::{ComponentInput, ProductInput};
 use super::provenance::{path, EvidenceLevel, FieldProvenance};
 use super::resolve;
 use super::unresolved::{
@@ -77,24 +77,8 @@ pub struct GenerationResult {
     pub release_status: ReleaseStatus,
 }
 
-/// Pure, deterministic: wraps [`draft_sections_from_resolved_input`] (does
-/// not duplicate its mapping logic) and adds provenance/unresolved/
-/// evidence-summary/release-status on top. Same `resolved` shape as commit
-/// #9's function — a `HashMap` of successful CAS lookups only, so a
-/// missing entry cannot be distinguished as "not found" vs. "request
-/// failed" here either; see [`build_lookup_failure_unresolved`]'s doc
-/// comment for why that's a recorded limitation, not a redesign target for
-/// this commit.
-pub fn generate_from_resolved_input(
-    input: &ProductInput,
-    resolved: &HashMap<String, CasInfo>,
-) -> GenerationResult {
-    let SectionDraftResult { mut sds, findings } =
-        draft_sections_from_resolved_input(input, resolved);
-
-    let mut provenance = Vec::new();
-    let mut unresolved = Vec::new();
-
+/// Provenance of the product-level fields taken from the input.
+fn record_supplied_fields(input: &ProductInput, provenance: &mut Vec<FieldProvenance>) {
     provenance.push(FieldProvenance::supplied(
         path::TRADE_NAME_JP,
         "supplied in ProductInput",
@@ -127,60 +111,92 @@ pub fn generate_from_resolved_input(
             "supplied in ProductInput",
         ));
     }
+}
 
-    for (i, component) in input.components.iter().enumerate() {
-        if component.name.is_some() {
-            provenance.push(FieldProvenance::supplied(
-                path::composition_row(i, path::GENERIC_NAME),
-                "supplied in ComponentInput",
-            ));
-        }
+/// Provenance of one composition row, and an unresolved entry when its
+/// well-formed CAS number was not found.
+fn record_component(
+    i: usize,
+    component: &ComponentInput,
+    resolved: &HashMap<String, CasInfo>,
+    provenance: &mut Vec<FieldProvenance>,
+    unresolved: &mut Vec<UnresolvedField>,
+) {
+    if component.name.is_some() {
+        provenance.push(FieldProvenance::supplied(
+            path::composition_row(i, path::GENERIC_NAME),
+            "supplied in ComponentInput",
+        ));
+    }
 
-        if let Some(cas) = &component.cas_number {
-            provenance.push(FieldProvenance::supplied(
-                path::composition_row(i, path::CAS_NO),
-                "supplied and check-digit validated",
-            ));
+    if let Some(cas) = &component.cas_number {
+        provenance.push(FieldProvenance::supplied(
+            path::composition_row(i, path::CAS_NO),
+            "supplied and check-digit validated",
+        ));
 
-            match resolved.get(cas) {
-                Some(info) => {
-                    if info.iupac_name.is_some() {
-                        provenance.push(FieldProvenance::from_cas_resolver(
-                            path::composition_row(i, path::IUPAC_NAME),
-                            info.pubchem_cid,
-                        ));
-                    }
-                    if info.molecular_formula.is_some() {
-                        provenance.push(FieldProvenance::from_cas_resolver(
-                            path::composition_row(i, path::MOLECULAR_FORMULA),
-                            info.pubchem_cid,
-                        ));
-                    }
+        match resolved.get(cas) {
+            Some(info) => {
+                if info.iupac_name.is_some() {
+                    provenance.push(FieldProvenance::from_cas_resolver(
+                        path::composition_row(i, path::IUPAC_NAME),
+                        info.pubchem_cid,
+                    ));
                 }
-                None => {
-                    // Mirrors commit #9's own condition for emitting
-                    // GEN-CAS-ENRICHMENT-MISSING: only for well-formed CAS
-                    // numbers. A malformed one is already fully covered by
-                    // commit #8's GEN-CAS-FORMAT finding — adding an
-                    // unresolved-identity record on top would be redundant
-                    // noise about the same underlying problem.
-                    if validate_cas_format(cas) {
-                        unresolved.push(build_lookup_failure_unresolved(
-                            i,
-                            cas,
-                            component.name.as_deref(),
-                        ));
-                    }
+                if info.molecular_formula.is_some() {
+                    provenance.push(FieldProvenance::from_cas_resolver(
+                        path::composition_row(i, path::MOLECULAR_FORMULA),
+                        info.pubchem_cid,
+                    ));
+                }
+            }
+            None => {
+                // Mirrors commit #9's own condition for emitting
+                // GEN-CAS-ENRICHMENT-MISSING: only for well-formed CAS
+                // numbers. A malformed one is already fully covered by
+                // commit #8's GEN-CAS-FORMAT finding — adding an
+                // unresolved-identity record on top would be redundant
+                // noise about the same underlying problem.
+                if validate_cas_format(cas) {
+                    unresolved.push(build_lookup_failure_unresolved(
+                        i,
+                        cas,
+                        component.name.as_deref(),
+                    ));
                 }
             }
         }
+    }
 
-        // ConcentrationRange is always present on ComponentInput (not
-        // Option), so this provenance record is unconditional.
-        provenance.push(FieldProvenance::supplied(
-            path::composition_row(i, path::CONCENTRATION),
-            "supplied and structurally validated",
-        ));
+    // ConcentrationRange is always present on ComponentInput (not
+    // Option), so this provenance record is unconditional.
+    provenance.push(FieldProvenance::supplied(
+        path::composition_row(i, path::CONCENTRATION),
+        "supplied and structurally validated",
+    ));
+}
+
+/// Pure, deterministic: wraps [`draft_sections_from_resolved_input`] (does
+/// not duplicate its mapping logic) and adds provenance/unresolved/
+/// evidence-summary/release-status on top. Same `resolved` shape as commit
+/// #9's function — a `HashMap` of successful CAS lookups only, so a
+/// missing entry cannot be distinguished as "not found" vs. "request
+/// failed" here either; see [`build_lookup_failure_unresolved`]'s doc
+/// comment for why that's a recorded limitation, not a redesign target for
+/// this commit.
+pub fn generate_from_resolved_input(
+    input: &ProductInput,
+    resolved: &HashMap<String, CasInfo>,
+) -> GenerationResult {
+    let SectionDraftResult { mut sds, findings } =
+        draft_sections_from_resolved_input(input, resolved);
+
+    let mut provenance = Vec::new();
+    let mut unresolved = Vec::new();
+
+    record_supplied_fields(input, &mut provenance);
+    for (i, component) in input.components.iter().enumerate() {
+        record_component(i, component, resolved, &mut provenance, &mut unresolved);
     }
 
     // Resolves the seven safety-sensitive properties against supplied
@@ -479,73 +495,84 @@ fn apply_normalization(
             // kept for completeness of the match.
         }
         NormalizationStatus::Normalized | NormalizationStatus::ReviewRequired => {
-            let has_mismatch = normalization
-                .issues
-                .contains(&NormalizationIssue::FormulaMismatch);
-            let has_multi_fragment = normalization
-                .issues
-                .contains(&NormalizationIssue::MultiFragmentStructure);
-
-            if has_mismatch {
-                let calculated = normalization
-                    .calculated
-                    .molecular_formula
-                    .as_deref()
-                    .unwrap_or("?");
-                let resolver_formula = candidate.molecular_formula.as_deref().unwrap_or("?");
-                result.findings.push(Finding {
-                    level: "HIGH".into(),
-                    rule: "GEN-STRUCTURE-FORMULA-MISMATCH".into(),
-                    message: format!(
-                        "CAS '{}': resolver formula '{resolver_formula}' does not match chematic-calculated \
-                         formula '{calculated}' from the resolved structure — not reconciled automatically.",
-                        candidate.cas
-                    ),
-                });
-                // Don't expose two conflicting values in the official field
-                // — remove whatever the base pass already wrote.
-                remove_molecular_formula(result, component_index);
-            }
-            if has_multi_fragment {
-                result.findings.push(Finding {
-                    level: "MED".into(),
-                    rule: "GEN-STRUCTURE-MULTIFRAGMENT".into(),
-                    message: format!(
-                        "CAS '{}': structure has more than one disconnected fragment (e.g. a salt or \
-                         solvate) — reported for review, not automatically rejected or reduced to its \
-                         largest fragment.",
-                        candidate.cas
-                    ),
-                });
-            }
-
-            // Canonical SMILES is written whenever normalization produced
-            // one at all -- including the multi-fragment/formula-mismatch
-            // review cases, since the structure itself parsed successfully
-            // and the canonical form is still the accurate representation
-            // of what was parsed.
-            if let Some(canonical) = &normalization.canonical_smiles {
-                set_smiles(result, component_index, canonical);
-                // PubChem's full `smiles` is preferred as the normalization
-                // input; `connectivity_smiles` (no stereochemistry/isotopes)
-                // is used only as a fallback -- flag it here so the report
-                // discloses when that weaker representation was the source.
-                let used_connectivity_fallback =
-                    candidate.smiles.is_none() && candidate.connectivity_smiles.is_some();
-                result.provenance.push(FieldProvenance::source_smiles(
-                    candidate.pubchem_cid,
-                    used_connectivity_fallback,
-                ));
-                result.provenance.push(FieldProvenance::canonical_smiles(
-                    candidate.pubchem_cid,
-                    normalization
-                        .issues
-                        .iter()
-                        .map(|i| format!("{i:?}"))
-                        .collect(),
-                ));
-            }
+            apply_parsed_structure(result, component_index, candidate, normalization);
         }
+    }
+}
+
+/// Report what was wrong with a structure that parsed, and write its canonical
+/// SMILES.
+fn apply_parsed_structure(
+    result: &mut GenerationResult,
+    component_index: usize,
+    candidate: &crate::enrichment::ChemicalIdentityCandidate,
+    normalization: &crate::normalize::ChemicalNormalizationResult,
+) {
+    let has_mismatch = normalization
+        .issues
+        .contains(&NormalizationIssue::FormulaMismatch);
+    let has_multi_fragment = normalization
+        .issues
+        .contains(&NormalizationIssue::MultiFragmentStructure);
+
+    if has_mismatch {
+        let calculated = normalization
+            .calculated
+            .molecular_formula
+            .as_deref()
+            .unwrap_or("?");
+        let resolver_formula = candidate.molecular_formula.as_deref().unwrap_or("?");
+        result.findings.push(Finding {
+            level: "HIGH".into(),
+            rule: "GEN-STRUCTURE-FORMULA-MISMATCH".into(),
+            message: format!(
+                "CAS '{}': resolver formula '{resolver_formula}' does not match chematic-calculated \
+                 formula '{calculated}' from the resolved structure — not reconciled automatically.",
+                candidate.cas
+            ),
+        });
+        // Don't expose two conflicting values in the official field
+        // — remove whatever the base pass already wrote.
+        remove_molecular_formula(result, component_index);
+    }
+    if has_multi_fragment {
+        result.findings.push(Finding {
+            level: "MED".into(),
+            rule: "GEN-STRUCTURE-MULTIFRAGMENT".into(),
+            message: format!(
+                "CAS '{}': structure has more than one disconnected fragment (e.g. a salt or \
+                 solvate) — reported for review, not automatically rejected or reduced to its \
+                 largest fragment.",
+                candidate.cas
+            ),
+        });
+    }
+
+    // Canonical SMILES is written whenever normalization produced
+    // one at all -- including the multi-fragment/formula-mismatch
+    // review cases, since the structure itself parsed successfully
+    // and the canonical form is still the accurate representation
+    // of what was parsed.
+    if let Some(canonical) = &normalization.canonical_smiles {
+        set_smiles(result, component_index, canonical);
+        // PubChem's full `smiles` is preferred as the normalization
+        // input; `connectivity_smiles` (no stereochemistry/isotopes)
+        // is used only as a fallback -- flag it here so the report
+        // discloses when that weaker representation was the source.
+        let used_connectivity_fallback =
+            candidate.smiles.is_none() && candidate.connectivity_smiles.is_some();
+        result.provenance.push(FieldProvenance::source_smiles(
+            candidate.pubchem_cid,
+            used_connectivity_fallback,
+        ));
+        result.provenance.push(FieldProvenance::canonical_smiles(
+            candidate.pubchem_cid,
+            normalization
+                .issues
+                .iter()
+                .map(|i| format!("{i:?}"))
+                .collect(),
+        ));
     }
 }
 

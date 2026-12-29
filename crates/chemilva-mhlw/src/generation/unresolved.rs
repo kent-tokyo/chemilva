@@ -140,6 +140,34 @@ pub const MOLECULAR_FORMULA_POLICY: FieldPolicy = FieldPolicy {
     blocks_release_if_missing: false,
 };
 
+const TEST_REPORTS: &[EvidenceLevel] = &[
+    EvidenceLevel::ProductTestReport,
+    EvidenceLevel::EquivalentBatchTestReport,
+];
+
+const FLASH_POINT_EVIDENCE: &[EvidenceLevel] = &[
+    EvidenceLevel::ProductTestReport,
+    EvidenceLevel::EquivalentBatchTestReport,
+    EvidenceLevel::SupplierSpecification,
+];
+
+/// A property that only a product test can establish. Missing it does not
+/// block release on its own: whether it applies at all is undetermined (see
+/// [`build_product_level_unresolved`]).
+const fn product_test(
+    path: &'static str,
+    allowed_evidence: &'static [EvidenceLevel],
+) -> FieldPolicy {
+    FieldPolicy {
+        path,
+        allowed_evidence,
+        product_test_required: true,
+        calculation_allowed: false,
+        estimation_allowed: false,
+        blocks_release_if_missing: false,
+    }
+}
+
 /// Product-level physical/hazard properties that Commit #9's Section 1/3
 /// draft never populates — CAS identity and composition alone are not
 /// sufficient evidence for any of these (see
@@ -148,84 +176,25 @@ pub const MOLECULAR_FORMULA_POLICY: FieldPolicy = FieldPolicy {
 /// every generation result, since `ProductInput` (commit #8) supplies none
 /// of the underlying test data.
 pub const PRODUCT_LEVEL_POLICIES: &[FieldPolicy] = &[
-    FieldPolicy {
-        path: "PhysicalChemicalProperties.FlashPoint",
-        allowed_evidence: &[
-            EvidenceLevel::ProductTestReport,
-            EvidenceLevel::EquivalentBatchTestReport,
-            EvidenceLevel::SupplierSpecification,
-        ],
-        product_test_required: true,
-        calculation_allowed: false,
-        estimation_allowed: false,
-        blocks_release_if_missing: false, // see build_product_level_unresolved: applicability is undetermined, not confirmed-blocking
-    },
-    FieldPolicy {
-        path: "PhysicalChemicalProperties.InitialBoilingPointAndBoilingRange",
-        allowed_evidence: &[
-            EvidenceLevel::ProductTestReport,
-            EvidenceLevel::EquivalentBatchTestReport,
-        ],
-        product_test_required: true,
-        calculation_allowed: false,
-        estimation_allowed: false,
-        blocks_release_if_missing: false,
-    },
-    FieldPolicy {
-        path: "PhysicalChemicalProperties.VapourPressure",
-        allowed_evidence: &[
-            EvidenceLevel::ProductTestReport,
-            EvidenceLevel::EquivalentBatchTestReport,
-        ],
-        product_test_required: true,
-        calculation_allowed: false,
-        estimation_allowed: false,
-        blocks_release_if_missing: false,
-    },
-    FieldPolicy {
-        path: "PhysicalChemicalProperties.ExplosiveLimits",
-        allowed_evidence: &[
-            EvidenceLevel::ProductTestReport,
-            EvidenceLevel::EquivalentBatchTestReport,
-        ],
-        product_test_required: true,
-        calculation_allowed: false,
-        estimation_allowed: false,
-        blocks_release_if_missing: false,
-    },
-    FieldPolicy {
-        path: "StabilityReactivity.SelfReactivity",
-        allowed_evidence: &[
-            EvidenceLevel::ProductTestReport,
-            EvidenceLevel::EquivalentBatchTestReport,
-        ],
-        product_test_required: true,
-        calculation_allowed: false,
-        estimation_allowed: false,
-        blocks_release_if_missing: false,
-    },
-    FieldPolicy {
-        path: "PhysicalChemicalProperties.OxidizingProperties",
-        allowed_evidence: &[
-            EvidenceLevel::ProductTestReport,
-            EvidenceLevel::EquivalentBatchTestReport,
-        ],
-        product_test_required: true,
-        calculation_allowed: false,
-        estimation_allowed: false,
-        blocks_release_if_missing: false,
-    },
-    FieldPolicy {
-        path: "HazardIdentification.Classification.PhysicochemicalEffect.CorrosiveToMetals",
-        allowed_evidence: &[
-            EvidenceLevel::ProductTestReport,
-            EvidenceLevel::EquivalentBatchTestReport,
-        ],
-        product_test_required: true,
-        calculation_allowed: false,
-        estimation_allowed: false,
-        blocks_release_if_missing: false,
-    },
+    product_test(
+        "PhysicalChemicalProperties.FlashPoint",
+        FLASH_POINT_EVIDENCE,
+    ),
+    product_test(
+        "PhysicalChemicalProperties.InitialBoilingPointAndBoilingRange",
+        TEST_REPORTS,
+    ),
+    product_test("PhysicalChemicalProperties.VapourPressure", TEST_REPORTS),
+    product_test("PhysicalChemicalProperties.ExplosiveLimits", TEST_REPORTS),
+    product_test("StabilityReactivity.SelfReactivity", TEST_REPORTS),
+    product_test(
+        "PhysicalChemicalProperties.OxidizingProperties",
+        TEST_REPORTS,
+    ),
+    product_test(
+        "HazardIdentification.Classification.PhysicochemicalEffect.CorrosiveToMetals",
+        TEST_REPORTS,
+    ),
 ];
 
 /// Builds the always-present product-level [`UnresolvedField`]s.
