@@ -4,6 +4,18 @@
 use crate::Route;
 
 pub(crate) const BOOK: &str = "Regulation (EC) No 1272/2008, Annex I (consolidated 2025-09-01)";
+pub(crate) const BOOK_JIS: &str = "JIS Z 7252:2019 (GHS Rev.6), numbers checked against NITE-Gmiccs classification logic Ver.2.0 (2022-03-31)";
+
+/// Category 5 conversion values (JIS Table 3.5.10, GHS Table 3.1.2). CLP has no
+/// category 5, so only the JIS rule book uses them.
+pub(crate) fn ate_conversion_cat5(route: Route) -> f64 {
+    match route {
+        Route::Oral | Route::Dermal => 2500.0,
+        Route::Gas => 25000.0,
+        Route::Vapour => 25.0,
+        Route::DustMist => 6.25,
+    }
+}
 
 /// Upper bound of categories 1 to 4, Table 3.1.1.
 pub(crate) fn ate_limits(route: Route) -> [f64; 4] {

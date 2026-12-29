@@ -349,3 +349,68 @@ fn shared_fixture_matches_the_golden_result() {
         serde_json::from_str(&classify_json(&input, RuleBook::Clp).unwrap()).unwrap();
     assert_eq!(actual, expected);
 }
+
+fn run_jis(m: &Mixture, endpoint: &str) -> Outcome {
+    let report: Report = classify(m, RuleBook::Jis).unwrap();
+    assert_eq!(report.rule_book, RuleBook::Jis);
+    report
+        .outcomes
+        .into_iter()
+        .find(|o| o.endpoint == endpoint)
+        .unwrap_or_else(|| panic!("no outcome for {endpoint}"))
+}
+
+#[test]
+fn jis_aquatic_acute_summation_reaches_category_two_and_three() {
+    let m = mixture(
+        true,
+        vec![
+            comp("a", "2.5", "2.5", json!({"aquatic_acute": "区分1"})),
+            comp("b", "30", "30", json!({"aquatic_acute": "区分2"})),
+            comp(
+                "w",
+                "67.5",
+                "67.5",
+                json!({"aquatic_acute": "区分に該当しない"}),
+            ),
+        ],
+    );
+    // 10 x 2.5 + 30 = 55 >= 25 -> Acute 2 (JIS only; CLP has no Acute 2).
+    let mut a = m.clone();
+    a.components[0].m_acute = Some(1);
+    assert_eq!(category(&run_jis(&a, "aquatic_acute")), Some("2"));
+    assert_eq!(category(&run(&a, "aquatic_acute")), None);
+    let m3 = mixture(
+        true,
+        vec![
+            comp("b", "2", "2", json!({"aquatic_acute": "区分2"})),
+            comp("c", "20", "20", json!({"aquatic_acute": "区分3"})),
+            comp(
+                "w",
+                "78",
+                "78",
+                json!({"aquatic_acute": "区分に該当しない"}),
+            ),
+        ],
+    );
+    // 10 x 2 + 20 = 40 >= 25 -> Acute 3.
+    assert_eq!(category(&run_jis(&m3, "aquatic_acute")), Some("3"));
+}
+
+#[test]
+fn jis_uses_category_five_conversion_value_for_acute_toxicity() {
+    // 100 % of a category-5 ingredient: ATE 2500 mg/kg is above the category 4 limit.
+    let m = mixture(
+        true,
+        vec![comp(
+            "a",
+            "100",
+            "100",
+            json!({"acute_toxicity_oral": "区分5"}),
+        )],
+    );
+    assert_eq!(
+        run_jis(&m, "acute_toxicity_oral").verdict,
+        Verdict::NotClassified
+    );
+}

@@ -146,3 +146,11 @@ fn us49_matches_the_shared_golden_result() {
             .unwrap();
     assert_eq!(actual, expected);
 }
+
+#[test]
+fn sds_us49_check_is_not_evaluated_without_section_14_data() {
+    let out = run(&["sds", "--us49", "synthetic-sds.json"], "");
+    assert_eq!(out.status.code(), Some(0));
+    let report: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
+    assert_eq!(report["status"], "not_evaluated");
+}

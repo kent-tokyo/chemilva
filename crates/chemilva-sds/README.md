@@ -174,3 +174,10 @@ and [UN GHS Annex 4 guidance](https://unece.org/sites/default/files/2023-07/GHS%
 No protected SDS standard text, company SDS or safety advice is copied.
 Tests use an original explicitly synthetic QA document, excluded from the
 published crate. It is a software fixture, never a usable SDS.
+
+## Section 14 against the US table (feature `transport`)
+
+`check_us49` looks up the UN number of section 14 in 49 CFR 172.101 and reports
+where the shipping name, class, subsidiary classes or packing group differ. A
+difference asks for review and is not an error: the SDS may follow the IMDG
+Code, IATA, ADR or Japanese rules. It does not change the consistency report.

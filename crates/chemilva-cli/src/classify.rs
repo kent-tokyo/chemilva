@@ -5,6 +5,7 @@ use std::path::PathBuf;
 #[derive(Clone, Copy, Debug, ValueEnum)]
 enum Book {
     Clp,
+    Jis,
 }
 
 #[derive(Args, Debug)]
@@ -19,6 +20,7 @@ pub struct Options {
 pub fn run(o: Options) -> Result<(), String> {
     let book = match o.rule_book {
         Book::Clp => RuleBook::Clp,
+        Book::Jis => RuleBook::Jis,
     };
     let out = classify_json(&crate::read_argument(&o.input)?, book).map_err(|e| e.to_string())?;
     let value: serde_json::Value = serde_json::from_str(&out).map_err(|e| e.to_string())?;

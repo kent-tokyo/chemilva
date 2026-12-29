@@ -95,7 +95,9 @@ fn structures_agree_with_the_substance_list() {
             r#"{{"smiles":{},{SUBSTANCE}}}"#,
             serde_json::to_string(&smiles).unwrap()
         ));
-        if status != Status::SingleCandidate || codes != [&code[..4]] {
+        // The line itself, or its heading where the split does not settle it.
+        if status != Status::SingleCandidate || !(codes == [code.clone()] || codes == [&code[..4]])
+        {
             wrong.push(format!(
                 "{} {smiles}: expected {} got {status:?} {codes:?}",
                 s.cas,
@@ -202,13 +204,18 @@ fn structure_contradicts_or_proposes_a_heading() {
     let s = estimator()
         .suggest(&product(&format!(r#"{{"smiles":"CCCCCCO",{SUBSTANCE}}}"#)))
         .unwrap();
-    assert_eq!(s.candidates[0].code.as_str(), "2905");
+    assert_eq!(s.candidates[0].code.as_str(), "290519");
     assert_eq!(
         s.candidates[0].evidence[0].kind,
         chemilva_hs::EvidenceKind::Structure
     );
     // Groups or elements outside the rules are not guessed.
-    for smiles in ["CC(=O)OC(C)=O", "[Na+].[Cl-]", "C[Si](C)(C)C", "CN=C=O"] {
+    for smiles in [
+        "[Na+].[Cl-]",
+        "C[Zn]C",
+        "CCO.CC(C)=O",
+        "OCC1OC(O)C(O)C(O)C1O",
+    ] {
         let result = suggest(&format!(r#"{{"smiles":"{smiles}",{SUBSTANCE}}}"#));
         assert_eq!(result, (Status::Unknown, vec![]), "{smiles}");
     }
@@ -241,12 +248,12 @@ fn an_aqueous_solution_takes_its_own_line() {
 #[test]
 fn esters_follow_their_acid() {
     for (smiles, heading) in [
-        ("CC(=O)OC=C", "2915"),
-        ("CC(=O)Oc1ccccc1", "2915"),
+        ("CC(=O)OC=C", "291532"),
+        ("CC(=O)Oc1ccccc1", "291539"),
         ("CC(=O)OCCOC(C)=O", "2915"),
-        ("C=CC(=O)OCC", "2916"),
+        ("C=CC(=O)OCC", "291612"),
         ("CCOC(=O)c1ccccc1O", "2918"),
-        ("CCOC(=O)CCCCC(=O)OCC", "2917"),
+        ("CCOC(=O)CCCCC(=O)OCC", "291719"),
     ] {
         let input = format!(r#"{{"smiles":"{smiles}",{SUBSTANCE}}}"#);
         assert_eq!(suggest(&input).1, [heading], "{smiles}");

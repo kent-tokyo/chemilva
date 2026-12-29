@@ -31,9 +31,15 @@ compliance.
 
 ## Rule sets
 
-Only `clp` is implemented. The Japanese JIS Z 7252 limits differ in places
-(category 2 carcinogens, reproductive toxicity, skin sensitisation) and are not
-implemented until they are checked against the original text.
+- `clp`: Regulation (EC) No 1272/2008, Annex I (consolidated 2025-09-01).
+- `jis`: JIS Z 7252:2019, with every number checked against the NITE-Gmiccs
+  classification logic Ver.2.0 (2022-03-31). The generic concentration limits for
+  carcinogens, reproductive toxicity, STOT and sensitisers equal CLP's; the
+  differences implemented are acute toxicity category 5 conversion values
+  (a category 5 result is "not classified") and aquatic Acute 2 and 3 summation.
+  Skin category 3 and aspiration category 2 are not adopted in Japan. The stricter
+  0.1 % relevant-ingredient thresholds that NITE-Gmiccs applies to some endpoints
+  are a system choice, not part of JIS, and are not used.
 
 Not evaluated: sub-categories of skin corrosion and sensitisers, the lactation
 category, category 3 of target organ toxicity, ozone layer, PBT/vPvB/PMT/vPvM and
