@@ -205,3 +205,13 @@ authentic. 出典：厚生労働省ホームページ（GHS 改訂7版 附属書
 or Korean, and `compare` judges two category strings as equivalent, different,
 differing only in qualifiers, or undetermined. Wording that is not fully
 understood is never called equivalent unless it is identical.
+
+## Roadmap
+
+- Simplified Chinese (`zh-cn`) statement wording. Candidate sources are the
+  Chinese edition of [UN GHS Rev.10](https://unece.org/sites/default/files/2023-09/GHS%20Rev10c_0.pdf)
+  and the Chinese national standard GB 30000.1-2024
+  ([openstd.samr.gov.cn](https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=C008AEDBFD9A16F3C5BEB671C20618DD)).
+  The files have to be obtained by hand: unece.org asks for a human
+  verification, and openstd may do the same. Terms of reuse have not been
+  checked for either.
