@@ -1,8 +1,8 @@
 # chemilva-transport
 
 Offline checks for carrying dangerous goods: road carriage (運搬) in Japan under
-the Fire Service Act (消防法), Japan's list of dangerous goods for carriage by
-sea, and the US rules of 49 CFR for highway, vessel and aircraft carriage.
+the Fire Service Act (消防法), Japan's lists of dangerous goods for carriage by
+sea and air, and the US rules of 49 CFR for highway, vessel and aircraft carriage.
 
 Given the goods on one vehicle, it reports:
 
@@ -64,7 +64,23 @@ assert!(out.contains("アセトン"));
 The data are machine-extracted from the version amended on 2025-01-01. **The
 amendment in force from 2027-01-01 is not reflected.** Segregation codes and
 special provisions are not applied, and the markers `P` and `*` are returned as
-they are. Japanese air rules are not covered.
+they are.
+
+## Japan, air
+
+`jp_air` looks up 別表第一 of 航空機による爆発物等の輸送基準等を定める告示: class,
+labels, and for each packing group the packing instruction and quantity limit
+for limited quantity, passenger aircraft and cargo aircraft. `積載禁止` means
+forbidden.
+
+```rust
+let out = chemilva_transport::jp_air::answer_json(r#"{"op":"lookup","number":"1090"}"#)?;
+assert!(out.contains("364"));
+# Ok::<(), Box<dyn std::error::Error>>(())
+```
+
+The data are machine-extracted from the version **applying from 2027-01-01**.
+Special provisions, the other tables and the remarks are not applied.
 
 ## Rust: road loads in Japan
 

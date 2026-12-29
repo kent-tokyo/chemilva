@@ -9,6 +9,13 @@ pub fn check_jp_road_transport_json(load_json: &str) -> JsResult {
     check_json(load_json).map_err(error)
 }
 
+/// Look up Japan's list of goods for carriage by air. The request has an `op`:
+/// `lookup` or `search`.
+#[wasm_bindgen]
+pub fn jp_air_transport_json(request_json: &str) -> JsResult {
+    chemilva_transport::jp_air::answer_json(request_json).map_err(error)
+}
+
 /// Look up Japan's list of dangerous goods for carriage by sea. The request
 /// has an `op`: `lookup` or `search`.
 #[wasm_bindgen]

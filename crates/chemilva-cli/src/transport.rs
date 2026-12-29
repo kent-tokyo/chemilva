@@ -1,4 +1,4 @@
-use chemilva_transport::{jp_road, jp_ship, us49};
+use chemilva_transport::{jp_air, jp_road, jp_ship, us49};
 use clap::{Args, ValueEnum};
 use std::path::PathBuf;
 
@@ -6,6 +6,9 @@ use std::path::PathBuf;
 enum Rules {
     /// Japan, Fire Service Act road carriage: the input is a load.
     JpRoad,
+    /// Japan, the air list of dangerous goods: the input is a request with an
+    /// `op`.
+    JpAir,
     /// Japan, the sea list of dangerous goods: the input is a request with an
     /// `op`.
     JpShip,
@@ -26,6 +29,7 @@ pub fn run(o: Options) -> Result<(), String> {
     let input = crate::read_argument(&o.input)?;
     let out = match o.rules {
         Rules::JpRoad => jp_road::check_json(&input),
+        Rules::JpAir => jp_air::answer_json(&input),
         Rules::JpShip => jp_ship::answer_json(&input),
         Rules::Us49 => us49::answer_json(&input),
     }

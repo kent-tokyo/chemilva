@@ -70,6 +70,10 @@ file records the URL and the SHA-256 of the source XML; the XML is not committed
 
 `jp-ship.json` is 別表第一 of 船舶による危険物の運送基準等を定める告示, extracted from
 [the MLIT PDF](https://www.mlit.go.jp/maritime/content/001892633.pdf) (amended
-2025-01-01) by `scripts/generators/import_jp_ship.py`. Notices are not protected
+2025-01-01) by `scripts/generators/import_jp_ship.py`.
+
+`jp-air.json` is 別表第一 of 航空機による爆発物等の輸送基準等を定める告示, the
+version applying from 2027-01-01, extracted from the Civil Aviation Bureau PDF
+(https://safetyp.cab.mlit.go.jp/) by `scripts/generators/import_jp_air.py`. Notices are not protected
 by copyright (著作権法 13 条). The IMDG Code and the IATA regulations are not
 bundled.

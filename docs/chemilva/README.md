@@ -32,7 +32,7 @@ npm install @kent-tokyo/chemilva
 | `chemilva-regulatory` | lists, laws, screening, mixture evaluation, rule data |
 | `chemilva-ghs` | published classifications and label evidence (no regulatory engine) |
 | `chemilva-classify` | rule-based GHS classification of a mixture from ingredient categories (facade feature `classify`, not a default) |
-| `chemilva-transport` | dangerous goods: Japan Fire Service Act road loads, Japan's sea list, US 49 CFR UN numbers, packing groups and highway, vessel and aircraft segregation (facade feature `transport`, not a default) |
+| `chemilva-transport` | dangerous goods: Japan Fire Service Act road loads, Japan's sea and air lists, US 49 CFR UN numbers, packing groups and highway, vessel and aircraft segregation (facade feature `transport`, not a default) |
 | `chemilva-sds` | document model, validation, mixture export |
 | `chemilva-mhlw` | MHLW-format SDS generation, conversion and rendering (from sdsforge; opt-in) |
 | `chemilva-hs` | HS and Japanese statistical code tables for chapters 28, 29 and 38 (facade feature `hs`, not a default) |

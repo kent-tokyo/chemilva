@@ -11,10 +11,11 @@
 //! and aircraft carriage.
 //!
 //! [`jp_ship`] looks up the list of dangerous goods for carriage by sea in
-//! Japan. Japanese air rules, the IMDG Code and the IATA regulations are not
-//! covered.
+//! Japan, and [`jp_air`] the list for carriage by air. The IMDG Code and the
+//! IATA regulations are not covered.
 #![forbid(unsafe_code)]
 
+pub mod jp_air;
 pub mod jp_road;
 pub mod jp_ship;
 pub mod us49;
