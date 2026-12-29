@@ -5,8 +5,14 @@
   ],
   "mixture_id": "synthetic-cleaner",
   "not_evaluated": [
-    "ozone_layer",
-    "pbt_vpvb_pmt_vpvm_endocrine_disruption (CLP Parts 3.11, 4.2 to 4.4)"
+    "ozone_layer: no ingredient states a classification",
+    "lactation: no ingredient states a classification",
+    "endocrine_disruption_human: no ingredient states a classification",
+    "endocrine_disruption_environment: no ingredient states a classification",
+    "pbt: no ingredient states a classification",
+    "vpvb: no ingredient states a classification",
+    "pmt: no ingredient states a classification",
+    "vpvm: no ingredient states a classification"
   ],
   "outcomes": [
     {
@@ -42,7 +48,7 @@
     {
       "contributions": [
         {
-          "category": "1",
+          "category": "1B",
           "component_id": "synthetic-base",
           "concentration": {
             "max": "6",
@@ -51,19 +57,18 @@
         }
       ],
       "cutoffs": [
-        "Cat. 1: corrosives ≥ 5 %",
+        "Cat. 1: corrosives ≥ 5 % (1A, 1B, 1C by the cumulative sums of the note to Table 3.2.3, CLP rule book)",
         "Cat. 2: corrosives ≥ 1 % and < 5 %, irritants ≥ 10 %, 10 × corrosives + irritants ≥ 10 %",
         "no additivity: corrosives ≥ 1 %, irritants ≥ 3 %"
       ],
       "endpoint": "skin_corrosion_irritation",
       "limitations": [
-        "category 1 sub-categories 1A/1B/1C are not derived",
         "no test data on the mixture, bridging or expert judgement applied"
       ],
       "rule": "Annex I 3.2.3.3, Tables 3.2.3 and 3.2.4",
       "verdict": {
         "at_lower": "2",
-        "at_upper": "1",
+        "at_upper": "1B",
         "detail": "the stated concentration ranges reach different results",
         "reason": "straddles",
         "state": "undetermined"
@@ -188,7 +193,7 @@
       "endpoint": "reproductive_toxicity",
       "limitations": [
         "no test data on the mixture, bridging or expert judgement applied",
-        "the additional category for effects on or via lactation is not evaluated"
+        "the additional category for effects on or via lactation is the separate outcome `lactation`"
       ],
       "rule": "Annex I 3.7.3.1, Table 3.7.2",
       "verdict": {

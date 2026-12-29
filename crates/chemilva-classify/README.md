@@ -45,9 +45,22 @@ compliance.
 maximum concentrations must add up to at least 100 percent; otherwise the input
 is refused.
 
-Not evaluated: sub-categories of skin corrosion and sensitisers, the lactation
-category, category 3 of target organ toxicity, ozone layer, PBT/vPvB/PMT/vPvM and
-endocrine disruption.
+Also evaluated under the `clp` rule book (numbers checked against the
+consolidated text): skin corrosion sub-categories 1A, 1B and 1C (the cumulative
+sums of the note to Table 3.2.3; an ingredient without sub-category makes the
+mixture plain category 1), the lactation category (0.3 %), ozone layer
+(Table 5.1, 0.1 %), endocrine disruption for human health and for the
+environment (category 1 at 0.1 %, category 2 at 1 %), and PBT, vPvB, PMT and
+vPvM (0.1 %, from 1 May 2026). These classes have no published ingredient data
+in most inputs, so an outcome appears only when at least one ingredient states a
+classification for it (`lactation`, `pbt`, `vpvb`, `pmt` and `vpvm` are stated as
+`classified` or `not classified`); otherwise the class is listed in
+`not_evaluated`. An ingredient without a statement of 0.1 % or more gives
+`undetermined`. The `jis` book does not evaluate them and keeps skin category 1
+undivided.
+
+Not evaluated: sensitiser sub-categories, category 3 of target organ toxicity
+(a 20 % guide value that CLP leaves to expert judgement) and physical hazards.
 
 ## Rust
 
