@@ -1,5 +1,5 @@
 {
-  "limitation": "US highway rules only (49 CFR, not the official legal edition); IMDG, IATA, ADR and Japanese rules are not checked; special provisions, approvals and exceptions are not applied",
+  "limitation": "US rules only (49 CFR, not the official legal edition); IMDG, IATA, ADR and Japanese rules are not checked; special provisions, approvals and exceptions are not applied",
   "result": {
     "assumptions": [],
     "pairs": [

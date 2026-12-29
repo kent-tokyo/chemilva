@@ -56,7 +56,7 @@ pub fn hazmat_table() -> &'static HazmatTable {
 }
 
 /// `1090` and `un 1090` mean `UN1090`.
-fn normalize(number: &str) -> String {
+pub(crate) fn normalize(number: &str) -> String {
     let compact: String = number
         .chars()
         .filter(|c| !c.is_whitespace())

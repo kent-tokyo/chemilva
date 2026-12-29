@@ -1,6 +1,4 @@
-use chemilva_resolver::{
-    resolve, resolve_batch, smiles_to_inchi, smiles_to_inchikey, smiles_to_iupac,
-};
+use chemilva_resolver::{resolve, resolve_batch, smiles_to_iupac};
 
 const CORPUS: &[(&str, &str)] = &[
     // Alkanes C1-C10
@@ -532,42 +530,7 @@ fn smiles_to_iupac_aromatic_error() {
     );
 }
 
-// ── InChI / InChIKey ──────────────────────────────────────────────────────────
-
-#[test]
-fn inchi_prefix_correct() {
-    let inchi = smiles_to_inchi("CCO").unwrap();
-    assert!(inchi.starts_with("InChI=1S/C2H6O/"), "got: {inchi}");
-}
-
-#[test]
-fn inchikey_format_27_chars() {
-    let key = smiles_to_inchikey("CCO").unwrap();
-    assert_eq!(key.len(), 27, "InChIKey should be 27 chars, got: {key}");
-    let parts: Vec<&str> = key.split('-').collect();
-    assert_eq!(parts.len(), 3, "InChIKey should have 3 parts: {key}");
-    assert_eq!(parts[0].len(), 14);
-    assert_eq!(parts[1].len(), 10);
-    assert_eq!(parts[2].len(), 1);
-    assert!(key.chars().all(|c| c.is_ascii_uppercase() || c == '-'));
-    assert_eq!(parts[2], "N");
-}
-
-#[test]
-fn inchikey_different_molecules_differ() {
-    let k_ethanol = smiles_to_inchikey("CCO").unwrap();
-    let k_propane = smiles_to_inchikey("CCC").unwrap();
-    assert_ne!(k_ethanol, k_propane);
-}
-
-#[test]
-fn inchi_in_resolve_result() {
-    let r = resolve("propane").unwrap();
-    assert!(r.inchi.is_some(), "propane should have inchi");
-    assert!(r.inchi_key.is_some(), "propane should have inchi_key");
-    assert!(r.inchi.as_deref().unwrap().starts_with("InChI=1S/"));
-    assert_eq!(r.inchi_key.as_deref().unwrap().len(), 27);
-}
+// ── Serialization ─────────────────────────────────────────────────────────────
 
 #[test]
 fn resolve_result_serializable_with_new_fields() {

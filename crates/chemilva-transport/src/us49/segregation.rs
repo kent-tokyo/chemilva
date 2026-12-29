@@ -61,26 +61,46 @@ pub struct Segregation {
     pub assumptions: BTreeSet<String>,
 }
 
+/// The classes on a package: as given, or the labels of its table rows. `None`
+/// if the number is unknown, forbidden, or its rows disagree.
+pub(crate) fn classes(p: &Package) -> Option<Vec<String>> {
+    if !p.hazards.is_empty() {
+        return Some(p.hazards.clone());
+    }
+    let rows: Vec<_> = lookup(p.number.as_deref()?)
+        .into_iter()
+        .filter(|e| {
+            p.packing_group
+                .is_none_or(|g| e.packing_group == format!("{g:?}"))
+        })
+        .collect();
+    let first = rows.first()?;
+    if rows.iter().any(|e| e.labels != first.labels || e.forbidden) {
+        return None;
+    }
+    if first.labels.is_empty() {
+        return Some(vec![first.class.clone()]);
+    }
+    Some(first.labels.clone())
+}
+
+pub(crate) fn check_packages(packages: &[Package]) -> Result<(), Error> {
+    if packages.len() < 2 || packages.len() > 200 {
+        return Err(Error("segregation needs 2 to 200 packages".into()));
+    }
+    let mut seen = BTreeSet::new();
+    if !packages
+        .iter()
+        .all(|p| !p.id.trim().is_empty() && seen.insert(p.id.as_str()))
+    {
+        return Err(Error("package ids must be nonempty and unique".into()));
+    }
+    Ok(())
+}
+
 /// Columns of the segregation table that apply to one package.
 fn columns(p: &Package, assumptions: &mut BTreeSet<String>) -> Option<Vec<usize>> {
-    let mut classes: Vec<String> = p.hazards.clone();
-    if classes.is_empty() {
-        let rows: Vec<_> = lookup(p.number.as_deref()?)
-            .into_iter()
-            .filter(|e| {
-                p.packing_group
-                    .is_none_or(|g| e.packing_group == format!("{g:?}"))
-            })
-            .collect();
-        let first = rows.first()?;
-        if rows.iter().any(|e| e.labels != first.labels || e.forbidden) {
-            return None;
-        }
-        classes = first.labels.clone();
-        if classes.is_empty() {
-            classes = vec![first.class.clone()];
-        }
-    }
+    let classes = classes(p)?;
     let mut out = Vec::new();
     for class in &classes {
         let mut add = |i| out.push(i);
@@ -139,16 +159,7 @@ fn columns(p: &Package, assumptions: &mut BTreeSet<String>) -> Option<Vec<usize>
 /// Check every pair of packages against the table. It does not see the
 /// cyanide-with-acid rule of 177.848(c) or reactions within one class.
 pub fn segregate(packages: &[Package]) -> Result<Segregation, Error> {
-    if packages.len() < 2 || packages.len() > 200 {
-        return Err(Error("segregation needs 2 to 200 packages".into()));
-    }
-    let mut seen = BTreeSet::new();
-    if !packages
-        .iter()
-        .all(|p| !p.id.trim().is_empty() && seen.insert(p.id.as_str()))
-    {
-        return Err(Error("package ids must be nonempty and unique".into()));
-    }
+    check_packages(packages)?;
     let table = &tables().segregation;
     let mut assumptions = BTreeSet::new();
     let found: Vec<_> = packages

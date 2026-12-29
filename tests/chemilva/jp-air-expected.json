@@ -1,0 +1,84 @@
+{
+  "entries": [
+    {
+      "class": "3",
+      "compatibility_group": "",
+      "labels": [
+        "G"
+      ],
+      "markers": [],
+      "name_en": "ZIRCONIUM, SUSPENDED IN A FLAMMABLE LIQUID",
+      "name_ja": "ジルコニウム（引火性液体中に懸濁したもの）",
+      "number": "UN1308",
+      "options": [
+        {
+          "cargo": {
+            "instruction": "361",
+            "quantity": "30ℓ"
+          },
+          "excepted_quantity": "E0",
+          "limited": {
+            "instruction": "",
+            "quantity": ""
+          },
+          "packing_group": "I",
+          "passenger": {
+            "instruction": "積載禁止",
+            "quantity": ""
+          }
+        },
+        {
+          "cargo": {
+            "instruction": "364",
+            "quantity": "60ℓ"
+          },
+          "excepted_quantity": "E2",
+          "limited": {
+            "instruction": "Y341",
+            "quantity": "1ℓ"
+          },
+          "packing_group": "II",
+          "passenger": {
+            "instruction": "353",
+            "quantity": "5ℓ"
+          }
+        },
+        {
+          "cargo": {
+            "instruction": "366",
+            "quantity": "220ℓ"
+          },
+          "excepted_quantity": "E1",
+          "limited": {
+            "instruction": "Y344",
+            "quantity": "10ℓ"
+          },
+          "packing_group": "III",
+          "passenger": {
+            "instruction": "355",
+            "quantity": "60ℓ"
+          }
+        }
+      ],
+      "special_provisions": [
+        "A1",
+        "A3",
+        "A108"
+      ],
+      "subsidiary": []
+    }
+  ],
+  "limitation": "Japanese air list only (別表第一 of the version applying from 2027-01-01, machine-extracted, not the official text); special provisions, the other tables and the remarks of the notice are not applied; IATA regulations are not checked",
+  "sources": [
+    {
+      "amended_as_of": "2027-01-01",
+      "note": "令和9年1月1日適用版の表を機械抽出したもの。公式の原本ではない。",
+      "publisher": "国土交通省航空局",
+      "sha256": "e7a402ff99246166ce70d8b65f1174171e50a31f2f47d627930355e0f8298d10",
+      "title": "航空機による爆発物等の輸送基準等を定める告示 別表第一",
+      "url": "https://safetyp.cab.mlit.go.jp/wp-content/uploads/2026/12/02-%EF%BC%88%E7%88%86%E7%99%BA%E7%89%A9%E7%AD%89%E5%91%8A%E7%A4%BA%EF%BC%89%E5%88%A5%E8%A1%A8%E7%AC%AC%EF%BC%91%EF%BC%88270101%EF%BC%89.pdf"
+    }
+  ],
+  "total": 1,
+  "truncated": false
+}

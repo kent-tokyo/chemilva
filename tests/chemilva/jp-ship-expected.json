@@ -1,0 +1,62 @@
+{
+  "entries": [
+    {
+      "category": "毒物類",
+      "class": "6.1",
+      "compatibility_group": "",
+      "excepted_quantity": "",
+      "flexible_bulk_container": [],
+      "ibc": [],
+      "ibc_provisions": [],
+      "large_packaging": [],
+      "large_packaging_provisions": [],
+      "limited_quantity": "",
+      "markers": [
+        "P"
+      ],
+      "name_en": "ACROLEIN, STABILIZED",
+      "name_ja": "アクロレイン（安定剤入りのもの）［アクリルアルデヒド］［プロペナール］",
+      "number": "UN1092",
+      "packaging": [
+        "P601"
+      ],
+      "packaging_provisions": [],
+      "packing_group": "I",
+      "portable_tank": [
+        "T22"
+      ],
+      "portable_tank_provisions": [
+        "TP2",
+        "TP7",
+        "TP13"
+      ],
+      "remarks": [
+        "SP386"
+      ],
+      "segregation": [],
+      "special_provisions": [],
+      "stowage": [
+        "D",
+        "SW1",
+        "SW2"
+      ],
+      "subcategory": "毒物",
+      "subsidiary": [
+        "3"
+      ]
+    }
+  ],
+  "limitation": "Japanese sea list only (別表第一 as amended on 2025-01-01, machine-extracted, not the official text); the amendment in force from 2027-01-01 is not reflected; segregation, stowage and special provisions are not applied",
+  "sources": [
+    {
+      "amended_as_of": "2025-01-01",
+      "note": "令和7年1月1日改正（告示第1390号）版の表を機械抽出したもの。公式の原本ではない。",
+      "publisher": "国土交通省",
+      "sha256": "d571acd0526d4d09f9682b878495f123361d186ca6531e90e6aceb85473e3807",
+      "title": "船舶による危険物の運送基準等を定める告示 別表第一",
+      "url": "https://www.mlit.go.jp/maritime/content/001892633.pdf"
+    }
+  ],
+  "total": 1,
+  "truncated": false
+}
