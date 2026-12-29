@@ -121,12 +121,22 @@ pub fn render_html(sds: &SdsRoot, lang: Language) -> Result<String, SdsError> {
         if let Some(val) = obj.get(*key) {
             html.push_str(&render_value_html(val, lang));
         } else {
-            html.push_str("<p><em>(not extracted)</em></p>\n");
+            html.push_str(&format!("<p><em>{}</em></p>\n", not_extracted(lang)));
         }
     }
 
     html.push_str("</body>\n</html>\n");
     Ok(html)
+}
+
+fn not_extracted(lang: Language) -> &'static str {
+    match lang {
+        Language::Japanese => "（抽出されていません）",
+        Language::English => "(not extracted)",
+        Language::ChineseSimplified => "（未提取）",
+        Language::ChineseTraditional => "（未擷取）",
+        Language::Korean => "(추출되지 않음)",
+    }
 }
 
 fn lang_attr(lang: Language) -> &'static str {

@@ -59,6 +59,8 @@ pub fn from_mhlw(json: &str, source: Option<Source>) -> Result<MhlwImport, Error
     let composition = composition(&mut r, &mut details);
     details.hazard_summary = hazard(&mut r);
     details.unclassified_values = properties(&mut r);
+    let single = composition.components.len() == 1;
+    details.unclassified_values.extend(toxicity(&mut r, single));
     details.transport = transport(&mut r);
     details.designations = designations(&mut r, &composition);
     let mut text_only = Vec::new();
@@ -482,6 +484,83 @@ fn property(r: &mut Reader, at: &str, default_name: &str) -> Option<Unclassified
         unit,
         conditions,
         method: r.string(&format!("{at}/Method")),
+        references: r.references(at),
+    })
+}
+
+/// Section 11 and 12 numbers that are known to describe the product: the only
+/// entry of its list, naming no substance unless the product is that one
+/// substance. Per-ingredient data stays in the section text.
+fn toxicity(r: &mut Reader, single_substance: bool) -> Vec<UnclassifiedValue> {
+    let mut out = Vec::new();
+    let product = |r: &Reader, list: &str| {
+        let entry = r.tree.pointer(&format!("/{list}/0"));
+        count(&r.tree, list) == 1
+            && (single_substance || entry.is_some_and(|e| e.get("SubstanceIdentifiers").is_none()))
+    };
+    let list = "ToxicologicalInformation";
+    if product(r, list) {
+        let routes = format!("{list}/0/AcuteToxicity/ExposureRoute");
+        for i in 0..count(&r.tree, &routes) {
+            let route = format!("{routes}/{i}");
+            let Some(name) = text_at(r, &format!("{route}/ExposureRouteName")) else {
+                continue;
+            };
+            let lower = name.to_lowercase();
+            let item = if name.contains("経口") || lower.contains("oral") {
+                "経口LD50"
+            } else if name.contains("経皮") || lower.contains("dermal") {
+                "経皮LD50"
+            } else {
+                continue;
+            };
+            let results = format!("{route}/Result");
+            for j in 0..count(&r.tree, &results) {
+                let ates = format!("{results}/{j}/Ate");
+                for k in 0..count(&r.tree, &ates) {
+                    let at = format!("{ates}/{k}");
+                    if text_at(r, &format!("{at}/AteTypes")).as_deref() == Some("LD50") {
+                        out.extend(measured(r, &at, item, 11));
+                    }
+                }
+            }
+        }
+    }
+    let list = "EcologicalInformation";
+    if product(r, list) {
+        let results = format!("{list}/0/EcotoxicologicalInformation/AquaticAcuteToxicity/Result");
+        for i in 0..count(&r.tree, &results) {
+            let at = format!("{results}/{i}");
+            let item = match text_at(r, &format!("{at}/ValueType")).as_deref() {
+                Some("LC50") => "魚類LC50",
+                Some("EC50") => "甲殻類EC50",
+                Some("ErC50") => "藻類ErC50",
+                _ => continue,
+            };
+            out.extend(measured(r, &at, item, 12));
+        }
+    }
+    out
+}
+
+/// A string left in the tree, so that it is still listed as text only.
+fn text_at(r: &Reader, path: &str) -> Option<String> {
+    let value = r.tree.pointer(&format!("/{path}"))?.as_str()?;
+    Some(value.trim().to_string())
+}
+
+/// One number of sections 11 and 12, without removing it from the tree.
+fn measured(r: &Reader, at: &str, name: &str, section: u8) -> Option<UnclassifiedValue> {
+    let range = r
+        .tree
+        .pointer(&format!("/{at}/NumericRangeWithUnitAndQualifier"))?;
+    Some(UnclassifiedValue {
+        section,
+        name: name.into(),
+        value: written(range)?,
+        unit: text_at(r, &format!("{at}/NumericRangeWithUnitAndQualifier/Unit")),
+        conditions: String::new(),
+        method: None,
         references: r.references(at),
     })
 }

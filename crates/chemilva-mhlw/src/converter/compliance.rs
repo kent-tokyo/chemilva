@@ -209,22 +209,86 @@ fn check_taiwan(sds: &SdsRoot, gaps: &mut Vec<ComplianceGap>) {
 }
 
 fn check_japan(sds: &SdsRoot, gaps: &mut Vec<ComplianceGap>) {
-    // Japan is the native format — universal validate() covers most rules.
-    // Only add gaps that are Japan-specific and not already in the universal validator.
-
-    // ── Section 15: PRTR / Industrial Safety Law reference ──────────────────
-    if sds.regulatory_information.is_none() {
-        gaps.push(ComplianceGap {
-            section: 15,
-            field: "RegulatoryInformation".into(),
-            severity: "Advisory".into(),
-            requirement: "JIS Z 7253 §15 should reference applicable Japanese laws \
-                          (労働安全衛生法, PRTR法, 毒物劇物取締法, etc.)."
-                .into(),
-            recommendation: "Populate RegulatoryInformation.ISHA or RegulatoryInformation.\
-                             PRTRLaw with the substance's Japanese regulatory status."
-                .into(),
-        });
+    // The items of 労働安全衛生法第57条の2 and 安衛則第34条の2の4 that must be
+    // notified. Only presence is checked, not the adequacy of the content.
+    let id = sds.identification.as_ref();
+    let supplier = id.and_then(|i| i.supplier_information.as_ref());
+    let filled = |v: Option<&String>| v.is_some_and(|s| !s.trim().is_empty());
+    let contact = supplier.is_some_and(|s| {
+        filled(s.company_name.as_ref()) && filled(s.address.as_ref()) && filled(s.phone.as_ref())
+    });
+    let components = sds
+        .composition
+        .as_ref()
+        .and_then(|c| c.composition_and_concentration.as_ref())
+        .is_some_and(|c| !c.is_empty() && c.iter().all(|k| k.concentration.is_some()));
+    let use_stated = id.is_some_and(|i| i.use_and_use_advised_against.is_some());
+    let checks: [(bool, u8, &str, &str); 9] = [
+        (
+            contact,
+            1,
+            "Identification.SupplierInformation",
+            "通知者の氏名（名称）・住所・電話番号 (安衛則34条の2の4第1号)",
+        ),
+        (
+            sds.hazard_identification.is_some(),
+            2,
+            "HazardIdentification",
+            "危険性又は有害性の要約 (安衛則34条の2の4第2号)",
+        ),
+        (
+            components,
+            3,
+            "Composition.CompositionAndConcentration",
+            "成分及びその含有量 (安衛法57条の2第1項第2号、含有量は重量%)",
+        ),
+        (
+            sds.first_aid_measures.is_some() || sds.accidental_release_measures.is_some(),
+            4,
+            "FirstAidMeasures",
+            "事故が発生した場合に講ずべき応急の措置 (安衛法57条の2第1項第6号)",
+        ),
+        (
+            sds.handling_and_storage.is_some(),
+            7,
+            "HandlingAndStorage",
+            "貯蔵又は取扱い上の注意 (安衛法57条の2第1項第5号)",
+        ),
+        (
+            sds.physical_chemical_properties.is_some(),
+            9,
+            "PhysicalChemicalProperties",
+            "物理的及び化学的性質 (安衛法57条の2第1項第3号)",
+        ),
+        (
+            sds.stability_reactivity.is_some(),
+            10,
+            "StabilityReactivity",
+            "安定性及び反応性 (安衛則34条の2の4第3号)",
+        ),
+        (
+            use_stated,
+            1,
+            "Identification.UseAndUseAdvisedAgainst",
+            "想定される用途及び使用上の注意 (安衛則34条の2の4第4号)",
+        ),
+        (
+            sds.regulatory_information.is_some(),
+            15,
+            "RegulatoryInformation",
+            "適用される法令 (安衛則34条の2の4第5号)",
+        ),
+    ];
+    for (present, section, field, requirement) in checks {
+        if !present {
+            gaps.push(gap(
+                section,
+                field,
+                "Major",
+                requirement,
+                "Add the missing item from the supplier's information.",
+            ));
+        }
     }
 }
 
@@ -400,17 +464,22 @@ mod tests {
     }
 
     #[test]
-    fn japan_full_sds_no_regulatory_gap() {
+    fn japan_reports_each_missing_notification_item() {
         use crate::schema::*;
+        let sections = |sds: &SdsRoot| -> Vec<u8> {
+            generate_compliance_diff(sds, SourceCountry::Japan)
+                .gaps
+                .iter()
+                .map(|g| g.section)
+                .collect()
+        };
+        assert_eq!(sections(&SdsRoot::default()), [1, 2, 3, 4, 7, 9, 10, 1, 15]);
         let sds = SdsRoot {
             regulatory_information: Some(RegulatoryInformation::default()),
+            stability_reactivity: Some(StabilityReactivity::default()),
             ..Default::default()
         };
-        let report = generate_compliance_diff(&sds, SourceCountry::Japan);
-        assert_eq!(
-            report.gap_count, 0,
-            "Japan with RegulatoryInformation should have 0 gaps"
-        );
+        assert_eq!(sections(&sds), [1, 2, 3, 4, 7, 9, 1]);
     }
 
     #[test]

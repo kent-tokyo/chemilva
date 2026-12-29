@@ -10,6 +10,11 @@
   or mismatched hazard statements, signal word and pictograms.
 - SDS checks of boiling point, pH, kinematic viscosity, LD50 and acute aquatic
   values against the declared category.
+- Reading MHLW exchange-format data takes product-level LD50 and acute aquatic
+  values of sections 11 and 12, so that they are checked too.
+- `chemilva mhlw --country jp` checks for each item that 労働安全衛生法第57条の2
+  and 安衛則第34条の2の4 require to be notified.
+- Sections that were not extracted are labelled in the output language in HTML.
 - `sds --screen` reports `review_due` when a document listing an ISHL notified
   substance was issued more than five years before the basis date.
 
