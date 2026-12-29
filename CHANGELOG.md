@@ -15,6 +15,10 @@
   settles them, and reads salts, more functional groups (acetals, sulphonamides,
   nitriles and other nitrogen, sulphur, phosphorus and silicon functions) and
   the compounds lines name.
+- SDS section 14 against the US Hazardous Materials Table: `chemilva sds --us49`,
+  `chemilva.sds.check_us49`, `sds_check_us49_json` and, in Rust,
+  `chemilva_sds::check_us49` (feature `transport`; facade `sds-transport`). A
+  difference asks for review; the consistency report is unchanged.
 - `chemilva-transport` `us49`: UN number and name lookup in the Hazardous
   Materials Table of 49 CFR 172.101 (amended to 2026-12-23), packing groups,
   precedence of hazards and highway segregation. `chemilva transport --rules us49`,

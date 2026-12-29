@@ -48,7 +48,7 @@ chemilva-regulatory = { path = "../chemilva-regulatory", version = "0.2.0" }
 chemilva-ghs = { path = "../chemilva-ghs", version = "0.2.0" }
 chemilva-classify = { path = "../chemilva-classify", version = "0.2.0" }
 chemilva-transport = { path = "../chemilva-transport", version = "0.2.0" }
-chemilva-sds = { path = "../chemilva-sds", version = "0.2.0" }
+chemilva-sds = { path = "../chemilva-sds", version = "0.2.0", features = ["transport"] }
 chemilva-hs = { path = "../chemilva-hs", version = "0.2.0", optional = true }
 clap = { version = "4.5", features = ["derive"] }
 serde_json = "1.0"

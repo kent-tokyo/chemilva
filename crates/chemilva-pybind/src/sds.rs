@@ -23,6 +23,11 @@ fn _sds_validate_detailed_json(document_json: &str) -> PyResult<String> {
 }
 
 #[pyfunction]
+fn _sds_check_us49_json(document_json: &str) -> PyResult<String> {
+    chemilva_sds::check_us49_json(document_json).map_err(|e| PyValueError::new_err(e.to_string()))
+}
+
+#[pyfunction]
 fn _sds_compare_json(old_json: &str, new_json: &str) -> PyResult<String> {
     chemilva_sds::compare_json(old_json, new_json).map_err(|e| PyValueError::new_err(e.to_string()))
 }
@@ -56,6 +61,7 @@ pub(crate) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(_sds_roundtrip_json, m)?)?;
     m.add_function(wrap_pyfunction!(_sds_validate_detailed_json, m)?)?;
     m.add_function(wrap_pyfunction!(_sds_compare_json, m)?)?;
+    m.add_function(wrap_pyfunction!(_sds_check_us49_json, m)?)?;
     m.add_function(wrap_pyfunction!(_sds_screen_json, m)?)?;
     m.add_function(wrap_pyfunction!(_sds_assess_changes_json, m)?)?;
     m.add_function(wrap_pyfunction!(_sds_from_mhlw_json, m)?)?;

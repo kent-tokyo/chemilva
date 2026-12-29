@@ -21,3 +21,14 @@ def test_us49_matches_the_shared_golden_result():
     request = json.loads((ROOT / "inputs/synthetic-us49.json").read_text(encoding="utf-8"))
     expected = json.loads((ROOT / "us49-expected.json").read_text(encoding="utf-8"))
     assert transport.us49(request) == expected
+
+
+def test_sds_section_14_is_compared_with_the_us_table():
+    from chemilva import sds
+
+    document = json.loads((ROOT / "inputs/synthetic-sds.json").read_text(encoding="utf-8"))
+    document["schema_version"] = 2
+    document["details"] = {"transport": {"un_number": "1090", "hazard_class": "8", "packing_group": "II"}}
+    check = sds.check_us49(json.dumps(document))
+    assert check["status"] == "needs_review"
+    assert "hazard_class_differs" in [f["code"] for f in check["findings"]]

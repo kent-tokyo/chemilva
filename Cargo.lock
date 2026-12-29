@@ -547,6 +547,7 @@ dependencies = [
  "chemilva-core",
  "chemilva-ghs",
  "chemilva-regulatory",
+ "chemilva-transport",
  "serde",
  "serde_json",
 ]
