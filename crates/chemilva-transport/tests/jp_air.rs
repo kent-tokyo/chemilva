@@ -57,3 +57,28 @@ fn json_says_which_version() {
     let out = answer_json(r#"{"op":"lookup","number":"UN1090"}"#).unwrap();
     assert!(out.contains("2027-01-01"));
 }
+
+#[test]
+fn a_date_outside_the_edition_is_an_error() {
+    let ask = |date: &str| {
+        answer_json(&format!(
+            r#"{{"op":"lookup","number":"1090","as_of":"{date}"}}"#
+        ))
+    };
+    let inside: serde_json::Value = serde_json::from_str(&ask("2027-01-01").unwrap()).unwrap();
+    assert_eq!(
+        (&inside["as_of"], &inside["total"]),
+        (&"2027-01-01".into(), &1.into())
+    );
+    let outside = ask("2026-12-31").unwrap_err().to_string();
+    assert!(outside.contains("no bundled edition applies on 2026-12-31"));
+    assert!(ask("2026-13-01").is_err() && ask("tomorrow").is_err());
+}
+
+#[test]
+fn without_a_date_the_edition_is_stated() {
+    let out = answer_json(r#"{"op":"lookup","number":"1090"}"#).unwrap();
+    let out: serde_json::Value = serde_json::from_str(&out).unwrap();
+    assert!(out["as_of"].is_null() && out["total"] == 1);
+    assert_eq!(out["edition"]["effective_from"], "2027-01-01");
+}

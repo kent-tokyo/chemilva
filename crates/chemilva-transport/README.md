@@ -61,8 +61,24 @@ assert!(out.contains("アセトン"));
 # Ok::<(), Box<dyn std::error::Error>>(())
 ```
 
-The data are machine-extracted from the version amended on 2025-01-01. **The
-amendment in force from 2027-01-01 is not reflected.** Segregation codes and
+Two editions are bundled, and `as_of` (`YYYY-MM-DD`, the date of carriage)
+chooses one: the version amended on 2025-01-01 up to 2026-12-31, and from
+2027-01-01 the same list with the amendment of 2026-11-30 applied. Without
+`as_of` the newest one answers, and every response states its `edition`.
+Carriage already under way on 2027-01-01 follows the earlier list.
+
+```rust
+let out = chemilva_transport::jp_ship::answer_json(
+    r#"{"op":"lookup","number":"2941","as_of":"2026-12-31"}"#,
+)?;
+assert!(out.contains("UN2941"));
+# Ok::<(), Box<dyn std::error::Error>>(())
+```
+
+The 2025 table is machine-extracted from the Ministry's PDF. The 2027 changes
+were typed in by hand from the official gazette (官報, 2026-11-30, 号外第259号)
+by `scripts/generators/apply_jp_ship_2027.py`, which stops where the text to be
+replaced is not in the table. Neither is the official text. Segregation codes and
 special provisions are not applied, and the markers `P` and `*` are returned as
 they are.
 
@@ -79,8 +95,8 @@ assert!(out.contains("364"));
 # Ok::<(), Box<dyn std::error::Error>>(())
 ```
 
-The data are machine-extracted from the version **applying from 2027-01-01**.
-Special provisions, the other tables and the remarks are not applied.
+The data are machine-extracted from the version **applying from 2027-01-01**;
+an `as_of` before that date is an error. Special provisions, the other tables and the remarks are not applied.
 
 ## Rust: road loads in Japan
 

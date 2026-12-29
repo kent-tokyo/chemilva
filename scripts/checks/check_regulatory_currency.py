@@ -8,6 +8,7 @@ be checked, or the verification is nearly out of date.
 """
 import argparse
 import datetime as dt
+import gzip
 import hashlib
 import json
 import subprocess
@@ -19,6 +20,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "crates/chemilva-regulatory/data"
+TRANSPORT = ROOT / "crates/chemilva-transport/data"
+JP_SHIP_PAGE = "https://www.mlit.go.jp/maritime/maritime_fr8_000016.html"
 MAX_AGE_DAYS, WARN_DAYS, FAIL_DAYS = 90, 30, 7
 ATTEMPTS = 3
 MAX_SHOWN = 40
@@ -26,11 +29,16 @@ PAGE = "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000099121_00005.html"
 
 
 def fetch(url: str) -> bytes:
-    request = urllib.request.Request(url, headers={"User-Agent": "chematic-source-check"})
+    request = urllib.request.Request(
+        url, headers={"User-Agent": "chematic-source-check", "Accept-Encoding": "gzip"}
+    )
     for attempt in range(ATTEMPTS):
         try:
             with urllib.request.urlopen(request, timeout=120) as response:
-                return response.read()
+                body = response.read()
+                if response.headers.get("Content-Encoding") == "gzip":
+                    return gzip.decompress(body)
+                return body
         except OSError as error:  # includes timeouts and HTTP errors
             if attempt == ATTEMPTS - 1:
                 raise
@@ -107,6 +115,30 @@ def ishl_list_changes():
             yield f"MHLW {name}", None
 
 
+def transport_changes():
+    """The notices and CFR parts behind the transport tables.
+
+    The sea list from 2027 was applied by hand from the gazette; a new version of
+    the consolidated PDF of the Ministry is what this watches for.
+    """
+    ship = load(TRANSPORT / "jp-ship.json")["source"]
+    page = fetch(JP_SHIP_PAGE).decode("utf-8", "replace")
+    if ship["url"].removeprefix("https://www.mlit.go.jp") not in page:
+        yield "MLIT sea list", "the page no longer links the archived PDF"
+    elif hashlib.sha256(fetch(ship["url"])).hexdigest() != ship["sha256"]:
+        yield "MLIT sea list", "the published PDF changed"
+    else:
+        yield "MLIT sea list", None
+    air = load(TRANSPORT / "jp-air.json")["source"]
+    changed = hashlib.sha256(fetch(air["url"])).hexdigest() != air["sha256"]
+    yield "JCAB air list", "the published PDF changed" if changed else None
+    archived = load(TRANSPORT / "us-hmt.json")["source"]["amended_as_of"]
+    for part in (172, 173, 175, 176, 177):
+        url = f"https://www.ecfr.gov/api/versioner/v1/versions/title-49.json?part={part}"
+        newest = max(v["amendment_date"] for v in json.loads(fetch(url))["content_versions"])
+        yield f"49 CFR {part}", f"amended {newest}, after {archived}" if newest > archived else None
+
+
 def verified_dates():
     for path in [DATA / "jp-kakanho.json", *DATA.glob("registry/jp-*.json")]:
         data = load(path)
@@ -145,6 +177,7 @@ def main() -> int:
                 DATA / "registry/jp-ishl.json", "import_regulatory_ishl.py", "entries"))]),
             ("MHLW ISHL obligation lists", lambda: list(ishl_list_changes())),
             ("e-Gov", lambda: list(egov_changes())),
+            ("transport sources", lambda: list(transport_changes())),
         ]
         for name, check in checks:
             try:

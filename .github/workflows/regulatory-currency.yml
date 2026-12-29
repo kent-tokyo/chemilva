@@ -1,6 +1,6 @@
 name: Regulatory source currency
 
-# The bundled regulatory data is verified as of a date. This checks every week
+# The bundled regulatory and transport data is verified as of a date. This checks every week
 # that the publishers still publish the same thing, and fails a week before the
 # verification is 90 days old.
 
@@ -13,6 +13,7 @@ on:
   pull_request:
     paths:
       - 'crates/chemilva-regulatory/data/**'
+      - 'crates/chemilva-transport/data/**'
       - 'scripts/checks/check_regulatory_currency.py'
       - '.github/workflows/regulatory-currency.yml'
 

@@ -11,6 +11,7 @@ pub use request::*;
 pub use table::*;
 
 /// What no result of this module covers.
-pub const LIMITATION: &str = "Japanese sea list only (別表第一 as amended on 2025-01-01, \
-    machine-extracted, not the official text); the amendment in force from 2027-01-01 is not \
-    reflected; segregation, stowage and special provisions are not applied";
+pub const LIMITATION: &str = "Japanese sea list only (別表第一; the 2025-01-01 version, and from \
+    2027-01-01 with the amendment of 2026-11-30 applied by hand; not the official text); \
+    carriage under way on 2027-01-01 follows the earlier list; segregation, stowage and \
+    special provisions are not applied";
