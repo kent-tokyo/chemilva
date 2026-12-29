@@ -10,7 +10,7 @@ def test_published_wording():
     assert ghs.signal_word("danger", "fr") == "Danger"
     assert ghs.sds_heading("2", "en") == "Hazards identification"
     with pytest.raises(ValueError):
-        ghs.statement("H225", "ko")
+        ghs.statement("H225", "zh-cn")
 
 
 def test_statement_texts_of_mhlw_json():

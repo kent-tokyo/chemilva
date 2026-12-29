@@ -208,7 +208,7 @@ test('official statement wording is returned or absent, never translated', () =>
   assert.equal(w.ghs_statement('H999', 'en'), undefined)
   assert.equal(w.ghs_signal_word('warning', 'fr'), 'Attention')
   assert.equal(w.ghs_sds_heading('2', 'en'), 'Hazards identification')
-  assert.throws(() => w.ghs_statement('H225', 'ko'))
+  assert.throws(() => w.ghs_statement('H225', 'zh-cn'))
 })
 
 test('statement texts of MHLW JSON are compared and filled', () => {

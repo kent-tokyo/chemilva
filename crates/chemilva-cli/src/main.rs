@@ -26,7 +26,7 @@ enum Command {
     },
     /// Look up published GHS classification and label evidence offline.
     Ghs(ghs::Options),
-    /// Show the official wording of H and P statements in 25 languages.
+    /// Show the official wording of H and P statements in 27 languages.
     Statement(statement::Options),
     /// Classify a mixture from ingredient categories by the CLP calculation rules (not a classification decision).
     Classify(classify::Options),

@@ -169,25 +169,35 @@ assert_eq!(sds_heading("2.2", "en")?, Some("Label elements"));
 ```
 
 The command line form is `chemilva statement --lang de H225 P280`.
-Languages: the 24 official EU languages and `ja`. Irish has statements only.
+Languages: the 24 official EU languages, `ja`, `ko` and `zh-tw`. Irish has
+statements only and `ja` has no headings.
 The EU languages carry the wording of CLP Regulation (EC) 1272/2008
 (consolidated 2025-09-01) and REACH Annex II (Regulation (EU) 2020/878). `ja`
-carries the MHLW provisional translation of UN GHS Rev.10 annex 3, so it can
+carries the MHLW provisional translation of UN GHS Rev.7 annex 3, so it can
 differ from the EU wording and from JIS Z 7253. EUH statements have no Japanese
 text, and UN categories that CLP does not adopt have no EU text. EUH201/201A and
-EUH209/209A are not included. Chinese and Korean are not included.
+EUH209/209A are not included.
+
+`ko` carries annexes 2 and 4 of the Korean Ministry of Employment and Labor
+notice on classification, labelling and MSDS (footnote marks removed). `zh-tw`
+carries Taiwan OSHA's Traditional Chinese UN GHS annexes 3 and 4, which follow a
+newer revision than the Japanese text: codes it has withdrawn, such as P201, and
+codes whose text cell the file leaves empty, such as P501, are absent.
+Simplified Chinese is not included.
 
 `chemilva sds --check-statements ja document.json` compares the statement texts
 of an MHLW exchange-format document with this wording, and
 `--fill-statements ja` writes it into the document before rendering.
-`chemilva statement --detect-language sds.txt` names the EU language of a data
+`chemilva statement --detect-language sds.txt` names the language of a data
 sheet from its section titles.
 
 A combined code such as `P305+P351+P338` is returned only when the source prints
 it. Blanks such as `…` and `<…>` stay as published.
 
 © European Union, https://eur-lex.europa.eu; only the Official Journal is
-authentic. 出典：厚生労働省ホームページ（GHS 改訂10版 附属書3 仮訳）を加工して作成.
+authentic. 出典：厚生労働省ホームページ（GHS 改訂7版 附属書3 仮訳）を加工して作成.
+출처: 고용노동부 고시, 국가법령정보센터(law.go.kr). 資料來源：勞動部職業安全衛生署
+(ghs.osha.gov.tw).
 
 ## Comparing published wording
 

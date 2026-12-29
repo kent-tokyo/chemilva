@@ -56,8 +56,8 @@ command line versions. Dates are `YYYY-MM-DD`. Errors are thrown as strings. Cal
 | `mixture_evaluate_json(mixture, as_of, rules?)` | concentration rules; default Japanese PRTR/SDS products |
 | `composition_expand_json(input)` | a product made of materials and substances, as per-substance ranges; see [the schema](https://github.com/kent-tokyo/chemilva/blob/master/crates/chemilva-regulatory/README.md#hierarchical-formulations) |
 | `ghs_lookup_json(query, jurisdiction, as_of, datasets)` | published classifications in your dataset; none is bundled |
-| `sds_check_statements_json(mhlw, lang)`, `sds_with_published_statements_json(mhlw, lang)`, `ghs_detect_sds_language(text)` | compare or fill statement texts; tell an SDS's EU language |
-| `ghs_statement(code, lang)`, `ghs_signal_word(word, lang)`, `ghs_sds_heading(number, lang)` | official wording in EU languages and `ja`; `undefined` where the sources give none |
+| `sds_check_statements_json(mhlw, lang)`, `sds_with_published_statements_json(mhlw, lang)`, `ghs_detect_sds_language(text)` | compare or fill statement texts; tell an SDS's language |
+| `ghs_statement(code, lang)`, `ghs_signal_word(word, lang)`, `ghs_sds_heading(number, lang)` | official wording in EU languages, `ja`, `ko` and `zh-tw`; `undefined` where the sources give none |
 | `new GhsCatalog(datasets)`: `lookup` | the same with a reusable index |
 | `classify_mixture_json(mixture, "clp" \| "jis")` | rule-based GHS classification of a mixture; missing data give `undetermined` |
 | `sds_check_us49_json(document)` | compare SDS section 14 with the US Hazardous Materials Table |
