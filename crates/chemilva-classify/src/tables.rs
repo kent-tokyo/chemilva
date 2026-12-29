@@ -4,7 +4,7 @@
 use crate::Route;
 
 pub(crate) const BOOK: &str = "Regulation (EC) No 1272/2008, Annex I (consolidated 2025-09-01)";
-pub(crate) const BOOK_JIS: &str = "JIS Z 7252:2019 (GHS Rev.6), numbers checked against NITE-Gmiccs classification logic Ver.2.0 (2022-03-31)";
+pub(crate) const BOOK_JIS: &str = "JIS Z 7252:2019 (GHS Rev.6), numbers checked against NITE-Gmiccs classification logic Ver.3.1 (2025-01)";
 
 /// Category 5 conversion values (JIS Table 3.5.10, GHS Table 3.1.2). CLP has no
 /// category 5, so only the JIS rule book uses them.
