@@ -4,6 +4,15 @@
 
 ## [Unreleased]
 
+### Changed
+
+- `chemilva-classify` now refuses a mixture declared `complete` whose maximum
+  concentrations add up to less than 100 percent. Such input used to be
+  classified as if nothing were unknown.
+- `chemilva-sds` consistency checks add concentrations as exact fixed-point
+  values, without a float tolerance. A value built in code with more than nine
+  decimals is not summed and gives a `composition_basis` warning.
+
 ## [0.3.0] - 2026-12-29
 
 ### Breaking changes

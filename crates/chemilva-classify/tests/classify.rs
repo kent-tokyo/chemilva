@@ -414,3 +414,14 @@ fn jis_uses_category_five_conversion_value_for_acute_toxicity() {
         Verdict::NotClassified
     );
 }
+
+#[test]
+fn a_complete_mixture_must_be_able_to_reach_100_percent() {
+    let short = |complete: bool| {
+        let m = json!({"id": "m", "complete": complete, "components": [
+            comp("a", "10", "20", json!({})), comp("b", "30", "40", json!({}))]});
+        classify(&serde_json::from_value(m).unwrap(), RuleBook::Clp)
+    };
+    assert!(short(true).unwrap_err().0.contains("less than 100 percent"));
+    assert!(short(false).is_ok());
+}

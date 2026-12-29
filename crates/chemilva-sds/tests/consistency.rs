@@ -381,3 +381,13 @@ fn empty_composition_fails_when_complete_and_warns_when_partial() {
     finding(&d, "incomplete_composition", Severity::Warning);
     assert!(d.validate().consistent);
 }
+
+#[test]
+fn composition_totals_are_exact() {
+    let mut d = fixture();
+    d.composition.components[0].concentration.min = 99.999999999;
+    d.composition.components[0].concentration.max = 99.999999999;
+    assert!(codes(&d).contains(&"composition_total".into()));
+    d.composition.components[0].concentration.max = 100.0;
+    assert!(!codes(&d).contains(&"composition_total".into()));
+}

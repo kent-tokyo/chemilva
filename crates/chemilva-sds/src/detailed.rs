@@ -513,7 +513,7 @@ fn area_of(code: &str, path: &str) -> Area {
 }
 
 /// Percent as exact 1e-9 units; `None` outside [0, 100] or beyond nine decimals.
-fn units(value: f64) -> Option<u64> {
+pub(crate) fn units(value: f64) -> Option<u64> {
     let text = decimal(value).ok()?;
     let (whole, fraction) = text.split_once('.').unwrap_or((&text, ""));
     let whole: u64 = whole.parse().ok()?;

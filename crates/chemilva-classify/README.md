@@ -41,6 +41,10 @@ compliance.
   0.1 % relevant-ingredient thresholds that NITE-Gmiccs applies to some endpoints
   are a system choice, not part of JIS, and are not used.
 
+`complete: true` declares that the components are the whole mixture, so their
+maximum concentrations must add up to at least 100 percent; otherwise the input
+is refused.
+
 Not evaluated: sub-categories of skin corrosion and sensitisers, the lactation
 category, category 3 of target organ toxicity, ozone layer, PBT/vPvB/PMT/vPvM and
 endocrine disruption.
