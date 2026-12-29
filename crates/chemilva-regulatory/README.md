@@ -361,6 +361,17 @@ from the code license. Source hashes and edition/effective dates are retained.
 Changing special designations, conversion lists, list sizes or threshold text
 forces importer review instead of silently guessing new legal semantics.
 
+## Name candidates and bundled laws
+
+`suggest_names(text, limit)` returns the entries of the bundled Japanese lists
+with a name containing `text`, as `{cas_numbers, names, laws}`, ignoring width,
+case, kana and hyphens. Entries with the same CAS numbers are one candidate, and
+a group entry keeps its numbers together. It proposes what the lists contain,
+including entries not in effect on a given date; it does not decide which
+substance was meant, and the exact lookups are unchanged. `bundled_laws()` lists
+the laws that have a bundled list and the period each edition covers. In
+JavaScript these are `regulatory_suggest_json` and `regulatory_laws_json`.
+
 ## Hierarchical formulations
 
 `composition::Composition` expands a product made of substances and of other

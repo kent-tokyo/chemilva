@@ -87,6 +87,18 @@ test('hierarchical formulations expand to substance ranges and refuse cycles', (
   assert.throws(() => w.composition_expand_json(JSON.stringify(input)), /cycle/);
 });
 
+test('name candidates and bundled laws come from the bundled lists', () => {
+  const found = JSON.parse(w.regulatory_suggest_json('べんぜん', 3));
+  assert.equal(found.length, 3);
+  assert.deepEqual(found[0].cas_numbers, ['71-43-2']);
+  assert.ok(found[0].laws.includes('jp_prtr'));
+  assert.deepEqual(JSON.parse(w.regulatory_suggest_json('zzzz-no-such-name', 3)), []);
+  const laws = JSON.parse(w.regulatory_laws_json());
+  assert.equal(laws.length, 7);
+  assert.equal(laws.find(l => l.law === 'jp_prtr').screen, false);
+  assert.ok(laws.every(l => l.editions.every(e => e.coverage.from)));
+});
+
 test('source identifiers stay distinct from CAS numbers', () => {
   const data = input('synthetic-international.json');
   const code = ['accession_number', 'QA-ACCESSION', 'us_tsca', day];
