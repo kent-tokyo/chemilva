@@ -252,3 +252,32 @@ fn writing_a_measured_value_reports_only_its_kind_as_lost() {
         .collect();
     assert_eq!(lost, ["properties.0.kind"], "{:?}", written.not_written);
 }
+
+#[test]
+fn product_level_toxicity_numbers_are_checked_against_the_classification() {
+    let ld50 = json!({"AteTypes": "LD50", "NumericRangeWithUnitAndQualifier":
+        {"ExactValue": {"Value": 100}, "Unit": "mg/kg"}});
+    let entry = json!({"AcuteToxicity": {"ExposureRoute": [
+        {"ExposureRouteName": "経口", "Result": [{"Ate": [ld50]}]}]}});
+    let water = json!({"EcotoxicologicalInformation": {"AquaticAcuteToxicity": {"Result": [
+        {"ValueType": "LC50", "NumericRangeWithUnitAndQualifier":
+            {"ExactValue": {"Value": 0.5}, "Unit": "mg/L"}}]}}});
+    let mut v = sample();
+    v["ToxicologicalInformation"] = json!([entry]);
+    v["EcologicalInformation"] = json!([water]);
+    let found = read(&v);
+    let values = &found.document.details.unclassified_values;
+    for (name, section) in [("経口LD50", 11), ("魚類LC50", 12)] {
+        assert!(
+            values
+                .iter()
+                .any(|u| u.name == name && u.section == section)
+        );
+    }
+    // Ingredient data of a mixture is not the product's.
+    let mut named = entry.clone();
+    named["SubstanceIdentifiers"] = json!({});
+    v["ToxicologicalInformation"] = json!([named, entry]);
+    let values = read(&v).document.details.unclassified_values;
+    assert!(values.iter().all(|u| u.section != 11));
+}
