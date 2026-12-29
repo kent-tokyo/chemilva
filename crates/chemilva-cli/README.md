@@ -1,6 +1,6 @@
 # chemilva-cli
 
-The `chemilva` command: `sds`, `ghs`, `regulatory`, `mixture` and `hs`. See [the Chemilva documentation](https://github.com/kent-tokyo/chemilva/blob/master/docs/chemilva/README.md).
+The `chemilva` command: `sds`, `ghs`, `classify`, `regulatory`, `mixture` and `hs`. See [the Chemilva documentation](https://github.com/kent-tokyo/chemilva/blob/master/docs/chemilva/README.md).
 
 ```sh
 cargo install chemilva-cli

@@ -1,0 +1,52 @@
+{
+  "id": "synthetic-cleaner",
+  "complete": true,
+  "state": "solid_or_liquid",
+  "kinematic_viscosity_40c": 1.0,
+  "components": [
+    {
+      "id": "synthetic-base",
+      "concentration": {
+        "min": "4",
+        "max": "6"
+      },
+      "basis": "mass_percent",
+      "classifications": {
+        "skin_corrosion_irritation": "区分1B",
+        "serious_eye_damage_irritation": "区分1",
+        "acute_toxicity_oral": "区分4",
+        "aquatic_chronic": "区分2"
+      },
+      "m_chronic": 1
+    },
+    {
+      "id": "synthetic-solvent",
+      "concentration": {
+        "min": "10",
+        "max": "10"
+      },
+      "basis": "mass_percent",
+      "classifications": {
+        "carcinogenicity": "Category 2",
+        "aspiration_hazard": "区分1",
+        "acute_toxicity_oral": "分類できない"
+      }
+    },
+    {
+      "id": "synthetic-water",
+      "concentration": {
+        "min": "84",
+        "max": "86"
+      },
+      "basis": "mass_percent",
+      "classifications": {
+        "skin_corrosion_irritation": "区分に該当しない",
+        "serious_eye_damage_irritation": "区分に該当しない",
+        "carcinogenicity": "区分に該当しない",
+        "acute_toxicity_oral": "区分に該当しない",
+        "aquatic_chronic": "区分に該当しない",
+        "aspiration_hazard": "区分に該当しない"
+      }
+    }
+  ]
+}

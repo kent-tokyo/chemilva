@@ -4,6 +4,7 @@
 
 use pyo3::prelude::*;
 
+mod classify;
 mod ghs;
 mod mixture;
 mod regulatory;
@@ -13,6 +14,7 @@ mod sds;
 pub fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
     regulatory::register(m)?;
     ghs::register(m)?;
+    classify::register(m)?;
     sds::register(m)?;
     mixture::register(m)
 }

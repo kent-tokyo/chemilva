@@ -13,6 +13,8 @@
   missing give `undetermined`, never "not classified". Physical hazards are
   listed as needing tests.
 
+- `chemilva classify`, `chemilva.classify.classify` (Python) and `classify_mixture_json` (JavaScript) return the same JSON; one golden file checks all four.
+
 ### Changed
 
 - `Percent` moved to `chemilva-core`. `chemilva_regulatory::mixture::Percent` is the same type.

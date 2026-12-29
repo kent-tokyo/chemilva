@@ -335,3 +335,17 @@ fn json_interface_round_trips() {
     );
     assert!(carc["rule"].as_str().unwrap().contains("Table 3.6.2"));
 }
+
+#[test]
+fn shared_fixture_matches_the_golden_result() {
+    // The CLI, Python and JavaScript tests compare against the same file.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/chemilva");
+    let input = std::fs::read_to_string(root.join("inputs/synthetic-classify.json")).unwrap();
+    let expected: Value = serde_json::from_str(
+        &std::fs::read_to_string(root.join("classify-expected.json")).unwrap(),
+    )
+    .unwrap();
+    let actual: Value =
+        serde_json::from_str(&classify_json(&input, RuleBook::Clp).unwrap()).unwrap();
+    assert_eq!(actual, expected);
+}
