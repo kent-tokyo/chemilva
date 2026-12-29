@@ -26,16 +26,10 @@ Pushing a `chemilva-vX.Y.Z` tag runs `publish-chemilva-pypi.yml`, which builds
 the wheels (with `chemilva.mhlw`) and the sdist and uploads them by PyPI trusted
 publishing. The publisher registered on PyPI is repository `kent-tokyo/chemilva`,
 workflow `publish-chemilva-pypi.yml`, environment `pypi`. Running the workflow by
-hand builds everything without publishing.
+hand builds everything without publishing. If a tag's upload failed, run it by
+hand from `master` with `recover_tag` set to that tag.
 
 The same tag runs `publish-chemilva-npm.yml`, which builds `@kent-tokyo/chemilva`
 from `crates/chemilva-wasm`, tests it and publishes it by npm trusted publishing
 (repository `kent-tokyo/chemilva`, workflow `publish-chemilva-npm.yml`,
-environment `npm`). npm accepts a trusted publisher only for a package that
-already exists, so the first version is published by hand: run the workflow by
-hand, download its `chemilva-npm` artifact, then
-
-```bash
-npm publish kent-tokyo-chemilva-X.Y.Z.tgz --access public
-npm trust github @kent-tokyo/chemilva --file publish-chemilva-npm.yml --repo kent-tokyo/chemilva --env npm --allow-publish
-```
+environment `npm`). The publisher is registered, so nothing is done by hand.
