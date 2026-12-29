@@ -164,3 +164,8 @@ test('US transport answers match the shared golden result', () => {
     readFileSync(new URL('../../../tests/chemilva/us49-expected.json', import.meta.url), 'utf8'));
   assert.deepEqual(JSON.parse(w.us49_transport_json(input('synthetic-us49.json'))), expected);
 });
+
+test('SDS section 14 is compared with the US table', () => {
+  const report = JSON.parse(w.sds_check_us49_json(input('synthetic-sds.json')));
+  assert.equal(report.status, 'not_evaluated');
+});

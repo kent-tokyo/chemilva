@@ -29,6 +29,9 @@ pub struct Options {
     #[arg(long, num_args = 2, value_names = ["PREVIOUS", "CURRENT"],
           conflicts_with_all = ["roundtrip", "compare", "strict"])]
     impact: Option<Vec<PathBuf>>,
+    /// Compare section 14 with the US Hazardous Materials Table.
+    #[arg(long, conflicts_with_all = ["roundtrip", "compare", "strict", "screen", "impact", "from_mhlw", "to_mhlw"])]
+    us49: bool,
     /// The input is MHLW SDS exchange-format JSON. Prints the document; what
     /// was kept only as text, or assumed, goes to standard error.
     #[arg(long, conflicts_with_all = ["roundtrip", "compare", "strict", "screen", "impact"])]
@@ -146,6 +149,11 @@ pub fn run(o: Options) -> Result<(), String> {
             Some(lang) => add_law_labels(&text, lang)?,
             None => text,
         };
+        return crate::write_output(None, &text);
+    }
+    if o.us49 {
+        let check = chemilva_sds::check_us49(&load(&o.input)?);
+        let text = serde_json::to_string_pretty(&check).map_err(|e| e.to_string())?;
         return crate::write_output(None, &text);
     }
     if o.from_mhlw {
