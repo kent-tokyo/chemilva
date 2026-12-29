@@ -8,7 +8,7 @@ from . import _native as _ext
 
 __all__ = [
     "Change", "Diff", "Issue", "ValidationReport",
-    "assess_changes", "check_us49", "compare", "dumps", "from_mhlw", "load", "loads", "screen",
+    "assess_changes", "check_us49", "compare", "dumps", "check_statements", "from_mhlw", "with_published_statements", "load", "loads", "screen",
     "to_mhlw", "validate",
 ]
 
@@ -163,3 +163,13 @@ def check_us49(document: str) -> dict[str, Any]:
     """Compare section 14 of the SDS JSON ``document`` with the US Hazardous
     Materials Table. A difference asks for review; it is not an error."""
     return json.loads(_ext._sds_check_us49_json(document))
+
+
+def check_statements(mhlw_json: str | dict[str, Any], lang: str = "ja") -> list[dict[str, Any]]:
+    """H and P statement texts of MHLW JSON compared with the published wording."""
+    return json.loads(_ext._sds_check_statements_json(_text(mhlw_json), lang))
+
+
+def with_published_statements(mhlw_json: str | dict[str, Any], lang: str = "ja") -> str:
+    """MHLW JSON with the published wording as the text of each H and P code."""
+    return _ext._sds_with_published_statements(_text(mhlw_json), lang)

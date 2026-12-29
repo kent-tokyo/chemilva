@@ -159,6 +159,36 @@ The directory contains `ghs-nite-all.xlsx`, `ghs-benzene.html`,
 `ghs-formaldehyde.html`, and their imported `nite-integrated.json`. These
 real-source files stay with the caller and are not CI fixtures.
 
+## Official statement wording
+
+```rust
+use chemilva_ghs::{Signal, sds_heading, signal_word, statement};
+assert_eq!(statement("H225", "fr")?, Some("Liquide et vapeurs très inflammables."));
+assert_eq!(signal_word(Signal::Danger, "de")?, Some("Gefahr"));
+assert_eq!(sds_heading("2.2", "en")?, Some("Label elements"));
+```
+
+The command line form is `chemilva statement --lang de H225 P280`.
+Languages: the 24 official EU languages and `ja`. Irish has statements only.
+The EU languages carry the wording of CLP Regulation (EC) 1272/2008
+(consolidated 2025-09-01) and REACH Annex II (Regulation (EU) 2020/878). `ja`
+carries the MHLW provisional translation of UN GHS Rev.10 annex 3, so it can
+differ from the EU wording and from JIS Z 7253. EUH statements have no Japanese
+text, and UN categories that CLP does not adopt have no EU text. EUH201/201A and
+EUH209/209A are not included. Chinese and Korean are not included.
+
+`chemilva sds --check-statements ja document.json` compares the statement texts
+of an MHLW exchange-format document with this wording, and
+`--fill-statements ja` writes it into the document before rendering.
+`chemilva statement --detect-language sds.txt` names the EU language of a data
+sheet from its section titles.
+
+A combined code such as `P305+P351+P338` is returned only when the source prints
+it. Blanks such as `…` and `<…>` stay as published.
+
+© European Union, https://eur-lex.europa.eu; only the Official Journal is
+authentic. 出典：厚生労働省ホームページ（GHS 改訂10版 附属書3 仮訳）を加工して作成.
+
 ## Comparing published wording
 
 `endpoint_key` gives one key for an endpoint named in Japanese, English, Chinese

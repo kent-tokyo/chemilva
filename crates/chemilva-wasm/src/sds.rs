@@ -62,3 +62,16 @@ pub fn sds_from_mhlw_json(mhlw_json: &str, source_json: Option<String>) -> JsRes
 pub fn sds_to_mhlw_json(document_json: &str) -> JsResult {
     chemilva_sds::to_mhlw_json(document_json).map_err(error)
 }
+
+/// H and P statement texts of MHLW exchange-format JSON compared with the
+/// published wording, as a JSON array.
+#[wasm_bindgen]
+pub fn sds_check_statements_json(mhlw_json: &str, lang: &str) -> JsResult {
+    json(&chemilva_sds::check_statement_texts(mhlw_json, lang).map_err(error)?)
+}
+
+/// MHLW exchange-format JSON with the published statement wording filled in.
+#[wasm_bindgen]
+pub fn sds_with_published_statements_json(mhlw_json: &str, lang: &str) -> JsResult {
+    chemilva_sds::with_published_statements(mhlw_json, lang).map_err(error)
+}

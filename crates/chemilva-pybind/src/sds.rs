@@ -56,6 +56,19 @@ fn _sds_to_mhlw_json(document_json: &str) -> PyResult<String> {
     chemilva_sds::to_mhlw_json(document_json).map_err(|e| PyValueError::new_err(e.to_string()))
 }
 
+#[pyfunction]
+fn _sds_check_statements_json(mhlw_json: &str, lang: &str) -> PyResult<String> {
+    let checks = chemilva_sds::check_statement_texts(mhlw_json, lang)
+        .map_err(|e| PyValueError::new_err(e.to_string()))?;
+    serde_json::to_string(&checks).map_err(|e| PyValueError::new_err(e.to_string()))
+}
+
+#[pyfunction]
+fn _sds_with_published_statements(mhlw_json: &str, lang: &str) -> PyResult<String> {
+    chemilva_sds::with_published_statements(mhlw_json, lang)
+        .map_err(|e| PyValueError::new_err(e.to_string()))
+}
+
 pub(crate) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(_sds_validate_json, m)?)?;
     m.add_function(wrap_pyfunction!(_sds_roundtrip_json, m)?)?;
@@ -65,5 +78,7 @@ pub(crate) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(_sds_screen_json, m)?)?;
     m.add_function(wrap_pyfunction!(_sds_assess_changes_json, m)?)?;
     m.add_function(wrap_pyfunction!(_sds_from_mhlw_json, m)?)?;
+    m.add_function(wrap_pyfunction!(_sds_check_statements_json, m)?)?;
+    m.add_function(wrap_pyfunction!(_sds_with_published_statements, m)?)?;
     m.add_function(wrap_pyfunction!(_sds_to_mhlw_json, m)?)
 }

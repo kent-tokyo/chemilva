@@ -4,6 +4,22 @@
 
 ## [Unreleased]
 
+### Added
+
+- Official wording of hazard and precautionary statements in the 24 EU
+  languages (CLP Regulation, consolidated 2025-09-01) and in Japanese (MHLW
+  translation of UN GHS Rev.10), with signal words and the SDS section and
+  subsection titles of REACH Annex II: `chemilva_ghs::statement`, `signal_word`
+  and `sds_heading`, `chemilva statement`, `chemilva.ghs.statement` (Python) and
+  `ghs_statement` (JavaScript). Nothing is translated or composed; a text the
+  sources do not give is absent.
+- `chemilva sds --check-statements LANG` compares the H and P texts of MHLW
+  exchange-format JSON with the published wording, and `--fill-statements LANG`
+  prints the document with that wording (kept as stated where the published text
+  has a blank). Rust, Python and JavaScript have the same functions.
+- `detect_sds_language` (and `chemilva statement --detect-language`) tells the
+  EU language of an SDS text from its Annex II section titles.
+
 ## [0.4.0] - 2026-12-29
 
 ### Added

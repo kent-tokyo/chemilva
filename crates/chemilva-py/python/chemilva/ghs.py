@@ -12,7 +12,9 @@ from typing import Any, Iterable
 from . import _native as _ext
 from .regulatory import LookupError
 
-__all__ = ["Catalog", "LookupResult", "LookupError", "lookup", "lookup_many", "endpoint_label"]
+__all__ = ["Catalog", "LookupResult", "LookupError", "lookup", "lookup_many", "endpoint_label",
+           "statement", "signal_word", "sds_heading",
+           "detect_sds_language"]
 
 
 @dataclass(frozen=True)
@@ -62,3 +64,23 @@ def lookup_many(queries: Iterable[dict[str, str]], *, as_of: str,
 def endpoint_label(key: str, lang: str = "ja") -> str | None:
     """Display name of a hazard endpoint key (ja, en, zh-cn, zh-tw, ko)."""
     return _ext._endpoint_label(key, lang)
+
+
+def statement(code: str, lang: str = "ja") -> str | None:
+    """Official wording of an H or P code; None when the sources give none."""
+    return _ext._statement(code, lang)
+
+
+def signal_word(word: str, lang: str = "ja") -> str | None:
+    """The signal word "danger" or "warning" in one language."""
+    return _ext._signal_word(word, lang)
+
+
+def sds_heading(number: str, lang: str = "en") -> str | None:
+    """SDS section ("2") or subsection ("2.2") title in an EU language."""
+    return _ext._sds_heading(number, lang)
+
+
+def detect_sds_language(text: str) -> str | None:
+    """EU language of an SDS text, from the section titles it prints."""
+    return _ext._detect_sds_language(text)
