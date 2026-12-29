@@ -12,12 +12,16 @@
 //!
 //! [`jp_ship`] looks up the list of dangerous goods for carriage by sea in
 //! Japan, and [`jp_air`] the list for carriage by air. The IMDG Code and the
-//! IATA regulations are not covered.
+//! IATA regulations are not covered. Each list is one edition of its notice:
+//! give the date of carriage as `as_of`, and a date the bundled edition does not
+//! cover is an error.
 #![forbid(unsafe_code)]
 
+mod edition;
 pub mod jp_air;
 pub mod jp_road;
 pub mod jp_ship;
 pub mod us49;
 
-pub use chemilva_core::Error;
+pub use chemilva_core::{Date, Error};
+pub use edition::Edition;

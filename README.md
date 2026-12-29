@@ -7,7 +7,7 @@
 
 **English** | [日本語](README_ja.md) | [中文](README_zh.md)
 
-Chemilva checks chemical regulation, SDS, GHS and mixture information offline, in Rust, Python and on the command line. Every answer carries its source, its basis date and what is still unconfirmed. It does not certify legal compliance.
+Chemilva is an open source library and command line tool that checks safety data sheets (SDS), GHS classifications, chemical regulation and mixtures offline, for Rust, Python and JavaScript. Every answer carries its source, its basis date and what is still unconfirmed. It does not certify legal compliance.
 
 ## Quick start
 
@@ -43,7 +43,7 @@ from chemilva import regulatory
 assert regulatory.lookup(cas="71-43-2", as_of="2026-12-27").status == "needs_review"
 ```
 
-The current version is 0.5.1. Changes are listed in the [changelog](CHANGELOG.md).
+The current version is 0.6.0. Changes are listed in the [changelog](CHANGELOG.md).
 
 ## What it does
 
@@ -63,6 +63,7 @@ The current version is 0.5.1. Changes are listed in the [changelog](CHANGELOG.md
 
 ## Documentation
 
+- [Guides](docs/guides/README.md): look up regulations by CAS number, classify a mixture, validate an SDS, check dangerous goods, search HS codes
 - [Overview and examples](docs/chemilva/README.md)
 - [Bundled data, sources and terms](docs/chemilva/data-sources.md)
 - [Moving from chematic](docs/chemilva/migration.md) or [from sdsforge](docs/chemilva/sdsforge.md)

@@ -1,14 +1,15 @@
 [package]
 name = "chemilva-sds"
-version = "0.5.1"
+version = "0.6.0"
 edition.workspace = true
 rust-version.workspace = true
 authors.workspace = true
 license.workspace = true
 repository.workspace = true
-description = "Structured sixteen-section SDS JSON and offline consistency validation"
+homepage.workspace = true
+description = "Safety data sheet (SDS) as structured sixteen-section JSON, with offline consistency validation"
 readme = "README.md"
-keywords = ["chemistry", "sds", "ghs", "regulatory"]
+keywords = ["sds", "safety-data-sheet", "msds", "ghs", "chemistry"]
 categories = ["science"]
 include = ["src/**", "README.md"]
 
@@ -17,10 +18,10 @@ include = ["src/**", "README.md"]
 transport = ["dep:chemilva-transport"]
 
 [dependencies]
-chemilva-transport = { path = "../chemilva-transport", version = "0.5.1", optional = true }
-chemilva-core = { path = "../chemilva-core", version = "0.5.1" }
-chemilva-ghs = { path = "../chemilva-ghs", version = "0.5.1" }
-chemilva-regulatory = { path = "../chemilva-regulatory", version = "0.5.1" }
+chemilva-transport = { path = "../chemilva-transport", version = "0.6.0", optional = true }
+chemilva-core = { path = "../chemilva-core", version = "0.6.0" }
+chemilva-ghs = { path = "../chemilva-ghs", version = "0.6.0" }
+chemilva-regulatory = { path = "../chemilva-regulatory", version = "0.6.0" }
 chematic-resolver = "1.3.16"
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["raw_value"] }

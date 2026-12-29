@@ -1,4 +1,9 @@
 {
+  "as_of": null,
+  "edition": {
+    "effective_from": "2027-01-01",
+    "effective_until": null
+  },
   "entries": [
     {
       "class": "3",

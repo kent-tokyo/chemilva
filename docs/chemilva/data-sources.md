@@ -77,7 +77,11 @@ file records the URL and the SHA-256 of the source XML; the XML is not committed
 
 `jp-ship.json` is 別表第一 of 船舶による危険物の運送基準等を定める告示, extracted from
 [the MLIT PDF](https://www.mlit.go.jp/maritime/content/001892633.pdf) (amended
-2025-01-01) by `scripts/generators/import_jp_ship.py`.
+2025-01-01) by `scripts/generators/import_jp_ship.py`. `jp-ship-2027.json` holds
+the rows changed by the amendment in force from 2027-01-01, transcribed from the
+官報 of 2026-11-30 (号外第259号, pages 31 and 32) by
+`scripts/generators/apply_jp_ship_2027.py`. The gazette is free to read online
+for 90 days; its pages are not committed.
 
 `jp-air.json` is 別表第一 of 航空機による爆発物等の輸送基準等を定める告示, the
 version applying from 2027-01-01, extracted from the Civil Aviation Bureau PDF

@@ -33,7 +33,7 @@ compliance.
 
 - `clp`: Regulation (EC) No 1272/2008, Annex I (consolidated 2025-09-01).
 - `jis`: JIS Z 7252:2019, with every number checked against the NITE-Gmiccs
-  classification logic Ver.2.0 (2022-03-31). The generic concentration limits for
+  classification logic Ver.3.1 (2025-01). The generic concentration limits for
   carcinogens, reproductive toxicity, STOT and sensitisers equal CLP's; the
   differences implemented are acute toxicity category 5 conversion values
   (a category 5 result is "not classified") and aquatic Acute 2 and 3 summation.
@@ -46,9 +46,7 @@ maximum concentrations must add up to at least 100 percent; otherwise the input
 is refused.
 
 Also evaluated under the `clp` rule book (numbers checked against the
-consolidated text): skin corrosion sub-categories 1A, 1B and 1C (the cumulative
-sums of the note to Table 3.2.3; an ingredient without sub-category makes the
-mixture plain category 1), the lactation category (0.3 %), ozone layer
+consolidated text): the lactation category (0.3 %), ozone layer
 (Table 5.1, 0.1 %), endocrine disruption for human health and for the
 environment (category 1 at 0.1 %, category 2 at 1 %), and PBT, vPvB, PMT and
 vPvM (0.1 %, from 1 May 2026). These classes have no published ingredient data
@@ -56,8 +54,19 @@ in most inputs, so an outcome appears only when at least one ingredient states a
 classification for it (`lactation`, `pbt`, `vpvb`, `pmt` and `vpvm` are stated as
 `classified` or `not classified`); otherwise the class is listed in
 `not_evaluated`. An ingredient without a statement of 0.1 % or more gives
-`undetermined`. The `jis` book does not evaluate them and keeps skin category 1
-undivided.
+`undetermined`. The `jis` book does not evaluate them.
+
+Skin corrosion sub-categories 1A, 1B and 1C are derived under both books from
+the cumulative sums of the note to the concentration table (a sub-category
+needs its own cumulative sum of 5 %; an ingredient without sub-category makes
+the mixture plain category 1). JIS Z 7252 carries the same note, as NITE-Gmiccs
+logic Ver.3.1 quotes it.
+
+Concentration limits are w/w for solids and liquids and v/v for gases, and
+nothing is converted. Where components mix the two, or the kind does not fit the
+stated physical state, every outcome is `undetermined` (`unsupported_input`).
+With no state and only volume percent, the mixture is taken to be a gas and the
+report says so.
 
 Not evaluated: sensitiser sub-categories, category 3 of target organ toxicity
 (a 20 % guide value that CLP leaves to expert judgement) and physical hazards.

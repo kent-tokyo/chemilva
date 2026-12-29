@@ -29,8 +29,11 @@ const FLAG_KEYS: [&str; 5] = ["lactation", "pbt", "vpvb", "pmt", "vpvm"];
 
 enum Seen {
     Cats(Vec<String>),
-    /// Published as not classified or outside the scope: contributes nothing.
+    /// Published as outside the scope of classification: contributes nothing.
     Clear,
+    /// Published as "not classified". Contributes nothing, except to the JIS
+    /// acute toxicity sum, where it stands for the category 5 range.
+    NotClassified,
     /// Missing, unrecognised or "classification not possible".
     Unknown,
 }
@@ -54,7 +57,8 @@ fn seen(c: &Component, key: &str) -> Seen {
         ClassificationState::Classified => {
             Seen::Cats(read.categories.into_iter().map(|c| c.token).collect())
         }
-        ClassificationState::NotClassified | ClassificationState::OutOfScope => Seen::Clear,
+        ClassificationState::NotClassified => Seen::NotClassified,
+        ClassificationState::OutOfScope => Seen::Clear,
         _ => Seen::Unknown,
     }
 }
@@ -258,7 +262,7 @@ fn finish(
     }
 }
 
-fn skin(m: &Mixture, sel: Sel, subcategories: bool) -> Eval {
+fn skin(m: &Mixture, sel: Sel) -> Eval {
     let key = "skin_corrosion_irritation";
     // Corrosive sums per published sub-category (1A, 1B, 1C, 1 unsubdivided).
     let (mut sub, mut c2, mut n1, mut n2) = ([0u128; 4], 0u128, 0u128, 0u128);
@@ -307,7 +311,7 @@ fn skin(m: &Mixture, sel: Sel, subcategories: bool) -> Eval {
         // Table 3.2.3, note: a sub-category needs its own cumulative sum of at
         // least 5 %; an ingredient without sub-category makes it plain "1".
         Some(
-            if !subcategories || sub[3] > 0 {
+            if sub[3] > 0 {
                 "1"
             } else if sub[0] >= pc("5") {
                 "1A"
@@ -323,10 +327,6 @@ fn skin(m: &Mixture, sel: Sel, subcategories: bool) -> Eval {
     } else {
         None
     };
-    if !subcategories {
-        e.limitations
-            .insert("category 1 sub-categories 1A/1B/1C are not derived".into());
-    }
     e.unknown = unknown_possible(m, &is_unknown(key));
     e
 }
@@ -515,7 +515,12 @@ fn acute(m: &Mixture, sel: Sel, route: Route, key: &'static str, jis: bool) -> E
                     _ => None,
                 }
             }
-            (None, Seen::Clear) => {
+            // JIS includes the category 5 range in "not classified", so an
+            // ingredient published that way without an ATE counts with the
+            // category 5 conversion value (NITE-Gmiccs logic Ver.3.1, 3.5.1.6);
+            // one published as outside the scope of classification is ignored.
+            (None, Seen::NotClassified) if jis => Some(tables::ate_conversion_cat5(route)),
+            (None, Seen::NotClassified | Seen::Clear) => {
                 continue;
             }
             (None, Seen::Unknown) => {
@@ -565,6 +570,21 @@ fn acute(m: &Mixture, sel: Sel, route: Route, key: &'static str, jis: bool) -> E
     e
 }
 
+/// Why the concentrations cannot be compared with the limits, which are w/w for
+/// solids and liquids and v/v for gases. Nothing is converted.
+fn unit_problem(m: &Mixture) -> Option<&'static str> {
+    let has = |basis| m.components.iter().any(|c| c.basis == basis);
+    let (mass, volume) = (has(Basis::MassPercent), has(Basis::VolumePercent));
+    match m.state {
+        _ if mass && volume => Some("components mix mass and volume percent"),
+        Some(PhysicalState::SolidOrLiquid) if volume => {
+            Some("volume percent is stated for a solid or liquid mixture")
+        }
+        Some(PhysicalState::Gas) if mass => Some("mass percent is stated for a gas mixture"),
+        _ => None,
+    }
+}
+
 fn validate(m: &Mixture) -> Result<(), Error> {
     let mut ids = HashSet::new();
     let (mut total, mut total_max) = (0u128, 0u128);
@@ -595,6 +615,10 @@ fn validate(m: &Mixture) -> Result<(), Error> {
         return Err(Error(
             "kinematic viscosity must be a non-negative number".into(),
         ));
+    }
+    // Percentages of different kinds cannot be added up.
+    if unit_problem(m).is_some() {
+        return Ok(());
     }
     if total > u128::from(Percent::FULL_UNITS) {
         return Err(Error(
@@ -647,9 +671,9 @@ pub fn classify(mixture: &Mixture, book: RuleBook) -> Result<Report, Error> {
     outcomes.push(finish(
         "skin_corrosion_irritation",
         "Annex I 3.2.3.3, Tables 3.2.3 and 3.2.4",
-        &["Cat. 1: corrosives ≥ 5 % (1A, 1B, 1C by the cumulative sums of the note to Table 3.2.3, CLP rule book)", "Cat. 2: corrosives ≥ 1 % and < 5 %, irritants ≥ 10 %, 10 × corrosives + irritants ≥ 10 %", "no additivity: corrosives ≥ 1 %, irritants ≥ 3 %"],
+        &["Cat. 1: corrosives ≥ 5 % (1A, 1B, 1C by the cumulative sums of the note to the table)", "Cat. 2: corrosives ≥ 1 % and < 5 %, irritants ≥ 10 %, 10 × corrosives + irritants ≥ 10 %", "no additivity: corrosives ≥ 1 %, irritants ≥ 3 %"],
         m,
-        &|s| skin(m, s, !jis),
+        &|s| skin(m, s),
     ));
     outcomes.push(finish(
         "serious_eye_damage_irritation",
@@ -934,13 +958,24 @@ pub fn classify(mixture: &Mixture, book: RuleBook) -> Result<Report, Error> {
     limitations.insert(format!("rule book: {}", if jis { BOOK_JIS } else { BOOK }));
     if jis {
         limitations.insert("JIS rule book: generic concentration limits as in the JIS tables; the stricter 0.1 % relevant-ingredient thresholds that NITE-Gmiccs applies to some endpoints are not used".into());
-        limitations.insert("JIS rule book: acute-toxicity category 5 and skin category 3 are not adopted; ingredients published as not classified contribute nothing".into());
+        limitations.insert("JIS rule book: acute-toxicity category 5 and skin category 3 are not adopted; an ingredient published as not classified counts in the acute toxicity sum with the category 5 conversion value".into());
     }
     limitations.insert("ingredient categories are taken as published; their source, edition and conditions are not checked".into());
-    if m.components.iter().any(|c| c.basis == Basis::VolumePercent)
-        && m.components.iter().any(|c| c.basis == Basis::MassPercent)
-    {
-        limitations.insert("components mix mass and volume percent; the rules assume w/w for solids and liquids and v/v for gases".into());
+    if let Some(problem) = unit_problem(m) {
+        for o in &mut outcomes {
+            o.verdict = Verdict::Undetermined {
+                reason: Reason::UnsupportedInput,
+                detail: format!("{problem}; convert with the densities first"),
+                at_lower: None,
+                at_upper: None,
+            };
+            o.contributions.clear();
+        }
+    } else if m.state.is_none() && m.components.iter().any(|c| c.basis == Basis::VolumePercent) {
+        limitations.insert(
+            "volume percent with no physical state stated; the rules take it to be a gas mixture"
+                .into(),
+        );
     }
     Ok(Report {
         mixture_id: m.id.clone(),

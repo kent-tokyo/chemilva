@@ -94,7 +94,7 @@ pub enum RuleBook {
     /// Regulation (EC) No 1272/2008, Annex I, consolidated text of 2025-09-01.
     Clp,
     /// JIS Z 7252:2019 (GHS Rev.6 as adopted in Japan), with the generic
-    /// concentration limits of NITE-Gmiccs logic Ver.2.0 where JIS and CLP agree.
+    /// concentration limits of NITE-Gmiccs logic Ver.3.1 where JIS and CLP agree.
     Jis,
 }
 

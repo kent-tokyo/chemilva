@@ -10,9 +10,11 @@ that are missing give `undetermined`. Missing evidence is reported as
 unconfirmed. All standard checks run offline; the opt-in `mhlw` commands that
 use an LLM or PubChem are listed in [Moving from sdsforge](sdsforge.md).
 
+Task-by-task [guides](../guides/README.md) ([日本語](../guides/README_ja.md)).
+
 ## Install
 
-The current version is 0.5.1.
+The current version is 0.6.0.
 
 ```bash
 cargo add chemilva          # Rust 1.88 or later
@@ -110,8 +112,8 @@ assert evaluate_mixture(mixture, as_of="2026-12-27", rules=rules)["assessments"]
 
 ## JavaScript
 
-The package is not on npm yet. [Its README](../../crates/chemilva-wasm/README.md)
-has the build command, examples and the list of functions.
+[The package README](../../crates/chemilva-wasm/README.md) has the examples,
+the build command and the list of functions.
 
 ## More
 

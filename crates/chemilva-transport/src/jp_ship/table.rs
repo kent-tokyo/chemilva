@@ -1,4 +1,5 @@
-use crate::us49::SourceInfo;
+use crate::{Edition, us49::SourceInfo};
+use chemilva_core::{Date, Error};
 use serde::{Deserialize, Serialize};
 use std::sync::LazyLock;
 
@@ -53,30 +54,97 @@ pub struct ShipTable {
     pub entries: Vec<Entry>,
 }
 
-static TABLE: LazyLock<ShipTable> = LazyLock::new(|| {
+/// The rows the amendment in force from 2027-01-01 replaces.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Amendment {
+    source: SourceInfo,
+    /// UN numbers whose rows are replaced by those in `entries`; one without a
+    /// row is deleted.
+    replaced: Vec<String>,
+    entries: Vec<Entry>,
+}
+
+static BEFORE_2027: LazyLock<ShipTable> = LazyLock::new(|| {
     serde_json::from_str(include_str!("../../data/jp-ship.json")).expect("bundled table is valid")
 });
 
-/// The bundled table.
+static FROM_2027: LazyLock<ShipTable> = LazyLock::new(|| {
+    let amendment: Amendment = serde_json::from_str(include_str!("../../data/jp-ship-2027.json"))
+        .expect("bundled amendment is valid");
+    let mut entries: Vec<Entry> = BEFORE_2027
+        .entries
+        .iter()
+        .filter(|e| !amendment.replaced.contains(&e.number))
+        .cloned()
+        .chain(amendment.entries)
+        .collect();
+    entries.sort_by(|a, b| a.number.cmp(&b.number));
+    ShipTable {
+        source: amendment.source,
+        entries,
+    }
+});
+
+static EDITIONS: LazyLock<[Edition; 2]> = LazyLock::new(|| {
+    [
+        Edition::new("2025-01-01", Some("2026-12-31")),
+        Edition::new("2027-01-01", None),
+    ]
+});
+
+/// The newest bundled table, in force from 2027-01-01.
 pub fn ship_table() -> &'static ShipTable {
-    &TABLE
+    &FROM_2027
 }
 
-/// Every row with this UN number (`1090` or `UN1090`). An empty result means
-/// the number is not in this list, not that the goods are unregulated.
+/// The table that applies on `as_of`, or the newest one when no date is given,
+/// with the days it applies on. A date before the earliest bundled edition is
+/// an error.
+pub fn ship_table_on(
+    as_of: Option<&Date>,
+) -> Result<(&'static ShipTable, &'static Edition), Error> {
+    let [old, new] = &*EDITIONS;
+    match as_of {
+        Some(date) if old.applies_on(date) => Ok((&BEFORE_2027, old)),
+        Some(date) => {
+            new.require(date).map_err(|_| {
+                Error(format!(
+                    "no bundled edition applies on {date}: the lists cover {} onwards",
+                    old.effective_from
+                ))
+            })?;
+            Ok((&FROM_2027, new))
+        }
+        None => Ok((&FROM_2027, new)),
+    }
+}
+
+/// Every row with this UN number (`1090` or `UN1090`) in the newest table. An
+/// empty result means the number is not in this list, not that the goods are
+/// unregulated.
 pub fn lookup(number: &str) -> Vec<&'static Entry> {
+    lookup_in(ship_table(), number)
+}
+
+pub(super) fn lookup_in(table: &'static ShipTable, number: &str) -> Vec<&'static Entry> {
     let number = crate::us49::normalize(number);
-    TABLE
+    table
         .entries
         .iter()
         .filter(|e| !number.is_empty() && e.number == number)
         .collect()
 }
 
-/// Rows whose Japanese or English name contains `text`, ignoring ASCII case.
+/// Rows of the newest table whose Japanese or English name contains `text`,
+/// ignoring ASCII case.
 pub fn search(text: &str) -> Vec<&'static Entry> {
+    search_in(ship_table(), text)
+}
+
+pub(super) fn search_in(table: &'static ShipTable, text: &str) -> Vec<&'static Entry> {
     let needle = text.trim().to_ascii_lowercase();
-    TABLE
+    table
         .entries
         .iter()
         .filter(|e| {

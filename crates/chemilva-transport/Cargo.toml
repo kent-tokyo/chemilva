@@ -1,18 +1,19 @@
 [package]
 name = "chemilva-transport"
-version = "0.5.1"
+version = "0.6.0"
 edition.workspace = true
 rust-version.workspace = true
 authors.workspace = true
 license.workspace = true
 repository.workspace = true
-description = "Offline checks for carrying dangerous goods, for Japanese and US road, sea and air rules (not a compliance decision)"
+homepage.workspace = true
+description = "Offline dangerous goods checks: UN numbers and Japanese and US road, sea and air rules (not a compliance decision)"
 readme = "README.md"
-keywords = ["chemistry", "transport", "dangerous-goods", "japan"]
+keywords = ["dangerous-goods", "transport", "un-number", "japan", "chemistry"]
 categories = ["science"]
 include = ["src/**", "data/**", "README.md"]
 
 [dependencies]
-chemilva-core = { path = "../chemilva-core", version = "0.5.1" }
+chemilva-core = { path = "../chemilva-core", version = "0.6.0" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

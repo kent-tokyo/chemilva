@@ -47,3 +47,17 @@ fn filling_keeps_what_the_sources_cannot_replace() {
     let response = &labelling["PrecautionaryStatements"]["Response"][0];
     assert_eq!(response["FullText"], "Use dry powder to extinguish.");
 }
+
+#[test]
+fn a_filled_in_blank_is_the_same_but_still_needs_review() {
+    let codes_only = json!({"PrecautionaryStatements": [
+        {"PrecautionaryStatementCode": "P264"},
+        {"PrecautionaryStatementCode": "P210"}
+    ]})
+    .to_string();
+    let filled = with_published_statements(&codes_only, "ja").unwrap();
+    let checks = check_statement_texts(&filled, "ja").unwrap();
+    assert_eq!(checks[0].status, TextStatus::Same);
+    assert!(checks[0].unfilled && checks[0].requires_review);
+    assert!(!checks[1].unfilled && !checks[1].requires_review);
+}

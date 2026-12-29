@@ -1,20 +1,21 @@
 [package]
 name = "chemilva-hs"
 # Chemilva is versioned independently of the chematic workspace.
-version = "0.5.1"
+version = "0.6.0"
 edition.workspace = true
 rust-version.workspace = true
 authors.workspace = true
 license.workspace = true
 repository.workspace = true
-description = "Offline HS code tables for chemicals (Japan, HS 2022), with sources; not a classification decision"
+homepage.workspace = true
+description = "Offline HS code search for chemicals (Japan, HS 2022), with sources; not a classification decision"
 readme = "README.md"
-keywords = ["chemistry", "hs-code", "customs", "tariff"]
+keywords = ["hs-code", "customs", "tariff", "chemistry", "japan"]
 categories = ["science"]
 include = ["src/**", "data/*.json", "README.md"]
 
 [dependencies]
-chemilva-core = { path = "../chemilva-core", version = "0.5.1" }
+chemilva-core = { path = "../chemilva-core", version = "0.6.0" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 chematic-core = { version = "1.3.16", optional = true }
@@ -22,7 +23,7 @@ chematic-perception = { version = "1.3.16", optional = true }
 chematic-smarts = { version = "1.3.16", optional = true }
 chematic-smiles = { version = "1.3.16", optional = true }
 
-chemilva-sds = { path = "../chemilva-sds", version = "0.5.1", optional = true }
+chemilva-sds = { path = "../chemilva-sds", version = "0.6.0", optional = true }
 
 [features]
 # Read a `chemilva-sds` document into the HS input type.
