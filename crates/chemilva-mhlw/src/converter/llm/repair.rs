@@ -14,6 +14,31 @@ pub(crate) fn strip_code_fences(text: &str) -> String {
     text.strip_suffix("```").unwrap_or(text).trim().to_string()
 }
 
+/// Tracks whether a character-by-character pass over JSON text is inside a
+/// string literal.
+#[derive(Default)]
+struct JsonStrings {
+    open: bool,
+    escaped: bool,
+}
+
+impl JsonStrings {
+    /// Feed the next character; `true` if it belongs to a string literal,
+    /// quotes included, so that it is not JSON structure.
+    fn consumes(&mut self, c: char) -> bool {
+        if self.escaped {
+            self.escaped = false;
+        } else if c == '\\' && self.open {
+            self.escaped = true;
+        } else if c == '"' {
+            self.open = !self.open;
+        } else {
+            return self.open;
+        }
+        true
+    }
+}
+
 /// Remove stray `]` characters that appear inside an object `{…}` context.
 ///
 /// Some LLM outputs produce `"key": "value"]` instead of the correct `"key": "value"`
@@ -26,26 +51,10 @@ pub(crate) fn strip_code_fences(text: &str) -> String {
 pub(super) fn fix_stray_brackets(s: &str) -> String {
     let mut out = String::with_capacity(s.len());
     let mut stack: Vec<char> = Vec::new();
-    let mut in_string = false;
-    let mut prev_backslash = false;
+    let mut strings = JsonStrings::default();
 
     for c in s.chars() {
-        if prev_backslash {
-            prev_backslash = false;
-            out.push(c);
-            continue;
-        }
-        if c == '\\' && in_string {
-            prev_backslash = true;
-            out.push(c);
-            continue;
-        }
-        if c == '"' {
-            in_string = !in_string;
-            out.push(c);
-            continue;
-        }
-        if in_string {
+        if strings.consumes(c) {
             out.push(c);
             continue;
         }
@@ -85,25 +94,13 @@ pub(super) fn fix_stray_brackets(s: &str) -> String {
 /// This pass inserts `,` between `}` and `{` (or `]` and `[`) when outside a string.
 pub(super) fn fix_missing_commas(s: &str) -> String {
     let mut out = String::with_capacity(s.len() + 16);
-    let mut in_string = false;
-    let mut prev_backslash = false;
+    let mut strings = JsonStrings::default();
     for c in s.chars() {
-        if prev_backslash {
-            prev_backslash = false;
+        if strings.consumes(c) {
             out.push(c);
             continue;
         }
-        if c == '\\' && in_string {
-            prev_backslash = true;
-            out.push(c);
-            continue;
-        }
-        if c == '"' {
-            in_string = !in_string;
-            out.push(c);
-            continue;
-        }
-        if !in_string && (c == '{' || c == '[') {
+        if c == '{' || c == '[' {
             // Look back through whitespace for a closing `}` or `]`.
             let mut j = out.len();
             while j > 0 && matches!(out.as_bytes()[j - 1], b' ' | b'\t' | b'\n' | b'\r') {
@@ -201,22 +198,9 @@ pub(super) fn repair_json(s: &str) -> String {
 
     // Close unclosed braces/brackets using a stack; also detect truncated strings.
     let mut stack: Vec<char> = Vec::new();
-    let mut in_string = false;
-    let mut prev_backslash = false;
+    let mut strings = JsonStrings::default();
     for c in s.chars() {
-        if prev_backslash {
-            prev_backslash = false;
-            continue;
-        }
-        if c == '\\' && in_string {
-            prev_backslash = true;
-            continue;
-        }
-        if c == '"' {
-            in_string = !in_string;
-            continue;
-        }
-        if in_string {
+        if strings.consumes(c) {
             continue;
         }
         match c {
@@ -229,7 +213,7 @@ pub(super) fn repair_json(s: &str) -> String {
         }
     }
     // If output was truncated mid-string, close the string first.
-    if in_string {
+    if strings.open {
         s.push('"');
     }
     for closer in stack.iter().rev() {

@@ -624,47 +624,29 @@ async fn exec_to_json(args: ToJsonArgs) -> anyhow::Result<()> {
         model
     );
 
+    let params = |input: String, output: PathBuf| ToJsonParams {
+        input,
+        output,
+        provider,
+        api_key: api_key.clone(),
+        model: model.clone(),
+        quality,
+        lang: lang.map(Language::from),
+        country,
+        base_url: base_url.clone(),
+        enrich,
+        correct,
+        use_suggested_filename: suggested_name,
+    };
     match (input, input_dir) {
         (Some(input), None) => {
             let output = output.ok_or_else(|| anyhow::anyhow!("--output required"))?;
-            tasks::run_to_json(
-                ToJsonParams {
-                    input,
-                    output,
-                    provider,
-                    api_key,
-                    model,
-                    quality,
-                    lang: lang.map(Language::from),
-                    country,
-                    base_url,
-                    enrich,
-                    correct,
-                    use_suggested_filename: suggested_name,
-                },
-                Arc::clone(&log),
-            )
-            .await?;
+            tasks::run_to_json(params(input, output), log).await?;
         }
         (None, Some(dir)) => {
             let out_dir = output_dir.ok_or_else(|| anyhow::anyhow!("--output-dir required"))?;
             std::fs::create_dir_all(&out_dir)?;
-            batch_to_json(
-                &dir,
-                &out_dir,
-                provider,
-                api_key,
-                model,
-                quality,
-                lang.map(Language::from),
-                country,
-                base_url,
-                concurrency,
-                enrich,
-                correct,
-                suggested_name,
-            )
-            .await;
+            batch_to_json(&dir, &out_dir, concurrency, params).await;
         }
         _ => anyhow::bail!("Specify either --input or --input-dir"),
     }
@@ -702,14 +684,21 @@ async fn exec_render(
         (None, Some(dir)) => {
             let out_dir = output_dir.ok_or_else(|| anyhow::anyhow!("--output-dir required"))?;
             std::fs::create_dir_all(&out_dir)?;
+            let extension = format.extension();
             match format {
-                RenderFormat::Docx => {
-                    batch_to_docx(&dir, &out_dir, requested, template.as_deref())?
-                }
-                RenderFormat::Html => batch_to_html(&dir, &out_dir, lang)?,
-                RenderFormat::Pdf => batch_to_pdf(&dir, &out_dir, lang)?,
+                RenderFormat::Docx => batch_convert(&dir, &out_dir, extension, None, |i, o| {
+                    json_to_docx(i, o, requested, template.as_deref())
+                }),
+                RenderFormat::Html => batch_convert(&dir, &out_dir, extension, None, |i, o| {
+                    json_to_html(i, o, lang)
+                }),
+                RenderFormat::Pdf => batch_convert(&dir, &out_dir, extension, None, |i, o| {
+                    json_to_pdf(i, o, lang)
+                }),
                 RenderFormat::Markdown | RenderFormat::Text | RenderFormat::Xlsx => {
-                    batch_export(&dir, &out_dir, lang, format)?
+                    batch_convert(&dir, &out_dir, extension, Some("sds"), |i, o| {
+                        tasks::export_file(i, o, lang, format)
+                    })
                 }
             }
         }
@@ -736,243 +725,61 @@ fn resolve_api_key(cli_key: Option<String>, provider: Provider) -> anyhow::Resul
     anyhow::bail!("API key not provided. Set --api-key or {env_var}")
 }
 
-#[allow(clippy::too_many_arguments)]
 async fn batch_to_json(
     input_dir: &Path,
     output_dir: &Path,
-    provider: Provider,
-    api_key: String,
-    model: String,
-    quality: Quality,
-    lang: Option<Language>,
-    country: Option<SourceCountry>,
-    base_url: Option<String>,
     concurrency: usize,
-    enrich: bool,
-    correct: bool,
-    use_suggested_filename: bool,
+    params: impl Fn(String, PathBuf) -> ToJsonParams,
 ) {
     let files = tasks::collect_documents(input_dir);
-    let total = files.len();
-    if total == 0 {
+    if files.is_empty() {
         eprintln!("No files found in {}", input_dir.display());
         return;
     }
-    let output_dir = Arc::new(output_dir.to_path_buf());
-    let ok = Arc::new(std::sync::atomic::AtomicUsize::new(0));
-    let failed = Arc::new(std::sync::atomic::AtomicUsize::new(0));
-
-    stream::iter(files)
+    let results: Vec<bool> = stream::iter(files)
         .map(|(path, stem)| {
-            let output_dir = Arc::clone(&output_dir);
-            let ok = Arc::clone(&ok);
-            let failed = Arc::clone(&failed);
-            let api_key = api_key.clone();
-            let model = model.clone();
-            let base_url = base_url.clone();
+            let params = params(
+                path.to_string_lossy().into_owned(),
+                output_dir.join(format!("{stem}.json")),
+            );
             async move {
-                let out_path = output_dir.join(format!("{stem}.json"));
-                let log = tasks::stdout_log();
-                let result = tasks::run_to_json(
-                    ToJsonParams {
-                        input: path.to_string_lossy().into_owned(),
-                        output: out_path,
-                        provider,
-                        api_key,
-                        model,
-                        quality,
-                        lang,
-                        country,
-                        base_url,
-                        enrich,
-                        correct,
-                        use_suggested_filename,
-                    },
-                    log,
-                )
-                .await;
-                match result {
-                    Ok(_) => {
-                        ok.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-                    }
-                    Err(e) => {
-                        eprintln!("[ERROR] {}: {e}", path.display());
-                        failed.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-                    }
+                let result = tasks::run_to_json(params, tasks::stdout_log()).await;
+                if let Err(e) = &result {
+                    eprintln!("[ERROR] {}: {e}", path.display());
                 }
+                result.is_ok()
             }
         })
         .buffer_unordered(concurrency.max(1))
-        .collect::<Vec<_>>()
+        .collect()
         .await;
-
-    let ok = ok.load(std::sync::atomic::Ordering::Relaxed);
-    let failed = failed.load(std::sync::atomic::Ordering::Relaxed);
-    eprintln!("Done: {ok} ok, {failed} failed");
+    let ok = results.iter().filter(|&&ok| ok).count();
+    eprintln!("Done: {ok} ok, {} failed", results.len() - ok);
 }
 
-fn batch_to_docx(
+/// Convert every `.json` file under `input_dir` with `convert(input, output)`,
+/// going on after a failure. A file without a UTF-8 stem is written as
+/// `fallback_stem`, or counted as failed when there is none.
+fn batch_convert(
     input_dir: &Path,
     output_dir: &Path,
-    lang: Option<Language>,
-    template: Option<&Path>,
-) -> anyhow::Result<()> {
-    use chemilva_mhlw::{ConvertConfig, convert_from_json, convert_from_template};
-    let files = collect_files(input_dir, &["json"]);
-    let total = files.len();
-    if total == 0 {
-        eprintln!("No .json files found");
-        return Ok(());
-    }
-    let (mut ok, mut failed) = (0usize, 0usize);
-    for path in &files {
-        let stem = match path
-            .file_stem()
-            .and_then(|s| s.to_str())
-            .filter(|s| !s.is_empty())
-        {
-            Some(s) => s.to_string(),
-            None => {
-                failed += 1;
-                continue;
-            }
-        };
-        let out_path = output_dir.join(format!("{stem}.docx"));
-        let result = check_json_file_size(path)
-            .and_then(|_| std::fs::read_to_string(path).map_err(anyhow::Error::from))
-            .and_then(|raw| {
-                // Auto-detect the language of each file when none was requested.
-                let effective_lang = lang.unwrap_or_else(|| chemilva_mhlw::detect_language(&raw));
-                let file_config = ConvertConfig {
-                    source_language: None,
-                    output_language: effective_lang,
-                    ..Default::default()
-                };
-                serde_json::from_str::<SdsRoot>(&raw)
-                    .map_err(anyhow::Error::from)
-                    .and_then(|sds| {
-                        if let Some(tmpl) = template {
-                            convert_from_template(&sds, tmpl, &out_path)
-                                .map_err(anyhow::Error::from)
-                        } else {
-                            convert_from_json(&sds, &out_path, &file_config)
-                                .map_err(anyhow::Error::from)
-                        }
-                    })
-            });
-        match result {
-            Ok(_) => ok += 1,
-            Err(e) => {
-                eprintln!("[ERROR] {}: {e}", path.display());
-                failed += 1;
-            }
-        }
-    }
-    eprintln!("Done: {ok} ok, {failed} failed");
-    Ok(())
-}
-
-fn batch_to_html(input_dir: &Path, output_dir: &Path, lang: Language) -> anyhow::Result<()> {
-    use chemilva_mhlw::{ConvertConfig, converter::html::render_html};
-    let files = collect_files(input_dir, &["json"]);
-    let total = files.len();
-    if total == 0 {
-        eprintln!("No .json files found");
-        return Ok(());
-    }
-    let config = ConvertConfig {
-        source_language: None,
-        output_language: lang,
-        ..Default::default()
-    };
-    let (mut ok, mut failed) = (0usize, 0usize);
-    for path in &files {
-        let stem = match path
-            .file_stem()
-            .and_then(|s| s.to_str())
-            .filter(|s| !s.is_empty())
-        {
-            Some(s) => s.to_string(),
-            None => {
-                failed += 1;
-                continue;
-            }
-        };
-        let out_path = output_dir.join(format!("{stem}.html"));
-        let result = check_json_file_size(path)
-            .and_then(|_| std::fs::read_to_string(path).map_err(anyhow::Error::from))
-            .and_then(|raw| serde_json::from_str::<SdsRoot>(&raw).map_err(anyhow::Error::from))
-            .and_then(|sds| render_html(&sds, config.output_language).map_err(anyhow::Error::from))
-            .and_then(|html| std::fs::write(&out_path, html).map_err(anyhow::Error::from));
-        match result {
-            Ok(_) => ok += 1,
-            Err(e) => {
-                eprintln!("[ERROR] {}: {e}", path.display());
-                failed += 1;
-            }
-        }
-    }
-    eprintln!("Done: {ok} ok, {failed} failed");
-    Ok(())
-}
-
-fn batch_to_pdf(input_dir: &Path, output_dir: &Path, lang: Language) -> anyhow::Result<()> {
-    let files = collect_files(input_dir, &["json"]);
-    let total = files.len();
-    if total == 0 {
-        eprintln!("No .json files found");
-        return Ok(());
-    }
-    let (mut ok, mut failed) = (0usize, 0usize);
-    for path in &files {
-        let stem = match path
-            .file_stem()
-            .and_then(|s| s.to_str())
-            .filter(|s| !s.is_empty())
-        {
-            Some(s) => s.to_string(),
-            None => {
-                failed += 1;
-                continue;
-            }
-        };
-        let out_path = output_dir.join(format!("{stem}.pdf"));
-        let result = check_json_file_size(path)
-            .and_then(|_| std::fs::read_to_string(path).map_err(anyhow::Error::from))
-            .and_then(|raw| serde_json::from_str::<SdsRoot>(&raw).map_err(anyhow::Error::from))
-            .and_then(|sds| {
-                chemilva_mhlw::converter::render_pdf(&sds, lang)
-                    .map_err(anyhow::Error::from)
-                    .and_then(|bytes| std::fs::write(&out_path, bytes).map_err(anyhow::Error::from))
-            });
-        match result {
-            Ok(_) => ok += 1,
-            Err(e) => {
-                eprintln!("[ERROR] {}: {e}", path.display());
-                failed += 1;
-            }
-        }
-    }
-    eprintln!("Done: {ok} ok, {failed} failed");
-    Ok(())
-}
-
-fn batch_export(
-    input_dir: &Path,
-    output_dir: &Path,
-    lang: Language,
-    format: RenderFormat,
-) -> anyhow::Result<()> {
+    extension: &str,
+    fallback_stem: Option<&str>,
+    convert: impl Fn(&Path, &Path) -> anyhow::Result<()>,
+) {
     let files = collect_files(input_dir, &["json"]);
     if files.is_empty() {
         eprintln!("No .json files found");
-        return Ok(());
+        return;
     }
     let (mut ok, mut failed) = (0usize, 0usize);
     for path in &files {
-        let stem = path.file_stem().and_then(|s| s.to_str()).unwrap_or("sds");
-        let out_path = output_dir.join(format!("{stem}.{}", format.extension()));
-        match tasks::export_file(path, &out_path, lang, format) {
+        let stem = path.file_stem().and_then(|s| s.to_str()).or(fallback_stem);
+        let Some(stem) = stem else {
+            failed += 1;
+            continue;
+        };
+        match convert(path, &output_dir.join(format!("{stem}.{extension}"))) {
             Ok(()) => ok += 1,
             Err(e) => {
                 eprintln!("[ERROR] {}: {e}", path.display());
@@ -981,7 +788,44 @@ fn batch_export(
         }
     }
     eprintln!("Done: {ok} ok, {failed} failed");
-    Ok(())
+}
+
+fn read_json(path: &Path) -> anyhow::Result<String> {
+    check_json_file_size(path)?;
+    Ok(std::fs::read_to_string(path)?)
+}
+
+fn json_to_docx(
+    input: &Path,
+    output: &Path,
+    lang: Option<Language>,
+    template: Option<&Path>,
+) -> anyhow::Result<()> {
+    use chemilva_mhlw::{ConvertConfig, convert_from_json, convert_from_template};
+    let raw = read_json(input)?;
+    let sds: SdsRoot = serde_json::from_str(&raw)?;
+    if let Some(template) = template {
+        return Ok(convert_from_template(&sds, template, output)?);
+    }
+    let config = ConvertConfig {
+        source_language: None,
+        // Auto-detect the language of each file when none was requested.
+        output_language: lang.unwrap_or_else(|| chemilva_mhlw::detect_language(&raw)),
+        ..Default::default()
+    };
+    Ok(convert_from_json(&sds, output, &config)?)
+}
+
+fn json_to_html(input: &Path, output: &Path, lang: Language) -> anyhow::Result<()> {
+    let sds: SdsRoot = serde_json::from_str(&read_json(input)?)?;
+    let html = chemilva_mhlw::converter::html::render_html(&sds, lang)?;
+    Ok(std::fs::write(output, html)?)
+}
+
+fn json_to_pdf(input: &Path, output: &Path, lang: Language) -> anyhow::Result<()> {
+    let sds: SdsRoot = serde_json::from_str(&read_json(input)?)?;
+    let pdf = chemilva_mhlw::converter::render_pdf(&sds, lang)?;
+    Ok(std::fs::write(output, pdf)?)
 }
 
 async fn exec_eval_corpus(args: EvalCorpusArgs) -> anyhow::Result<()> {

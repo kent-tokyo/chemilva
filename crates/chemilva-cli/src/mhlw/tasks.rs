@@ -487,17 +487,30 @@ pub async fn run_to_json(params: ToJsonParams, log: LogFn) -> anyhow::Result<()>
     Ok(())
 }
 
+/// Read an SDS JSON file; the text is returned too, for language detection.
+fn read_sds(input: &Path) -> anyhow::Result<(SdsRoot, String)> {
+    check_json_file_size(input)?;
+    let json =
+        std::fs::read_to_string(input).with_context(|| format!("reading {}", input.display()))?;
+    Ok((serde_json::from_str(&json)?, json))
+}
+
+async fn blocking<T: Send + 'static>(
+    task: impl FnOnce() -> anyhow::Result<T> + Send + 'static,
+) -> anyhow::Result<T> {
+    tokio::task::spawn_blocking(task)
+        .await
+        .unwrap_or_else(|e| Err(anyhow::anyhow!("task panicked: {e}")))
+}
+
 pub async fn run_to_docx(params: ToDocxParams, log: LogFn) -> anyhow::Result<()> {
     let input = params.input.clone();
     let output = params.output.clone();
     let template = params.template.clone();
     let explicit_lang = params.lang;
 
-    tokio::task::spawn_blocking(move || -> anyhow::Result<()> {
-        check_json_file_size(&input)?;
-        let json = std::fs::read_to_string(&input)
-            .with_context(|| format!("reading {}", input.display()))?;
-        let sds: SdsRoot = serde_json::from_str(&json)?;
+    blocking(move || -> anyhow::Result<()> {
+        let (sds, json) = read_sds(&input)?;
 
         let lang = explicit_lang.unwrap_or_else(|| {
             let detected = detect_language(&json);
@@ -522,8 +535,7 @@ pub async fn run_to_docx(params: ToDocxParams, log: LogFn) -> anyhow::Result<()>
         }
         Ok(())
     })
-    .await
-    .unwrap_or_else(|e| Err(anyhow::anyhow!("task panicked: {e}")))?;
+    .await?;
 
     log(format!("Saved DOCX to {}", params.output.display()));
     Ok(())
@@ -536,32 +548,24 @@ pub async fn run_to_html(params: ToHtmlParams, log: LogFn) -> anyhow::Result<()>
     let output = params.output.clone();
     let lang = params.lang;
 
-    tokio::task::spawn_blocking(move || -> anyhow::Result<()> {
-        check_json_file_size(&input)?;
-        let json = std::fs::read_to_string(&input)
-            .with_context(|| format!("reading {}", input.display()))?;
-        let sds: SdsRoot = serde_json::from_str(&json)?;
+    blocking(move || -> anyhow::Result<()> {
+        let (sds, _) = read_sds(&input)?;
         let html = render_html(&sds, lang)?;
         std::fs::write(&output, html).with_context(|| format!("writing {}", output.display()))?;
         Ok(())
     })
-    .await
-    .unwrap_or_else(|e| Err(anyhow::anyhow!("task panicked: {e}")))?;
+    .await?;
 
     log(format!("Saved HTML to {}", params.output.display()));
     Ok(())
 }
 
 pub async fn run_validate(input: PathBuf, log: LogFn) -> anyhow::Result<Vec<Finding>> {
-    let findings = tokio::task::spawn_blocking(move || -> anyhow::Result<Vec<Finding>> {
-        check_json_file_size(&input)?;
-        let raw = std::fs::read_to_string(&input)
-            .with_context(|| format!("reading {}", input.display()))?;
-        let sds: SdsRoot = serde_json::from_str(&raw)?;
+    let findings = blocking(move || -> anyhow::Result<Vec<Finding>> {
+        let (sds, _) = read_sds(&input)?;
         Ok(validate_typed(&sds))
     })
-    .await
-    .unwrap_or_else(|e| Err(anyhow::anyhow!("task panicked: {e}")))?;
+    .await?;
 
     if findings.is_empty() {
         log("OK: no issues found".to_string());
@@ -578,17 +582,13 @@ pub async fn run_to_pdf(params: ToPdfParams, log: LogFn) -> anyhow::Result<()> {
     let output = params.output.clone();
     let lang = params.lang;
 
-    tokio::task::spawn_blocking(move || -> anyhow::Result<()> {
-        check_json_file_size(&input)?;
-        let json = std::fs::read_to_string(&input)
-            .with_context(|| format!("reading {}", input.display()))?;
-        let sds: SdsRoot = serde_json::from_str(&json)?;
+    blocking(move || -> anyhow::Result<()> {
+        let (sds, _) = read_sds(&input)?;
         let bytes =
             chemilva_mhlw::converter::render_pdf(&sds, lang).map_err(|e| anyhow::anyhow!("{e}"))?;
         std::fs::write(&output, bytes).with_context(|| format!("writing {}", output.display()))
     })
-    .await
-    .unwrap_or_else(|e| Err(anyhow::anyhow!("task panicked: {e}")))?;
+    .await?;
 
     log(format!("Saved PDF to {}", params.output.display()));
     Ok(())
@@ -637,12 +637,11 @@ pub async fn run_render(params: RenderParams, log: LogFn) -> anyhow::Result<()> 
         }
         format @ (RenderFormat::Markdown | RenderFormat::Text | RenderFormat::Xlsx) => {
             let output = params.output.clone();
-            tokio::task::spawn_blocking(move || {
+            blocking(move || {
                 let lang = params.lang.unwrap_or_default();
                 export_file(&params.input, &params.output, lang, format)
             })
-            .await
-            .unwrap_or_else(|e| Err(anyhow::anyhow!("task panicked: {e}")))?;
+            .await?;
             log(format!(
                 "Saved {} to {}",
                 format.extension().to_uppercase(),
@@ -662,10 +661,7 @@ pub fn export_file(
 ) -> anyhow::Result<()> {
     use chemilva_mhlw::converter::{render_markdown, render_text, render_xlsx};
 
-    check_json_file_size(input)?;
-    let json =
-        std::fs::read_to_string(input).with_context(|| format!("reading {}", input.display()))?;
-    let sds: SdsRoot = serde_json::from_str(&json)?;
+    let (sds, _) = read_sds(input)?;
     let bytes = match format {
         RenderFormat::Markdown => render_markdown(&sds, lang)?.into_bytes(),
         RenderFormat::Text => render_text(&sds, lang)?.into_bytes(),

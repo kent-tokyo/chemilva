@@ -37,8 +37,8 @@ pub struct EvidenceCoverage {
 pub fn extract_evidence(text: &str) -> Evidence {
     Evidence {
         cas: extract_cas(text),
-        h_codes: extract_h_codes(text),
-        p_codes: extract_p_codes(text),
+        h_codes: extract_codes(text, 'H'),
+        p_codes: extract_codes(text, 'P'),
         un_numbers: extract_un_numbers(text),
         signal_words: extract_signal_words(text),
     }
@@ -104,14 +104,15 @@ fn extract_cas(text: &str) -> Vec<String> {
     out
 }
 
-/// H-codes: H followed by 3 digits, optionally joined by '+' (e.g. H225, H301+H311)
-fn extract_h_codes(text: &str) -> Vec<String> {
+/// H- or P-codes: `letter` (upper case) followed by 3 digits, optionally joined
+/// by '+' (e.g. H225, P301+P330)
+fn extract_codes(text: &str, letter: char) -> Vec<String> {
     let mut out = Vec::new();
     let chars: Vec<char> = text.chars().collect();
     let len = chars.len();
     let mut i = 0;
     while i < len {
-        if chars[i] != 'H' && chars[i] != 'h' {
+        if !chars[i].eq_ignore_ascii_case(&letter) {
             i += 1;
             continue;
         }
@@ -131,41 +132,6 @@ fn extract_h_codes(text: &str) -> Vec<String> {
             continue;
         }
         // Check it's followed by a non-alphanumeric (or end)
-        if i < len && chars[i].is_alphanumeric() {
-            continue;
-        }
-        let code = chars[start..i].iter().collect::<String>().to_uppercase();
-        if !out.contains(&code) {
-            out.push(code);
-        }
-    }
-    out
-}
-
-/// P-codes: P followed by 3 digits, optionally joined by '+' (e.g. P260, P301+P330)
-fn extract_p_codes(text: &str) -> Vec<String> {
-    let mut out = Vec::new();
-    let chars: Vec<char> = text.chars().collect();
-    let len = chars.len();
-    let mut i = 0;
-    while i < len {
-        if chars[i] != 'P' && chars[i] != 'p' {
-            i += 1;
-            continue;
-        }
-        if i > 0 && (chars[i - 1].is_alphanumeric() || chars[i - 1] == '_') {
-            i += 1;
-            continue;
-        }
-        let start = i;
-        i += 1;
-        let d_start = i;
-        while i < len && chars[i].is_ascii_digit() {
-            i += 1;
-        }
-        if i - d_start != 3 {
-            continue;
-        }
         if i < len && chars[i].is_alphanumeric() {
             continue;
         }

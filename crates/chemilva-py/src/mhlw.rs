@@ -73,6 +73,21 @@ fn make_config(
     }
 }
 
+fn runtime_err(e: impl std::fmt::Display) -> PyErr {
+    PyRuntimeError::new_err(e.to_string())
+}
+
+fn pretty(value: &impl serde::Serialize) -> PyResult<String> {
+    serde_json::to_string_pretty(value).map_err(runtime_err)
+}
+
+/// The SDS as pretty JSON without empty fields (MHLW §3.3).
+fn sds_json(sds: &SdsRoot) -> PyResult<String> {
+    pretty(&prune_empty_fields(
+        serde_json::to_value(sds).map_err(runtime_err)?,
+    ))
+}
+
 // ---------------------------------------------------------------------------
 // Exposed Python functions
 // ---------------------------------------------------------------------------
@@ -85,7 +100,7 @@ fn extract_text(py: Python<'_>, path: &str, max_chars: usize) -> PyResult<String
         rt().block_on(async {
             extract_text_limited(Path::new(path), max_chars)
                 .await
-                .map_err(|e| PyRuntimeError::new_err(e.to_string()))
+                .map_err(runtime_err)
         })
     })
 }
@@ -131,32 +146,25 @@ fn to_json_with_report(
         rt().block_on(async move {
             let (sds, report) = convert_to_json_with_report(&path_buf, &be, &config)
                 .await
-                .map_err(|e| PyRuntimeError::new_err(e.to_string()))?;
+                .map_err(runtime_err)?;
 
             let enrichment_warnings = if enrich {
                 let client = reqwest::Client::builder()
                     .timeout(std::time::Duration::from_secs(30))
                     .build()
-                    .map_err(|e| PyRuntimeError::new_err(e.to_string()))?;
+                    .map_err(runtime_err)?;
                 enrich_composition(&sds, &client).await
             } else {
                 vec![]
             };
 
-            let pruned = prune_empty_fields(
-                serde_json::to_value(&sds).map_err(|e| PyRuntimeError::new_err(e.to_string()))?,
-            );
-            let sds_json = serde_json::to_string_pretty(&pruned)
-                .map_err(|e| PyRuntimeError::new_err(e.to_string()))?;
-            let mut report_value = serde_json::to_value(&report)
-                .map_err(|e| PyRuntimeError::new_err(e.to_string()))?;
+            let sds_json = sds_json(&sds)?;
+            let mut report_value = serde_json::to_value(&report).map_err(runtime_err)?;
             if !enrichment_warnings.is_empty() {
-                report_value["enrichment_warnings"] = serde_json::to_value(&enrichment_warnings)
-                    .map_err(|e| PyRuntimeError::new_err(e.to_string()))?;
+                report_value["enrichment_warnings"] =
+                    serde_json::to_value(&enrichment_warnings).map_err(runtime_err)?;
             }
-            let report_json = serde_json::to_string_pretty(&report_value)
-                .map_err(|e| PyRuntimeError::new_err(e.to_string()))?;
-            let _ = sds;
+            let report_json = pretty(&report_value)?;
             Ok((sds_json, report_json))
         })
     })
@@ -204,16 +212,9 @@ fn to_json_bytes_with_report(
         rt().block_on(async move {
             let (sds, report) = convert_bytes_to_json_with_report(&data, &filename, &be, &config)
                 .await
-                .map_err(|e| PyRuntimeError::new_err(e.to_string()))?;
+                .map_err(runtime_err)?;
 
-            let pruned = prune_empty_fields(
-                serde_json::to_value(&sds).map_err(|e| PyRuntimeError::new_err(e.to_string()))?,
-            );
-            let sds_json = serde_json::to_string_pretty(&pruned)
-                .map_err(|e| PyRuntimeError::new_err(e.to_string()))?;
-            let report_json = serde_json::to_string_pretty(&report)
-                .map_err(|e| PyRuntimeError::new_err(e.to_string()))?;
-            Ok((sds_json, report_json))
+            Ok((sds_json(&sds)?, pretty(&report)?))
         })
     })
 }
@@ -257,16 +258,9 @@ fn to_json_url_with_report(
         rt().block_on(async move {
             let (sds, warnings) = convert_url_to_json(&url, &be, &config)
                 .await
-                .map_err(|e| PyRuntimeError::new_err(e.to_string()))?;
+                .map_err(runtime_err)?;
 
-            let pruned = prune_empty_fields(
-                serde_json::to_value(&sds).map_err(|e| PyRuntimeError::new_err(e.to_string()))?,
-            );
-            let sds_json = serde_json::to_string_pretty(&pruned)
-                .map_err(|e| PyRuntimeError::new_err(e.to_string()))?;
-            let report_json = serde_json::to_string_pretty(&warnings)
-                .map_err(|e| PyRuntimeError::new_err(e.to_string()))?;
-            Ok((sds_json, report_json))
+            Ok((sds_json(&sds)?, pretty(&warnings)?))
         })
     })
 }
@@ -278,7 +272,7 @@ fn validate_json(json_text: &str) -> PyResult<String> {
     let sds: SdsRoot = serde_json::from_str(json_text)
         .map_err(|e| PyValueError::new_err(format!("invalid JSON: {e}")))?;
     let findings = validate_typed(&sds);
-    serde_json::to_string_pretty(&findings).map_err(|e| PyRuntimeError::new_err(e.to_string()))
+    pretty(&findings)
 }
 
 pub(crate) fn register(parent: &Bound<'_, PyModule>) -> PyResult<()> {

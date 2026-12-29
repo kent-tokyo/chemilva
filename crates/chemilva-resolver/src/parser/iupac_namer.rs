@@ -192,11 +192,7 @@ fn analyze_chain(graph: &MolGraph, chain: &[usize]) -> Result<ChainInfo, Resolve
                 (Element::O, BondOrder::Double) => {
                     // =O: could be ketone (if middle) or aldehyde (if terminal with no other O)
                     // or part of carboxylic acid (check for -OH on same carbon)
-                    let has_oh = graph.bonds[ci].iter().any(|b| {
-                        b.to != bond.to
-                            && graph.atoms[b.to].element == Element::O
-                            && b.order == BondOrder::Single
-                    });
+                    let has_oh = has_oxygen(graph, ci, Some(bond.to), BondOrder::Single);
                     if has_oh {
                         update_pcg(&mut pcg, &mut pcg_locants, PcgKind::CarboxylicAcid, locant);
                     } else if locant == 1 || locant == n {
@@ -207,11 +203,7 @@ fn analyze_chain(graph: &MolGraph, chain: &[usize]) -> Result<ChainInfo, Resolve
                 }
                 (Element::O, BondOrder::Single) => {
                     // -OH (single bond O) — but only if not also =O on same C
-                    let has_oxo = graph.bonds[ci].iter().any(|b| {
-                        b.to != bond.to
-                            && graph.atoms[b.to].element == Element::O
-                            && b.order == BondOrder::Double
-                    });
+                    let has_oxo = has_oxygen(graph, ci, Some(bond.to), BondOrder::Double);
                     if !has_oxo {
                         update_pcg(&mut pcg, &mut pcg_locants, PcgKind::Alcohol, locant);
                     }
@@ -219,9 +211,7 @@ fn analyze_chain(graph: &MolGraph, chain: &[usize]) -> Result<ChainInfo, Resolve
                 }
                 (Element::N, BondOrder::Single) => {
                     // Check if there is also =O on same carbon (amide)
-                    let has_oxo = graph.bonds[ci].iter().any(|b| {
-                        graph.atoms[b.to].element == Element::O && b.order == BondOrder::Double
-                    });
+                    let has_oxo = has_oxygen(graph, ci, None, BondOrder::Double);
                     if has_oxo {
                         update_pcg(&mut pcg, &mut pcg_locants, PcgKind::Amide, locant);
                     } else {
@@ -235,29 +225,9 @@ fn analyze_chain(graph: &MolGraph, chain: &[usize]) -> Result<ChainInfo, Resolve
                     update_pcg(&mut pcg, &mut pcg_locants, PcgKind::Thiol, locant);
                 }
                 // Halogens and other substituents → prefix
-                (Element::F, _) => {
-                    prefix_map
-                        .entry("fluoro".to_string())
-                        .or_default()
-                        .push(locant);
-                }
-                (Element::Cl, _) => {
-                    prefix_map
-                        .entry("chloro".to_string())
-                        .or_default()
-                        .push(locant);
-                }
-                (Element::Br, _) => {
-                    prefix_map
-                        .entry("bromo".to_string())
-                        .or_default()
-                        .push(locant);
-                }
-                (Element::I, _) => {
-                    prefix_map
-                        .entry("iodo".to_string())
-                        .or_default()
-                        .push(locant);
+                (element, _) if halogen_prefix(element).is_some() => {
+                    let name = halogen_prefix(element).unwrap_or_default();
+                    prefix_map.entry(name.to_string()).or_default().push(locant);
                 }
                 _ => {
                     // Other heteroatom patterns: ignore for now
@@ -304,6 +274,23 @@ fn analyze_chain(graph: &MolGraph, chain: &[usize]) -> Result<ChainInfo, Resolve
         prefixes,
         unsat,
     })
+}
+
+/// Whether an oxygen other than `except` is bonded to `atom` with `order`.
+fn has_oxygen(graph: &MolGraph, atom: usize, except: Option<usize>, order: BondOrder) -> bool {
+    graph.bonds[atom].iter().any(|b| {
+        Some(b.to) != except && graph.atoms[b.to].element == Element::O && b.order == order
+    })
+}
+
+fn halogen_prefix(element: &Element) -> Option<&'static str> {
+    match element {
+        Element::F => Some("fluoro"),
+        Element::Cl => Some("chloro"),
+        Element::Br => Some("bromo"),
+        Element::I => Some("iodo"),
+        _ => None,
+    }
 }
 
 fn update_pcg(pcg: &mut Option<PcgKind>, locants: &mut Vec<usize>, kind: PcgKind, loc: usize) {
