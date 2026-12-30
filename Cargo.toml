@@ -23,7 +23,7 @@ rust-version = "1.88"
 authors = ["Kentaro Tanabe (kent-tokyo) <kent-tokyo@users.noreply.github.com>"]
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/kent-tokyo/chemilva"
-homepage = "https://github.com/kent-tokyo/chemilva/tree/master/docs/guides"
+homepage = "https://chemilva.com"
 
 [profile.release]
 opt-level = 3

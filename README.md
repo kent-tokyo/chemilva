@@ -45,6 +45,10 @@ assert regulatory.lookup(cas="71-43-2", as_of="2026-12-27").status == "needs_rev
 
 The current version is 0.7.1. Changes are listed in the [changelog](CHANGELOG.md).
 
+## Use it from an AI assistant
+
+The Python package includes an MCP server, `uvx --from chemilva chemilva-mcp` (from the next release). See [the package README](crates/chemilva-py/README.md#mcp-server). Guides and online tools are at [chemilva.com](https://chemilva.com).
+
 ## What it does
 
 | Area | What you get | Crate |

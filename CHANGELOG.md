@@ -6,6 +6,9 @@
 
 ### Added
 
+- `chemilva-mcp`, a Model Context Protocol server over stdio in the Python
+  package, with five read-only tools: Japanese regulation check, GHS mixture
+  calculation, SDS check, HS code search and UN number lookup.
 - `Label.issues` (severity, code, subject, language) and `Label.status`
   (`complete`, `needs_review`, `incomplete`).
 - `check_label` compares a printed or edited label with its declarations: CLI
@@ -24,6 +27,7 @@
 - Lower-case `h`, `p` and `euh` prefixes and repeated languages are normalised.
 - `script_language` and `detect_language` answer `zh` where Chinese characters
   do not clearly show simplified or traditional.
+- Package home pages point to https://chemilva.com.
 
 ## [0.7.1] - 2026-12-30
 
