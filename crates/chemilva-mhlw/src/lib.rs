@@ -61,7 +61,8 @@ pub use assist::{
     ASSIST_SCHEMA_VERSION, EXTRACTION_METHOD_LLM, SECTION4_ALLOWED_PATHS,
 };
 pub use converter::extractor::{
-    detect_format_str, detect_language_from_file, detect_language_from_url, extract_text,
+    detect_format_str, detect_language_from_file, detect_language_from_url,
+    detect_other_language_from_file, detect_other_language_from_url, extract_text,
     extract_text_from_url, extract_text_limited, SUPPORTED_EXTENSIONS,
 };
 pub use converter::validator::{validate, validate_typed, Finding};
@@ -94,7 +95,7 @@ pub use generation::{
     REPORT_SCHEMA_VERSION,
 };
 pub use ghs_codes::{h_code_description, is_valid_h_code, is_valid_p_code, p_code_description};
-pub use language::{detect_language, Language};
+pub use language::{detect_language, detect_other_language, Language};
 pub use normalize::{
     CalculatedIdentityProperties, ChemicalNormalizationResult, ChemicalNormalizer,
     NormalizationIssue, NormalizationStatus, UnavailableNormalizer,

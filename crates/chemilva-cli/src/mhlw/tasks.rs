@@ -18,7 +18,8 @@ use chemilva_mhlw::{
         AnthropicBackend, CorrectionConfig, LlmBackend, LlmConfig, OpenAiCompatBackend,
         openai_compat_url,
     },
-    detect_language, detect_language_from_file, detect_language_from_url, enrich_composition,
+    detect_language, detect_language_from_file, detect_language_from_url,
+    detect_other_language_from_file, detect_other_language_from_url, enrich_composition,
     extract_text, generate_from_resolved_input, generate_with_detailed_enrichment,
     prune_empty_fields, sha256_hex, validate_product_input, validate_typed,
 };
@@ -276,6 +277,19 @@ async fn detect_source_language(
     if params.lang.is_some() {
         params.lang
     } else {
+        // A sheet whose titles show another language (German, French, ...) gets
+        // no language hint instead of a wrong one.
+        let other = if is_url {
+            detect_other_language_from_url(&params.input).await
+        } else {
+            detect_other_language_from_file(Path::new(&params.input)).await
+        };
+        if let Ok(Some(code)) = other {
+            log(format!(
+                "Detected language: {code} — no language hint is passed on"
+            ));
+            return None;
+        }
         let detected = if is_url {
             detect_language_from_url(&params.input).await.ok()
         } else {

@@ -170,7 +170,8 @@ assert_eq!(sds_heading("2.2", "en")?, Some("Label elements"));
 
 The command line form is `chemilva statement --lang de H225 P280`.
 Languages: the 24 official EU languages, `ja`, `ko` and `zh-tw`. Irish has
-statements only and `ja` has no headings.
+statements only. The Japanese headings are the 16 section titles of JIS Z
+7253:2019 as listed by MHLW; there are no Japanese subsection titles.
 The EU languages carry the wording of CLP Regulation (EC) 1272/2008
 (consolidated 2025-09-01) and REACH Annex II (Regulation (EU) 2020/878). `ja`
 carries the MHLW provisional translation of UN GHS Rev.7 annex 3, so it can
@@ -189,7 +190,43 @@ Simplified Chinese is not included.
 of an MHLW exchange-format document with this wording, and
 `--fill-statements ja` writes it into the document before rendering.
 `chemilva statement --detect-language sds.txt` names the language of a data
-sheet from its section titles.
+sheet from its section titles, or else from its writing system, and says which
+(`evidence`). Latin, Greek or Cyrillic text without enough titles is not assumed
+to be English. `--check-headings sds.txt --lang ja` lists which of the 16 titles
+a text prints; a supplier may word them differently.
+
+### Which version each language follows
+
+| Language | Statement wording from | Titles from |
+|---|---|---|
+| EU languages | CLP, consolidated 2025-09-01 | REACH Annex II, (EU) 2020/878 |
+| `ja` | UN GHS Rev.7, MHLW provisional translation | JIS Z 7253:2019 |
+| `ko` | Ministry of Employment and Labor notice | the same |
+| `zh-tw` | Taiwan OSHA UN GHS annexes, newer than the Japanese | the same |
+
+`statement_source(lang)` and `heading_source(lang)` return the title and URL, and
+`statement_languages(code)` the languages that have a code. JIS Z 7253:2025
+(December 2025; the 2019 edition may be used until 24 December 2030) follows GHS
+Rev.9 and changes a number of H and P codes. It is not bundled.
+
+### Labels
+
+```sh
+echo '{"classifications":[{"endpoint":"flammable_liquid","category":"2"}],
+  "precautionary_statements":["P210"],"languages":["ja","de"]}' |
+  chemilva statement --label -
+```
+
+The result has the signal word, pictogram codes (with those that may or must not
+be shown, CLP Article 26 or with `"rules": "un"` UN GHS 1.4.10.5.3) and the
+statements in each language. Nothing is classified or translated, and no
+precautionary statement is chosen for you. A category with two possible
+statements (target organ category 3, gases under pressure) is `unresolved` until
+`hazard_statements` names one. `requires_review` is true when anything is
+unresolved, a text has a blank, or a language lacks a text. Pictogram images,
+sizes, supplier details and the UFI are not part of the result. EU hazard classes
+given as EUH statements (endocrine disruption, PBT and so on) have no category
+here; add their codes under `hazard_statements`.
 
 A combined code such as `P305+P351+P338` is returned only when the source prints
 it. Blanks such as `…` and `<…>` stay as published.

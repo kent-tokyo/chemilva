@@ -9,6 +9,11 @@ Sources (download into one directory, then pass it):
   `Accept: application/xhtml+xml` and `Accept-Language: <3-letter language>`
 * ja-annex3.pdf UN GHS annex 3 (Japanese provisional translation), MHLW:
   https://www.mhlw.go.jp/bunya/roudoukijun/anzeneisei55/pdf/f01-03.pdf
+* ja-sds.pdf    MHLW material quoting the 16 section titles of JIS Z 7253:2019:
+  https://www.mhlw.go.jp/content/11201000/001266476.pdf
+* ja-annex4.pdf UN GHS annex 4 (Japanese provisional translation), MHLW, whose
+  titles are spelled differently and are only used to recognise a language:
+  https://www.mhlw.go.jp/bunya/roudoukijun/anzeneisei55/pdf/f01-04.pdf
 * ko-annex2.pdf, ko-annex4.pdf  annexes 2 and 4 of the Ministry of Employment
   and Labor notice on classification, labelling and MSDS, from
   https://www.law.go.kr/LSW/flDownload.do?flSeq=155421599 and flSeq=155421617
@@ -185,6 +190,37 @@ def pdf_headings(path, pattern):
     return dict(sorted(titles.items(), key=lambda item: int(item[0])))
 
 
+def japanese_headings(path):
+    """Section titles from a two-column page: the title ends its line."""
+    with pdfplumber.open(path) as pdf:
+        for page in pdf.pages:
+            titles = {}
+            for line in (page.extract_text() or "").split("\n"):
+                line = unicodedata.normalize("NFKC", line)
+                line = re.sub(r" \d$", "", line)  # the page number
+                match = re.search(r"(?:^| )(\d{1,2}) +([^\d\s]\S*)$", line)
+                if match and 1 <= int(match.group(1)) <= 16:
+                    titles[match.group(1)] = match.group(2)  # not the page title above the table
+            if len(titles) == 16:
+                return dict(sorted(titles.items(), key=lambda item: int(item[0])))
+    raise ValueError(f"{path.name}: the 16 titles were not found")
+
+
+def japanese_aliases(path):
+    """The list in A4.2.3.1 of annex 4."""
+    with pdfplumber.open(path) as pdf:
+        lines = [l for page in pdf.pages for l in (page.extract_text() or "").split("\n")]
+    start = next(i for i, l in enumerate(lines) if l.startswith("A4.2.3.1"))
+    titles = {}
+    for line in lines[start:]:
+        match = re.match(r"\s*(\d{1,2})\.\s+(\S.*?)\s*$", unicodedata.normalize("NFKC", line))
+        if match and int(match.group(1)) == len(titles) + 1:
+            titles[match.group(1)] = match.group(2).replace(" ", "")
+        if len(titles) == 16:
+            return titles
+    raise ValueError(f"{path.name}: the 16 titles were not found")
+
+
 # Traditional Chinese and Korean: file, table width and script of the text.
 OTHER = {
     "ko": ("ko-annex2.pdf", 2, r"[가-힣]", " "),
@@ -229,6 +265,13 @@ def main():
         {"file": "ja-annex3.pdf", "title": "UN GHS Rev.7 annex 3, Japanese provisional translation (MHLW)",
          "url": "https://www.mhlw.go.jp/bunya/roudoukijun/anzeneisei55/pdf/f01-03.pdf",
          "sha256": {"ja": sha256(directory / "ja-annex3.pdf")}},
+        {"file": "ja-sds.pdf", "retrieved": "2026-12-30",
+         "title": "SDS section titles of JIS Z 7253:2019 as listed by MHLW",
+         "url": "https://www.mhlw.go.jp/content/11201000/001266476.pdf",
+         "sha256": {"ja": sha256(directory / "ja-sds.pdf")}},
+        {"file": "ja-annex4.pdf", "retrieved": "2026-12-30", "title": "UN GHS Rev.7 annex 4, Japanese provisional translation (MHLW)",
+         "url": "https://www.mhlw.go.jp/bunya/roudoukijun/anzeneisei55/pdf/f01-04.pdf",
+         "sha256": {"ja": sha256(directory / "ja-annex4.pdf")}},
         {"file": "ko-annex2.pdf, ko-annex4.pdf",
          "title": "Korea, Ministry of Employment and Labor notice on classification, labelling and MSDS, annexes 2 and 4",
          "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000262720",
@@ -239,6 +282,8 @@ def main():
          "sha256": {"annex3": sha256(directory / "zh-tw-annex3.pdf"), "annex4": sha256(directory / "zh-tw-annex4.pdf")}},
     ]
     all_headings = headings(directory)
+    all_headings["ja"] = japanese_headings(directory / "ja-sds.pdf")
+    aliases = {"ja": japanese_aliases(directory / "ja-annex4.pdf")}
     for tag, (name, pattern) in OTHER_HEADINGS.items():
         all_headings[tag] = pdf_headings(directory / name, pattern)
     data = {
@@ -247,6 +292,7 @@ def main():
         "statements": {c: dict(sorted(statements[c].items())) for c in sorted(statements)},
         "signal_words": dict(sorted(words.items())),
         "headings": dict(sorted(all_headings.items())),
+        "heading_aliases": aliases,
     }
     OUTPUT.parent.mkdir(exist_ok=True)
     OUTPUT.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")

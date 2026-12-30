@@ -90,11 +90,43 @@ fn _detect_sds_language(text: &str) -> Option<&'static str> {
     chemilva_ghs::detect_sds_language(text)
 }
 
+#[pyfunction]
+fn _detect_language(text: &str) -> PyResult<String> {
+    serde_json::to_string(&chemilva_ghs::detect_language(text)).map_err(error)
+}
+
+#[pyfunction]
+fn _check_sds_headings(text: &str, lang: &str) -> PyResult<String> {
+    let check = chemilva_ghs::check_sds_headings(text, lang).map_err(error)?;
+    serde_json::to_string(&check).map_err(error)
+}
+
+#[pyfunction]
+fn _statement_source(lang: &str) -> PyResult<String> {
+    let source = chemilva_ghs::statement_source(lang).map_err(error)?;
+    serde_json::to_string(&source).map_err(error)
+}
+
+#[pyfunction]
+fn _statement_languages(code: &str) -> Vec<&'static str> {
+    chemilva_ghs::statement_languages(code)
+}
+
+#[pyfunction]
+fn _label_elements(request_json: &str) -> PyResult<String> {
+    chemilva_ghs::label_json(request_json).map_err(error)
+}
+
 pub(crate) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(_endpoint_label, m)?)?;
     m.add_function(wrap_pyfunction!(_statement, m)?)?;
     m.add_function(wrap_pyfunction!(_signal_word, m)?)?;
     m.add_function(wrap_pyfunction!(_sds_heading, m)?)?;
     m.add_function(wrap_pyfunction!(_detect_sds_language, m)?)?;
+    m.add_function(wrap_pyfunction!(_detect_language, m)?)?;
+    m.add_function(wrap_pyfunction!(_check_sds_headings, m)?)?;
+    m.add_function(wrap_pyfunction!(_statement_source, m)?)?;
+    m.add_function(wrap_pyfunction!(_statement_languages, m)?)?;
+    m.add_function(wrap_pyfunction!(_label_elements, m)?)?;
     m.add_class::<PyGhsCatalog>()
 }
