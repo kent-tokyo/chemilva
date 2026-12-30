@@ -35,9 +35,9 @@ from `crates/chemilva-wasm`, tests it and publishes it by npm trusted publishing
 (repository `kent-tokyo/chemilva`, workflow `publish-chemilva-npm.yml`,
 environment `npm`). The publisher is registered, so nothing is done by hand.
 
-A re-run of the npm publish job skips a version only when the published package
-records the commit being released (`gitHead`, written by `build_npm.sh`); a
-version from another commit, or one without a recorded commit, fails the job
-instead of being skipped (`scripts/release/check_npm_published.py`). PyPI still
-skips existing files without comparing them (see `formal/tla/README.md`), so
-after a partly failed run and a moved tag, check the files on PyPI by hand.
+A re-run skips an already published version only when it is from the commit
+being released, and fails otherwise. npm: the package records its commit as
+`gitHead` (written by `build_npm.sh`; `scripts/release/check_npm_published.py`).
+PyPI: each file already there must have an attestation naming the commit
+(`scripts/release/check_pypi_published.py`, before the upload). A version
+published before these checks has no recorded commit and cannot be re-run. A file uploaded by a `recover_tag` run is attested with the commit of the branch the run was started from, not the tag's, so a second recovery over it fails; check such files by hand.
