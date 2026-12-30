@@ -1,0 +1,47 @@
+name: Formal Lean proofs
+
+# Experimental, non-required: builds the Lean 4 proofs in formal/classify and
+# fails on `sorry` or an unexpected axiom (see formal/README.md).
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - formal/classify/**
+      - crates/chemilva-regulatory/src/composition.rs
+      - crates/chemilva-classify/src/engine.rs
+      - .github/workflows/formal-lean.yml
+
+permissions:
+  contents: read
+
+env:
+  LEAN_VERSION: "4.29.1"
+  LEAN_SHA256: bf062d29556d655685fb287563c249ad6a8fde34352c18b5e32568a595c1aec1
+
+jobs:
+  lean:
+    name: Lean proofs
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Install Lean (pinned release, checksum verified)
+        run: |
+          archive="lean-${LEAN_VERSION}-linux.tar.zst"
+          curl -sSfL -o "$RUNNER_TEMP/$archive" \
+            "https://github.com/leanprover/lean4/releases/download/v${LEAN_VERSION}/${archive}"
+          echo "${LEAN_SHA256}  $RUNNER_TEMP/$archive" | sha256sum -c -
+          tar --zstd -xf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/lean-${LEAN_VERSION}-linux/bin" >> "$GITHUB_PATH"
+      - name: Build and check axioms
+        working-directory: formal/classify/lean
+        run: |
+          lake build
+          out="$(lake env lean Classify/Axioms.lean)"
+          echo "$out"
+          if grep -q sorryAx <<<"$out"; then echo "sorry found" >&2; exit 1; fi
+          if grep -vE "does not depend on any axioms|depends on axioms: \[(propext|Quot.sound|Classical.choice)(, (propext|Quot.sound|Classical.choice))*\]" <<<"$out" | grep -q .; then
+            echo "unexpected axiom" >&2; exit 1
+          fi
