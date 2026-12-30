@@ -12,7 +12,7 @@ required CI check or a shipped package.
 
 A Lean theorem is about a **model** of an algorithm written in Lean, not about
 the Rust code. No entry claims that the Rust implementation is proved. The
-Rust output is not yet compared with the models; that is the next step.
+Rust output is compared with a model only where a project says so: `classify/run.sh` checks 400 generated cases of the nested-share interval of `composition.rs` against the Lean model, and a wrong value is caught.
 
 ## Findings so far
 
@@ -29,8 +29,8 @@ Rust output is not yet compared with the models; that is the next step.
 ## Running
 
 ```bash
-# Lean (4.29.1, see formal/classify/lean/lean-toolchain)
-cd formal/classify/lean && lake build
+# Lean (4.29.1, see formal/classify/lean/lean-toolchain) and the engine against it
+formal/classify/run.sh
 # TLA+ (Java)
 formal/tla/run.sh
 ```
