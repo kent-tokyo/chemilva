@@ -18,8 +18,11 @@ compliance.
 ## What it does not guess
 
 - An ingredient endpoint that is missing, unrecognised or "classification not
-  possible" is *unknown*. It is never treated as "not hazardous". If 1 % or more
-  could change the result, the verdict is `undetermined` (`unknown_components`).
+  possible" is *unknown*. It is never treated as "not hazardous". If enough of
+  the mixture is unknown to change the result, the verdict is `undetermined`
+  (`unknown_components`): 0.1 % for sensitisers, mutagens and carcinogens, 0.3 %
+  for reproductive toxicants, otherwise 1 % (the lowest generic limit of the
+  class, or the 1 % relevant-ingredient rule).
 - A concentration range that reaches different results at its ends is
   `undetermined` (`straddles`) and both results are returned.
 - A needed input that is absent (physical state, viscosity, an M-factor) gives
