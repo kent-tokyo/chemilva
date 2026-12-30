@@ -61,11 +61,7 @@ fn precedence_covers_routes_forms_and_unranked_pairs() {
         assert!(r.notes[0].contains("no result"));
     }
     // A missing route or form leaves the cell undecided.
-    let r = precedence(
-        &hazard("6.1", II, None, None),
-        &hazard("8", II, None, None),
-    )
-    .unwrap();
+    let r = precedence(&hazard("6.1", II, None, None), &hazard("8", II, None, None)).unwrap();
     assert_eq!(r.class, None);
     assert!(r.notes.iter().any(|n| n.contains("class 8")));
 }
@@ -105,9 +101,7 @@ fn vessel_table_reads_every_row() {
 fn aircraft_table_notes_and_exceptions() {
     use AircraftRule::*;
     let pair = |a: Package, b: Package| segregate_aircraft(&[a, b]).unwrap();
-    let rule = |a: &[&str], b: &[&str]| {
-        pair(of_classes("a", a), of_classes("b", b)).pairs[0].rule
-    };
+    let rule = |a: &[&str], b: &[&str]| pair(of_classes("a", a), of_classes("b", b)).pairs[0].rule;
     // Only explosives of 1.4S may be stowed with other classes.
     assert_eq!(rule(&["3"], &["1.4S"]), NoRestriction);
     assert_eq!(rule(&["3"], &["1.4G"]), Prohibited);
@@ -122,10 +116,7 @@ fn aircraft_table_notes_and_exceptions() {
     let numbered = |id: &str, number: &str, classes: &[&str]| -> Package {
         serde_json::from_value(json!({"id": id, "number": number, "hazards": classes})).unwrap()
     };
-    let battery = pair(
-        numbered("a", "UN3480", &["9"]),
-        of_classes("b", &["3"]),
-    );
+    let battery = pair(numbered("a", "UN3480", &["9"]), of_classes("b", &["3"]));
     assert_eq!(battery.pairs[0].rule, KeepApart);
     assert!(battery.assumptions.iter().any(|a| a.contains("173.185")));
 
@@ -341,7 +332,12 @@ fn amounts_are_strict_decimals() {
     let a: Amount = "12.500".parse().unwrap();
     assert_eq!(a.to_string(), "12.5");
     assert_eq!(serde_json::to_string(&a).unwrap(), r#""12.5""#);
-    assert_eq!(serde_json::from_str::<Amount>(r#""3""#).unwrap().to_string(), "3");
+    assert_eq!(
+        serde_json::from_str::<Amount>(r#""3""#)
+            .unwrap()
+            .to_string(),
+        "3"
+    );
     assert!(serde_json::from_str::<Amount>("3").is_err());
     assert!(serde_json::from_str::<Amount>(r#""x""#).is_err());
 }

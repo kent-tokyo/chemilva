@@ -113,7 +113,9 @@ fn smiles_syntax_errors() {
 
 #[test]
 fn branched_structures_are_refused() {
-    let error = smiles_to_iupac("CCCCCCC(CCCCC)CCCCCC").unwrap_err().to_string();
+    let error = smiles_to_iupac("CCCCCCC(CCCCC)CCCCCC")
+        .unwrap_err()
+        .to_string();
     assert!(error.contains("branched"), "{error}");
 }
 

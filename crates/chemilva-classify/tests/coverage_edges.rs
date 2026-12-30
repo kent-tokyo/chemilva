@@ -103,7 +103,12 @@ fn single_limit_classes_of_clp_only() {
         ("lactation", "classified", "0.3", Some("classified")),
         ("endocrine_disruption_human", "Category 1", "0.1", Some("1")),
         ("endocrine_disruption_human", "Category 2", "1", Some("2")),
-        ("endocrine_disruption_environment", "Category 2", "0.5", None),
+        (
+            "endocrine_disruption_environment",
+            "Category 2",
+            "0.5",
+            None,
+        ),
         ("pbt", "classified", "0.1", Some("classified")),
         ("vpvm", "classified", "0.1", Some("classified")),
     ];
@@ -206,7 +211,11 @@ fn jis_category_five_is_converted_but_not_adopted() {
 fn a_skin_corrosive_without_subcategory_and_eye_damage() {
     let skin = "skin_corrosion_irritation";
     let eye = "serious_eye_damage_irritation";
-    for (class, expected) in [("Category 1B", "1B"), ("Category 1C", "1C"), ("Category 1", "1")] {
+    for (class, expected) in [
+        ("Category 1B", "1B"),
+        ("Category 1C", "1C"),
+        ("Category 1", "1"),
+    ] {
         let m = one(skin, class, "5");
         assert_eq!(category(RuleBook::Clp, &m, skin).as_deref(), Some(expected));
         // A skin corrosive counts for the eyes too.
@@ -222,12 +231,13 @@ fn invalid_mixtures_are_errors() {
         let err = classify_json(&m.to_string(), RuleBook::Clp).unwrap_err();
         assert!(err.to_string().contains(text), "{err}");
     };
-    let base = |components: Vec<Value>, complete: bool| {
-        json!({"id": "m", "complete": complete, "components": components})
-    };
+    let base = |components: Vec<Value>, complete: bool| json!({"id": "m", "complete": complete, "components": components});
     let a = comp("a", "60", json!({}));
     bad(base(vec![a.clone(), a.clone()], false), "duplicate");
-    bad(base(vec![a.clone(), comp("b", "60", json!({}))], false), "more than 100");
+    bad(
+        base(vec![a.clone(), comp("b", "60", json!({}))], false),
+        "more than 100",
+    );
     bad(base(vec![a.clone()], true), "less than 100");
     let mut reversed = a.clone();
     reversed["concentration"] = json!({"min": "50", "max": "40"});
@@ -250,7 +260,10 @@ fn mixed_bases_and_gas_mass_percent_are_undetermined() {
     volume["basis"] = json!("volume_percent");
     let mixed = mixture(
         None,
-        vec![comp("a", "10", json!({"carcinogenicity": "Category 1A"})), volume.clone()],
+        vec![
+            comp("a", "10", json!({"carcinogenicity": "Category 1A"})),
+            volume.clone(),
+        ],
     );
     let report = classify(&mixed, RuleBook::Clp).unwrap();
     let o = outcome(&report, "carcinogenicity");

@@ -60,8 +60,7 @@ fn optional_pictograms_beside_explosives_and_gas() {
 #[test]
 fn many_statements_and_omissible_ones_are_noted() {
     let mut r = declared(&[("flammable_liquid", "2")]);
-    r["precautionary_statements"] =
-        json!(["P210", "P233", "P240", "P241", "P242", "P243", "P280"]);
+    r["precautionary_statements"] = json!(["P210", "P233", "P240", "P241", "P242", "P243", "P280"]);
     assert!(codes(&labelled(r)).contains(&"many_precautionary_statements"));
     let r = declared(&[
         ("skin_corrosion_irritation", "1"),
@@ -91,7 +90,8 @@ fn different_acute_inhalation_categories_only_warn() {
 }
 
 fn check(elements: &Value, printed: &Value) -> LabelCheck {
-    let request = serde_json::from_value(json!({"elements": elements, "printed": printed})).unwrap();
+    let request =
+        serde_json::from_value(json!({"elements": elements, "printed": printed})).unwrap();
     check_label(&request).unwrap()
 }
 
@@ -184,10 +184,18 @@ fn a_language_without_a_published_text_cannot_be_compared() {
     let l = labelled(elements.clone());
     let p = printed(
         &l,
-        json!([text(lang, Some("x"), json!([{"code": code, "text": "text"}]))]),
+        json!([text(
+            lang,
+            Some("x"),
+            json!([{"code": code, "text": "text"}])
+        )]),
     );
     let c = check(&elements, &p);
-    assert!(found(&c).contains(&"text_unverified"), "{lang} {code}: {:?}", c.issues);
+    assert!(
+        found(&c).contains(&"text_unverified"),
+        "{lang} {code}: {:?}",
+        c.issues
+    );
 }
 
 #[test]
