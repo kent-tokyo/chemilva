@@ -741,3 +741,111 @@ fn a_category_stays_but_is_flagged_beside_a_small_unknown_ingredient() {
             .any(|l| l.contains("0.5 percent unknown"))
     );
 }
+
+fn oral(id: &str, min: &str, max: &str, ate: f64) -> Value {
+    let mut c = comp(id, min, max, json!({}));
+    c["ate"] = json!({ "oral": ate });
+    c
+}
+
+fn oral_category(m: &Mixture) -> Option<u32> {
+    let o = classify(m, RuleBook::Clp)
+        .unwrap()
+        .outcomes
+        .into_iter()
+        .find(|o| o.endpoint == "acute_toxicity_oral")
+        .unwrap();
+    match o.verdict {
+        Verdict::Classified { category } => Some(category.parse().unwrap()),
+        Verdict::NotClassified => Some(5),
+        _ => None,
+    }
+}
+
+#[test]
+fn acute_range_is_not_decided_by_its_two_ends() {
+    // With more than 10 % unknown the numerator is reduced, so the category at
+    // the ends of the ranges (4 and 4) differs from a point inside (3).
+    let m = mixture(
+        false,
+        vec![
+            oral("a", "10", "20", 140.0),
+            oral("b", "20", "40", 100000.0),
+        ],
+    );
+    let o = run(&m, "acute_toxicity_oral");
+    match o.verdict {
+        Verdict::Undetermined {
+            reason: Reason::Straddles,
+            at_lower,
+            at_upper,
+            ..
+        } => {
+            assert_eq!(at_lower.as_deref(), Some("4"));
+            assert_eq!(at_upper.as_deref(), Some("3"));
+        }
+        other => panic!("unexpected {other:?}"),
+    }
+    let point = mixture(
+        false,
+        vec![
+            oral("a", "20", "20", 140.0),
+            oral("b", "20", "20", 100000.0),
+        ],
+    );
+    assert_eq!(oral_category(&point), Some(3));
+}
+
+#[test]
+fn a_decided_acute_range_holds_for_every_point_in_it() {
+    // Whenever the engine decides a range, every point of the range has that category.
+    let step = |lo: u32, hi: u32| (lo..=hi).step_by(5.max(((hi - lo) / 4) as usize));
+    let mut decided = 0;
+    for (alo, ahi) in [(10, 20), (30, 30), (5, 50)] {
+        for (blo, bhi) in [(20, 40), (0, 10), (45, 45)] {
+            for complete in [false, true] {
+                let range = mixture(
+                    complete,
+                    vec![
+                        oral("a", &alo.to_string(), &ahi.to_string(), 140.0),
+                        oral("b", &blo.to_string(), &bhi.to_string(), 100000.0),
+                        comp(
+                            "w",
+                            "0",
+                            "100",
+                            json!({"acute_toxicity_oral": "区分に該当しない"}),
+                        ),
+                    ],
+                );
+                let Some(expected) = oral_category(&range) else {
+                    continue;
+                };
+                decided += 1;
+                for a in step(alo, ahi) {
+                    for b in step(blo, bhi) {
+                        let w = (100 - a - b).to_string();
+                        let point = mixture(
+                            complete,
+                            vec![
+                                oral("a", &a.to_string(), &a.to_string(), 140.0),
+                                oral("b", &b.to_string(), &b.to_string(), 100000.0),
+                                comp(
+                                    "w",
+                                    &w,
+                                    &w,
+                                    json!({"acute_toxicity_oral": "区分に該当しない"}),
+                                ),
+                            ],
+                        );
+                        assert_eq!(
+                            oral_category(&point),
+                            Some(expected),
+                            "a={a} b={b} complete={complete}"
+                        );
+                    }
+                }
+            }
+        }
+    }
+    assert!(decided > 0);
+}
