@@ -26,12 +26,13 @@ matching change here.
 | Configuration | Result |
 | --- | --- |
 | `Release.cfg`: every channel fails when its registry already holds the version from another commit | holds |
-| `Release.today.cfg`: only crates.io does (cargo refuses an existing version); PyPI uses `skip-existing: true` and npm skips a version that `npm view` finds | **violated** |
+| `Release.pypi-unchecked.cfg`: crates.io (cargo refuses an existing version) and npm (`scripts/release/check_npm_published.py` compares `gitHead`) do; PyPI uses `skip-existing: true` | **violated** |
 
-So today, after a partly failed run and a moved tag, a registry can keep a
-build of the old commit while the GitHub Release names the new one. This is a
-gap in the release procedure, not a bug found in the library. Closing it needs
-a check of the published content in the two workflows, such as the one
-chematic uses (`scripts/release/check_npm_published.py`); that is a separate
-change, not made here. `run.sh` requires `Release.today.cfg` to stay violated
-until then; when the workflows are fixed, switch that line to `ok`.
+Before the npm check, npm skipped any version it found, and the model was
+violated through npm as well. PyPI is still open: after a partly failed run and
+a moved tag, PyPI can keep wheels of the old commit while the GitHub Release
+names the new one. PyPI records no commit, and wheels are rebuilt on a re-run, so
+comparing hashes would also fail a legitimate recovery (`recover_tag`). Options
+are to compare the PEP 740 attestation of each published file, or to put the
+commit into the wheel. `run.sh` requires `Release.pypi-unchecked.cfg` to stay
+violated until PyPI is closed too.

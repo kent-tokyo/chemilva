@@ -43,5 +43,5 @@ check() {
 }
 
 check Release Release ok
-check Release Release.today OneCommit
+check Release Release.pypi-unchecked OneCommit
 exit "$status"

@@ -46,6 +46,10 @@ jobs:
     permissions:
       id-token: write
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/release
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: chemilva-npm
@@ -54,15 +58,18 @@ jobs:
           node-version: '24'
           registry-url: https://registry.npmjs.org
       # Trusted publishing needs npm 11.5.1 or later. A version that is already
-      # there, such as the first one published by hand, is skipped.
+      # there is skipped only when it was built from this commit; any other
+      # published version fails the job (scripts/release/check_npm_published.py).
       - name: Publish
         env:
           TAG: ${{ github.ref_name }}
+          COMMIT: ${{ github.sha }}
         run: |
           version="${TAG#chemilva-v}"
           test -f "kent-tokyo-chemilva-$version.tgz"
-          if npm view "@kent-tokyo/chemilva@$version" version 2>/dev/null | grep -q .; then
-            echo "$version is already published"
+          published=$(python3 scripts/release/check_npm_published.py --name @kent-tokyo/chemilva --version "$version" --commit "$COMMIT" | tail -1)
+          if [ "$published" = already_published=true ]; then
+            echo "$version is already published from this commit"
           else
             npm publish "./kent-tokyo-chemilva-$version.tgz" --access public
           fi

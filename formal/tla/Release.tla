@@ -19,7 +19,7 @@
    already in the registry came from another commit.
      crates  cargo publish refuses any version that already exists
      pypi    `skip-existing: true` skips it without looking: NOT checked today
-     npm     `npm view` finds the version and skips it: NOT checked today
+     npm     scripts/release/check_npm_published.py compares gitHead
 *)
 EXTENDS Naturals
 
