@@ -70,6 +70,22 @@
    }
   },
   {
+   "file": "ja-sds.pdf",
+   "title": "SDS section titles of JIS Z 7253:2019 as listed by MHLW",
+   "url": "https://www.mhlw.go.jp/content/11201000/001266476.pdf",
+   "sha256": {
+    "ja": "4abb324532389db71c4170a51ca6f750845ad7c5d97db4bdf80281d7e1589913"
+   }
+  },
+  {
+   "file": "ja-annex4.pdf",
+   "title": "UN GHS Rev.7 annex 4, Japanese provisional translation (MHLW)",
+   "url": "https://www.mhlw.go.jp/bunya/roudoukijun/anzeneisei55/pdf/f01-04.pdf",
+   "sha256": {
+    "ja": "29744540681ca3cf7bdd6d94717819d208f23c7065ae6a86a87c7f9c383a38cf"
+   }
+  },
+  {
    "file": "ko-annex2.pdf, ko-annex4.pdf",
    "title": "Korea, Ministry of Employment and Labor notice on classification, labelling and MSDS, annexes 2 and 4",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000262720",
@@ -7999,6 +8015,24 @@
    "15.1": "Disposizioni legislative e regolamentari su salute, sicurezza e ambiente specifiche per la sostanza o la miscela",
    "15.2": "Valutazione della sicurezza chimica"
   },
+  "ja": {
+   "1": "化学品及び会社情報",
+   "2": "危険有害性の要約",
+   "3": "組成及び成分情報",
+   "4": "応急措置",
+   "5": "火災時の措置",
+   "6": "漏出時の措置",
+   "7": "取扱い及び保管上の注意",
+   "8": "ばく露防止及び保護措置",
+   "9": "物理的及び化学的性質",
+   "10": "安定性及び反応性",
+   "11": "有害性情報",
+   "12": "環境影響情報",
+   "13": "廃棄上の注意",
+   "14": "輸送上の注意",
+   "15": "適用法令",
+   "16": "その他の情報"
+  },
   "ko": {
    "1": "화학제품과 회사에 관한 정보",
    "2": "유해성·위험성",
@@ -8714,6 +8748,26 @@
    "14": "運送資料",
    "15": "法規資料",
    "16": "其它資料"
+  }
+ },
+ "heading_aliases": {
+  "ja": {
+   "1": "物質または混合物および会社情報",
+   "2": "危険有害性の要約",
+   "3": "組成および成分情報",
+   "4": "応急措置",
+   "5": "火災時の措置",
+   "6": "漏出時の措置",
+   "7": "取扱いおよび保管上の注意",
+   "8": "ばく露防止および保護措置",
+   "9": "物理的および化学的性質",
+   "10": "安定性および反応性",
+   "11": "有害性情報",
+   "12": "環境影響情報",
+   "13": "廃棄上の注意",
+   "14": "輸送上の注意",
+   "15": "適用法令",
+   "16": "その他の情報"
   }
  }
 }

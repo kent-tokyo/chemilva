@@ -16,8 +16,9 @@ pub use chemilva_core::{Date, Error, Identifier, Lang, Source};
 pub use model::*;
 pub use normalize::normalize;
 pub use statements::{
-    STATEMENT_LANGUAGES, Signal, detect_sds_language, has_blank, same_statement_text, sds_heading,
-    signal_word, statement,
+    DetectedBy, Detection, HeadingCheck, STATEMENT_LANGUAGES, Signal, check_sds_headings,
+    detect_language, detect_sds_language, has_blank, same_statement_text, script_language,
+    sds_heading, signal_word, statement,
 };
 use std::collections::{BTreeMap, HashMap, HashSet};
 
