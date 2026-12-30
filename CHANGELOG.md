@@ -4,6 +4,27 @@
 
 ## [Unreleased]
 
+### Added
+
+- `Label.issues` (severity, code, subject, language) and `Label.status`
+  (`complete`, `needs_review`, `incomplete`).
+- `check_label` compares a printed or edited label with its declarations: CLI
+  `statement --check-label`, Python `ghs.check_label`, JavaScript
+  `ghs_check_label_json`.
+- `LabelRequest::no_hazards_confirmed` (a new field: struct literals need it).
+- `chemilva_ghs::chinese_characters`.
+
+### Changed
+
+- `requires_review` is now true in more cases: hazard codes that match no
+  declared category or come without one, contradicting categories, an empty
+  request, a hazard code in the precautionary list or the reverse, and
+  categories that CLP does not adopt under `rules: clp`. Codes in the wrong
+  list are no longer printed.
+- Lower-case `h`, `p` and `euh` prefixes and repeated languages are normalised.
+- `script_language` and `detect_language` answer `zh` where Chinese characters
+  do not clearly show simplified or traditional.
+
 ## [0.7.1] - 2026-12-30
 
 ### Fixed

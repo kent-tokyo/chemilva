@@ -192,7 +192,8 @@ of an MHLW exchange-format document with this wording, and
 `chemilva statement --detect-language sds.txt` names the language of a data
 sheet from its section titles, or else from its writing system, and says which
 (`evidence`). Latin, Greek or Cyrillic text without enough titles is not assumed
-to be English. `--check-headings sds.txt --lang ja` lists which of the 16 titles
+to be English. Chinese characters that do not clearly show which writing system
+is used give `zh` rather than `zh-cn` or `zh-tw`. `--check-headings sds.txt --lang ja` lists which of the 16 titles
 a text prints; a supplier may word them differently.
 
 ### Which version each language follows
@@ -221,12 +222,48 @@ The result has the signal word, pictogram codes (with those that may or must not
 be shown, CLP Article 26 or with `"rules": "un"` UN GHS 1.4.10.5.3) and the
 statements in each language. Nothing is classified or translated, and no
 precautionary statement is chosen for you. A category with two possible
-statements (target organ category 3, gases under pressure) is `unresolved` until
-`hazard_statements` names one. `requires_review` is true when anything is
-unresolved, a text has a blank, or a language lacks a text. Pictogram images,
-sizes, supplier details and the UFI are not part of the result. EU hazard classes
-given as EUH statements (endocrine disruption, PBT and so on) have no category
-here; add their codes under `hazard_statements`.
+statements (target organ category 3, gases under pressure) is reported as
+`choice_needed` until `hazard_statements` names one. Pictogram images, sizes and
+the UFI are not part of the result. EU hazard classes given as EUH statements
+(endocrine disruption, PBT and so on) have no category here; add their codes
+under `hazard_statements`. Set `no_hazards_confirmed` for a product that needs no
+hazard elements; without it an empty request is `nothing_declared`.
+
+`issues` lists what was found, each with a `severity`, a `code` and, where it
+applies, a `subject` and `language`. `status` is `incomplete` with any error,
+`needs_review` with a warning and `complete` otherwise, and `requires_review` is
+true unless it is `complete`. `complete` means that these checks found nothing;
+it is neither an approval nor proof of compliance.
+
+| Severity | Codes |
+|---|---|
+| error | `nothing_declared`, `no_hazards_contradicted`, `classification_missing`, `statement_conflict`, `conflicting_categories`, `category_unknown`, `choice_needed`, `code_unknown`, `wrong_list`, `text_missing`, `text_unfilled` |
+| warning | `category_not_in_clp`, `many_precautionary_statements`, `nothing_declared` (EUH statements only), `conflicting_categories` (inhalation without the exposure form) |
+| info | `may_omit` |
+
+### Checking a printed label
+
+After a label has been edited, `check_label` (`statement --check-label FILE`,
+Python `ghs.check_label`, JavaScript `ghs_check_label_json`) compares it with the
+declarations:
+
+```json
+{"elements": {"classifications": [{"endpoint":"flammable_liquid","category":"2"}],
+              "precautionary_statements": ["P210"], "languages": ["en"]},
+ "printed": {"pictograms": ["GHS02"], "product_identifier": "Solvent A",
+             "supplier": {"name":"...", "address":"...", "telephone":"..."},
+             "texts": [{"language":"en", "signal_word":"Danger",
+                        "hazard_statements": [{"code":"H225","text":"Highly flammable liquid and vapour."}],
+                        "precautionary_statements": [{"code":"P210","text":"..."}]}]}}
+```
+
+It reports missing or forbidden pictograms, a missing or different signal word,
+missing or undeclared statements, a missing language, product identifier or
+supplier detail, and blanks left in the text. Wording that differs from the
+published text is a warning (`text_differs`); where the published text has a
+blank and the fixed wording is kept, it is `filled_by_author` (info), and what
+was written into the blank is not judged. Package quantity, UFI, label sizes and
+layout are not checked.
 
 A combined code such as `P305+P351+P338` is returned only when the source prints
 it. Blanks such as `…` and `<…>` stay as published.

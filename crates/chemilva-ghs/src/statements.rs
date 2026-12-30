@@ -220,6 +220,79 @@ pub fn has_blank(text: &str) -> bool {
         })
 }
 
+/// The parts of a published text that [`has_blank`] reports, as byte ranges.
+fn blank_spans(text: &str) -> Vec<(usize, usize)> {
+    let mut spans = Vec::new();
+    for mark in ["…", "...", "．．．"] {
+        spans.extend(text.match_indices(mark).map(|(i, m)| (i, i + m.len())));
+    }
+    for (open, close) in [
+        ('<', '>'),
+        ('[', ']'),
+        ('［', '］'),
+        ('【', '】'),
+        ('（', '）'),
+    ] {
+        let mut starts = Vec::new();
+        for (i, c) in text.char_indices() {
+            if c == open {
+                starts.push(i);
+            } else if c == close
+                && let Some(start) = starts.pop()
+            {
+                let end = i + c.len_utf8();
+                // A parenthesis is a blank only where it instructs the author.
+                if open != '（' || has_blank(&text[start..end]) {
+                    spans.push((start, end));
+                }
+            }
+        }
+    }
+    spans.sort_unstable();
+    spans
+}
+
+/// Whether `printed` is `published` with its blanks filled in: the fixed parts
+/// of the published text appear in order, at the same start and end. What was
+/// written into the blanks is not judged.
+pub(crate) fn fills_blanks(published: &str, printed: &str) -> bool {
+    let spans = blank_spans(published);
+    if spans.is_empty() || has_blank(printed) {
+        return false;
+    }
+    let mut fixed = Vec::new();
+    let mut at = 0;
+    for (start, end) in spans {
+        if start > at {
+            fixed.push(&published[at..start]);
+        }
+        at = at.max(end);
+    }
+    fixed.push(&published[at..]);
+    let fixed: Vec<String> = fixed.iter().map(|p| comparable(p)).collect();
+    // Too little fixed wording says nothing about what was printed.
+    if fixed.iter().map(|p| p.chars().count()).sum::<usize>() < 4 {
+        return false;
+    }
+    let printed = comparable(printed);
+    let starts_fixed = blank_spans(published).first().is_some_and(|&(s, _)| s > 0);
+    if starts_fixed && !printed.starts_with(&fixed[0]) {
+        return false;
+    }
+    let ends_fixed = fixed.last().is_some_and(|p| !p.is_empty());
+    if ends_fixed && !fixed.last().is_some_and(|p| printed.ends_with(p)) {
+        return false;
+    }
+    let mut rest = printed.as_str();
+    fixed.iter().all(|part| match rest.find(part.as_str()) {
+        Some(i) => {
+            rest = &rest[i + part.len()..];
+            true
+        }
+        None => false,
+    })
+}
+
 /// Lowercase, fold full-width ASCII and drop all whitespace, so that titles
 /// spaced out by a PDF or OCR still match.
 fn folded(text: &str) -> String {
@@ -291,7 +364,7 @@ pub enum DetectedBy {
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
 #[non_exhaustive]
 pub struct Detection {
-    /// A code of [`STATEMENT_LANGUAGES`], or `zh-cn` from the script.
+    /// A code of [`STATEMENT_LANGUAGES`], or `zh-cn` or `zh` from the script.
     pub language: &'static str,
     pub evidence: DetectedBy,
     /// Section titles found in that language.
@@ -313,8 +386,23 @@ fn by_headings(text: &str) -> Vec<(usize, &'static str)> {
     counts
 }
 
-/// The language a writing system shows: `ja` (kana), `ko` (Hangul), or `zh-cn`
-/// or `zh-tw` (at least 20 Chinese characters). `None` for other scripts.
+// Characters that differ between the two writing systems, pairwise.
+const SIMPLIFIED: &str = "国语时书来这过东样从实动产问给长发规药标剂险质现处须经联则级为与对气无变数间应关\
+护触储运废热风体肤灭紧职业个签识别类学称电话当码厂层损伤会导严环远离闭温盖设备镜医师脱烟雾响场区积压缩释稳条碱盐铁铜铅镉铬镍汇总结论阅读仅认让请";
+const TRADITIONAL: &str = "國語時書來這過東樣從實動產問給長發規藥標劑險質現處須經聯則級為與對氣無變數間應關\
+護觸儲運廢熱風體膚滅緊職業個簽識別類學稱電話當碼廠層損傷會導嚴環遠離閉溫蓋設備鏡醫師脫煙霧響場區積壓縮釋穩條鹼鹽鐵銅鉛鎘鉻鎳匯總結論閱讀僅認讓請";
+
+/// How many characters of `text` are written only in simplified and only in
+/// traditional Chinese, from a short list of characters common in data sheets.
+pub fn chinese_characters(text: &str) -> (usize, usize) {
+    let score = |set: &str| text.chars().filter(|&c| set.contains(c)).count();
+    (score(SIMPLIFIED), score(TRADITIONAL))
+}
+
+/// The language a writing system shows: `ja` (kana), `ko` (Hangul), or, for at
+/// least 20 Chinese characters, `zh-cn` or `zh-tw`. `zh` where the characters
+/// do not tell the two apart: fewer than three more of one than of the other,
+/// or not more than twice as many. `None` for other scripts.
 pub fn script_language(text: &str) -> Option<&'static str> {
     let count = |range: fn(char) -> bool| text.chars().filter(|&c| range(c)).count();
     if count(|c| matches!(c, '\u{3040}'..='\u{30FF}')) > 5 {
@@ -326,16 +414,14 @@ pub fn script_language(text: &str) -> Option<&'static str> {
     if count(|c| matches!(c, '\u{4E00}'..='\u{9FFF}' | '\u{F900}'..='\u{FAFF}')) < 20 {
         return None;
     }
-    // Characters that differ between the two writing systems, pairwise.
-    const SIMPLIFIED: &str =
-        "国语时书来这过东样从实动产问给长发规药标剂险质现处须经联则级为与对气无变数间应关";
-    const TRADITIONAL: &str =
-        "國語時書來這過東樣從實動產問給長發規藥標劑險質現處須經聯則級為與對氣無變數間應關";
-    let score = |set: &str| text.chars().filter(|&c| set.contains(c)).count();
-    Some(if score(TRADITIONAL) > score(SIMPLIFIED) {
+    let (simplified, traditional) = chinese_characters(text);
+    let clear = |more: usize, less: usize| more >= less + 3 && more > 2 * less;
+    Some(if clear(simplified, traditional) {
+        "zh-cn"
+    } else if clear(traditional, simplified) {
         "zh-tw"
     } else {
-        "zh-cn"
+        "zh"
     })
 }
 
@@ -376,4 +462,20 @@ pub fn detect_sds_language(text: &str) -> Option<&'static str> {
     detect_language(text)
         .filter(|d| d.evidence == DetectedBy::Headings)
         .map(|d| d.language)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{SIMPLIFIED, TRADITIONAL};
+
+    #[test]
+    fn character_lists_pair_up_and_do_not_overlap() {
+        let pairs: Vec<_> = SIMPLIFIED.chars().zip(TRADITIONAL.chars()).collect();
+        assert_eq!(SIMPLIFIED.chars().count(), TRADITIONAL.chars().count());
+        for (s, t) in pairs {
+            assert!(s != t, "{s} is the same in both");
+            assert!(!TRADITIONAL.contains(s), "{s}");
+            assert!(!SIMPLIFIED.contains(t), "{t}");
+        }
+    }
 }

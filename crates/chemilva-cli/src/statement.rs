@@ -1,6 +1,6 @@
 use chemilva_ghs::{
-    Signal, check_sds_headings, detect_language, heading_source, label_json, sds_heading,
-    signal_word, statement, statement_source,
+    Signal, check_label_json, check_sds_headings, detect_language, heading_source, label_json,
+    sds_heading, signal_word, statement, statement_source,
 };
 use clap::Args;
 use serde_json::{Map, Value, json};
@@ -11,7 +11,7 @@ pub struct Options {
     codes: Vec<String>,
     /// bg, cs, da, de, el, en, es, et, fi, fr, ga, hr, hu, it, ja, ko, lt, lv,
     /// mt, nl, pl, pt, ro, sk, sl, sv or zh-tw.
-    #[arg(long, required_unless_present_any = ["detect_language", "label"])]
+    #[arg(long, required_unless_present_any = ["detect_language", "label", "check_label"])]
     lang: Option<String>,
     /// Instead, tell the language of an SDS text file (- for stdin) from its
     /// section titles or writing system.
@@ -25,6 +25,10 @@ pub struct Options {
     /// and rules (clp or un).
     #[arg(long, value_name = "FILE", conflicts_with_all = ["codes", "lang", "heading", "detect_language", "check_headings"])]
     label: Option<std::path::PathBuf>,
+    /// Instead, check a printed label against its declarations, from a JSON
+    /// request (- for stdin) with `elements` (as for --label) and `printed`.
+    #[arg(long, value_name = "FILE", conflicts_with_all = ["codes", "lang", "heading", "detect_language", "check_headings", "label"])]
+    check_label: Option<std::path::PathBuf>,
     /// SDS section or subsection number, for example 2 or 2.2.
     #[arg(long)]
     heading: Vec<String>,
@@ -46,6 +50,10 @@ pub fn run(o: Options) -> Result<(), String> {
     }
     if let Some(path) = &o.label {
         let report = label_json(&crate::read_argument(path)?).map_err(|e| e.to_string())?;
+        return crate::write_output(None, &report);
+    }
+    if let Some(path) = &o.check_label {
+        let report = check_label_json(&crate::read_argument(path)?).map_err(|e| e.to_string())?;
         return crate::write_output(None, &report);
     }
     let lang = o.lang.unwrap_or_default();
