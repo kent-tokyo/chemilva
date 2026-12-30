@@ -35,6 +35,14 @@ from `crates/chemilva-wasm`, tests it and publishes it by npm trusted publishing
 (repository `kent-tokyo/chemilva`, workflow `publish-chemilva-npm.yml`,
 environment `npm`). The publisher is registered, so nothing is done by hand.
 
+After the PyPI upload it starts `publish-chemilva-mcp.yml`, which publishes
+`packages/chemilva-mcp` to PyPI as `chemilva-mcp` at the same version and lists it
+on the MCP Registry as `io.github.kent-tokyo/chemilva`. The version in that
+package is filled in by the workflow, so nothing is bumped by hand. Its PyPI
+publisher is repository `kent-tokyo/chemilva`, workflow
+`publish-chemilva-mcp.yml`, environment `pypi`. It can be run by hand from
+`master` for a version of `chemilva` that is already on PyPI.
+
 A re-run skips an already published version only when it is from the commit
 being released, and fails otherwise. npm: the package records its commit as
 `gitHead` (written by `build_npm.sh`; `scripts/release/check_npm_published.py`).
