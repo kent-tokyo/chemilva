@@ -75,7 +75,8 @@
    "url": "https://www.mhlw.go.jp/content/11201000/001266476.pdf",
    "sha256": {
     "ja": "4abb324532389db71c4170a51ca6f750845ad7c5d97db4bdf80281d7e1589913"
-   }
+   },
+   "retrieved": "2026-12-30"
   },
   {
    "file": "ja-annex4.pdf",
@@ -83,7 +84,8 @@
    "url": "https://www.mhlw.go.jp/bunya/roudoukijun/anzeneisei55/pdf/f01-04.pdf",
    "sha256": {
     "ja": "29744540681ca3cf7bdd6d94717819d208f23c7065ae6a86a87c7f9c383a38cf"
-   }
+   },
+   "retrieved": "2026-12-30"
   },
   {
    "file": "ko-annex2.pdf, ko-annex4.pdf",

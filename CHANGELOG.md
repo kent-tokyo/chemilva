@@ -4,6 +4,36 @@
 
 ## [Unreleased]
 
+### Added
+
+- Japanese SDS section titles (`sds_heading(n, "ja")`, from JIS Z 7253:2019 as
+  listed by MHLW); Japanese sheets are now recognised by their titles.
+- `chemilva_ghs::detect_language` answers from section titles, then from the
+  writing system, and names the evidence and other languages in the sheet.
+  `check_sds_headings` lists which of the 16 titles a text prints.
+- `chemilva_ghs::label` assembles signal word, pictograms and statements of
+  declared categories in several languages; what cannot be decided is listed as
+  unresolved. CLI `statement --label`, Python `ghs.label`, JavaScript
+  `ghs_label_json`.
+- `statement_source`, `heading_source` and `statement_languages` name the
+  document and version each language comes from.
+
+### Fixed
+
+- `chemilva-mhlw` reported a German, French or other EU data sheet as English
+  and passed that on to the model. It now names the language of the titles,
+  gives no language hint and infers the EU.
+- SDS label checks: a type B self-reactive substance or organic peroxide needs
+  GHS01 and GHS02; GHS04 may be left out beside GHS02 or GHS06; H229 on
+  aerosols, H221 for flammable gas 1B and the desensitised explosive, lactation
+  and ozone categories are known.
+
+### Changed
+
+- `statement --detect-language` also answers from the writing system (`evidence`
+  says which) and adds `headings_matched` and `also`. `statement` output carries
+  `source` and `heading_source`.
+
 ## [0.6.0] - 2026-12-30
 
 ### Added

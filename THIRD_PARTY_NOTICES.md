@@ -27,6 +27,10 @@ texts published in the Official Journal are authentic. The Japanese statements
 are extracted from the provisional translation of UN GHS Rev.7 annex 3 on the
 MHLW website, under the Public Data License 1.0: 出典：厚生労働省ホームページ
 （https://www.mhlw.go.jp/bunya/roudoukijun/anzeneisei55/）を加工して作成.
+The Japanese SDS section titles are those of JIS Z 7253:2019 as listed in an
+MHLW document (https://www.mhlw.go.jp/content/11201000/001266476.pdf) and, for
+recognising a language, in annex 4 of the same translation; no other text of the
+standard is included.
 The Korean texts are extracted from the Ministry of Employment and Labor notice
 on the National Law Information Center (https://www.law.go.kr/; notices are not
 protected works under Copyright Act article 7). The Traditional Chinese texts are

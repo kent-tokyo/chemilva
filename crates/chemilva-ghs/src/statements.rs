@@ -55,6 +55,8 @@ struct SourceEntry {
     file: String,
     title: String,
     url: String,
+    /// Set where it differs from the day of the rest.
+    retrieved: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -132,7 +134,10 @@ fn source(file: &str) -> Option<TextSource> {
         .map(|s| TextSource {
             title: s.title.clone(),
             url: s.url.clone(),
-            retrieved: DATA.retrieved.clone(),
+            retrieved: s
+                .retrieved
+                .clone()
+                .unwrap_or_else(|| DATA.retrieved.clone()),
         })
 }
 
