@@ -163,3 +163,11 @@ fn script_answers_only_where_titles_do_not() {
     );
     assert_eq!(detect_language("Sicherheitsdatenblatt für Ethanol"), None);
 }
+
+#[test]
+fn chinese_without_telling_characters_is_not_assigned_a_script() {
+    use chemilva_ghs::script_language;
+    let shared =
+        "安全性化学品名成分分量危害性急救措施消防措施操作安全注意事項毒性".replace('学', "子");
+    assert_eq!(script_language(&shared), Some("zh"));
+}

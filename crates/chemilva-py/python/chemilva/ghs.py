@@ -15,7 +15,7 @@ from .regulatory import LookupError
 __all__ = ["Catalog", "LookupResult", "LookupError", "lookup", "lookup_many", "endpoint_label",
            "statement", "signal_word", "sds_heading",
            "detect_sds_language", "detect_language", "check_sds_headings",
-           "statement_source", "statement_languages", "label"]
+           "statement_source", "statement_languages", "label", "check_label"]
 
 
 @dataclass(frozen=True)
@@ -115,3 +115,13 @@ def label(request: dict[str, Any]) -> dict[str, Any]:
     classified, chosen or translated; see requires_review and unresolved.
     """
     return json.loads(_ext._label_elements(json.dumps(request, ensure_ascii=False)))
+
+
+def check_label(request: dict[str, Any]) -> dict[str, Any]:
+    """Check a printed label against its declarations.
+
+    The request has "elements" (as for label) and "printed" (pictograms,
+    product_identifier, supplier and texts). The status "complete" says only
+    that nothing was found; it is not an approval.
+    """
+    return json.loads(_ext._check_label(json.dumps(request, ensure_ascii=False)))

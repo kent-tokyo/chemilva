@@ -1,7 +1,8 @@
 //! Label elements of declared GHS categories: which signal word, pictograms and
 //! hazard statements go on a label, with the published wording in each
 //! language. Nothing is classified here, no precautionary statement is chosen
-//! and nothing is translated: what cannot be decided is listed for review.
+//! and nothing is translated: what cannot be decided, contradicts itself or is
+//! still blank is listed in [`Label::issues`].
 //!
 //! The elements follow the label element tables of Regulation (EC) No
 //! 1272/2008 (CLP), Annex I, consolidated 2025-09-01. Categories that CLP does
@@ -186,10 +187,75 @@ pub struct LabelRequest {
     /// Precautionary codes the author chose.
     #[serde(default)]
     pub precautionary_statements: Vec<String>,
+    /// The author has confirmed that the product needs no GHS classification,
+    /// so that a label without hazard elements is intended.
+    #[serde(default)]
+    pub no_hazards_confirmed: bool,
     /// Languages of [`crate::STATEMENT_LANGUAGES`].
     pub languages: Vec<String>,
     #[serde(default)]
     pub rules: LabelRules,
+}
+
+/// How much an [`LabelIssue`] matters.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum IssueSeverity {
+    /// Worth knowing; nothing has to change.
+    Info,
+    /// The author should look before using the label.
+    Warning,
+    /// The label is missing something or contradicts itself.
+    Error,
+}
+
+/// One finding about a label.
+#[derive(Debug, Clone, Serialize)]
+#[non_exhaustive]
+pub struct LabelIssue {
+    pub severity: IssueSeverity,
+    /// A stable identifier such as `statement_conflict`.
+    pub code: &'static str,
+    pub message: String,
+    /// The statement code, pictogram, endpoint or field concerned.
+    pub subject: Option<String>,
+    pub language: Option<String>,
+}
+
+pub(crate) fn issue(
+    severity: IssueSeverity,
+    code: &'static str,
+    subject: Option<&str>,
+    language: Option<&str>,
+    message: String,
+) -> LabelIssue {
+    LabelIssue {
+        severity,
+        code,
+        message,
+        subject: subject.map(Into::into),
+        language: language.map(Into::into),
+    }
+}
+
+/// The worst severity of the issues. `complete` says only that this library
+/// found nothing to report; it is neither an approval nor proof of compliance.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum LabelStatus {
+    Complete,
+    NeedsReview,
+    Incomplete,
+}
+
+impl LabelStatus {
+    pub(crate) fn of(issues: &[LabelIssue]) -> Self {
+        match issues.iter().map(|i| i.severity).max() {
+            Some(IssueSeverity::Error) => Self::Incomplete,
+            Some(IssueSeverity::Warning) => Self::NeedsReview,
+            _ => Self::Complete,
+        }
+    }
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -233,7 +299,10 @@ pub struct Label {
     /// Declarations that decide nothing until the author settles them.
     pub unresolved: Vec<String>,
     pub notes: Vec<String>,
-    /// Anything unresolved, a blank to fill, or a text that a language lacks.
+    /// Everything found, including what `unresolved` and `notes` say.
+    pub issues: Vec<LabelIssue>,
+    pub status: LabelStatus,
+    /// `status` is not `complete`.
     pub requires_review: bool,
 }
 
@@ -255,6 +324,51 @@ fn category_token(text: &str) -> String {
         "unstable" => "unstable".into(),
         _ => text.to_ascii_uppercase(),
     }
+}
+
+/// A code with spaces removed and the `H`, `P` or `EUH` prefix in capitals.
+/// Suffixes keep their case: `H360Fd` and `H360FD` differ.
+pub(crate) fn clean_code(code: &str) -> String {
+    let code: String = code.chars().filter(|c| !c.is_whitespace()).collect();
+    code.split('+')
+        .map(|part| {
+            let prefix = ["EUH", "H", "P"].into_iter().find(|p| {
+                part.get(..p.len())
+                    .is_some_and(|s| s.eq_ignore_ascii_case(p))
+            });
+            match prefix {
+                Some(p) => format!("{p}{}", &part[p.len()..]),
+                None => part.into(),
+            }
+        })
+        .collect::<Vec<_>>()
+        .join("+")
+}
+
+/// Whether two categories of one endpoint can both be declared.
+fn compatible(endpoint: &str, a: &str, b: &str) -> bool {
+    // `1` and `1A` say the same thing at two levels of detail.
+    let refines = |short: &str, long: &str| {
+        long.strip_prefix(short)
+            .is_some_and(|rest| rest.chars().all(|c| c.is_ascii_alphabetic()))
+    };
+    // Target organ classes can name different categories for different organs.
+    matches!(endpoint, "stot_single" | "stot_repeated")
+        || (endpoint == "reproductive_toxicity" && (a == "lactation" || b == "lactation"))
+        || refines(a, b)
+        || refines(b, a)
+}
+
+/// Categories of UN GHS that CLP does not adopt.
+fn not_in_clp(endpoint: &str, category: &str) -> bool {
+    matches!(
+        (endpoint, category),
+        ("skin_corrosion_irritation", "3")
+            | ("serious_eye_damage_irritation", "2B")
+            | ("aspiration_hazard", "2")
+            | ("flammable_liquid", "4")
+            | ("aquatic_acute", "2" | "3")
+    ) || (endpoint.starts_with("acute_toxicity") && category == "5")
 }
 
 const GHS01_OPTIONAL: &str = "optional beside GHS01 (CLP Article 26 (1) (a))";
@@ -286,32 +400,98 @@ fn exclamation_gives_way(
 /// An unknown language is an error; a category that cannot be read is listed in
 /// [`Label::unresolved`].
 pub fn label(request: &LabelRequest) -> Result<Label, Error> {
+    use IssueSeverity::{Error as Fault, Info, Warning};
     if request.languages.is_empty() {
         return Err(Error("at least one language is needed".into()));
     }
+    let mut languages: Vec<String> = Vec::new();
     for lang in &request.languages {
         statement("H225", lang)?;
+        let lang = lang.to_ascii_lowercase();
+        if !languages.contains(&lang) {
+            languages.push(lang);
+        }
     }
-    let clean = |c: &String| -> String { c.chars().filter(|c| !c.is_whitespace()).collect() };
-    let given: Vec<String> = request.hazard_statements.iter().map(clean).collect();
+    let mut issues: Vec<LabelIssue> = Vec::new();
+    // Codes of one list, leaving out what belongs in the other.
+    let mut codes_of = |given: &[String], wrong: &[&str], list: &str| -> Vec<String> {
+        let mut codes = Vec::new();
+        for code in given
+            .iter()
+            .map(|c| clean_code(c))
+            .filter(|c| !c.is_empty())
+        {
+            if wrong.iter().any(|p| code.starts_with(p)) {
+                issues.push(issue(
+                    Fault,
+                    "wrong_list",
+                    Some(&code),
+                    None,
+                    format!("{code} does not belong in {list}"),
+                ));
+            } else {
+                codes.push(code);
+            }
+        }
+        codes
+    };
+    let given = codes_of(&request.hazard_statements, &["P"], "hazard_statements");
+    let precautions: BTreeSet<String> = codes_of(
+        &request.precautionary_statements,
+        &["H", "EUH"],
+        "precautionary_statements",
+    )
+    .into_iter()
+    .collect();
     let parts: Vec<&str> = given.iter().flat_map(|c| c.split('+')).collect();
-    let mut unresolved = Vec::new();
-    let mut notes = Vec::new();
     let mut signal = None;
     let mut hazards: BTreeSet<String> = BTreeSet::new();
     let mut used: BTreeSet<&str> = BTreeSet::new();
+    let mut declared_categories: BTreeMap<String, Vec<String>> = BTreeMap::new();
     // Pictogram -> the endpoints that ask for it.
     let mut wanted: BTreeMap<&'static str, BTreeSet<String>> = BTreeMap::new();
     for declared in &request.classifications {
         let key = endpoint_key(&declared.endpoint).unwrap_or(declared.endpoint.as_str());
         let category = category_token(&declared.category);
         let Some(e) = label_elements(key, &category) else {
-            unresolved.push(format!(
-                "{} {}: no label elements are known for this category",
-                declared.endpoint, declared.category
+            issues.push(issue(
+                Fault,
+                "category_unknown",
+                Some(key),
+                None,
+                format!(
+                    "{} {}: no label elements are known for this category",
+                    declared.endpoint, declared.category
+                ),
             ));
             continue;
         };
+        if request.rules == LabelRules::Clp && not_in_clp(key, &category) {
+            issues.push(issue(
+                Warning,
+                "category_not_in_clp",
+                Some(key),
+                None,
+                format!("{key} {category}: CLP does not adopt this category"),
+            ));
+        }
+        let seen = declared_categories.entry(key.into()).or_default();
+        if let Some(other) = seen.iter().find(|c| !compatible(key, c, &category)) {
+            // Without the exposure form the two may describe different things.
+            let severity = if key == "acute_toxicity_inhalation" {
+                Warning
+            } else {
+                Fault
+            };
+            issues.push(issue(
+                severity,
+                "conflicting_categories",
+                Some(key),
+                None,
+                format!("{key}: categories {other} and {category} are both declared"),
+            ));
+        }
+        seen.push(category.clone());
         // The author's own code wins over the table's where it refines it.
         let own = if e.choose { e.codes } else { &e.codes[..1] };
         let mut chosen: Vec<&str> = parts
@@ -331,12 +511,28 @@ pub fn label(request: &LabelRequest) -> Result<Label, Error> {
             used.extend(chosen.iter().copied());
             hazards.extend(chosen.iter().map(|c| c.to_string()));
         } else if e.choose {
-            unresolved.push(format!(
-                "{key} {category}: state which of {} applies",
-                e.codes.join(" or ")
+            issues.push(issue(
+                Fault,
+                "choice_needed",
+                Some(key),
+                None,
+                format!(
+                    "{key} {category}: state which of {} applies",
+                    e.codes.join(" or ")
+                ),
             ));
         } else {
             hazards.insert(e.codes[0].into());
+        }
+        // Flammable gases of category 1A may carry one of these as well
+        // (CLP Annex I, Table 2.2.3).
+        if key == "flammable_gas" && matches!(category.as_str(), "1" | "1A") {
+            for &p in &parts {
+                if matches!(p, "H230" | "H231" | "H232") {
+                    used.insert(p);
+                    hazards.insert(p.into());
+                }
+            }
         }
         hazards.extend(e.also.map(String::from));
         signal = match (signal, e.signal) {
@@ -347,17 +543,69 @@ pub fn label(request: &LabelRequest) -> Result<Label, Error> {
             wanted.entry(p).or_default().insert(key.into());
         }
     }
+
+    let stated_hazard = parts.iter().any(|p| !p.starts_with("EUH"));
+    let classified = !request.classifications.is_empty();
+    if request.no_hazards_confirmed && (classified || stated_hazard) {
+        issues.push(issue(
+            Fault,
+            "no_hazards_contradicted",
+            None,
+            None,
+            "no hazards is confirmed, but classifications or hazard codes are given".into(),
+        ));
+    }
+    if !classified {
+        if stated_hazard {
+            issues.push(issue(
+                Fault,
+                "classification_missing",
+                None,
+                None,
+                "hazard codes without classifications do not decide the signal word or pictograms"
+                    .into(),
+            ));
+        } else if !request.no_hazards_confirmed {
+            let (severity, message) = if parts.is_empty() {
+                (Fault, "no classification or hazard code is declared")
+            } else {
+                (
+                    Warning,
+                    "only EUH statements are declared; confirm that there is no hazard class",
+                )
+            };
+            issues.push(issue(
+                severity,
+                "nothing_declared",
+                None,
+                None,
+                message.into(),
+            ));
+        }
+    }
     for code in &parts {
         if !used.contains(code) && !hazards.contains(*code) {
-            if !code.starts_with("EUH") && !request.classifications.is_empty() {
-                notes.push(format!("{code} matches no declared category"));
+            if !code.starts_with("EUH") && classified {
+                issues.push(issue(
+                    Fault,
+                    "statement_conflict",
+                    Some(code),
+                    None,
+                    format!("{code} matches no declared category"),
+                ));
             }
             hazards.insert(code.to_string());
         }
     }
-    for code in hazards.iter().chain(&request.precautionary_statements) {
+    for code in hazards.iter().chain(&precautions) {
         if statement_languages(code).is_empty() {
-            unresolved.push(format!("{code}: no source gives a text for this code"));
+            issues.push(issue(
+                Fault,
+                "code_unknown",
+                Some(code),
+                None,
+                format!("{code}: no source gives a text for this code"),
+            ));
         }
     }
 
@@ -404,25 +652,32 @@ pub fn label(request: &LabelRequest) -> Result<Label, Error> {
         }
     }
 
-    let precautions: BTreeSet<String> =
-        request.precautionary_statements.iter().map(clean).collect();
-    if precautions.len() > 6 {
-        notes.push(format!(
-            "{} precautionary statements: CLP Article 28 (3) allows more than six only where the hazards need them",
-            precautions.len()
+    if clp && precautions.len() > 6 {
+        issues.push(issue(
+            Warning,
+            "many_precautionary_statements",
+            None,
+            None,
+            format!(
+                "{} precautionary statements: CLP Article 28 (3) allows more than six only where the hazards need them",
+                precautions.len()
+            ),
         ));
     }
-    if hazards.contains("H314") && hazards.contains("H318") {
-        notes.push("H318 may be omitted beside H314 (CLP Annex III)".into());
-    }
-    if hazards.contains("H410") && hazards.contains("H400") {
-        notes.push("H400 may be omitted beside H410 (CLP Annex III)".into());
+    for (omit, beside) in [("H318", "H314"), ("H400", "H410")] {
+        if hazards.contains(omit) && hazards.contains(beside) {
+            issues.push(issue(
+                Info,
+                "may_omit",
+                Some(omit),
+                None,
+                format!("{omit} may be omitted beside {beside} (CLP Annex III)"),
+            ));
+        }
     }
 
     let mut texts = Vec::new();
-    let mut incomplete = false;
-    for lang in &request.languages {
-        let lang = lang.to_ascii_lowercase();
+    for lang in languages {
         let lines = |codes: &BTreeSet<String>| -> Result<Vec<LabelStatement>, Error> {
             codes
                 .iter()
@@ -444,16 +699,56 @@ pub fn label(request: &LabelRequest) -> Result<Label, Error> {
             signal_word: word,
             hazard_statements: lines(&hazards)?,
             precautionary_statements: lines(&precautions)?,
-            language: lang,
+            language: lang.clone(),
         };
-        incomplete |= (signal.is_some() && word.is_none())
-            || text
-                .hazard_statements
-                .iter()
-                .chain(&text.precautionary_statements)
-                .any(|s| s.text.is_none() || s.unfilled);
+        if signal.is_some() && word.is_none() {
+            issues.push(issue(
+                Fault,
+                "text_missing",
+                Some("signal_word"),
+                Some(&lang),
+                format!("no signal word in {lang}"),
+            ));
+        }
+        for s in text
+            .hazard_statements
+            .iter()
+            .chain(&text.precautionary_statements)
+        {
+            let (code, message) = match s.text {
+                None => ("text_missing", format!("{}: no text in {lang}", s.code)),
+                Some(_) if s.unfilled => (
+                    "text_unfilled",
+                    format!("{}: the {lang} text has a blank to fill", s.code),
+                ),
+                Some(_) => continue,
+            };
+            issues.push(issue(Fault, code, Some(&s.code), Some(&lang), message));
+        }
         texts.push(text);
     }
+
+    let messages = |codes: &[&str]| -> Vec<String> {
+        issues
+            .iter()
+            .filter(|i| codes.contains(&i.code))
+            .map(|i| i.message.clone())
+            .collect()
+    };
+    let unresolved = messages(&[
+        "category_unknown",
+        "choice_needed",
+        "code_unknown",
+        "wrong_list",
+    ]);
+    let notes = messages(&[
+        "statement_conflict",
+        "category_not_in_clp",
+        "conflicting_categories",
+        "many_precautionary_statements",
+        "may_omit",
+    ]);
+    let status = LabelStatus::of(&issues);
 
     Ok(Label {
         signal: signal.map(|s| match s {
@@ -464,7 +759,9 @@ pub fn label(request: &LabelRequest) -> Result<Label, Error> {
         optional_pictograms: optional,
         omitted_pictograms: omitted,
         texts,
-        requires_review: incomplete || !unresolved.is_empty(),
+        requires_review: status != LabelStatus::Complete,
+        status,
+        issues,
         unresolved,
         notes,
     })
