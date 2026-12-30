@@ -83,7 +83,10 @@ fn ghs_answers_single_and_batch_queries() {
     assert!(by_cas.to_string().contains("synthetic-A"));
     assert!(by_name.to_string().contains("synthetic-A"));
 
-    let batch = run_with(with(&["--input", "-"]), "{\"cas\":\"9999999-99-5\"}\nnot json\n");
+    let batch = run_with(
+        with(&["--input", "-"]),
+        "{\"cas\":\"9999999-99-5\"}\nnot json\n",
+    );
     let rows = lines(&batch);
     assert_eq!(rows.len(), 2);
     assert!(rows[0]["result"].is_object());
@@ -104,7 +107,15 @@ fn ghs_reports_an_unreadable_or_invalid_catalog() {
     let bad = dir.path().join("bad.json");
     std::fs::write(&bad, "[{}]").unwrap();
     let args = |catalog: &str| {
-        run(&["ghs", "--catalog", catalog, "--cas", "71-43-2", "--as-of", AS_OF])
+        run(&[
+            "ghs",
+            "--catalog",
+            catalog,
+            "--cas",
+            "71-43-2",
+            "--as-of",
+            AS_OF,
+        ])
     };
     fails(&args("no-such-file"), "No such file");
     fails(&args(bad.to_str().unwrap()), "chemilva:");
@@ -114,24 +125,43 @@ fn ghs_reports_an_unreadable_or_invalid_catalog() {
 fn mixture_uses_a_local_rule_set_and_rejects_bad_input() {
     let mixture = input("synthetic-mixture.json");
     let rules = input("synthetic-rules.json");
-    let local = json(&run(&["mixture", &mixture, "--as-of", AS_OF, "--rules", &rules]));
+    let local = json(&run(&[
+        "mixture", &mixture, "--as-of", AS_OF, "--rules", &rules,
+    ]));
     assert!(local.to_string().contains("qa-rule"));
 
     let bundled = json(&run(&["mixture", &mixture, "--as-of", AS_OF]));
     assert!(!bundled.to_string().contains("qa-rule"));
 
-    fails(&run_with(&["mixture", "-", "--as-of", AS_OF], "{"), "chemilva:");
     fails(
-        &run(&["mixture", &mixture, "--as-of", AS_OF, "--rules", "no-such-file"]),
+        &run_with(&["mixture", "-", "--as-of", AS_OF], "{"),
+        "chemilva:",
+    );
+    fails(
+        &run(&[
+            "mixture",
+            &mixture,
+            "--as-of",
+            AS_OF,
+            "--rules",
+            "no-such-file",
+        ]),
         "no-such-file",
     );
-    fails(&run(&["mixture", "no-such-file", "--as-of", AS_OF]), "read no-such-file");
+    fails(
+        &run(&["mixture", "no-such-file", "--as-of", AS_OF]),
+        "read no-such-file",
+    );
 }
 
 #[test]
 fn regulatory_looks_up_codes_batches_and_snapshots() {
     let law = |extra: &[&str]| {
-        run(&[&["regulatory", "--law", "jp_ishl", "--as-of", AS_OF][..], extra].concat())
+        run(&[
+            &["regulatory", "--law", "jp_ishl", "--as-of", AS_OF][..],
+            extra,
+        ]
+        .concat())
     };
     let code = law(&["--code", "1", "--namespace", "no-such-namespace"]);
     let labelled = law(&[
@@ -156,11 +186,27 @@ fn regulatory_looks_up_codes_batches_and_snapshots() {
         "No such file",
     );
     fails(
-        &run(&["regulatory", "--law", "nope", "--cas", "71-43-2", "--as-of", AS_OF]),
+        &run(&[
+            "regulatory",
+            "--law",
+            "nope",
+            "--cas",
+            "71-43-2",
+            "--as-of",
+            AS_OF,
+        ]),
         "chemilva:",
     );
     fails(
-        &run(&["regulatory", "--cas", "71-43-2", "--as-of", AS_OF, "--snapshot", "no-such-file"]),
+        &run(&[
+            "regulatory",
+            "--cas",
+            "71-43-2",
+            "--as-of",
+            AS_OF,
+            "--snapshot",
+            "no-such-file",
+        ]),
         "No such file",
     );
 
@@ -170,12 +216,28 @@ fn regulatory_looks_up_codes_batches_and_snapshots() {
     let bad = bad.to_str().unwrap();
     fails(&law(&["--cas", "71-43-2", "--registry", bad]), "chemilva:");
     fails(
-        &run(&["regulatory", "--cas", "71-43-2", "--as-of", AS_OF, "--snapshot", bad]),
+        &run(&[
+            "regulatory",
+            "--cas",
+            "71-43-2",
+            "--as-of",
+            AS_OF,
+            "--snapshot",
+            bad,
+        ]),
         "chemilva:",
     );
 
     let rows = lines(&run_with(
-        &["regulatory", "--input", "-", "--as-of", AS_OF, "--lang", "ja"],
+        &[
+            "regulatory",
+            "--input",
+            "-",
+            "--as-of",
+            AS_OF,
+            "--lang",
+            "ja",
+        ],
         "{\"cas\":\"71-43-2\"}\n{\"name\":\"ベンゼン\"}\n\n",
     ));
     assert_eq!(rows.len(), 3);
@@ -183,7 +245,15 @@ fn regulatory_looks_up_codes_batches_and_snapshots() {
     assert!(rows[2]["error"].is_string());
 
     let rows = lines(&run_with(
-        &["regulatory", "--law", "jp_ishl", "--input", "-", "--as-of", AS_OF],
+        &[
+            "regulatory",
+            "--law",
+            "jp_ishl",
+            "--input",
+            "-",
+            "--as-of",
+            AS_OF,
+        ],
         "{\"cas\":\"71-43-2\"}\n",
     ));
     assert_eq!(rows[0]["line"], 1);
@@ -237,14 +307,23 @@ fn sds_exchange_format_round_trips_and_checks_statements() {
     let source = dir.path().join("source.json");
     std::fs::write(&source, "{").unwrap();
     fails(
-        &run(&["sds", path, "--from-mhlw", "--source", source.to_str().unwrap()]),
+        &run(&[
+            "sds",
+            path,
+            "--from-mhlw",
+            "--source",
+            source.to_str().unwrap(),
+        ]),
         "chemilva:",
     );
 
     assert!(json(&run(&["sds", path, "--check-statements", "en"])).is_array());
     let filled = json(&run(&["sds", path, "--fill-statements", "en"]));
     assert!(filled.is_object());
-    fails(&run(&["sds", path, "--check-statements", "xx"]), "chemilva:");
+    fails(
+        &run(&["sds", path, "--check-statements", "xx"]),
+        "chemilva:",
+    );
     fails(&run(&["sds", path, "--fill-statements", "xx"]), "chemilva:");
 }
 
@@ -273,19 +352,20 @@ fn sds_impact_lists_changes_then_affected_documents() {
     );
     fails(&out, "some SDS lines could not be read");
     let stdout = String::from_utf8_lossy(&out.stdout);
-    assert!(stdout.lines().next().unwrap().contains("changes"), "{stdout}");
+    assert!(
+        stdout.lines().next().unwrap().contains("changes"),
+        "{stdout}"
+    );
     assert!(stdout.contains("\"line\":3"), "{stdout}");
 
     let file = dir.path().join("docs.jsonl");
     std::fs::write(&file, format!("{doc}\n")).unwrap();
-    let ok = run(&[
-        "sds",
-        file.to_str().unwrap(),
-        "--impact",
-        empty,
-        current,
-    ]);
-    assert!(ok.status.success(), "{}", String::from_utf8_lossy(&ok.stderr));
+    let ok = run(&["sds", file.to_str().unwrap(), "--impact", empty, current]);
+    assert!(
+        ok.status.success(),
+        "{}",
+        String::from_utf8_lossy(&ok.stderr)
+    );
     fails(
         &run(&["sds", "no-such-file", "--impact", empty, current]),
         "No such file",
@@ -308,4 +388,54 @@ fn oversized_input_is_refused() {
         &run(&["sds", big.to_str().unwrap()]),
         "input exceeds --max-input-bytes",
     );
+}
+
+#[test]
+fn statement_prints_texts_headings_and_detects_the_language() {
+    let out = json(&run(&[
+        "statement",
+        "H225",
+        "P210",
+        "--lang",
+        "EN",
+        "--heading",
+        "2",
+    ]));
+    assert_eq!(out["lang"], "en");
+    assert!(
+        out["statements"]["H225"]
+            .as_str()
+            .unwrap()
+            .contains("flammable")
+    );
+    assert!(out["headings"]["2"].is_string());
+    assert!(out["signal_words"]["danger"].is_string());
+
+    let dir = tempfile::tempdir().unwrap();
+    let file = dir.path().join("sds.txt");
+    std::fs::write(
+        &file,
+        format!("{}\n", out["headings"]["2"].as_str().unwrap()),
+    )
+    .unwrap();
+    let file = file.to_str().unwrap();
+    let checked = json(&run(&[
+        "statement",
+        "--lang",
+        "en",
+        "--check-headings",
+        file,
+    ]));
+    assert!(checked.is_object() || checked.is_array(), "{checked}");
+    let detected = json(&run(&["statement", "--detect-language", file]));
+    assert!(detected.get("lang").is_some(), "{detected}");
+
+    fails(&run(&["statement", "H225", "--lang", "xx"]), "chemilva:");
+    fails(&run_with(&["statement", "--label", "-"], "{"), "chemilva:");
+    let label = json(&run_with(
+        &["statement", "--label", "-"],
+        r#"{"classifications": [], "hazard_statements": ["H225"],
+            "precautionary_statements": ["P210"], "languages": ["en"], "rules": "clp"}"#,
+    ));
+    assert!(label.to_string().contains("H225"), "{label}");
 }

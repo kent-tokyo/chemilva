@@ -171,7 +171,11 @@ async fn assist_writes_proposals_and_reports_failures() {
     let output = run(&args);
     assert!(output.status.success(), "{}", stderr(&output));
     assert!(out.exists());
-    assert!(stderr(&output).contains("0 proposal(s)"), "{}", stderr(&output));
+    assert!(
+        stderr(&output).contains("0 proposal(s)"),
+        "{}",
+        stderr(&output)
+    );
 
     let missing = dir.path().join("missing.txt");
     let mut failed = args;
@@ -245,7 +249,11 @@ fn single_files_render_in_every_format() {
         "--template",
         path(&template),
     ]);
-    assert!(stderr(&output).contains("Done: 0 ok, 1 failed"), "{}", stderr(&output));
+    assert!(
+        stderr(&output).contains("Done: 0 ok, 1 failed"),
+        "{}",
+        stderr(&output)
+    );
 }
 
 #[test]
@@ -264,7 +272,15 @@ fn render_argument_errors_are_reported() {
             "--output-dir required",
         ),
         (
-            vec!["render", "--input", "no-such.json", "--output", "x.html", "--to", "html"],
+            vec![
+                "render",
+                "--input",
+                "no-such.json",
+                "--output",
+                "x.html",
+                "--to",
+                "html",
+            ],
             "file stat failed",
         ),
     ] {
@@ -287,7 +303,13 @@ fn generate_rejects_other_extensions_and_reports_blocked_drafts() {
     let text = dir.path().join("input.txt");
     std::fs::write(&text, "x").unwrap();
     let out = dir.path().join("out");
-    let output = run(&["generate", "--input", path(&text), "--output-dir", path(&out)]);
+    let output = run(&[
+        "generate",
+        "--input",
+        path(&text),
+        "--output-dir",
+        path(&out),
+    ]);
     assert!(stderr(&output).contains("unsupported input extension"));
 
     let yaml = concat!(
@@ -299,7 +321,11 @@ fn generate_rejects_other_extensions_and_reports_blocked_drafts() {
     assert!(output.status.success(), "{}", stderr(&output));
     assert!(stderr(&output).contains("Release status: BLOCKED"));
     let output = run(&args);
-    assert!(stderr(&output).contains("already exists"), "{}", stderr(&output));
+    assert!(
+        stderr(&output).contains("already exists"),
+        "{}",
+        stderr(&output)
+    );
     let strict = [&args[..], &["--force", "--strict"]].concat();
     assert_eq!(run(&strict).status.code(), Some(1));
 }
