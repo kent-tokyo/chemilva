@@ -217,3 +217,14 @@ test('statement texts of MHLW JSON are compared and filled', () => {
   assert.match(w.sds_with_published_statements_json(doc, 'en'), /Highly flammable/)
   assert.equal(w.ghs_detect_sds_language('nothing here'), undefined)
 })
+
+test('label elements and text sources', () => {
+  const request = { classifications: [{ endpoint: 'flammable_liquid', category: '2' }], languages: ['de'] }
+  const label = JSON.parse(w.ghs_label_json(JSON.stringify(request)))
+  assert.deepEqual(label.pictograms, ['GHS02'])
+  assert.equal(label.signal, 'danger')
+  assert.match(JSON.parse(w.ghs_statement_source('ja')).title, /Rev\.7/)
+  assert.ok(w.ghs_statement_languages('H225').includes('de'))
+  assert.deepEqual(JSON.parse(w.ghs_check_sds_headings('危険有害性の要約', 'ja')).found, [2])
+  assert.equal(JSON.parse(w.ghs_detect_language('Sicherheitsdatenblatt')), null)
+})

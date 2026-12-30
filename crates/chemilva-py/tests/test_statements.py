@@ -20,3 +20,14 @@ def test_statement_texts_of_mhlw_json():
     assert sds.check_statements(document, "en")[0]["status"] == "differs"
     assert "Highly flammable" in sds.with_published_statements(document, "en")
     assert ghs.detect_sds_language("nothing here") is None
+
+
+def test_label_and_sources():
+    label = ghs.label({"classifications": [{"endpoint": "flammable_liquid", "category": "2"}],
+                       "languages": ["ja", "de"]})
+    assert label["pictograms"] == ["GHS02"]
+    assert label["texts"][1]["hazard_statements"][0]["code"] == "H225"
+    assert "Rev.7" in ghs.statement_source("ja")["title"]
+    assert "de" in ghs.statement_languages("H225")
+    assert ghs.check_sds_headings("危険有害性の要約", "ja")["found"] == [2]
+    assert ghs.detect_language("Sicherheitsdatenblatt") is None

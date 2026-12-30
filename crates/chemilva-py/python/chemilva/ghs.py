@@ -14,7 +14,8 @@ from .regulatory import LookupError
 
 __all__ = ["Catalog", "LookupResult", "LookupError", "lookup", "lookup_many", "endpoint_label",
            "statement", "signal_word", "sds_heading",
-           "detect_sds_language"]
+           "detect_sds_language", "detect_language", "check_sds_headings",
+           "statement_source", "statement_languages", "label"]
 
 
 @dataclass(frozen=True)
@@ -77,10 +78,40 @@ def signal_word(word: str, lang: str = "ja") -> str | None:
 
 
 def sds_heading(number: str, lang: str = "en") -> str | None:
-    """SDS section ("2") or subsection ("2.2") title in an EU language, ko or zh-tw."""
+    """SDS section ("2") or subsection ("2.2") title in an EU language, ja, ko or zh-tw."""
     return _ext._sds_heading(number, lang)
 
 
 def detect_sds_language(text: str) -> str | None:
     """Language of an SDS text, from the section titles it prints."""
     return _ext._detect_sds_language(text)
+
+
+def detect_language(text: str) -> dict[str, Any] | None:
+    """Language of a text by its section titles or writing system, with the evidence."""
+    return json.loads(_ext._detect_language(text))
+
+
+def check_sds_headings(text: str, lang: str) -> dict[str, Any]:
+    """Which of the sixteen published section titles of a language a text prints."""
+    return json.loads(_ext._check_sds_headings(text, lang))
+
+
+def statement_source(lang: str) -> dict[str, str]:
+    """The document and version the statement texts of a language come from."""
+    return json.loads(_ext._statement_source(lang))
+
+
+def statement_languages(code: str) -> list[str]:
+    """Languages that have a text for a statement code."""
+    return _ext._statement_languages(code)
+
+
+def label(request: dict[str, Any]) -> dict[str, Any]:
+    """Label elements of declared categories in several languages.
+
+    The request has classifications, hazard_statements,
+    precautionary_statements, languages and rules ("clp" or "un"). Nothing is
+    classified, chosen or translated; see requires_review and unresolved.
+    """
+    return json.loads(_ext._label_elements(json.dumps(request, ensure_ascii=False)))
