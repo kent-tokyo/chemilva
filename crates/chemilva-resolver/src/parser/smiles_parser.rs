@@ -1,7 +1,9 @@
 //! SMILES string → [`MolGraph`] parser.
 //!
 //! Supports the organic-subset SMILES used by the existing SMILES generator:
-//! - Atoms: `C N O S F Cl Br I` (implicit H), bracketed atoms `[OH]` etc.
+//! - Atoms: `C N O S P F Cl Br I` (implicit H)
+//! - Bracketed atoms of those elements and `H`, with the hydrogen count and charge
+//!   they state: `[OH2]`, `[NH4+]`, `[O-]`
 //! - Bonds: implicit single, `=` double, `#` triple
 //! - Branches: `(...)`
 //! - Ring closures: digit `1`-`9` or `%nn`
@@ -42,6 +44,8 @@ pub fn parse_smiles(smiles: &str) -> Result<MolGraph, ResolveError> {
     let mut open_bond = false;
     // Index of the previously added atom (-1 = none yet)
     let mut prev: Option<usize> = None;
+    // Bracket atoms, which state their own hydrogens and charge
+    let mut bracketed: Vec<(usize, Atom)> = Vec::new();
 
     let mut chars = smiles.char_indices().peekable();
 
@@ -98,8 +102,9 @@ pub fn parse_smiles(smiles: &str) -> Result<MolGraph, ResolveError> {
 
             // ── Bracketed atom [X] ─────────────────────────────────────────
             '[' => {
-                let elem = parse_bracket_atom(pos, &mut chars)?;
-                add_atom_to_graph(&mut graph, &mut prev, &next_bond, elem);
+                let atom = parse_bracket_atom(pos, &mut chars)?;
+                add_atom_to_graph(&mut graph, &mut prev, &next_bond, atom.element.clone());
+                bracketed.push((graph.atoms.len() - 1, atom));
                 next_bond = BondOrder::Single;
                 open_bond = false;
                 continue;
@@ -169,6 +174,9 @@ pub fn parse_smiles(smiles: &str) -> Result<MolGraph, ResolveError> {
     }
 
     graph.fill_implicit_h();
+    for (idx, atom) in bracketed {
+        graph.atoms[idx] = atom;
+    }
     Ok(graph)
 }
 
@@ -212,58 +220,96 @@ fn parse_two_digit_ring(
 }
 
 /// Parse a bracketed atom `[...]`, consuming chars up through `]`.
-/// Returns the element parsed.
+///
+/// The hydrogen count is the one written: `[O]` has none.
 fn parse_bracket_atom(
     open_pos: usize,
     chars: &mut std::iter::Peekable<std::str::CharIndices<'_>>,
-) -> Result<Element, ResolveError> {
-    let mut sym = String::new();
-
-    // Collect up to ']', skipping charge/H specs
+) -> Result<Atom, ResolveError> {
+    let mut body = String::new();
     loop {
         match chars.next() {
             None => return Err(err(open_pos, "unclosed '['")),
             Some((_, ']')) => break,
-            Some((_, c)) if c.is_ascii_uppercase() || (sym.is_empty() && c == '*') => {
-                sym.push(c);
-                // Collect lowercase continuation of symbol (e.g. "Cl", "Br")
-                while let Some(&(_, nc)) = chars.peek() {
-                    if nc.is_ascii_lowercase() && nc != 'h' {
-                        sym.push(nc);
-                        chars.next();
-                    } else {
-                        break;
-                    }
-                }
-            }
-            Some((_, 'H' | 'h')) => { /* implicit H count, skip */ }
-            Some((_, '+' | '-')) => { /* charge, skip */ }
-            Some((_, c)) if c.is_ascii_digit() => { /* count, skip */ }
-            Some((_, '@')) => { /* stereo, skip */ }
-            Some((_, other)) => {
-                return Err(err(
-                    open_pos,
-                    &format!("unexpected char {other:?} in bracket atom"),
-                ));
-            }
+            Some((_, c)) => body.push(c),
         }
     }
 
-    match sym.as_str() {
-        "C" => Ok(Element::C),
-        "N" => Ok(Element::N),
-        "O" => Ok(Element::O),
-        "S" => Ok(Element::S),
-        "P" => Ok(Element::P),
-        "F" => Ok(Element::F),
-        "Cl" => Ok(Element::Cl),
-        "Br" => Ok(Element::Br),
-        "I" => Ok(Element::I),
-        "H" => Ok(Element::H),
-        other => Err(err(
+    if body.starts_with(|c: char| c.is_ascii_digit()) {
+        return Err(err(open_pos, "isotopes not supported"));
+    }
+    if body.starts_with(|c: char| c.is_ascii_lowercase()) {
+        return Err(err(open_pos, "aromatic atoms not supported"));
+    }
+    // The symbol: one character and the lowercase letters after it.
+    let symbol_len = body
+        .char_indices()
+        .skip(1)
+        .find(|(_, c)| !c.is_ascii_lowercase())
+        .map_or(body.len(), |(i, _)| i);
+    let (symbol, mut rest) = body.split_at(symbol_len);
+    let element = match symbol {
+        "C" => Element::C,
+        "N" => Element::N,
+        "O" => Element::O,
+        "S" => Element::S,
+        "P" => Element::P,
+        "F" => Element::F,
+        "Cl" => Element::Cl,
+        "Br" => Element::Br,
+        "I" => Element::I,
+        "H" => Element::H,
+        other => {
+            return Err(err(
+                open_pos,
+                &format!("unsupported element in brackets: {other:?}"),
+            ))
+        }
+    };
+    if rest.starts_with('@') {
+        return Err(err(open_pos, "stereochemistry not supported"));
+    }
+
+    let mut implicit_h = 0;
+    if element != Element::H {
+        if let Some(after) = rest.strip_prefix('H') {
+            (implicit_h, rest) = match after.chars().next().and_then(|c| c.to_digit(10)) {
+                Some(count) => (count as u8, &after[1..]),
+                None => (1, after),
+            };
+        }
+    }
+
+    let (charge, rest) = parse_charge(rest);
+    if let Some(other) = rest.chars().next() {
+        return Err(err(
             open_pos,
-            &format!("unsupported element in brackets: {other:?}"),
-        )),
+            &format!("unexpected char {other:?} in bracket atom"),
+        ));
+    }
+    Ok(Atom {
+        element,
+        charge,
+        implicit_h,
+    })
+}
+
+/// The charge at the start of `text` (`+`, `-2`, `++`) and what follows it.
+fn parse_charge(text: &str) -> (i8, &str) {
+    let (sign, after) = if let Some(after) = text.strip_prefix('+') {
+        (1, after)
+    } else if let Some(after) = text.strip_prefix('-') {
+        (-1, after)
+    } else {
+        return (0, text);
+    };
+    if let Some(digit) = after.chars().next().and_then(|c| c.to_digit(10)) {
+        return (sign * digit as i8, &after[1..]);
+    }
+    // The older form that repeats the sign once.
+    match after.strip_prefix(&text[..1]) {
+        Some(rest) => (2 * sign, rest),
+        None => (sign, after),
     }
 }
 
@@ -273,22 +319,9 @@ fn add_atom_to_graph(
     bond: &BondOrder,
     elem: Element,
 ) {
-    let idx = graph.atoms.len();
-    graph.atoms.push(Atom {
-        element: elem,
-        charge: 0,
-        implicit_h: 0,
-    });
-    graph.bonds.push(Vec::new());
+    let idx = graph.add_atom(elem);
     if let Some(p) = *prev {
-        graph.bonds[p].push(Bond {
-            to: idx,
-            order: bond.clone(),
-        });
-        graph.bonds[idx].push(Bond {
-            to: p,
-            order: bond.clone(),
-        });
+        graph.add_bond(p, idx, bond.clone());
     }
     *prev = Some(idx);
 }

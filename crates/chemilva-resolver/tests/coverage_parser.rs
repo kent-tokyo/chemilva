@@ -28,7 +28,7 @@ fn straight_chains_are_named() {
 fn unsupported_syntax_names_what_is_wrong() {
     for (smiles, expected) in [
         ("", "empty molecule"),
-        ("[2H]O[2H]", "no carbon atoms"),
+        ("[H]O[H]", "no carbon atoms"),
         ("C1CCCCC1", "cyclic"),
         ("C%10CC%10", "cyclic"),
         ("CC(C)C", "branched"),

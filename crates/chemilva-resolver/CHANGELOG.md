@@ -6,6 +6,13 @@ All notable changes to this project will be documented in this file.
 
 ### Fixed
 
+- SMILES bracket atoms with hydrogens (`[OH2]`, `[NH4+]`, `C[NH3+]`) are read
+  instead of refused, and every bracket atom keeps the hydrogen count and charge
+  it states. `[O-]` was read as an uncharged OH. Formulas end with the net
+  charge (`H4N+`).
+- `smiles_to_iupac` returns an error for ions and radicals ("CC(=O)[O-]" was
+  named ethanoic acid), and for isotopes and stereochemistry in brackets, which
+  were ignored.
 - Phosphorus takes three hydrogens, not one, and `smiles_to_iupac` returns an
   error for it instead of dropping it ("CP" was named methane).
 
