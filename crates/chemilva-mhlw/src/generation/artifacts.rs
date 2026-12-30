@@ -765,4 +765,42 @@ mod tests {
         assert!(json.contains("\"unverified\""));
         let _ = ConfidenceLevel::Unverified;
     }
+
+    #[test]
+    fn every_status_reason_and_level_has_a_description() {
+        use super::{describe_evidence_level as level, describe_reason as reason};
+        use super::{EvidenceLevel as L, ReleaseStatus as S, UnresolvedReason as R};
+        let status = [S::Draft, S::ReviewRequired, S::Blocked, S::Approved]
+            .map(super::describe_release_status);
+        assert_eq!(status[0], "DRAFT");
+        assert!(status[3].contains("HUMAN SIGN-OFF"));
+        let reasons = [
+            R::MissingInput,
+            R::ProductTestRequired,
+            R::AmbiguousChemicalIdentity,
+            R::ConflictingSources,
+            R::UnsupportedCalculation,
+            R::InsufficientMeasurementConditions,
+            R::MixtureCannotBeDerivedFromComponents,
+            R::RegulatoryJudgementRequired,
+            R::HumanReviewRequired,
+        ]
+        .map(reason);
+        let levels = [
+            L::ProductTestReport,
+            L::EquivalentBatchTestReport,
+            L::SupplierSpecification,
+            L::SupplierSds,
+            L::RegulatoryDatabase,
+            L::PeerReviewedLiterature,
+            L::ReferenceDatabase,
+            L::DeterministicCalculation,
+            L::ModelEstimate,
+            L::UnverifiedUserInput,
+            L::None,
+        ]
+        .map(level);
+        let distinct: std::collections::BTreeSet<_> = reasons.iter().chain(&levels).collect();
+        assert_eq!(distinct.len(), reasons.len() + levels.len());
+    }
 }
