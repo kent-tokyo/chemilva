@@ -24,6 +24,9 @@ node -e '
   const path = process.argv[1];
   const pkg = JSON.parse(fs.readFileSync(path, "utf8"));
   pkg.name = "@kent-tokyo/chemilva";
+  // The commit the package is built from, so that a re-run of a release can
+  // tell whether a published version belongs to it (check_npm_published.py).
+  if (process.env.GITHUB_SHA) pkg.gitHead = process.env.GITHUB_SHA;
   pkg.files = [...new Set([...pkg.files, "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "THIRD_PARTY_NOTICES.md"])];
   fs.writeFileSync(path, JSON.stringify(pkg, null, 2) + "\n");
 ' "$crate/pkg/package.json"

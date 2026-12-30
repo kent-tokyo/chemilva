@@ -34,3 +34,10 @@ The same tag runs `publish-chemilva-npm.yml`, which builds `@kent-tokyo/chemilva
 from `crates/chemilva-wasm`, tests it and publishes it by npm trusted publishing
 (repository `kent-tokyo/chemilva`, workflow `publish-chemilva-npm.yml`,
 environment `npm`). The publisher is registered, so nothing is done by hand.
+
+A re-run of the npm publish job skips a version only when the published package
+records the commit being released (`gitHead`, written by `build_npm.sh`); a
+version from another commit, or one without a recorded commit, fails the job
+instead of being skipped (`scripts/release/check_npm_published.py`). PyPI still
+skips existing files without comparing them (see `formal/tla/README.md`), so
+after a partly failed run and a moved tag, check the files on PyPI by hand.
