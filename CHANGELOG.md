@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-30
+
 ### Added
 
 - Japanese SDS section titles (`sds_heading(n, "ja")`, from JIS Z 7253:2019 as
