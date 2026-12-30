@@ -203,11 +203,19 @@ async fn text_like_files_are_read_and_bad_ones_refused() {
 }
 
 /// The text layer is read without `pdftotext` or `tesseract` being installed.
+/// Skipped where no CJK font is installed, which PDF rendering needs.
 #[tokio::test]
 async fn a_pdf_with_a_text_layer_is_read() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("sheet.pdf");
-    std::fs::write(&path, render_pdf(&rich_sheet(), Language::English).unwrap()).unwrap();
+    let pdf = match render_pdf(&rich_sheet(), Language::English) {
+        Ok(pdf) => pdf,
+        Err(error) => {
+            assert!(error.to_string().contains("CJK font"), "{error}");
+            return;
+        }
+    };
+    std::fs::write(&path, pdf).unwrap();
     let text = extract_text(&path).await.unwrap();
     assert!(text.contains("64-17-5"), "{text}");
 }

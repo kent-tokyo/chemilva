@@ -202,6 +202,11 @@ fn single_files_render_in_every_format() {
             ];
             args.extend(lang.map(|l| ["--lang", l]).into_iter().flatten());
             let output = run(&args);
+            // PDF needs a system CJK font; without one it must say so.
+            if format == "pdf" && !output.status.success() {
+                assert!(stderr(&output).contains("CJK font"), "{}", stderr(&output));
+                continue;
+            }
             assert!(output.status.success(), "{format}: {}", stderr(&output));
             assert!(std::fs::metadata(&out).unwrap().len() > 0, "{format}");
         }
@@ -219,8 +224,12 @@ fn single_files_render_in_every_format() {
         "--to",
         "pdf",
     ]);
-    assert!(output.status.success(), "{}", stderr(&output));
-    assert!(out_dir.join("a.pdf").exists());
+    // A folder render reports each failed file and still exits successfully.
+    assert!(
+        out_dir.join("a.pdf").exists() || stderr(&output).contains("CJK font"),
+        "{}",
+        stderr(&output)
+    );
 
     // A template that is not a Word file fails, for one file and for a folder.
     let template = dir.path().join("bad.docx");
