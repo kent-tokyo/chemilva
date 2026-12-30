@@ -113,7 +113,7 @@ the figures below are not a blind measure.
 |---|---|
 | Cases answered with a candidate | 9 of 19 |
 | Chapter and heading correct, of those answered | 9 of 9 |
-| Six digits correct | 3 of 19 (6 more stop at the heading and list its subheadings) |
+| Six digits correct | 4 of 19 (5 more stop at the heading and list its subheadings) |
 | Held back, no candidate | 10 |
 
 This is a small sample and does not show how the tool performs on other goods.
@@ -125,15 +125,16 @@ registration number) was not read while the rules were written. Inputs are typed
 by hand from each description with the ruled code hidden, by the same author as
 the rules. `tests/rulings_evaluation.rs` runs them and fails if a result drops.
 
-| Measure | 68 rulings, first run | 30 more, first run | 68, now |
-|---|---|---|---|
-| Cases answered with a candidate | 26 of 68 | 9 of 30 | 26 of 68 |
-| Chapter correct, of those answered | 26 of 26 | 9 of 9 | 26 of 26 |
-| Heading correct, of those answered | 22 of 26 | 7 of 9 | 24 of 26 |
-| Six digits correct, where six were given | 12 of 15 | 3 of 4 | 15 of 17 |
-| Wrong single candidate | 5 | 2 | 0 |
+| Measure | 68 rulings, first run | 30 more, first run | 30 more, now | 68, now |
+|---|---|---|---|---|
+| Cases answered with a candidate | 26 of 68 | 9 of 30 | 9 of 30 | 26 of 68 |
+| Chapter correct, of those answered | 26 of 26 | 9 of 9 | 9 of 9 | 26 of 26 |
+| Heading correct, of those answered | 22 of 26 | 7 of 9 | 8 of 9 | 24 of 26 |
+| Six digits correct, where six were given | 12 of 15 | 3 of 4 | 3 of 3 | 15 of 17 |
+| Wrong single candidate | 5 | 2 | 1 | 0 |
 
-The two first-run columns are the independent measures. The wrong answers of the
+The two first-run columns are the independent measures; the "now" columns are
+checked against the code by the tests. The wrong answers of the
 68 were then read and the rules corrected, so the last column is a regression
 result, not accuracy on unseen goods. The second sample was typed after those
 corrections; one of its two wrong answers was a bug in reading nitrate esters,
