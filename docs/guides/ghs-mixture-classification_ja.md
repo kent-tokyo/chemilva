@@ -26,6 +26,8 @@ chemilva classify mix.json --rule-book jis  # JIS Z 7252:2019
 
 これは分類の**決定ではありません**。混合物そのものの試験、橋渡し原則、専門家の判断は優先されるべきもので、ここでは適用しません。物理化学的危険性は `requires_testing` に列挙するだけです。対応する規則は [`chemilva-classify`](../../crates/chemilva-classify/README.md)（英語）を参照してください。
 
+2つのルールの違い：[JIS と CLP](../jis-clp-differences_ja.md)
+
 別の実装との比較結果：[比較結果](../accuracy_ja.md)
 
 [ガイド一覧](README_ja.md)

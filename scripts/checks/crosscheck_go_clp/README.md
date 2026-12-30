@@ -1,6 +1,6 @@
 # Cross-check against go-clp
 
-An opt-in comparison of `chemilva-classify` (CLP rule book) with
+A comparison, run weekly in CI, of `chemilva-classify` (CLP rule book) with
 [go-clp](https://github.com/cpouldev/go-clp) v0.1.0 (Apache-2.0, `ClassifyMixture`).
 Nothing from go-clp is copied into this repository: the helper downloads it with
 `go build`, and the inputs are generated synthetic mixtures.
