@@ -672,8 +672,7 @@ const MAX_PDF_VISION_BYTES: usize = 32 * 1024 * 1024; // 32 MB limit for Anthrop
 
 /// Send a single Anthropic vision request with a base64-encoded PDF and a section list.
 async fn send_pdf_vision_request(
-    client: &Client,
-    url: &str,
+    (client, url): (&Client, &str),
     api_key: &str,
     config: &LlmConfig,
     pdf_b64: &str,
@@ -789,8 +788,7 @@ async fn pdf_vision_at(
     let (client, pdf_b64, system, lang_prefix) = (&client, &pdf_b64, &system, &lang_prefix);
     two_pass_extract("Vision ", |sections, _| async move {
         send_pdf_vision_request(
-            client,
-            url,
+            (client, url),
             api_key,
             config,
             pdf_b64,

@@ -109,7 +109,7 @@ fn json_requests_name_their_sources() {
 
 #[test]
 fn every_class_has_a_segregation_column_or_none() {
-    use chemilva_transport::us49::{segregate, Package, Rule};
+    use chemilva_transport::us49::{Package, Rule, segregate};
     let package = |id: &str, class: &str| -> Package {
         serde_json::from_value(serde_json::json!({"id": id, "hazards": [class]})).unwrap()
     };
@@ -126,7 +126,7 @@ fn every_class_has_a_segregation_column_or_none() {
 
 #[test]
 fn missing_facts_about_poisons_and_corrosives_are_stated() {
-    use chemilva_transport::us49::{segregate, Package, Zone};
+    use chemilva_transport::us49::{Package, Zone, segregate};
     let gas: Package =
         serde_json::from_value(serde_json::json!({"id": "g", "hazards": ["2.3"]})).unwrap();
     let mut zone_b = gas.clone();
@@ -137,7 +137,12 @@ fn missing_facts_about_poisons_and_corrosives_are_stated() {
     let acid: Package =
         serde_json::from_value(serde_json::json!({"id": "c", "hazards": ["8"]})).unwrap();
     let found = segregate(&[gas, zone_b, poison, acid]).unwrap();
-    let text = found.assumptions.iter().cloned().collect::<Vec<_>>().join("; ");
+    let text = found
+        .assumptions
+        .iter()
+        .cloned()
+        .collect::<Vec<_>>()
+        .join("; ");
     for expected in [
         "g: hazard zone unstated",
         "p: not stated whether it is a zone A",
@@ -150,7 +155,7 @@ fn missing_facts_about_poisons_and_corrosives_are_stated() {
 
 #[test]
 fn segregation_needs_unique_ids() {
-    use chemilva_transport::us49::{segregate, Package};
+    use chemilva_transport::us49::{Package, segregate};
     let p: Package =
         serde_json::from_value(serde_json::json!({"id": "a", "hazards": ["3"]})).unwrap();
     for bad in [vec![p.clone()], vec![p.clone(), p.clone()]] {
