@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-31
+
 ### Changed
 
 - `chemilva-classify` acute toxicity with concentration ranges: the least and
