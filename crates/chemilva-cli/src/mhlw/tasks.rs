@@ -1226,3 +1226,39 @@ mod write_generation_artifacts_failure_tests {
         assert_eq!(entries, expected);
     }
 }
+
+#[cfg(test)]
+mod filename_tests {
+    use super::{resolve_unique_suggested_path, sanitize_for_filename, suggested_filename};
+    use chemilva_mhlw::SdsRoot;
+    use serde_json::json;
+
+    fn sds(v: serde_json::Value) -> SdsRoot {
+        serde_json::from_value(v).unwrap()
+    }
+
+    #[test]
+    fn suggested_names_come_from_date_and_product_code() {
+        assert_eq!(sanitize_for_filename("_a b/c-d_"), "a_b_c-d");
+        let code = sds(json!({"Datasheet": {"IssueDate": "2024-03-31"},
+            "Identification": {"TradeProductIdentity": {"ProductNoUser": ["AB 1"]}}}));
+        assert_eq!(suggested_filename(&code), "SDS_20240331_AB_1");
+        let name = sds(json!({"Datasheet": {"IssueDate": "2024-03-31"},
+            "Identification": {"TradeProductIdentity": {"TradeNameEN": "Cleaner"}}}));
+        assert_eq!(suggested_filename(&name), "SDS_20240331_Cleaner");
+        let none = suggested_filename(&sds(json!({})));
+        assert!(none.ends_with("_NoCode"), "{none}");
+    }
+
+    #[test]
+    fn a_taken_name_gets_a_serial_number() {
+        let dir = tempfile::tempdir().unwrap();
+        let avoid = dir.path().join("keep.json");
+        let first = resolve_unique_suggested_path(dir.path(), "a", &avoid);
+        let second = resolve_unique_suggested_path(dir.path(), "a", &avoid);
+        assert_eq!(first, dir.path().join("a.json"));
+        assert_eq!(second, dir.path().join("a_001.json"));
+        let own = resolve_unique_suggested_path(dir.path(), "keep", &avoid);
+        assert_eq!(own, avoid);
+    }
+}

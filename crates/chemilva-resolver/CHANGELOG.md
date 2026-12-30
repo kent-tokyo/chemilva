@@ -6,6 +6,9 @@ All notable changes to this project will be documented in this file.
 
 ### Fixed
 
+- Phosphorus takes three hydrogens, not one, and `smiles_to_iupac` returns an
+  error for it instead of dropping it ("CP" was named methane).
+
 - `smiles_to_iupac` now returns an error for molecules with more than one kind
   of functional group, and for acyl halides, instead of a name that drops a
   group (lactic acid was named "propanoic acid").

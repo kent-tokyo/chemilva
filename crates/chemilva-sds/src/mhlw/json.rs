@@ -70,12 +70,17 @@ pub(super) fn parse(text: &str) -> Result<(Value, BTreeMap<String, Box<RawValue>
     Ok((tree, serde_json::from_str(text).map_err(fail)?))
 }
 
-/// Remove the member at a `/`-separated path.
+/// Remove the member at a `/`-separated path. A list element is blanked, so
+/// that the others keep their positions.
 pub(super) fn take(v: &mut Value, path: &str) -> Option<Value> {
     let (parent, key) = match path.rsplit_once('/') {
         Some((parent, key)) => (v.pointer_mut(&format!("/{parent}"))?, key),
         None => (v, path),
     };
+    if let Value::Array(a) = parent {
+        let element = a.get_mut(key.parse::<usize>().ok()?)?;
+        return Some(std::mem::take(element));
+    }
     parent.as_object_mut()?.remove(key)
 }
 

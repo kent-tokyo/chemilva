@@ -1,5 +1,7 @@
 mod cas;
 mod country;
+#[cfg(test)]
+mod coverage_tests;
 mod findings;
 mod source;
 

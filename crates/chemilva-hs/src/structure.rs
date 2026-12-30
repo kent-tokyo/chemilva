@@ -64,7 +64,7 @@ const GROUPS: &[(&str, &str, &str)] = &[
     ("nitrite ester", "2920", "[#6][OX2][NX2]=O"),
     ("sulphate ester", "2920", "[#6][OX2][SX4](=O)(=O)[OX2,OX1-]"),
     ("phosphite", "2920", "[PX3]([OX2])([OX2])[OX2][#6]"),
-    ("phosphite", "2920", "[PX4](=O)([OX2][#6])[OX2][#6]"),
+    ("phosphite", "2920", "[PX4;H1](=O)([OX2][#6])[OX2][#6]"),
     (
         "amine",
         "2921",
