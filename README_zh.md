@@ -45,6 +45,10 @@ assert regulatory.lookup(cas="71-43-2", as_of="2026-12-27").status == "needs_rev
 
 当前版本为 0.7.0。变更内容见 [CHANGELOG](CHANGELOG.md)。
 
+## 在 AI 助手中使用
+
+Python 包内含 MCP 服务器（从下一版本起）：`uvx --from chemilva chemilva-mcp`。请参阅[包的 README](crates/chemilva-py/README.md#mcp-server)。指南和在线工具见 [chemilva.com](https://chemilva.com/zh/)。
+
 ## 功能
 
 | 领域 | 内容 | Crate |

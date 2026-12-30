@@ -23,8 +23,11 @@ classifiers = [
 ]
 keywords = ["sds", "safety data sheet", "ghs", "chemical regulation", "cas number", "mixture classification", "clp", "dangerous goods", "hs code", "japan"]
 
+[project.scripts]
+chemilva-mcp = "chemilva.mcp:main"
+
 [project.urls]
-Homepage = "https://github.com/kent-tokyo/chemilva/tree/master/docs/guides"
+Homepage = "https://chemilva.com"
 Repository = "https://github.com/kent-tokyo/chemilva"
 Documentation = "https://github.com/kent-tokyo/chemilva/blob/master/docs/chemilva/README.md"
 Changelog = "https://github.com/kent-tokyo/chemilva/blob/master/CHANGELOG.md"

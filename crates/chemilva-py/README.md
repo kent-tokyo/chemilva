@@ -17,6 +17,21 @@ assert regulatory.lookup(cas="71-43-2", as_of="2026-12-27").status == "needs_rev
 It needs Python 3.9 or later. `import chemilva` gives `sds`, `ghs`, `classify`,
 `transport`, `regulatory`, `hs` and `evaluate_mixture`.
 
+## MCP server
+
+The package installs `chemilva-mcp`, a [Model Context Protocol](https://modelcontextprotocol.io)
+server on stdin and stdout, so that an AI assistant can run the checks. With
+[uv](https://docs.astral.sh/uv/):
+
+```json
+{"mcpServers": {"chemilva": {"command": "uvx", "args": ["--from", "chemilva", "chemilva-mcp"]}}}
+```
+
+Its five tools check a CAS number against a Japanese list, calculate a mixture's
+GHS classification, check an SDS held as JSON, search HS codes and look up a UN
+number. They are read-only, use no network and keep the sources, basis date and
+unconfirmed items in every answer.
+
 ## Guides
 
 - [Look up Japanese chemical regulations by CAS number](https://github.com/kent-tokyo/chemilva/blob/master/docs/guides/japan-chemical-regulation-by-cas.md)

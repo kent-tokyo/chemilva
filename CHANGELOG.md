@@ -4,6 +4,16 @@
 
 ## [Unreleased]
 
+### Added
+
+- `chemilva-mcp`, a Model Context Protocol server over stdio in the Python
+  package, with five read-only tools: Japanese regulation check, GHS mixture
+  calculation, SDS check, HS code search and UN number lookup.
+
+### Changed
+
+- Package home pages point to https://chemilva.com.
+
 ## [0.7.0] - 2026-12-30
 
 ### Added
