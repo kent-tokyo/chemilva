@@ -35,6 +35,8 @@ The understood differences:
 - Every generated ingredient states every class, so missing data is not
   exercised here. That behaviour is covered by the tests of `chemilva-classify`.
 - The mixtures are synthetic, not real products.
+- Every concentration is a single value; mixtures with concentration ranges are
+  not compared (see [acute-ranges.md](acute-ranges.md)).
 - The JIS rule book is not compared, and there is no comparison with
   NITE-Gmiccs.
 

@@ -23,8 +23,14 @@ compliance.
   (`unknown_components`): 0.1 % for sensitisers, mutagens and carcinogens, 0.3 %
   for reproductive toxicants, otherwise 1 % (the lowest generic limit of the
   class, or the 1 % relevant-ingredient rule).
-- A concentration range that reaches different results at its ends is
-  `undetermined` (`straddles`) and both results are returned.
+- A concentration range that reaches different results somewhere inside it is
+  `undetermined` (`straddles`) and the mildest and the most severe result found
+  are returned (`at_lower`, `at_upper`; not the results at the minimum and the
+  maximum). Acute toxicity is not monotone in the concentrations, so its ranges
+  are searched over the compositions that can exist (sum of at most 100 %, exactly
+  100 % when complete) and the points where the unknown share is 10 %, up to 14
+  ranged components; `search` in the outcome says how many were evaluated. See
+  [docs/acute-ranges.md](../../docs/acute-ranges.md).
 - A needed input that is absent (physical state, viscosity, an M-factor) gives
   `undetermined` (`missing_input`).
 - Physical hazards follow from tests; they are listed in `requires_testing`.

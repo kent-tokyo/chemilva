@@ -4,6 +4,26 @@
 
 ## [Unreleased]
 
+### Changed
+
+- `chemilva-classify` acute toxicity with concentration ranges: the least and
+  the most severe result come from one search instead of two (about twice as fast
+  for an incomplete mixture), and only compositions that can exist are
+  evaluated: the sum of the concentrations is at most 100 %, and exactly 100 % for
+  a complete mixture. A complete mixture whose ranges straddled only because of
+  compositions adding up to more or less than 100 % is now decided. A search over
+  a complete mixture is slower than before, as its region is the 100 % plane.
+- `at_lower` and `at_upper` of a `straddles` verdict are documented as the mildest
+  and the most severe result found in the ranges (their meaning since 0.7.1), and
+  the limitation text no longer says the ends are calculated.
+
+### Added
+
+- `Outcome.search` (`ranged_components`, `points_evaluated`, `limit_reached`,
+  `total_limited`) for outcomes whose ranges were searched; absent for single
+  concentrations. A new field of `Outcome`: struct literals need it.
+- `docs/acute-ranges.md` and a benchmark (`cargo bench -p chemilva-classify`).
+
 ## [0.8.0] - 2026-12-30
 
 ### Added
