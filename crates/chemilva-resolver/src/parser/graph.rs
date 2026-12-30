@@ -46,7 +46,8 @@ impl Element {
             Element::C => 4,
             Element::N => 3,
             Element::O | Element::S => 2,
-            Element::F | Element::Cl | Element::Br | Element::I | Element::H | Element::P => 1,
+            Element::P => 3,
+            Element::F | Element::Cl | Element::Br | Element::I | Element::H => 1,
         }
     }
 }

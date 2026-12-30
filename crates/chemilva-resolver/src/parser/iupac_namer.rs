@@ -126,7 +126,8 @@ fn check_heteroatoms(graph: &MolGraph) -> Result<(), ResolveError> {
         let joins_heteroatoms = heavy
             .iter()
             .any(|b| graph.atoms[b.to].element != Element::C);
-        if !supported || joins_heteroatoms {
+        // No suffix or prefix stands for phosphorus.
+        if !supported || joins_heteroatoms || atom.element == Element::P {
             return Err(ResolveError::ParseError {
                 pos: 0,
                 msg: "functional group not supported by iupac_namer".to_string(),
