@@ -39,8 +39,28 @@ impl std::str::FromStr for Signal {
     }
 }
 
+/// The published document a text comes from.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, serde::Serialize)]
+#[non_exhaustive]
+pub struct TextSource {
+    pub title: String,
+    pub url: String,
+    /// The day the file was fetched.
+    #[serde(default)]
+    pub retrieved: String,
+}
+
+#[derive(Deserialize)]
+struct SourceEntry {
+    file: String,
+    title: String,
+    url: String,
+}
+
 #[derive(Deserialize)]
 struct Data {
+    retrieved: String,
+    sources: Vec<SourceEntry>,
     statements: BTreeMap<String, BTreeMap<String, String>>,
     signal_words: BTreeMap<String, BTreeMap<String, String>>,
     headings: BTreeMap<String, BTreeMap<String, String>>,
@@ -103,6 +123,54 @@ pub fn sds_heading(number: &str, lang: &str) -> Result<Option<&'static str>, Err
         .get(&language(lang)?)
         .and_then(|titles| titles.get(number.trim()))
         .map(String::as_str))
+}
+
+fn source(file: &str) -> Option<TextSource> {
+    DATA.sources
+        .iter()
+        .find(|s| s.file == file)
+        .map(|s| TextSource {
+            title: s.title.clone(),
+            url: s.url.clone(),
+            retrieved: DATA.retrieved.clone(),
+        })
+}
+
+/// The document, with its version in the title, that the statement texts of a
+/// language come from. The languages follow different GHS revisions.
+pub fn statement_source(lang: &str) -> Result<TextSource, Error> {
+    let file = match language(lang)?.as_str() {
+        "ja" => "ja-annex3.pdf",
+        "ko" => "ko-annex2.pdf, ko-annex4.pdf",
+        "zh-tw" => "zh-tw-annex3.pdf, zh-tw-annex4.pdf",
+        _ => "clp",
+    };
+    source(file).ok_or_else(|| Error("the bundled data names no source".into()))
+}
+
+/// The document the SDS section titles of a language come from; `None` for
+/// Irish, which has no titles.
+pub fn heading_source(lang: &str) -> Result<Option<TextSource>, Error> {
+    let file = match language(lang)?.as_str() {
+        "ga" => return Ok(None),
+        "ja" => "ja-sds.pdf",
+        "ko" => "ko-annex2.pdf, ko-annex4.pdf",
+        "zh-tw" => "zh-tw-annex3.pdf, zh-tw-annex4.pdf",
+        _ => "reach",
+    };
+    Ok(source(file))
+}
+
+/// The languages that have a text for a statement code.
+pub fn statement_languages(code: &str) -> Vec<&'static str> {
+    let code: String = code.chars().filter(|c| !c.is_whitespace()).collect();
+    let Some(texts) = DATA.statements.get(&code) else {
+        return Vec::new();
+    };
+    STATEMENT_LANGUAGES
+        .into_iter()
+        .filter(|lang| texts.contains_key(*lang))
+        .collect()
 }
 
 /// Fold full-width ASCII, drop spaces and a final full stop, ignore case.
