@@ -1,0 +1,45 @@
+//! Cost of the acute toxicity search against the number of ranged components.
+//! Run by hand: `cargo bench -p chemilva-classify`.
+use chemilva_classify::{Mixture, RuleBook, classify};
+use criterion::{BenchmarkId, Criterion, criterion_group, criterion_main};
+use serde_json::json;
+use std::hint::black_box;
+
+/// `n` ingredients with an oral ATE and a concentration range. Incomplete: the
+/// maximum concentrations add up to less than 100 %. Complete: the 100 % plane
+/// cuts the search as well, which is the larger search.
+fn mixture(n: usize, complete: bool) -> Mixture {
+    let (lo, hi) = if complete {
+        (0.0, 100.0 / n as f64 * 2.0)
+    } else {
+        (0.0, 98.0 / n as f64)
+    };
+    let components: Vec<_> = (0..n)
+        .map(|i| {
+            json!({"id": format!("c{i}"),
+                   "concentration": {"min": format!("{lo:.3}"), "max": format!("{hi:.3}")},
+                   "basis": "mass_percent", "classifications": {},
+                   "ate": {"oral": 100.0 * (i + 1) as f64}})
+        })
+        .collect();
+    serde_json::from_value(json!({"id": "bench", "complete": complete, "components": components}))
+        .unwrap()
+}
+
+fn acute(c: &mut Criterion) {
+    let mut group = c.benchmark_group("acute_toxicity_ranges");
+    group.sample_size(10);
+    for complete in [false, true] {
+        for n in [2usize, 5, 8, 10, 12, 14] {
+            let m = mixture(n, complete);
+            let name = if complete { "complete" } else { "incomplete" };
+            group.bench_with_input(BenchmarkId::new(name, n), &m, |b, m| {
+                b.iter(|| classify(black_box(m), RuleBook::Clp).unwrap())
+            });
+        }
+    }
+    group.finish();
+}
+
+criterion_group!(benches, acute);
+criterion_main!(benches);
