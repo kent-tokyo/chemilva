@@ -3,6 +3,7 @@
 #![forbid(unsafe_code)]
 
 mod canonical;
+mod check;
 mod endpoints;
 mod label;
 mod model;
@@ -12,19 +13,23 @@ mod validate;
 pub use canonical::{
     Canonical, Category, Comparison, canonical, compare, endpoint_key, endpoint_label,
 };
+pub use check::{
+    LabelCheck, LabelCheckRequest, PrintedLabel, PrintedStatement, PrintedSupplier, PrintedText,
+    check_label, check_label_json,
+};
 use chematic_resolver::{is_valid_cas, normalize_name};
 pub use chemilva_core::{Date, Error, Identifier, Lang, Source};
 pub use label::{
-    Declared, Label, LabelElements, LabelRequest, LabelRules, LabelStatement, LabelText,
-    OmittedPictogram, label, label_elements, label_json,
+    Declared, IssueSeverity, Label, LabelElements, LabelIssue, LabelRequest, LabelRules,
+    LabelStatement, LabelStatus, LabelText, OmittedPictogram, label, label_elements, label_json,
 };
 pub use model::*;
 pub use normalize::normalize;
 pub use statements::{
     DetectedBy, Detection, HeadingCheck, STATEMENT_LANGUAGES, Signal, TextSource,
-    check_sds_headings, detect_language, detect_sds_language, has_blank, heading_source,
-    same_statement_text, script_language, sds_heading, signal_word, statement, statement_languages,
-    statement_source,
+    check_sds_headings, chinese_characters, detect_language, detect_sds_language, has_blank,
+    heading_source, same_statement_text, script_language, sds_heading, signal_word, statement,
+    statement_languages, statement_source,
 };
 use std::collections::{BTreeMap, HashMap, HashSet};
 

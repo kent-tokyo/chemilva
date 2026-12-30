@@ -228,3 +228,10 @@ test('label elements and text sources', () => {
   assert.deepEqual(JSON.parse(w.ghs_check_sds_headings('危険有害性の要約', 'ja')).found, [2])
   assert.equal(JSON.parse(w.ghs_detect_language('Sicherheitsdatenblatt')), null)
 })
+
+test('printed label check', () => {
+  const elements = { classifications: [{ endpoint: 'flammable_liquid', category: '2' }], languages: ['en'] }
+  const result = JSON.parse(w.ghs_check_label_json(JSON.stringify({ elements, printed: {} })))
+  assert.equal(result.status, 'incomplete')
+  assert.ok(result.issues.some(i => i.code === 'pictogram_missing'))
+})

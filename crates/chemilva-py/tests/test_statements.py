@@ -31,3 +31,12 @@ def test_label_and_sources():
     assert "de" in ghs.statement_languages("H225")
     assert ghs.check_sds_headings("危険有害性の要約", "ja")["found"] == [2]
     assert ghs.detect_language("Sicherheitsdatenblatt") is None
+
+
+def test_check_label():
+    elements = {"classifications": [{"endpoint": "flammable_liquid", "category": "2"}],
+                "languages": ["en"]}
+    result = ghs.check_label({"elements": elements, "printed": {}})
+    assert result["status"] == "incomplete"
+    assert "pictogram_missing" in {i["code"] for i in result["issues"]}
+    assert result["label"]["status"] == "complete"

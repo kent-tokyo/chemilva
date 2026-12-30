@@ -117,6 +117,11 @@ fn _label_elements(request_json: &str) -> PyResult<String> {
     chemilva_ghs::label_json(request_json).map_err(error)
 }
 
+#[pyfunction]
+fn _check_label(request_json: &str) -> PyResult<String> {
+    chemilva_ghs::check_label_json(request_json).map_err(error)
+}
+
 pub(crate) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(_endpoint_label, m)?)?;
     m.add_function(wrap_pyfunction!(_statement, m)?)?;
@@ -128,5 +133,6 @@ pub(crate) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(_statement_source, m)?)?;
     m.add_function(wrap_pyfunction!(_statement_languages, m)?)?;
     m.add_function(wrap_pyfunction!(_label_elements, m)?)?;
+    m.add_function(wrap_pyfunction!(_check_label, m)?)?;
     m.add_class::<PyGhsCatalog>()
 }

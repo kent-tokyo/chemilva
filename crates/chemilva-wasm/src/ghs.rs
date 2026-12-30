@@ -112,3 +112,10 @@ pub fn ghs_label_json(request_json: &str) -> JsResult {
     let request = serde_json::from_str(request_json).map_err(error)?;
     json(&chemilva_ghs::label(&request).map_err(error)?)
 }
+
+/// Check a printed label against its declarations, from a JSON request; see
+/// `chemilva_ghs::LabelCheckRequest`.
+#[wasm_bindgen]
+pub fn ghs_check_label_json(request_json: &str) -> JsResult {
+    chemilva_ghs::check_label_json(request_json).map_err(error)
+}

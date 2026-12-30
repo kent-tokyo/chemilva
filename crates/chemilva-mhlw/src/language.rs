@@ -66,6 +66,15 @@ pub fn detect_language(text: &str) -> Language {
         Some("ja") => return Language::Japanese,
         Some("ko") => return Language::Korean,
         Some("zh-tw") => return Language::ChineseTraditional,
+        // Too close to tell: keep the majority, simplified on a tie.
+        Some("zh") => {
+            let (simplified, traditional) = chemilva_ghs::chinese_characters(text);
+            return if traditional > simplified {
+                Language::ChineseTraditional
+            } else {
+                Language::ChineseSimplified
+            };
+        }
         Some(_) => return Language::ChineseSimplified,
         None => {}
     }
