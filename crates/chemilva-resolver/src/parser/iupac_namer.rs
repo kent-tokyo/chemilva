@@ -198,6 +198,7 @@ fn analyze_chain(graph: &MolGraph, chain: &[usize]) -> Result<ChainInfo, Resolve
     let n = chain.len();
     let mut pcg: Option<PcgKind> = None;
     let mut pcg_locants: Vec<usize> = Vec::new();
+    let mut kinds = std::collections::BTreeSet::new();
     let mut unsat: Vec<(usize, char)> = Vec::new(); // (locant, 'e' or 'y')
     let mut prefix_map: std::collections::BTreeMap<String, Vec<usize>> =
         std::collections::BTreeMap::new();
@@ -231,19 +232,48 @@ fn analyze_chain(graph: &MolGraph, chain: &[usize]) -> Result<ChainInfo, Resolve
                     // =O: could be ketone (if middle) or aldehyde (if terminal with no other O)
                     // or part of carboxylic acid (check for -OH on same carbon)
                     let has_oh = has_oxygen(graph, ci, Some(bond.to), BondOrder::Single);
-                    if has_oh {
-                        update_pcg(&mut pcg, &mut pcg_locants, PcgKind::CarboxylicAcid, locant);
+                    if has_neighbour(graph, ci, |e| halogen_prefix(e).is_some()) {
+                        return Err(unsupported("acyl halides are not supported by iupac_namer"));
+                    }
+                    if has_neighbour(graph, ci, |e| *e == Element::N) {
+                        // The amide arm names this carbon.
+                    } else if has_oh {
+                        update_pcg(
+                            &mut pcg,
+                            &mut pcg_locants,
+                            &mut kinds,
+                            PcgKind::CarboxylicAcid,
+                            locant,
+                        );
                     } else if locant == 1 || locant == n {
-                        update_pcg(&mut pcg, &mut pcg_locants, PcgKind::Aldehyde, locant);
+                        update_pcg(
+                            &mut pcg,
+                            &mut pcg_locants,
+                            &mut kinds,
+                            PcgKind::Aldehyde,
+                            locant,
+                        );
                     } else {
-                        update_pcg(&mut pcg, &mut pcg_locants, PcgKind::Ketone, locant);
+                        update_pcg(
+                            &mut pcg,
+                            &mut pcg_locants,
+                            &mut kinds,
+                            PcgKind::Ketone,
+                            locant,
+                        );
                     }
                 }
                 (Element::O, BondOrder::Single) => {
                     // -OH (single bond O) — but only if not also =O on same C
                     let has_oxo = has_oxygen(graph, ci, Some(bond.to), BondOrder::Double);
                     if !has_oxo {
-                        update_pcg(&mut pcg, &mut pcg_locants, PcgKind::Alcohol, locant);
+                        update_pcg(
+                            &mut pcg,
+                            &mut pcg_locants,
+                            &mut kinds,
+                            PcgKind::Alcohol,
+                            locant,
+                        );
                     }
                     // else: this -OH belongs to carboxylic acid, already handled above
                 }
@@ -251,16 +281,40 @@ fn analyze_chain(graph: &MolGraph, chain: &[usize]) -> Result<ChainInfo, Resolve
                     // Check if there is also =O on same carbon (amide)
                     let has_oxo = has_oxygen(graph, ci, None, BondOrder::Double);
                     if has_oxo {
-                        update_pcg(&mut pcg, &mut pcg_locants, PcgKind::Amide, locant);
+                        update_pcg(
+                            &mut pcg,
+                            &mut pcg_locants,
+                            &mut kinds,
+                            PcgKind::Amide,
+                            locant,
+                        );
                     } else {
-                        update_pcg(&mut pcg, &mut pcg_locants, PcgKind::Amine, locant);
+                        update_pcg(
+                            &mut pcg,
+                            &mut pcg_locants,
+                            &mut kinds,
+                            PcgKind::Amine,
+                            locant,
+                        );
                     }
                 }
                 (Element::N, BondOrder::Triple) => {
-                    update_pcg(&mut pcg, &mut pcg_locants, PcgKind::Nitrile, locant);
+                    update_pcg(
+                        &mut pcg,
+                        &mut pcg_locants,
+                        &mut kinds,
+                        PcgKind::Nitrile,
+                        locant,
+                    );
                 }
                 (Element::S, BondOrder::Single) => {
-                    update_pcg(&mut pcg, &mut pcg_locants, PcgKind::Thiol, locant);
+                    update_pcg(
+                        &mut pcg,
+                        &mut pcg_locants,
+                        &mut kinds,
+                        PcgKind::Thiol,
+                        locant,
+                    );
                 }
                 // Halogens and other substituents → prefix
                 (element, _) if halogen_prefix(element).is_some() => {
@@ -288,6 +342,14 @@ fn analyze_chain(graph: &MolGraph, chain: &[usize]) -> Result<ChainInfo, Resolve
             let sub_name = alkyl_prefix(sub_len);
             prefix_map.entry(sub_name).or_default().push(locant);
         }
+    }
+
+    // Only one kind of group is written as a suffix, and there are no prefixes
+    // for the others, so naming the molecule would drop them.
+    if kinds.len() > 1 {
+        return Err(unsupported(
+            "more than one kind of functional group is not supported by iupac_namer",
+        ));
     }
 
     // Build suffix string
@@ -321,6 +383,19 @@ fn has_oxygen(graph: &MolGraph, atom: usize, except: Option<usize>, order: BondO
     })
 }
 
+fn has_neighbour(graph: &MolGraph, atom: usize, is: impl Fn(&Element) -> bool) -> bool {
+    graph.bonds[atom]
+        .iter()
+        .any(|b| is(&graph.atoms[b.to].element))
+}
+
+fn unsupported(msg: &str) -> ResolveError {
+    ResolveError::ParseError {
+        pos: 0,
+        msg: msg.to_string(),
+    }
+}
+
 fn halogen_prefix(element: &Element) -> Option<&'static str> {
     match element {
         Element::F => Some("fluoro"),
@@ -331,7 +406,14 @@ fn halogen_prefix(element: &Element) -> Option<&'static str> {
     }
 }
 
-fn update_pcg(pcg: &mut Option<PcgKind>, locants: &mut Vec<usize>, kind: PcgKind, loc: usize) {
+fn update_pcg(
+    pcg: &mut Option<PcgKind>,
+    locants: &mut Vec<usize>,
+    kinds: &mut std::collections::BTreeSet<PcgKind>,
+    kind: PcgKind,
+    loc: usize,
+) {
+    kinds.insert(kind.clone());
     match pcg {
         None => {
             *pcg = Some(kind);

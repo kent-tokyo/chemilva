@@ -106,3 +106,59 @@ fn json_requests_name_their_sources() {
     assert!(out.contains("sha256") && out.contains("Acetone"));
     assert!(answer_json(r#"{"op":"nope"}"#).is_err());
 }
+
+#[test]
+fn every_class_has_a_segregation_column_or_none() {
+    use chemilva_transport::us49::{Package, Rule, segregate};
+    let package = |id: &str, class: &str| -> Package {
+        serde_json::from_value(serde_json::json!({"id": id, "hazards": [class]})).unwrap()
+    };
+    for class in [
+        "1.1", "1.2", "1.3", "1.4", "1.5", "1.6", "2.1", "2.2", "2.3", "3", "4.1", "4.2", "4.3",
+        "5.1", "5.2", "6.1", "6.2", "7", "8", "9", "Comb liq", "None",
+    ] {
+        let found = segregate(&[package("a", "1.1"), package("b", class)]).unwrap();
+        assert_ne!(found.pairs[0].rule, Rule::Undetermined, "{class}");
+    }
+    let found = segregate(&[package("a", "3"), package("b", "not a class")]).unwrap();
+    assert_eq!(found.pairs[0].rule, Rule::Undetermined);
+}
+
+#[test]
+fn missing_facts_about_poisons_and_corrosives_are_stated() {
+    use chemilva_transport::us49::{Package, Zone, segregate};
+    let gas: Package =
+        serde_json::from_value(serde_json::json!({"id": "g", "hazards": ["2.3"]})).unwrap();
+    let mut zone_b = gas.clone();
+    zone_b.id = "h".into();
+    zone_b.zone = Some(Zone::B);
+    let poison: Package =
+        serde_json::from_value(serde_json::json!({"id": "p", "hazards": ["6.1"]})).unwrap();
+    let acid: Package =
+        serde_json::from_value(serde_json::json!({"id": "c", "hazards": ["8"]})).unwrap();
+    let found = segregate(&[gas, zone_b, poison, acid]).unwrap();
+    let text = found
+        .assumptions
+        .iter()
+        .cloned()
+        .collect::<Vec<_>>()
+        .join("; ");
+    for expected in [
+        "g: hazard zone unstated",
+        "p: not stated whether it is a zone A",
+        "c: taken as a corrosive liquid",
+    ] {
+        assert!(text.contains(expected), "{text}");
+    }
+    assert!(!text.contains("h:"), "{text}");
+}
+
+#[test]
+fn segregation_needs_unique_ids() {
+    use chemilva_transport::us49::{Package, segregate};
+    let p: Package =
+        serde_json::from_value(serde_json::json!({"id": "a", "hazards": ["3"]})).unwrap();
+    for bad in [vec![p.clone()], vec![p.clone(), p.clone()]] {
+        assert!(segregate(&bad).is_err());
+    }
+}

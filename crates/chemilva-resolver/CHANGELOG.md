@@ -5,6 +5,10 @@ All notable changes to this project will be documented in this file.
 ## [Unreleased]
 
 ### Fixed
+
+- `smiles_to_iupac` now returns an error for molecules with more than one kind
+  of functional group, and for acyl halides, instead of a name that drops a
+  group (lactic acid was named "propanoic acid").
 - `inchi`, `inchi_key`, `smiles_to_inchi()` and `smiles_to_inchikey()` return the IUPAC standard values, which match other databases. They were a simplified format with a non-standard key; stored values must be regenerated.
 - Names with a locant of 0 (e.g. `0-chlorobutane`) return an error instead of panicking.
 - ベンゼン, トルエン, クロロホルム and ジエチルエーテル now resolve.
