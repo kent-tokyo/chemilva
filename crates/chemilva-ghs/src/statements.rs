@@ -39,11 +39,35 @@ impl std::str::FromStr for Signal {
     }
 }
 
+/// The published document a text comes from.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, serde::Serialize)]
+#[non_exhaustive]
+pub struct TextSource {
+    pub title: String,
+    pub url: String,
+    /// The day the file was fetched.
+    #[serde(default)]
+    pub retrieved: String,
+}
+
+#[derive(Deserialize)]
+struct SourceEntry {
+    file: String,
+    title: String,
+    url: String,
+    /// Set where it differs from the day of the rest.
+    retrieved: Option<String>,
+}
+
 #[derive(Deserialize)]
 struct Data {
+    retrieved: String,
+    sources: Vec<SourceEntry>,
     statements: BTreeMap<String, BTreeMap<String, String>>,
     signal_words: BTreeMap<String, BTreeMap<String, String>>,
     headings: BTreeMap<String, BTreeMap<String, String>>,
+    /// Other published spellings of a title, used only to recognise a language.
+    heading_aliases: BTreeMap<String, BTreeMap<String, String>>,
 }
 
 static DATA: LazyLock<Data> = LazyLock::new(|| {
@@ -93,14 +117,65 @@ pub fn signal_word(signal: Signal, lang: &str) -> Result<Option<&'static str>, E
 }
 
 /// The title of a safety data sheet section (`"2"`) or subsection (`"2.2"`)
-/// from REACH Annex II in an EU language, or a section title in `ko` or `zh-tw`.
-/// There is no Japanese text.
+/// from REACH Annex II in an EU language, or a section title in `ja` (JIS Z
+/// 7253:2019, as listed by MHLW), `ko` or `zh-tw`.
 pub fn sds_heading(number: &str, lang: &str) -> Result<Option<&'static str>, Error> {
     Ok(DATA
         .headings
         .get(&language(lang)?)
         .and_then(|titles| titles.get(number.trim()))
         .map(String::as_str))
+}
+
+fn source(file: &str) -> Option<TextSource> {
+    DATA.sources
+        .iter()
+        .find(|s| s.file == file)
+        .map(|s| TextSource {
+            title: s.title.clone(),
+            url: s.url.clone(),
+            retrieved: s
+                .retrieved
+                .clone()
+                .unwrap_or_else(|| DATA.retrieved.clone()),
+        })
+}
+
+/// The document, with its version in the title, that the statement texts of a
+/// language come from. The languages follow different GHS revisions.
+pub fn statement_source(lang: &str) -> Result<TextSource, Error> {
+    let file = match language(lang)?.as_str() {
+        "ja" => "ja-annex3.pdf",
+        "ko" => "ko-annex2.pdf, ko-annex4.pdf",
+        "zh-tw" => "zh-tw-annex3.pdf, zh-tw-annex4.pdf",
+        _ => "clp",
+    };
+    source(file).ok_or_else(|| Error("the bundled data names no source".into()))
+}
+
+/// The document the SDS section titles of a language come from; `None` for
+/// Irish, which has no titles.
+pub fn heading_source(lang: &str) -> Result<Option<TextSource>, Error> {
+    let file = match language(lang)?.as_str() {
+        "ga" => return Ok(None),
+        "ja" => "ja-sds.pdf",
+        "ko" => "ko-annex2.pdf, ko-annex4.pdf",
+        "zh-tw" => "zh-tw-annex3.pdf, zh-tw-annex4.pdf",
+        _ => "reach",
+    };
+    Ok(source(file))
+}
+
+/// The languages that have a text for a statement code.
+pub fn statement_languages(code: &str) -> Vec<&'static str> {
+    let code: String = code.chars().filter(|c| !c.is_whitespace()).collect();
+    let Some(texts) = DATA.statements.get(&code) else {
+        return Vec::new();
+    };
+    STATEMENT_LANGUAGES
+        .into_iter()
+        .filter(|lang| texts.contains_key(*lang))
+        .collect()
 }
 
 /// Fold full-width ASCII, drop spaces and a final full stop, ignore case.
@@ -145,32 +220,160 @@ pub fn has_blank(text: &str) -> bool {
         })
 }
 
-/// The language of a safety data sheet (an EU language, `ko` or `zh-tw`), told by
-/// the section titles it prints. `None` unless one language has at least four of the sixteen titles
-/// and more than every other language. Japanese is not detected.
-pub fn detect_sds_language(text: &str) -> Option<&'static str> {
-    let folded = |s: &str| {
-        s.split_whitespace()
-            .collect::<Vec<_>>()
-            .join(" ")
-            .to_lowercase()
+/// Lowercase, fold full-width ASCII and drop all whitespace, so that titles
+/// spaced out by a PDF or OCR still match.
+fn folded(text: &str) -> String {
+    text.chars()
+        .map(|c| match c {
+            '\u{FF01}'..='\u{FF5E}' => char::from_u32(c as u32 - 0xFEE0).unwrap_or(c),
+            _ => c,
+        })
+        .filter(|c| !c.is_whitespace())
+        .flat_map(char::to_lowercase)
+        .collect()
+}
+
+/// The section numbers (`1` to `16`) whose published title `text` contains.
+fn sections_found(text: &str, lang: &str) -> Vec<u8> {
+    let Some(titles) = DATA.headings.get(lang) else {
+        return Vec::new();
     };
-    let text = folded(text);
-    let mut best = None;
-    let (mut first, mut second) = (0, 0);
-    for lang in STATEMENT_LANGUAGES {
-        let Some(titles) = DATA.headings.get(lang) else {
-            continue;
-        };
-        let found = (1..=16)
-            .filter_map(|n| titles.get(&n.to_string()))
-            .filter(|title| text.contains(&folded(title.trim_end_matches('.'))))
-            .count();
-        if found > first {
-            (second, first, best) = (first, found, Some(lang));
-        } else if found > second {
-            second = found;
-        }
+    let aliases = DATA.heading_aliases.get(lang);
+    (1..=16u8)
+        .filter(|n| {
+            let number = n.to_string();
+            [titles.get(&number), aliases.and_then(|a| a.get(&number))]
+                .into_iter()
+                .flatten()
+                .any(|title| text.contains(&folded(title.trim_end_matches('.'))))
+        })
+        .collect()
+}
+
+/// Which of the sixteen SDS section titles a text prints in one language.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
+#[non_exhaustive]
+pub struct HeadingCheck {
+    pub language: String,
+    pub found: Vec<u8>,
+    pub missing: Vec<u8>,
+}
+
+/// Look for the published section titles of `lang` in `text`. A missing number
+/// means the title is not printed in this wording, not that the section is
+/// absent: suppliers may word titles differently. A language without titles
+/// (`ga`) is an error.
+pub fn check_sds_headings(text: &str, lang: &str) -> Result<HeadingCheck, Error> {
+    let lang = language(lang)?;
+    if !DATA.headings.contains_key(&lang) {
+        return Err(Error(format!("no section titles for {lang}")));
     }
-    best.filter(|_| first >= 4 && first > second)
+    let found = sections_found(&folded(text), &lang);
+    Ok(HeadingCheck {
+        missing: (1..=16).filter(|n| !found.contains(n)).collect(),
+        found,
+        language: lang,
+    })
+}
+
+/// How [`detect_language`] told the language.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize)]
+#[serde(rename_all = "snake_case")]
+#[non_exhaustive]
+pub enum DetectedBy {
+    /// Published SDS section titles.
+    Headings,
+    /// The writing system: kana, Hangul or Chinese characters.
+    Script,
+}
+
+/// The language of a text and why.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
+#[non_exhaustive]
+pub struct Detection {
+    /// A code of [`STATEMENT_LANGUAGES`], or `zh-cn` from the script.
+    pub language: &'static str,
+    pub evidence: DetectedBy,
+    /// Section titles found in that language.
+    pub headings_matched: usize,
+    /// Other languages that print at least four titles, as in a sheet in two
+    /// languages.
+    pub also: Vec<&'static str>,
+}
+
+/// Languages with at least four section titles in `text`, most titles first.
+fn by_headings(text: &str) -> Vec<(usize, &'static str)> {
+    let text = folded(text);
+    let mut counts: Vec<_> = STATEMENT_LANGUAGES
+        .into_iter()
+        .map(|lang| (sections_found(&text, lang).len(), lang))
+        .filter(|(n, _)| *n >= 4)
+        .collect();
+    counts.sort_by_key(|&(n, _)| std::cmp::Reverse(n));
+    counts
+}
+
+/// The language a writing system shows: `ja` (kana), `ko` (Hangul), or `zh-cn`
+/// or `zh-tw` (at least 20 Chinese characters). `None` for other scripts.
+pub fn script_language(text: &str) -> Option<&'static str> {
+    let count = |range: fn(char) -> bool| text.chars().filter(|&c| range(c)).count();
+    if count(|c| matches!(c, '\u{3040}'..='\u{30FF}')) > 5 {
+        return Some("ja");
+    }
+    if count(|c| matches!(c, '\u{AC00}'..='\u{D7A3}')) > 5 {
+        return Some("ko");
+    }
+    if count(|c| matches!(c, '\u{4E00}'..='\u{9FFF}' | '\u{F900}'..='\u{FAFF}')) < 20 {
+        return None;
+    }
+    // Characters that differ between the two writing systems, pairwise.
+    const SIMPLIFIED: &str =
+        "国语时书来这过东样从实动产问给长发规药标剂险质现处须经联则级为与对气无变数间应关";
+    const TRADITIONAL: &str =
+        "國語時書來這過東樣從實動產問給長發規藥標劑險質現處須經聯則級為與對氣無變數間應關";
+    let score = |set: &str| text.chars().filter(|&c| set.contains(c)).count();
+    Some(if score(TRADITIONAL) > score(SIMPLIFIED) {
+        "zh-tw"
+    } else {
+        "zh-cn"
+    })
+}
+
+/// The language of a safety data sheet: by its section titles when one language
+/// has at least four of them and more than every other, otherwise by its
+/// writing system. `None` when neither tells; Latin, Greek and Cyrillic text
+/// without enough titles is never assumed to be English.
+pub fn detect_language(text: &str) -> Option<Detection> {
+    let counts = by_headings(text);
+    match counts.as_slice() {
+        [(first, lang), rest @ ..] if rest.first().is_none_or(|(n, _)| n < first) => {
+            Some(Detection {
+                language: lang,
+                evidence: DetectedBy::Headings,
+                headings_matched: *first,
+                also: rest.iter().map(|(_, l)| *l).collect(),
+            })
+        }
+        _ => script_language(text).map(|language| Detection {
+            language,
+            evidence: DetectedBy::Script,
+            headings_matched: counts
+                .iter()
+                .find(|(_, l)| *l == language)
+                .map_or(0, |(n, _)| *n),
+            also: counts
+                .iter()
+                .map(|(_, l)| *l)
+                .filter(|l| *l != language)
+                .collect(),
+        }),
+    }
+}
+
+/// The language of a safety data sheet told by its section titles only; see
+/// [`detect_language`].
+pub fn detect_sds_language(text: &str) -> Option<&'static str> {
+    detect_language(text)
+        .filter(|d| d.evidence == DetectedBy::Headings)
+        .map(|d| d.language)
 }

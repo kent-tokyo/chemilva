@@ -489,8 +489,20 @@ async fn execute(command: Commands) -> anyhow::Result<()> {
         Commands::ExtractText { input, output } => exec_extract_text(input, output).await?,
 
         Commands::DetectLang { input } => {
-            use chemilva_mhlw::{detect_language_from_file, detect_language_from_url};
+            use chemilva_mhlw::{
+                detect_language_from_file, detect_language_from_url,
+                detect_other_language_from_file, detect_other_language_from_url,
+            };
             let is_url = input.starts_with("http://") || input.starts_with("https://");
+            let other = if is_url {
+                detect_other_language_from_url(&input).await?
+            } else {
+                detect_other_language_from_file(Path::new(&input)).await?
+            };
+            if let Some(code) = other {
+                println!("Told by its section titles ({code})");
+                return Ok(());
+            }
             let lang = if is_url {
                 detect_language_from_url(&input).await?
             } else {

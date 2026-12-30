@@ -4,6 +4,7 @@
 
 mod canonical;
 mod endpoints;
+mod label;
 mod model;
 mod normalize;
 mod statements;
@@ -13,11 +14,17 @@ pub use canonical::{
 };
 use chematic_resolver::{is_valid_cas, normalize_name};
 pub use chemilva_core::{Date, Error, Identifier, Lang, Source};
+pub use label::{
+    Declared, Label, LabelElements, LabelRequest, LabelRules, LabelStatement, LabelText,
+    OmittedPictogram, label, label_elements, label_json,
+};
 pub use model::*;
 pub use normalize::normalize;
 pub use statements::{
-    STATEMENT_LANGUAGES, Signal, detect_sds_language, has_blank, same_statement_text, sds_heading,
-    signal_word, statement,
+    DetectedBy, Detection, HeadingCheck, STATEMENT_LANGUAGES, Signal, TextSource,
+    check_sds_headings, detect_language, detect_sds_language, has_blank, heading_source,
+    same_statement_text, script_language, sds_heading, signal_word, statement, statement_languages,
+    statement_source,
 };
 use std::collections::{BTreeMap, HashMap, HashSet};
 

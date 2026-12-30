@@ -52,11 +52,7 @@ fn every_language_has_the_common_codes_signal_words_and_headings() {
         assert_eq!(words.is_some(), lang != "ga", "{lang}");
         for section in 1..=16 {
             let title = sds_heading(&section.to_string(), lang).unwrap();
-            assert_eq!(
-                title.is_some(),
-                lang != "ga" && lang != "ja",
-                "{section} {lang}"
-            );
+            assert_eq!(title.is_some(), lang != "ga", "{section} {lang}");
         }
     }
     assert_eq!(
@@ -121,4 +117,49 @@ fn text_comparison_ignores_only_layout() {
     ] {
         assert!(!has_blank(text), "{text}");
     }
+}
+
+#[test]
+fn japanese_titles_and_both_published_spellings_tell_japanese() {
+    use chemilva_ghs::{DetectedBy, check_sds_headings, detect_language};
+    let jis = "1. 化学品及び会社情報\n2. 危険有害性の要約\n3. 組成及び成分情報\n8. ばく露防止及び保護措置";
+    let un = "1 物質または混合物および会社情報\n7 取扱いおよび保管上の注意\n8 ばく露防止および保護措置\n10 安定性および反応性";
+    for text in [jis, un] {
+        let found = detect_language(text).unwrap();
+        assert_eq!(
+            (found.language, found.evidence),
+            ("ja", DetectedBy::Headings)
+        );
+    }
+    let check = check_sds_headings(jis, "ja").unwrap();
+    assert_eq!(check.found, [1, 2, 3, 8]);
+    assert_eq!(check.missing.len(), 12);
+    assert!(check_sds_headings(jis, "ga").is_err());
+}
+
+#[test]
+fn spaced_out_titles_and_two_languages() {
+    use chemilva_ghs::detect_language;
+    let titles = |lang: &str, count: u8| -> String {
+        (1..=count)
+            .map(|n| format!("{}\n", sds_heading(&n.to_string(), lang).unwrap().unwrap()))
+            .collect()
+    };
+    let spaced: String = titles("ja", 5).chars().flat_map(|c| [c, ' ']).collect();
+    assert_eq!(detect_language(&spaced).unwrap().language, "ja");
+    let both = format!("{}{}", titles("de", 8), titles("en", 5));
+    let found = detect_language(&both).unwrap();
+    assert_eq!((found.language, found.also), ("de", vec!["en"]));
+}
+
+#[test]
+fn script_answers_only_where_titles_do_not() {
+    use chemilva_ghs::{DetectedBy, detect_language};
+    let chinese = "安全技术说明书：本产品为易燃液体，可能导致皮肤刺激。请远离火源并保持容器密闭。";
+    let found = detect_language(chinese).unwrap();
+    assert_eq!(
+        (found.language, found.evidence),
+        ("zh-cn", DetectedBy::Script)
+    );
+    assert_eq!(detect_language("Sicherheitsdatenblatt für Ethanol"), None);
 }

@@ -76,3 +76,39 @@ pub fn ghs_sds_heading(number: &str, lang: &str) -> JsResult<Option<String>> {
 pub fn ghs_detect_sds_language(text: &str) -> Option<String> {
     chemilva_ghs::detect_sds_language(text).map(Into::into)
 }
+
+/// Language of a text, told by section titles or writing system, with the
+/// evidence; `null` when neither tells.
+#[wasm_bindgen]
+pub fn ghs_detect_language(text: &str) -> JsResult {
+    json(&chemilva_ghs::detect_language(text))
+}
+
+/// Which of the sixteen published section titles of a language a text prints.
+#[wasm_bindgen]
+pub fn ghs_check_sds_headings(text: &str, lang: &str) -> JsResult {
+    json(&chemilva_ghs::check_sds_headings(text, lang).map_err(error)?)
+}
+
+/// The document and version the statement texts of a language come from.
+#[wasm_bindgen]
+pub fn ghs_statement_source(lang: &str) -> JsResult {
+    json(&chemilva_ghs::statement_source(lang).map_err(error)?)
+}
+
+/// Languages that have a text for a statement code.
+#[wasm_bindgen]
+pub fn ghs_statement_languages(code: &str) -> Vec<String> {
+    chemilva_ghs::statement_languages(code)
+        .into_iter()
+        .map(Into::into)
+        .collect()
+}
+
+/// Label elements of declared categories in several languages, from a JSON
+/// request; see `chemilva_ghs::LabelRequest`.
+#[wasm_bindgen]
+pub fn ghs_label_json(request_json: &str) -> JsResult {
+    let request = serde_json::from_str(request_json).map_err(error)?;
+    json(&chemilva_ghs::label(&request).map_err(error)?)
+}

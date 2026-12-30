@@ -51,7 +51,8 @@ Originals are the publisher's files as retrieved; processed files are derived fr
 `crates/chemilva-ghs/data/statements.json`: statement wording, signal words and
 SDS headings, built by `scripts/generators/import_ghs_statements.py` from the
 files it lists (EU, Japan, Korea, Taiwan). Each source URL and SHA-256 is recorded in the file; the
-originals are not committed. Retrieved 2026-12-29.
+originals are not committed. Retrieved 2026-12-29; the Japanese SDS titles (MHLW 001266476.pdf)
+and annex 4 on 2026-12-30.
 
 ## chemilva-hs
 
