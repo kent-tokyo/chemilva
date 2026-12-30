@@ -90,6 +90,8 @@ pub struct AnthropicBackend {
     client: Client,
     api_key: String,
     config: LlmConfig,
+    /// The Messages API; tests point it at a local server.
+    url: String,
 }
 
 impl AnthropicBackend {
@@ -98,6 +100,7 @@ impl AnthropicBackend {
             client: http_client(120),
             api_key: api_key.into(),
             config,
+            url: ANTHROPIC_API_URL.to_string(),
         }
     }
 }
@@ -132,7 +135,7 @@ impl LlmBackend for AnthropicBackend {
 
         let response = send_with_retry(|| {
             self.client
-                .post(ANTHROPIC_API_URL)
+                .post(&self.url)
                 .header("x-api-key", &self.api_key)
                 .header("anthropic-version", ANTHROPIC_VERSION)
                 .header("anthropic-beta", beta_header)
@@ -669,7 +672,7 @@ const MAX_PDF_VISION_BYTES: usize = 32 * 1024 * 1024; // 32 MB limit for Anthrop
 
 /// Send a single Anthropic vision request with a base64-encoded PDF and a section list.
 async fn send_pdf_vision_request(
-    client: &Client,
+    (client, url): (&Client, &str),
     api_key: &str,
     config: &LlmConfig,
     pdf_b64: &str,
@@ -712,7 +715,7 @@ async fn send_pdf_vision_request(
 
     let response = send_with_retry(|| {
         client
-            .post(ANTHROPIC_API_URL)
+            .post(url)
             .header("x-api-key", api_key)
             .header("anthropic-version", ANTHROPIC_VERSION)
             .header(
@@ -746,6 +749,25 @@ pub async fn extract_sds_from_pdf_vision(
     source_language: Option<Language>,
     source_country: Option<SourceCountry>,
 ) -> Result<(SdsRoot, Vec<String>), SdsError> {
+    pdf_vision_at(
+        ANTHROPIC_API_URL,
+        api_key,
+        config,
+        pdf_bytes,
+        source_language,
+        source_country,
+    )
+    .await
+}
+
+async fn pdf_vision_at(
+    url: &str,
+    api_key: &str,
+    config: &LlmConfig,
+    pdf_bytes: &[u8],
+    source_language: Option<Language>,
+    source_country: Option<SourceCountry>,
+) -> Result<(SdsRoot, Vec<String>), SdsError> {
     if pdf_bytes.len() > MAX_PDF_VISION_BYTES {
         return Err(SdsError::Extract(format!(
             "PDF too large for vision OCR ({} bytes, limit 32 MB)",
@@ -766,7 +788,7 @@ pub async fn extract_sds_from_pdf_vision(
     let (client, pdf_b64, system, lang_prefix) = (&client, &pdf_b64, &system, &lang_prefix);
     two_pass_extract("Vision ", |sections, _| async move {
         send_pdf_vision_request(
-            client,
+            (client, url),
             api_key,
             config,
             pdf_b64,
@@ -787,6 +809,121 @@ pub async fn extract_sds_from_pdf_vision(
 mod tests {
     use super::prompt::MHLW_SCHEMA_HINT;
     use super::*;
+    use wiremock::matchers::{header, method};
+    use wiremock::{Mock, MockServer, ResponseTemplate};
+
+    fn claude_reply(text: &str, stop_reason: &str) -> ResponseTemplate {
+        ResponseTemplate::new(200).set_body_json(serde_json::json!({
+            "content": [{ "type": "text", "text": text }],
+            "stop_reason": stop_reason,
+            "usage": { "output_tokens": 7 }
+        }))
+    }
+
+    async fn claude_server(response: ResponseTemplate) -> MockServer {
+        let server = MockServer::start().await;
+        Mock::given(method("POST"))
+            .and(header("x-api-key", "test-key"))
+            .and(header("anthropic-version", ANTHROPIC_VERSION))
+            .respond_with(response)
+            .mount(&server)
+            .await;
+        server
+    }
+
+    fn claude(server: &MockServer, max_tokens: u32) -> AnthropicBackend {
+        let config = LlmConfig {
+            model: "test-model".into(),
+            max_tokens,
+        };
+        let mut backend = AnthropicBackend::new("test-key", config);
+        backend.url = server.uri();
+        backend
+    }
+
+    async fn beta_header(server: &MockServer) -> String {
+        let requests = server.received_requests().await.unwrap();
+        requests[0].headers["anthropic-beta"]
+            .to_str()
+            .unwrap()
+            .into()
+    }
+
+    #[tokio::test]
+    async fn anthropic_asks_for_long_output_only_when_needed() {
+        for (max_tokens, long, stop) in [(8_192, false, "end_turn"), (32_768, true, "max_tokens")] {
+            let server = claude_server(claude_reply("done", stop)).await;
+            let text = claude(&server, max_tokens)
+                .complete("s", "u")
+                .await
+                .unwrap();
+            assert_eq!(text, "done");
+            assert_eq!(beta_header(&server).await.contains("output-128k"), long);
+        }
+    }
+
+    #[tokio::test]
+    async fn anthropic_reports_errors_and_odd_bodies() {
+        let server = claude_server(ResponseTemplate::new(403).set_body_string("no")).await;
+        let error = claude(&server, 100).complete("s", "u").await.unwrap_err();
+        assert!(
+            matches!(error, SdsError::LlmApi { status: 403, .. }),
+            "{error}"
+        );
+
+        let server =
+            claude_server(ResponseTemplate::new(200).set_body_json(serde_json::json!({}))).await;
+        let error = claude(&server, 100).complete("s", "u").await.unwrap_err();
+        assert!(matches!(error, SdsError::LlmParse(_)), "{error}");
+    }
+
+    #[tokio::test]
+    async fn pdf_vision_sends_the_file_and_reads_both_halves() {
+        let reply = r#"{"Identification": {"TradeProductIdentity": {"TradeNameEN": "X"}}}"#;
+        let server = claude_server(claude_reply(reply, "end_turn")).await;
+        let (sds, warnings) = pdf_vision_at(
+            &server.uri(),
+            "test-key",
+            &LlmConfig::default(),
+            b"%PDF-1.4",
+            Some(Language::English),
+            Some(SourceCountry::Eu),
+        )
+        .await
+        .unwrap();
+        assert!(sds.identification.is_some());
+        assert!(warnings.is_empty(), "{warnings:?}");
+        let requests = server.received_requests().await.unwrap();
+        assert_eq!(requests.len(), 2);
+        let body: Value = serde_json::from_slice(&requests[0].body).unwrap();
+        let content = &body["messages"][0]["content"];
+        assert_eq!(content[0]["source"]["media_type"], "application/pdf");
+        let text = content[1]["text"].as_str().unwrap();
+        assert!(text.starts_with("This document is in English."), "{text}");
+
+        let server =
+            claude_server(ResponseTemplate::new(200).set_body_json(serde_json::json!({}))).await;
+        let error = pdf_vision_at(
+            &server.uri(),
+            "test-key",
+            &LlmConfig::default(),
+            b"%PDF-1.4",
+            None,
+            None,
+        )
+        .await
+        .unwrap_err();
+        assert!(matches!(error, SdsError::LlmParse(_)), "{error}");
+    }
+
+    #[tokio::test]
+    async fn pdf_vision_refuses_a_file_over_the_limit() {
+        let bytes = vec![0; MAX_PDF_VISION_BYTES + 1];
+        let error = extract_sds_from_pdf_vision("k", &LlmConfig::default(), &bytes, None, None)
+            .await
+            .unwrap_err();
+        assert!(error.to_string().contains("too large"), "{error}");
+    }
 
     #[test]
     fn strip_fences_bare_json() {

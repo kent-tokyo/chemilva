@@ -1,0 +1,6 @@
+name = "classify"
+version = "0.1.0"
+defaultTargets = ["Classify"]
+
+[[lean_lib]]
+name = "Classify"

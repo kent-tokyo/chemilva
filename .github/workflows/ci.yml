@@ -42,6 +42,12 @@ jobs:
           restore-keys: coverage-${{ runner.os }}-
       - name: Install cargo-llvm-cov
         run: command -v cargo-llvm-cov || cargo install cargo-llvm-cov --version 0.8.7 --locked
+      # PDF rendering needs a CJK font; without one its code is never run.
+      - name: Install a Japanese font
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends fonts-ipafont-gothic
+          test -r /usr/share/fonts/truetype/fonts-japanese-gothic.ttf
       # The Python extensions have no Rust tests and would need libpython.
       - name: Test with coverage
         run: >-
