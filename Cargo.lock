@@ -488,6 +488,7 @@ version = "0.8.0"
 dependencies = [
  "chemilva-core",
  "chemilva-ghs",
+ "criterion",
  "serde",
  "serde_json",
 ]

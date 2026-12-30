@@ -125,7 +125,9 @@ pub enum Verdict {
     Undetermined {
         reason: Reason,
         detail: String,
-        /// The result if every concentration is at its minimum / maximum.
+        /// For `straddles`: the mildest and the most severe result found
+        /// anywhere in the stated ranges (not the results at the minimum and
+        /// maximum concentrations; the names are kept for compatibility).
         at_lower: Option<String>,
         at_upper: Option<String>,
     },
@@ -142,6 +144,25 @@ pub struct Contribution {
     pub factor: Option<u32>,
 }
 
+/// How a concentration range was searched (acute toxicity only: its result is
+/// not monotone in the concentrations, so the ranges are searched, not just
+/// their ends).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+pub struct Search {
+    /// Components whose concentration is a range (more than 14 are refused).
+    pub ranged_components: usize,
+    /// Compositions evaluated: the corners of the feasible region and the
+    /// points where the formula changes (unknown share exactly 10 %).
+    pub points_evaluated: usize,
+    /// True when more ranged components were given than can be searched; no
+    /// result is given then.
+    pub limit_reached: bool,
+    /// True when the 100 % limit on the sum of the concentrations restricted
+    /// the search (compositions that add up to more than 100 % are not
+    /// evaluated, and a complete mixture adds up to exactly 100 %).
+    pub total_limited: bool,
+}
+
 #[derive(Debug, Clone, Serialize)]
 pub struct Outcome {
     /// Stable endpoint key as `chemilva_ghs::endpoint_key` returns it; acute
@@ -154,6 +175,9 @@ pub struct Outcome {
     pub cutoffs: Vec<String>,
     pub contributions: Vec<Contribution>,
     pub limitations: BTreeSet<String>,
+    /// Present when concentration ranges were searched.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub search: Option<Search>,
 }
 
 #[derive(Debug, Clone, Serialize)]

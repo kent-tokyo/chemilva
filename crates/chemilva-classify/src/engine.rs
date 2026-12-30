@@ -91,6 +91,8 @@ struct Eval {
     /// Smallest ingredient share (percent units) that can still change the
     /// result of this endpoint: the lowest generic limit, or 1 %.
     relevant: Option<u128>,
+    /// How the concentration ranges were searched, where they were.
+    search: Option<Search>,
 }
 
 /// Maximum share (percent units) that is unknown for this endpoint: relevant
@@ -207,7 +209,19 @@ fn finish(
     m: &Mixture,
     f: &dyn Fn(Sel) -> Eval,
 ) -> Outcome {
-    let (lo, hi) = (f(Sel::Lower), f(Sel::Upper));
+    finish_pair(key, rule, cutoffs, m, &|| (f(Sel::Lower), f(Sel::Upper)))
+}
+
+/// As [`finish`], for an endpoint that computes the mildest and the most severe
+/// result in one pass (the acute toxicity search), so that it is not done twice.
+fn finish_pair(
+    key: &str,
+    rule: &str,
+    cutoffs: &[&str],
+    m: &Mixture,
+    f: &dyn Fn() -> (Eval, Eval),
+) -> Outcome {
+    let (lo, hi) = f();
     let mut limitations = hi.limitations.clone();
     limitations.insert("no test data on the mixture, bridging or expert judgement applied".into());
     let undetermined =
@@ -220,7 +234,13 @@ fn finish(
     let verdict = if lo.cat != hi.cat {
         undetermined(
             Reason::Straddles,
-            "the stated concentration ranges reach different results".into(),
+            match &hi.search {
+                Some(s) => format!(
+                    "the stated concentration ranges reach different results ({} ranged components, {} compositions evaluated)",
+                    s.ranged_components, s.points_evaluated
+                ),
+                None => "the stated concentration ranges reach different results".into(),
+            },
             lo.cat.clone(),
             hi.cat.clone(),
         )
@@ -259,6 +279,7 @@ fn finish(
         cutoffs: cutoffs.iter().map(|s| (*s).into()).collect(),
         contributions: hi.contributions,
         limitations,
+        search: hi.search,
     }
 }
 
@@ -500,16 +521,44 @@ struct Part {
     unknown: bool,
 }
 
-/// Most ranged components that are enumerated. The cost doubles with each.
+/// Most ranged components that are searched. The cost grows with every one:
+/// 14 components need about 6 x 10^5 evaluations of the formula.
 const MAX_RANGED: usize = 14;
 
-/// Acute toxicity (CLP 3.1.3.6). `Sel::Upper` is the most severe category the
-/// stated concentration ranges can reach and `Sel::Lower` the least severe one.
-/// The result is not monotone in the concentrations (the numerator changes when
-/// more than 10 % is unknown), so both ends are searched over every corner of
-/// the ranges and over the points where the unknown share is exactly 10 %.
-fn acute(m: &Mixture, sel: Sel, route: Route, key: &'static str, jis: bool) -> Eval {
-    let mut e = Eval::default();
+/// The span of categories found so far (index 0 to 3 for categories 1 to 4,
+/// 4 for none).
+struct Scan {
+    severe: usize,
+    mild: usize,
+    points: usize,
+}
+
+impl Scan {
+    fn note(&mut self, i: usize) {
+        self.severe = self.severe.min(i);
+        self.mild = self.mild.max(i);
+    }
+    /// Category 1 and "none" were both reached: nothing can widen the span.
+    fn saturated(&self) -> bool {
+        self.severe == 0 && self.mild == 4
+    }
+}
+
+/// Acute toxicity (CLP 3.1.3.6) for a mixture whose concentrations may be
+/// ranges. Returns the least severe and the most severe result the ranges can
+/// reach, from one search.
+///
+/// The result is not monotone in the concentrations: the numerator of the
+/// formula changes from 100 to 100 minus the unknown share when that share
+/// passes 10 %. Within each of the two regions the ATE of the mixture is a ratio
+/// of linear functions, so its extremes lie at corners. The feasible region is
+/// the box of the ranges, cut by two planes: the sum of the concentrations may
+/// not exceed 100 % (and is exactly 100 % for a complete mixture), and the
+/// unknown share is 10 %. Every corner of that region is evaluated: corners of
+/// the box, box edges meeting the 100 % plane, box edges meeting the 10 % plane
+/// and box faces meeting both planes.
+fn acute_pair(m: &Mixture, route: Route, key: &'static str, jis: bool) -> (Eval, Eval) {
+    let mut severe = Eval::default();
     let converted = tables::ate_conversion(route);
     let mut parts = Vec::new();
     for c in &m.components {
@@ -546,8 +595,8 @@ fn acute(m: &Mixture, sel: Sel, route: Route, key: &'static str, jis: bool) -> E
             }
         };
         part.ate = ate.filter(|v| *v > 0.0 && v.is_finite());
-        if part.ate.is_some() && sel == Sel::Upper {
-            e.contributions.push(contribution(c, "ATE", None));
+        if part.ate.is_some() {
+            severe.contributions.push(contribution(c, "ATE", None));
         }
         parts.push(part);
     }
@@ -595,78 +644,193 @@ fn acute(m: &Mixture, sel: Sel, route: Route, key: &'static str, jis: bool) -> E
     let ranged: Vec<usize> = (0..parts.len())
         .filter(|i| parts[*i].lo < parts[*i].hi)
         .collect();
-    if any && ranged.len() > MAX_RANGED {
-        e.missing = Some(format!(
-            "more than {MAX_RANGED} components have a concentration range; the acute toxicity cannot be bounded"
-        ));
+    let k = ranged.len();
+    let mut mild = Eval::default();
+    if any && k > MAX_RANGED {
+        let detail = format!(
+            "{k} components have a concentration range, more than the {MAX_RANGED} that can be searched; the acute toxicity cannot be bounded"
+        );
+        severe.missing = Some(detail.clone());
+        mild.missing = Some(detail);
+        severe.search = Some(Search {
+            ranged_components: k,
+            points_evaluated: 0,
+            limit_reached: true,
+            total_limited: false,
+        });
     } else if any {
-        let base: Vec<u128> = parts.iter().map(|p| p.lo).collect();
-        let (mut severe, mut mild) = (4usize, 0usize);
-        let mut note = |i: usize| {
-            severe = severe.min(i);
-            mild = mild.max(i);
+        let total_hi: u128 = parts.iter().map(|p| p.hi).sum();
+        // The 100 % plane cuts the search only where the maximum
+        // concentrations can add up to more, or where the sum is fixed.
+        let limited = m.complete || total_hi > full;
+        // How the unknown share changes with each concentration.
+        let slope: Vec<i128> = parts
+            .iter()
+            .map(|p| -i128::from(!m.complete) + i128::from(p.unknown))
+            .collect();
+        let feasible = |x: &[u128]| {
+            let total: u128 = x.iter().sum();
+            total <= full && (!m.complete || total == full)
         };
-        let k = ranged.len();
-        for mask in 0u32..(1 << k) {
-            let mut x = base.clone();
-            for (bit, i) in ranged.iter().enumerate() {
-                if mask >> bit & 1 == 1 {
-                    x[*i] = parts[*i].hi;
-                }
+        let mut scan = Scan {
+            severe: 4,
+            mild: 0,
+            points: 0,
+        };
+        // A point of the region. At a point on the 10 % plane both numerators
+        // are possible, so both are evaluated.
+        let visit = |x: &[u128], both: bool, scan: &mut Scan| {
+            if !feasible(x) {
+                return;
             }
-            note(category_at(&x, None));
-        }
-        // The numerator drops from 100 to 100 - unknown where the unknown share
-        // passes 10 %, so a result can change inside a range: try the points of
-        // every edge where the unknown share is exactly 10 %.
-        for (bit_j, j) in ranged.iter().enumerate() {
-            let coefficient = -i128::from(!m.complete) + i128::from(parts[*j].unknown);
-            if coefficient == 0 {
-                continue;
+            scan.points += 1;
+            if both || unknown_at(x) == ten {
+                scan.note(category_at(x, Some(100.0)));
+                scan.note(category_at(x, Some(100.0 - ten as f64 / scale)));
+            } else {
+                scan.note(category_at(x, None));
             }
-            for mask in 0u32..(1 << k) {
-                if mask >> bit_j & 1 == 1 {
-                    continue;
-                }
-                let mut x = base.clone();
-                for (bit, i) in ranged.iter().enumerate() {
+        };
+        let base: Vec<u128> = parts.iter().map(|p| p.lo).collect();
+        // Set the ranged components not in `free` to their lower or upper end
+        // by the bits of `mask`; the free ones to 0.
+        let corner = |x: &mut Vec<u128>, free: &[usize], mask: u64| {
+            x.clone_from(&base);
+            let mut bit = 0;
+            for i in &ranged {
+                if free.contains(i) {
+                    x[*i] = 0;
+                } else {
                     if mask >> bit & 1 == 1 {
                         x[*i] = parts[*i].hi;
                     }
+                    bit += 1;
                 }
-                x[*j] = 0;
-                // unknown(t) = unknown(0) + coefficient * t for t in range.
-                let at_zero = unknown_at(&x) as i128;
-                let t = (ten as i128 - at_zero) / coefficient;
-                if t >= parts[*j].lo as i128 && t <= parts[*j].hi as i128 {
-                    x[*j] = t as u128;
-                    note(category_at(&x, Some(100.0)));
-                    note(category_at(&x, Some(100.0 - ten as f64 / scale)));
+            }
+        };
+        let mut x = base.clone();
+        'search: {
+            // Corners of the box.
+            for mask in 0u64..(1 << k) {
+                corner(&mut x, &[], mask);
+                visit(&x, false, &mut scan);
+                if scan.saturated() {
+                    break 'search;
+                }
+            }
+            // Box edges meeting the 100 % plane.
+            if limited {
+                for f in &ranged {
+                    for mask in 0u64..(1 << (k - 1)) {
+                        corner(&mut x, &[*f], mask);
+                        let rest: u128 = x.iter().sum();
+                        let t = full.wrapping_sub(rest);
+                        if rest <= full && t >= parts[*f].lo && t <= parts[*f].hi {
+                            x[*f] = t;
+                            visit(&x, false, &mut scan);
+                            if scan.saturated() {
+                                break 'search;
+                            }
+                        }
+                    }
+                }
+            }
+            // Box edges meeting the 10 % plane: the unknown share is
+            // unknown(0) + slope * t for the free component.
+            for f in &ranged {
+                if slope[*f] == 0 {
+                    continue;
+                }
+                for mask in 0u64..(1 << (k - 1)) {
+                    corner(&mut x, &[*f], mask);
+                    let t = (ten as i128 - unknown_at(&x) as i128) / slope[*f];
+                    if t >= parts[*f].lo as i128 && t <= parts[*f].hi as i128 {
+                        x[*f] = t as u128;
+                        visit(&x, true, &mut scan);
+                        if scan.saturated() {
+                            break 'search;
+                        }
+                    }
+                }
+            }
+            // Box faces meeting both planes: two free components solve
+            // a + b = A and slope_a * a + slope_b * b = B.
+            if limited {
+                for (n, a) in ranged.iter().enumerate() {
+                    for b in &ranged[n + 1..] {
+                        let slope_gap = slope[*a] - slope[*b];
+                        if slope_gap == 0 {
+                            continue;
+                        }
+                        for mask in 0u64..(1 << (k - 2)) {
+                            corner(&mut x, &[*a, *b], mask);
+                            let rest: u128 = x.iter().sum();
+                            if rest > full {
+                                continue;
+                            }
+                            let sum_ab = (full - rest) as i128;
+                            let (mut num, mut den) = (
+                                ten as i128 - unknown_at(&x) as i128 - slope[*b] * sum_ab,
+                                slope_gap,
+                            );
+                            if den < 0 {
+                                (num, den) = (-num, -den);
+                            }
+                            // The solution may lie between two whole units
+                            // (one unit is 10^-9 percent): both neighbours
+                            // are possible compositions.
+                            let (q, r) = (num.div_euclid(den), num.rem_euclid(den));
+                            let candidates = if r == 0 { vec![q] } else { vec![q, q + 1] };
+                            for va in &candidates {
+                                let vb = sum_ab - va;
+                                let inside = |v: i128, i: usize| {
+                                    v >= parts[i].lo as i128 && v <= parts[i].hi as i128
+                                };
+                                if inside(*va, *a) && inside(vb, *b) {
+                                    x[*a] = *va as u128;
+                                    x[*b] = vb as u128;
+                                    visit(&x, true, &mut scan);
+                                    if scan.saturated() {
+                                        break 'search;
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }
         let name = |i: usize| (i < 4).then(|| (i + 1).to_string());
-        e.cat = if sel == Sel::Upper {
-            name(severe)
-        } else {
-            name(mild)
-        };
+        severe.cat = name(scan.severe);
+        mild.cat = name(scan.mild);
+        if k > 0 {
+            severe.search = Some(Search {
+                ranged_components: k,
+                points_evaluated: scan.points,
+                limit_reached: false,
+                total_limited: limited,
+            });
+        }
         let hi: Vec<u128> = parts.iter().map(|p| p.hi).collect();
         let unknown = unknown_at(&hi);
         if unknown >= pc("1") {
-            e.limitations.insert(format!(
+            severe.limitations.insert(format!(
                 "{} percent of the mixture is of unknown acute toxicity for this route",
                 unknown as f64 / scale
             ));
         }
     }
-    e.limitations.insert(
-        "ATE is a floating-point calculation at the ends of the concentration ranges".into(),
+    severe.limitations.insert(
+        "ATE is a floating-point calculation; concentration ranges are searched at the corners of the feasible region (sum of the concentrations at most 100 %) and where the unknown share is 10 %, not only at the minimum and maximum".into(),
     );
-    e.unknown = unknown_possible(m, &|c| {
+    let unknown = unknown_possible(m, &|c| {
         !c.ate.contains_key(&route) && matches!(seen(c, key), Seen::Unknown)
     });
-    e
+    severe.unknown = unknown;
+    mild.unknown = unknown;
+    mild.limitations = severe.limitations.clone();
+    mild.search = severe.search;
+    (mild, severe)
 }
 
 /// Why the concentrations cannot be compared with the limits, which are w/w for
@@ -747,7 +911,7 @@ pub fn classify(mixture: &Mixture, book: RuleBook) -> Result<Report, Error> {
             .iter()
             .any(|c| c.ate.contains_key(&route) || !matches!(seen(c, key), Seen::Unknown));
         if has_data {
-            outcomes.push(finish(
+            outcomes.push(finish_pair(
                 key,
                 if jis {
                     "JIS Z 7252 3.1.3.6 (additivity formula), Tables 3.5.1 and 3.5.10"
@@ -763,7 +927,7 @@ pub fn classify(mixture: &Mixture, book: RuleBook) -> Result<Report, Error> {
                     "relevant ingredient: ≥ 1 %",
                 ],
                 m,
-                &|s| acute(m, s, route, key, jis),
+                &|| acute_pair(m, route, key, jis),
             ));
         }
     }

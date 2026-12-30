@@ -184,6 +184,22 @@ test('mixture classification matches the shared golden result', () => {
   assert.throws(() => w.classify_mixture_json(input('synthetic-classify.json'), 'nope'));
 });
 
+test('ten concentration ranges are searched and the search is reported', t => {
+  const components = Array.from({ length: 10 }, (_, i) => ({
+    id: `c${i}`, concentration: { min: '0', max: '9' }, basis: 'mass_percent',
+    classifications: {}, ate: { oral: 100 * (i + 1) },
+  }));
+  const mixture = JSON.stringify({ id: 'ranges', complete: false, components });
+  const started = performance.now();
+  const report = JSON.parse(w.classify_mixture_json(mixture, 'clp'));
+  // Recorded, not asserted: the time depends on the machine.
+  t.diagnostic(`10 ranged components: ${(performance.now() - started).toFixed(1)} ms`);
+  const oral = report.outcomes.find(o => o.endpoint === 'acute_toxicity_oral');
+  assert.equal(oral.search.ranged_components, 10);
+  assert.equal(oral.search.limit_reached, false);
+  assert.ok(oral.search.points_evaluated > 0);
+});
+
 test('road transport matches the shared golden result', () => {
   const expected = JSON.parse(
     readFileSync(new URL('../../../tests/chemilva/transport-expected.json', import.meta.url), 'utf8'));
