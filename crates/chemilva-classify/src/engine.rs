@@ -89,13 +89,13 @@ struct Eval {
     contributions: Vec<Contribution>,
     limitations: BTreeSet<String>,
     /// Smallest ingredient share (percent units) that can still change the
-    /// result of this endpoint; 1 % unless the limits are lower.
+    /// result of this endpoint: the lowest generic limit, or 1 %.
     relevant: Option<u128>,
 }
 
 /// Maximum share (percent units) that is unknown for this endpoint: relevant
-/// (1 % or more) ingredients without a usable classification, plus anything the
-/// listed components do not account for.
+/// ingredients without a usable classification (1 % or more unless the class has
+/// a lower limit), plus anything the listed components do not account for.
 fn unknown_possible(m: &Mixture, is_unknown: &dyn Fn(&Component) -> bool) -> u128 {
     unknown_possible_at(m, is_unknown, pc("1"))
 }
@@ -695,7 +695,7 @@ pub fn classify(mixture: &Mixture, book: RuleBook) -> Result<Report, Error> {
         ],
         m,
         &|s| {
-            per_component(
+            per_component_at(
                 m,
                 s,
                 "respiratory_sensitization",
@@ -719,6 +719,7 @@ pub fn classify(mixture: &Mixture, book: RuleBook) -> Result<Report, Error> {
                         _ => vec![],
                     }
                 },
+                pc("0.1"),
             )
         },
     ));
@@ -728,7 +729,7 @@ pub fn classify(mixture: &Mixture, book: RuleBook) -> Result<Report, Error> {
         &["1A: ≥ 0.1 %", "1 or 1B: ≥ 1.0 %"],
         m,
         &|s| {
-            per_component(
+            per_component_at(
                 m,
                 s,
                 "skin_sensitization",
@@ -739,6 +740,7 @@ pub fn classify(mixture: &Mixture, book: RuleBook) -> Result<Report, Error> {
                     "1" => vec![tier("1.0", "1")],
                     _ => vec![],
                 },
+                pc("0.1"),
             )
         },
     ));
@@ -756,9 +758,8 @@ pub fn classify(mixture: &Mixture, book: RuleBook) -> Result<Report, Error> {
         &["1A, 1B: ≥ 0.1 %", "2: ≥ 1.0 %"],
         m,
         &|s| {
-            per_component(m, s, "germ_cell_mutagenicity", &cmr_ok, &|t| {
-                cmr(t, "0.1", "1.0")
-            })
+            let tiers = |t: &str| cmr(t, "0.1", "1.0");
+            per_component_at(m, s, "germ_cell_mutagenicity", &cmr_ok, &tiers, pc("0.1"))
         },
     ));
     outcomes.push(finish(
@@ -766,7 +767,10 @@ pub fn classify(mixture: &Mixture, book: RuleBook) -> Result<Report, Error> {
         "Annex I 3.6.3.1, Table 3.6.2",
         &["1A, 1B: ≥ 0.1 %", "2: ≥ 1.0 %"],
         m,
-        &|s| per_component(m, s, "carcinogenicity", &cmr_ok, &|t| cmr(t, "0.1", "1.0")),
+        &|s| {
+            let tiers = |t: &str| cmr(t, "0.1", "1.0");
+            per_component_at(m, s, "carcinogenicity", &cmr_ok, &tiers, pc("0.1"))
+        },
     ));
     let mut repro = finish(
         "reproductive_toxicity",
@@ -774,9 +778,8 @@ pub fn classify(mixture: &Mixture, book: RuleBook) -> Result<Report, Error> {
         &["1A, 1B: ≥ 0.3 %", "2: ≥ 3.0 %"],
         m,
         &|s| {
-            per_component(m, s, "reproductive_toxicity", &cmr_ok, &|t| {
-                cmr(t, "0.3", "3.0")
-            })
+            let tiers = |t: &str| cmr(t, "0.3", "3.0");
+            per_component_at(m, s, "reproductive_toxicity", &cmr_ok, &tiers, pc("0.3"))
         },
     );
     repro

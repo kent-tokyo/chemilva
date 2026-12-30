@@ -104,8 +104,8 @@ pub enum RuleBook {
 pub enum Reason {
     /// The concentration intervals reach different results at their ends.
     Straddles,
-    /// An ingredient of 1 % or more has no usable classification, or part of
-    /// the composition is unaccounted for.
+    /// An ingredient large enough to change the result has no usable
+    /// classification, or part of the composition is unaccounted for.
     UnknownComponents,
     /// An input needed by the rule is missing (see `detail`).
     MissingInput,

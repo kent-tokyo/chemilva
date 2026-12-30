@@ -20,6 +20,11 @@
 
 ### Fixed
 
+- `chemilva-classify` answered `not_classified` for respiratory and skin
+  sensitisation, germ cell mutagenicity, carcinogenicity and reproductive
+  toxicity although an unknown ingredient below 1 % could already reach the
+  class limit (0.1 %, reproductive toxicity 0.3 %). These are now
+  `undetermined` (`unknown_components`), under both rule books.
 - `chemilva-mhlw` reported a German, French or other EU data sheet as English
   and passed that on to the model. It now names the language of the titles,
   gives no language hint and infers the EU.
