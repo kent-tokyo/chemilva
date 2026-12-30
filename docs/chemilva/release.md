@@ -40,4 +40,4 @@ being released, and fails otherwise. npm: the package records its commit as
 `gitHead` (written by `build_npm.sh`; `scripts/release/check_npm_published.py`).
 PyPI: each file already there must have an attestation naming the commit
 (`scripts/release/check_pypi_published.py`, before the upload). A version
-published before these checks has no recorded commit and cannot be re-run.
+published before these checks has no recorded commit and cannot be re-run. A file uploaded by a `recover_tag` run is attested with the commit of the branch the run was started from, not the tag's, so a second recovery over it fails; check such files by hand.
