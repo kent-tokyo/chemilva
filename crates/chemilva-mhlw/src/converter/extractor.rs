@@ -89,6 +89,20 @@ pub async fn detect_language_from_file(path: &Path) -> Result<crate::language::L
     Ok(crate::language::detect_language(&sample))
 }
 
+/// [`crate::language::detect_other_language`] on the same sample of a file.
+pub async fn detect_other_language_from_file(
+    path: &Path,
+) -> Result<Option<&'static str>, SdsError> {
+    let sample = extract_text_limited(path, 20_000).await?;
+    Ok(crate::language::detect_other_language(&sample))
+}
+
+/// [`crate::language::detect_other_language`] on an HTML page.
+pub async fn detect_other_language_from_url(url: &str) -> Result<Option<&'static str>, SdsError> {
+    let sample = extract_text_from_url_limited(url, 20_000).await?;
+    Ok(crate::language::detect_other_language(&sample))
+}
+
 /// Detect the language of an HTML page fetched from a URL.
 pub async fn detect_language_from_url(url: &str) -> Result<crate::language::Language, SdsError> {
     let sample = extract_text_from_url_limited(url, 5_000).await?;

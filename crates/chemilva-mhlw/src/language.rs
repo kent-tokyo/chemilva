@@ -61,83 +61,39 @@ pub fn detect_language(text: &str) -> Language {
         return Language::default();
     }
 
-    // Hiragana (あ…ん) and katakana (ア…ン) are unique to Japanese.
-    let japanese_kana = text
-        .chars()
-        .filter(|&c| matches!(c, '\u{3040}'..='\u{309F}' | '\u{30A0}'..='\u{30FF}'))
-        .count();
-    if japanese_kana > 5 {
-        return Language::Japanese;
+    // Kana, Hangul and Chinese characters: the rule shared with `chemilva-ghs`.
+    match chemilva_ghs::script_language(text) {
+        Some("ja") => return Language::Japanese,
+        Some("ko") => return Language::Korean,
+        Some("zh-tw") => return Language::ChineseTraditional,
+        Some(_) => return Language::ChineseSimplified,
+        None => {}
     }
 
-    // Hangul syllables are unique to Korean.
-    if text
-        .chars()
-        .filter(|&c| matches!(c, '\u{AC00}'..='\u{D7A3}'))
-        .count()
-        > 5
-    {
-        return Language::Korean;
-    }
-
-    // Count CJK unified ideographs.
-    let cjk_total = text
-        .chars()
-        .filter(|&c| matches!(c, '\u{4E00}'..='\u{9FFF}' | '\u{F900}'..='\u{FAFF}'))
-        .count();
-
-    // If there are no CJK ideographs, check whether the text is substantially Latin
-    // before concluding it is English.
+    // Fewer than 20 CJK characters are left.
+    // Check whether the text is substantially Latin before concluding it is English.
     //
     // Rationale: pdftotext applied to CID/Shift-JIS Japanese PDFs can produce garbled ASCII
     // (font metric codes, fallback glyphs, etc.) that contains no kana and no CJK characters.
-    // Without this guard, `detect_language` would incorrectly return English for those PDFs.
-    //
     // We require ≥ 30 % of meaningful chars to be basic Latin letters/digits to call English.
-    // For real English SDS documents this threshold is easily exceeded (typically > 80 %).
-    // For garbled CID font output the "text" is mostly punctuation/specials, not letters/digits.
-    if cjk_total < 20 {
-        let latin_alphanum = text
-            .chars()
-            .filter(|c| c.is_ascii_alphabetic() || c.is_ascii_digit())
-            .count();
-        // Need ≥ 30 % of meaningful chars to be ASCII alphanumeric to call English.
-        if latin_alphanum * 100 >= meaningful_chars * 30 {
-            return Language::English;
-        } else {
-            // Not enough Latin signal — garbled CID font output or near-empty text.
-            return Language::default(); // Japanese
-        }
-    }
-
-    // Distinguish Simplified vs Traditional Chinese by counting characters that diverge
-    // between the two writing systems.  Each entry is a Simplified char whose Traditional
-    // counterpart is the corresponding entry in TRADITIONAL_MARKERS (same index).
-    const SIMPLIFIED_MARKERS: &[char] = &[
-        '国', '语', '时', '书', '来', '这', '过', '东', '样', '从', '实', '动', '产', '问', '给',
-        '长', '发', '规', '药', '标', '剂', '险', '质', '现', '处', '须', '经', '联', '则', '级',
-        '为', '与', '对', '气', '无', '变', '数', '间', '应', '关',
-    ];
-    const TRADITIONAL_MARKERS: &[char] = &[
-        '國', '語', '時', '書', '來', '這', '過', '東', '樣', '從', '實', '動', '產', '問', '給',
-        '長', '發', '規', '藥', '標', '劑', '險', '質', '現', '處', '須', '經', '聯', '則', '級',
-        '為', '與', '對', '氣', '無', '變', '數', '間', '應', '關',
-    ];
-
-    let simplified_score = text
+    let latin_alphanum = text
         .chars()
-        .filter(|c| SIMPLIFIED_MARKERS.contains(c))
+        .filter(|c| c.is_ascii_alphabetic() || c.is_ascii_digit())
         .count();
-    let traditional_score = text
-        .chars()
-        .filter(|c| TRADITIONAL_MARKERS.contains(c))
-        .count();
-
-    if traditional_score > simplified_score {
-        Language::ChineseTraditional
+    if latin_alphanum * 100 >= meaningful_chars * 30 {
+        Language::English
     } else {
-        Language::ChineseSimplified
+        // Not enough Latin signal — garbled CID font output or near-empty text.
+        Language::default() // Japanese
     }
+}
+
+/// A language outside [`Language`] that the section titles show, such as `de`.
+/// [`detect_language`] can only answer `English` for such a sheet, so callers
+/// use this to avoid claiming that.
+pub fn detect_other_language(text: &str) -> Option<&'static str> {
+    chemilva_ghs::detect_sds_language(text)
+        .filter(|lang| !matches!(*lang, "ja" | "en" | "ko" | "zh-tw"))
 }
 
 #[cfg(test)]
@@ -191,6 +147,20 @@ mod tests {
             Language::Japanese,
             "garbled CID font output should default to Japanese"
         );
+    }
+
+    #[test]
+    fn german_titles_are_not_reported_as_english() {
+        let text = (1..=5)
+            .map(|n| {
+                chemilva_ghs::sds_heading(&n.to_string(), "de")
+                    .unwrap()
+                    .unwrap()
+            })
+            .collect::<Vec<_>>()
+            .join("\n");
+        assert_eq!(detect_other_language(&text), Some("de"));
+        assert_eq!(detect_other_language("Safety Data Sheet for ethanol"), None);
     }
 
     #[test]

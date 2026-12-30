@@ -246,6 +246,11 @@ impl Default for ConvertConfig {
 /// language of `text`.
 fn effective_country(config: &ConvertConfig, text: &str) -> Option<SourceCountry> {
     config.source_country.or_else(|| {
+        if config.source_language.is_none()
+            && crate::language::detect_other_language(text).is_some()
+        {
+            return Some(SourceCountry::Eu);
+        }
         let language = config
             .source_language
             .unwrap_or_else(|| crate::language::detect_language(text));
@@ -335,6 +340,11 @@ pub async fn convert_to_json_with_report<B: LlmBackend + Sync>(
         .unwrap_or_else(|| crate::language::detect_language(&text));
     let mut report =
         ConversionReport::from_sds(&sds, effective_lang, language_auto_detected, warnings);
+    if language_auto_detected {
+        if let Some(other) = crate::language::detect_other_language(&text) {
+            report.source_language = other.to_string();
+        }
+    }
 
     // Attach compliance diff to report when a country is known.
     if let Some(c) = country {

@@ -557,6 +557,7 @@ dependencies = [
  "anyhow",
  "base64 0.22.1",
  "chardetng",
+ "chemilva-ghs",
  "csv",
  "elixcee",
  "encoding_rs",
