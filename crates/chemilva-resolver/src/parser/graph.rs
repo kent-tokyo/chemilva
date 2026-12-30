@@ -132,12 +132,22 @@ impl MolGraph {
 
     pub(super) fn fill_implicit_h(&mut self) {
         for i in 0..self.atoms.len() {
-            // Saturating: a name can repeat a locant hundreds of times.
-            let used = self.bonds[i]
-                .iter()
-                .fold(0u8, |sum, b| sum.saturating_add(b.order.degree()));
-            let valence = self.atoms[i].element.valence();
-            self.atoms[i].implicit_h = valence.saturating_sub(used);
+            self.atoms[i].implicit_h = self.normal_h(i);
         }
+    }
+
+    /// Hydrogens that fill the normal valence of atom `idx`.
+    fn normal_h(&self, idx: usize) -> u8 {
+        // Saturating: a name can repeat a locant hundreds of times.
+        let used = self.bonds[idx]
+            .iter()
+            .fold(0u8, |sum, b| sum.saturating_add(b.order.degree()));
+        self.atoms[idx].element.valence().saturating_sub(used)
+    }
+
+    /// Whether atom `idx` is uncharged and has the hydrogens its valence calls for.
+    pub(super) fn is_normal(&self, idx: usize) -> bool {
+        let atom = &self.atoms[idx];
+        atom.charge == 0 && atom.implicit_h == self.normal_h(idx)
     }
 }

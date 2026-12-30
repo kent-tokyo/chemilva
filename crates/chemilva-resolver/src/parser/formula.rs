@@ -18,7 +18,8 @@ fn atomic_weight(element: &Element) -> f64 {
     }
 }
 
-/// Compute the molecular formula in Hill notation (C first, H second, rest alphabetical).
+/// Compute the molecular formula in Hill notation (C first, H second, rest alphabetical),
+/// followed by the net charge if there is one (`"H4N+"`, `"O4S-2"`).
 pub fn molecular_formula(graph: &MolGraph) -> String {
     let mut counts: BTreeMap<&'static str, u32> = BTreeMap::new();
 
@@ -56,7 +57,19 @@ pub fn molecular_formula(graph: &MolGraph) -> String {
         }
     }
 
+    let charge = graph.atoms.iter().map(|a| i32::from(a.charge)).sum();
+    out.push_str(&charge_suffix(charge));
     out
+}
+
+/// A charge as SMILES and formulas write it: `""`, `"+"`, `"-2"`.
+pub(super) fn charge_suffix(charge: i32) -> String {
+    match charge {
+        0 => String::new(),
+        1 => "+".to_string(),
+        -1 => "-".to_string(),
+        n => format!("{n:+}"),
+    }
 }
 
 /// Compute the molecular weight (g/mol) using standard atomic weights.

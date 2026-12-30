@@ -108,7 +108,7 @@ fn smiles_syntax_errors() {
         let error = parse_smiles(smiles).unwrap_err().to_string();
         assert!(error.contains(expected), "{smiles}: {error}");
     }
-    assert_eq!(molecular_formula(&parse_smiles("[O]").unwrap()), "H2O");
+    assert_eq!(molecular_formula(&parse_smiles("[O]").unwrap()), "O");
 }
 
 #[test]

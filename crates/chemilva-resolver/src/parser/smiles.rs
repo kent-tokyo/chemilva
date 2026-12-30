@@ -1,5 +1,7 @@
+use std::borrow::Cow;
 use std::cmp::Reverse;
 
+use super::formula::charge_suffix;
 use super::{BondOrder, Element, MolGraph};
 
 /// Convert a MolGraph to a canonical SMILES string.
@@ -49,6 +51,23 @@ fn bond_symbol(order: &BondOrder) -> &'static str {
         BondOrder::Double => "=",
         BondOrder::Triple => "#",
     }
+}
+
+/// The atom as SMILES writes it: in brackets when its hydrogens or charge are not
+/// the ones a bare symbol stands for.
+fn atom_symbol(graph: &MolGraph, idx: usize) -> Cow<'static, str> {
+    let atom = &graph.atoms[idx];
+    let symbol = atom.element.symbol();
+    if atom.element != Element::H && graph.is_normal(idx) {
+        return Cow::Borrowed(symbol);
+    }
+    let hydrogens = match atom.implicit_h {
+        0 => String::new(),
+        1 => "H".to_string(),
+        n => format!("H{n}"),
+    };
+    let charge = charge_suffix(atom.charge.into());
+    Cow::Owned(format!("[{symbol}{hydrogens}{charge}]"))
 }
 
 // ── Ring-closure pre-pass ─────────────────────────────────────────────────────
@@ -165,7 +184,7 @@ fn write_atom_canonical(
     rc: &[Vec<(u8, usize)>],
 ) {
     visited[idx] = true;
-    out.push_str(graph.atoms[idx].element.symbol());
+    out.push_str(&atom_symbol(graph, idx));
 
     let rc_targets: Vec<usize> = rc[idx].iter().map(|&(_, o)| o).collect();
 
@@ -207,7 +226,7 @@ fn subtree_sig(
     visited: &[bool],
 ) -> String {
     let bond_prefix = bond_symbol(&bond_order);
-    let symbol = graph.atoms[idx].element.symbol();
+    let symbol = atom_symbol(graph, idx);
 
     let children: Vec<_> = graph.bonds[idx]
         .iter()
@@ -245,7 +264,7 @@ fn write_atom_indexed(
     rc: &[Vec<(u8, usize)>],
 ) {
     visited[idx] = true;
-    out.push_str(graph.atoms[idx].element.symbol());
+    out.push_str(&atom_symbol(graph, idx));
 
     for &(num, _) in &rc[idx] {
         push_ring_num(out, num);

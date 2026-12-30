@@ -8,6 +8,7 @@
 //! - Cyclic molecules are not supported.
 //! - Heteroatoms must end a branch: ethers, esters, secondary amines, sulfides,
 //!   sulfones, imines and thials are not supported.
+//! - Ions and radicals are not supported.
 //! - No stereochemistry.
 
 use super::{alkane, BondOrder, Element, MolGraph};
@@ -44,6 +45,13 @@ pub fn mol_to_iupac(graph: &MolGraph) -> Result<String, ResolveError> {
             pos: 0,
             msg: "cyclic molecules not supported by iupac_namer".to_string(),
         });
+    }
+
+    // An ion or radical would get the name of the neutral compound.
+    if !(0..graph.atoms.len()).all(|i| graph.is_normal(i)) {
+        return Err(unsupported(
+            "charges and radicals not supported by iupac_namer",
+        ));
     }
 
     check_heteroatoms(graph)?;

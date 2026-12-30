@@ -262,6 +262,7 @@ chem resolve --smiles "propan-2-one"
 - The parser handles cyclic compounds only in the `cyclo-` form; aromatic names are dictionary lookup only
 - Stereochemistry (R/S, E/Z) is not supported
 - `smiles_to_iupac` supports straight-chain molecules only (branched → error)
+- `smiles_to_iupac` returns an error for ions, radicals, isotopes and stereochemistry
 
 ## Roadmap
 
