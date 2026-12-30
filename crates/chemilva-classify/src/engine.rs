@@ -490,19 +490,35 @@ fn aquatic_chronic(m: &Mixture, sel: Sel) -> Eval {
     e
 }
 
+/// One component of the acute toxicity sum.
+struct Part {
+    lo: u128,
+    hi: u128,
+    /// ATE in the unit of the route; `None` when the component adds nothing.
+    ate: Option<f64>,
+    /// Unknown acute toxicity and at least 1 %: counts towards the unknown share.
+    unknown: bool,
+}
+
+/// Most ranged components that are enumerated. The cost doubles with each.
+const MAX_RANGED: usize = 14;
+
+/// Acute toxicity (CLP 3.1.3.6). `Sel::Upper` is the most severe category the
+/// stated concentration ranges can reach and `Sel::Lower` the least severe one.
+/// The result is not monotone in the concentrations (the numerator changes when
+/// more than 10 % is unknown), so both ends are searched over every corner of
+/// the ranges and over the points where the unknown share is exactly 10 %.
 fn acute(m: &Mixture, sel: Sel, route: Route, key: &'static str, jis: bool) -> Eval {
     let mut e = Eval::default();
-    let listed: u128 = m.components.iter().map(|c| conc(c, sel)).sum();
-    let mut unknown = if m.complete {
-        0
-    } else {
-        u128::from(Percent::FULL_UNITS).saturating_sub(listed)
-    };
-    let (mut known_sum, mut any) = (0f64, false);
-    let scale = Percent::SCALE as f64;
+    let converted = tables::ate_conversion(route);
+    let mut parts = Vec::new();
     for c in &m.components {
-        let x = conc(c, sel);
-        let converted = tables::ate_conversion(route);
+        let mut part = Part {
+            lo: conc(c, Sel::Lower),
+            hi: conc(c, Sel::Upper),
+            ate: None,
+            unknown: false,
+        };
         let ate = match (c.ate.get(&route), seen(c, key)) {
             (Some(v), _) => Some(*v),
             (None, Seen::Cats(t)) => {
@@ -520,44 +536,127 @@ fn acute(m: &Mixture, sel: Sel, route: Route, key: &'static str, jis: bool) -> E
             // category 5 conversion value (NITE-Gmiccs logic Ver.3.1, 3.5.1.6);
             // one published as outside the scope of classification is ignored.
             (None, Seen::NotClassified) if jis => Some(tables::ate_conversion_cat5(route)),
-            (None, Seen::NotClassified | Seen::Clear) => {
-                continue;
-            }
+            (None, Seen::NotClassified | Seen::Clear) => None,
             (None, Seen::Unknown) => {
                 // Only an unknown ingredient of 1 % or more matters
                 // (CLP 3.1.3.6.2.2); a known ATE counts at any concentration
                 // (3.1.3.6.1 (a)), so a small, very toxic ingredient is not lost.
-                if conc(c, Sel::Upper) >= pc("1") {
-                    unknown += x;
-                }
-                continue;
+                part.unknown = part.hi >= pc("1");
+                None
             }
         };
-        if let Some(v) = ate.filter(|v| *v > 0.0 && v.is_finite()) {
-            any = true;
-            known_sum += (x as f64 / scale) / v;
-            if sel == Sel::Upper {
-                e.contributions.push(contribution(c, "ATE", None));
-            }
+        part.ate = ate.filter(|v| *v > 0.0 && v.is_finite());
+        if part.ate.is_some() && sel == Sel::Upper {
+            e.contributions.push(contribution(c, "ATE", None));
         }
+        parts.push(part);
     }
-    if any {
-        let unknown_pct = unknown as f64 / scale;
+    let scale = Percent::SCALE as f64;
+    let full = u128::from(Percent::FULL_UNITS);
+    let ten = pc("10");
+    let limits = tables::ate_limits(route);
+    // Unknown share (percent units): what the listed components do not account
+    // for, plus the unknown ingredients.
+    let unknown_at = |x: &[u128]| -> u128 {
+        let listed: u128 = x.iter().sum();
+        let unaccounted = if m.complete {
+            0
+        } else {
+            full.saturating_sub(listed)
+        };
+        let ingredients: u128 = parts
+            .iter()
+            .zip(x)
+            .filter(|(p, _)| p.unknown)
+            .map(|(_, x)| *x)
+            .sum();
+        unaccounted + ingredients
+    };
+    // Index of the category (0 to 3), or 4 for none. `numerator` overrides the
+    // numerator of the formula.
+    let category_at = |x: &[u128], numerator: Option<f64>| -> usize {
+        let unknown = unknown_at(x);
+        let sum: f64 = parts
+            .iter()
+            .zip(x)
+            .filter_map(|(p, x)| p.ate.map(|v| (*x as f64 / scale) / v))
+            .sum();
         // CLP 3.1.3.6.1 and 3.1.3.6.2.3: unknown ingredients above 10 percent
         // are removed from the numerator.
-        let numerator = if unknown > pc("10") {
-            100.0 - unknown_pct
+        let numerator = numerator.unwrap_or(if unknown > ten {
+            100.0 - unknown as f64 / scale
         } else {
             100.0
+        });
+        let mix = numerator / sum;
+        limits.iter().position(|l| mix <= *l).unwrap_or(4)
+    };
+    let any = parts.iter().any(|p| p.ate.is_some());
+    let ranged: Vec<usize> = (0..parts.len())
+        .filter(|i| parts[*i].lo < parts[*i].hi)
+        .collect();
+    if any && ranged.len() > MAX_RANGED {
+        e.missing = Some(format!(
+            "more than {MAX_RANGED} components have a concentration range; the acute toxicity cannot be bounded"
+        ));
+    } else if any {
+        let base: Vec<u128> = parts.iter().map(|p| p.lo).collect();
+        let (mut severe, mut mild) = (4usize, 0usize);
+        let mut note = |i: usize| {
+            severe = severe.min(i);
+            mild = mild.max(i);
         };
-        let mix = numerator / known_sum;
-        e.cat = tables::ate_limits(route)
-            .iter()
-            .position(|limit| mix <= *limit)
-            .map(|i| (i + 1).to_string());
+        let k = ranged.len();
+        for mask in 0u32..(1 << k) {
+            let mut x = base.clone();
+            for (bit, i) in ranged.iter().enumerate() {
+                if mask >> bit & 1 == 1 {
+                    x[*i] = parts[*i].hi;
+                }
+            }
+            note(category_at(&x, None));
+        }
+        // The numerator drops from 100 to 100 - unknown where the unknown share
+        // passes 10 %, so a result can change inside a range: try the points of
+        // every edge where the unknown share is exactly 10 %.
+        for (bit_j, j) in ranged.iter().enumerate() {
+            let coefficient = -i128::from(!m.complete) + i128::from(parts[*j].unknown);
+            if coefficient == 0 {
+                continue;
+            }
+            for mask in 0u32..(1 << k) {
+                if mask >> bit_j & 1 == 1 {
+                    continue;
+                }
+                let mut x = base.clone();
+                for (bit, i) in ranged.iter().enumerate() {
+                    if mask >> bit & 1 == 1 {
+                        x[*i] = parts[*i].hi;
+                    }
+                }
+                x[*j] = 0;
+                // unknown(t) = unknown(0) + coefficient * t for t in range.
+                let at_zero = unknown_at(&x) as i128;
+                let t = (ten as i128 - at_zero) / coefficient;
+                if t >= parts[*j].lo as i128 && t <= parts[*j].hi as i128 {
+                    x[*j] = t as u128;
+                    note(category_at(&x, Some(100.0)));
+                    note(category_at(&x, Some(100.0 - ten as f64 / scale)));
+                }
+            }
+        }
+        let name = |i: usize| (i < 4).then(|| (i + 1).to_string());
+        e.cat = if sel == Sel::Upper {
+            name(severe)
+        } else {
+            name(mild)
+        };
+        let hi: Vec<u128> = parts.iter().map(|p| p.hi).collect();
+        let unknown = unknown_at(&hi);
         if unknown >= pc("1") {
             e.limitations.insert(format!(
-                "{unknown_pct} percent of the mixture is of unknown acute toxicity for this route"
+                "{} percent of the mixture is of unknown acute toxicity for this route",
+                unknown as f64 / scale
             ));
         }
     }

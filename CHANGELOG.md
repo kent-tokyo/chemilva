@@ -25,6 +25,20 @@
 - `script_language` and `detect_language` answer `zh` where Chinese characters
   do not clearly show simplified or traditional.
 
+## [0.7.1] - 2026-12-30
+
+### Fixed
+
+- `chemilva-classify` decided the acute toxicity of a mixture with concentration
+  ranges from the lower and upper ends only. When more than 10 % is unknown
+  the numerator of the formula changes, so a point inside the ranges could
+  give another category, in either direction (for example oral, incomplete
+  mixture: ATE 140 at 10-20 % and ATE 100000 at 20-40 % gave category 4, but
+  20 % and 20 % is category 3). It now searches every corner of the ranges and
+  the points where the unknown share is exactly 10 %, and answers `undetermined`
+  (`straddles`) when they differ. Point concentrations give the same results as
+  before. More than 14 ranged components give `undetermined` (`missing_input`).
+
 ## [0.7.0] - 2026-12-30
 
 ### Added
