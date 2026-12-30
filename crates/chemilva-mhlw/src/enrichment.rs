@@ -77,12 +77,19 @@ impl std::fmt::Display for CasWarning {
 /// PubChem 400 this fix addresses, and existing callers keep their exact
 /// current behavior.
 pub async fn lookup_cas(cas: &str, client: &reqwest::Client) -> Result<Option<CasInfo>, SdsError> {
+    lookup_cas_at(cas, client, PUBCHEM_BASE_URL).await
+}
+
+async fn lookup_cas_at(
+    cas: &str,
+    client: &reqwest::Client,
+    base_url: &str,
+) -> Result<Option<CasInfo>, SdsError> {
     if !validate_cas_format(cas) {
         return Err(SdsError::Extract(format!("Invalid CAS number: {cas:?}")));
     }
-    let url = format!(
-        "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/{cas}/property/IUPACName,MolecularFormula,CID/JSON"
-    );
+    let url =
+        format!("{base_url}/compound/name/{cas}/property/IUPACName,MolecularFormula,CID/JSON");
     let mut resp = client
         .get(&url)
         .send()
@@ -132,6 +139,14 @@ pub async fn lookup_cas(cas: &str, client: &reqwest::Client) -> Result<Option<Ca
 /// Returns a list of warnings for CAS numbers not found or whose PubChem
 /// IUPAC name differs substantially from the SDS substance name.
 pub async fn enrich_composition(sds: &SdsRoot, client: &reqwest::Client) -> Vec<CasWarning> {
+    enrich_composition_at(sds, client, PUBCHEM_BASE_URL).await
+}
+
+async fn enrich_composition_at(
+    sds: &SdsRoot,
+    client: &reqwest::Client,
+    base_url: &str,
+) -> Vec<CasWarning> {
     let mut warnings = Vec::new();
     let items = sds
         .composition
@@ -164,7 +179,7 @@ pub async fn enrich_composition(sds: &SdsRoot, client: &reqwest::Client) -> Vec<
             .to_vec();
 
         for cas in &cas_numbers {
-            match lookup_cas(cas, client).await {
+            match lookup_cas_at(cas, client, base_url).await {
                 Ok(None) => warnings.push(CasWarning::NotFound { cas: cas.clone() }),
                 Ok(Some(info)) => {
                     if let Some(pubchem_name) = &info.iupac_name {
@@ -538,6 +553,92 @@ mod tests {
     use super::*;
     use wiremock::matchers::{method, path, query_param};
     use wiremock::{Mock, MockServer, ResponseTemplate};
+
+    async fn answer(server: &MockServer, cas: &str, response: ResponseTemplate) {
+        Mock::given(method("GET"))
+            .and(path(format!(
+                "/compound/name/{cas}/property/IUPACName,MolecularFormula,CID/JSON"
+            )))
+            .respond_with(response)
+            .mount(server)
+            .await;
+    }
+
+    fn properties(name: &str) -> ResponseTemplate {
+        ResponseTemplate::new(200).set_body_json(serde_json::json!({
+            "PropertyTable": {"Properties": [
+                {"CID": 702, "IUPACName": name, "MolecularFormula": "C2H6O"}
+            ]}
+        }))
+    }
+
+    #[tokio::test]
+    async fn a_rate_limited_lookup_is_tried_once_more() {
+        let server = MockServer::start().await;
+        Mock::given(method("GET"))
+            .respond_with(ResponseTemplate::new(429))
+            .up_to_n_times(1)
+            .mount(&server)
+            .await;
+        answer(&server, "64-17-5", properties("ethanol")).await;
+        let client = reqwest::Client::new();
+
+        let found = lookup_cas_at("64-17-5", &client, &server.uri())
+            .await
+            .unwrap()
+            .unwrap();
+        assert_eq!(found.pubchem_cid, Some(702));
+        assert_eq!(found.molecular_formula.as_deref(), Some("C2H6O"));
+    }
+
+    #[tokio::test]
+    async fn lookup_tells_missing_from_failed() {
+        let server = MockServer::start().await;
+        answer(&server, "64-17-5", ResponseTemplate::new(404)).await;
+        answer(&server, "7732-18-5", ResponseTemplate::new(500)).await;
+        answer(&server, "67-56-1", ResponseTemplate::new(200)).await;
+        let client = reqwest::Client::new();
+        let url = server.uri();
+
+        assert!(lookup_cas_at("64-17-5", &client, &url)
+            .await
+            .unwrap()
+            .is_none());
+        for (cas, expected) in [
+            ("7732-18-5", "HTTP 500"),
+            ("67-56-1", "JSON parse failed"),
+            ("1-2-3", "Invalid CAS number"),
+        ] {
+            let error = lookup_cas_at(cas, &client, &url).await.unwrap_err();
+            assert!(error.to_string().contains(expected), "{error}");
+        }
+    }
+
+    #[tokio::test]
+    async fn composition_is_checked_name_by_name() {
+        let server = MockServer::start().await;
+        answer(&server, "64-17-5", properties("sodium chloride")).await;
+        answer(&server, "7732-18-5", ResponseTemplate::new(404)).await;
+        answer(&server, "67-56-1", ResponseTemplate::new(500)).await;
+        let sds: SdsRoot = serde_json::from_value(serde_json::json!({
+            "Composition": {"CompositionAndConcentration": [{"SubstanceIdentifiers": {
+                "SubstanceNames": {"GenericName": "ethanol"},
+                "SubstanceIdentity": {"CASno": {"FullText": ["64-17-5", "7732-18-5", "67-56-1"]}}
+            }}]}
+        }))
+        .unwrap();
+
+        let warnings = enrich_composition_at(&sds, &reqwest::Client::new(), &server.uri()).await;
+
+        let text: Vec<String> = warnings.iter().map(ToString::to_string).collect();
+        assert_eq!(
+            text,
+            [
+                "CAS 64-17-5: PubChem name 'sodium chloride' differs from SDS name 'ethanol'",
+                "CAS 7732-18-5: not found in PubChem",
+            ]
+        );
+    }
 
     #[test]
     fn names_similar_identical() {
