@@ -26,6 +26,8 @@ chemilva classify mix.json --rule-book jis  # JIS Z 7252:2019
 
 This is **not** a classification decision. Tests on the mixture, bridging principles and expert judgement take precedence and are not applied; physical hazards are only listed in `requires_testing`. See [`chemilva-classify`](../../crates/chemilva-classify/README.md) for every rule covered.
 
+Where the two rule books differ: [JIS and CLP](../jis-clp-differences.md).
+
 How it compares with another implementation: [comparison results](../accuracy.md).
 
 [All guides](README.md)

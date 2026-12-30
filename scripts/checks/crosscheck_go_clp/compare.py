@@ -8,7 +8,8 @@ difference is either a defect in one engine or a documented design choice.
     python3 compare.py CHEMILVA_BINARY GO_HELPER_BINARY [--cases N] [--seed S]
 
 Build the helper once with `GOFLAGS=-mod=mod go build -o /tmp/xcheck .` in this
-directory (needs network access to fetch go-clp v0.1.0). Not run in CI.
+directory (needs network access to fetch go-clp v0.1.0). CI runs it weekly and
+on changes to the classifier (.github/workflows/classification-accuracy.yml).
 """
 import argparse
 import collections
