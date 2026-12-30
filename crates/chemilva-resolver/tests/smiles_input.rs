@@ -15,6 +15,10 @@ fn unsupported_structures_are_not_given_another_compounds_name() {
         "CN=C",        // imine
         "CC=S",        // thial
         "CCOO",        // hydroperoxide
+        "OC(C)C(=O)O", // lactic acid, was "propanoic acid"
+        "NCC(=O)O",    // glycine, was "ethanoic acid"
+        "CC(=O)CO",    // hydroxyacetone
+        "CC(=O)Cl",    // acetyl chloride, was "1-chloro-ethanal"
     ] {
         assert!(smiles_to_iupac(smiles).is_err(), "{smiles}");
     }
