@@ -1,0 +1,26 @@
+name: Formal TLA+ models
+
+# Experimental, non-required: TLC model-checks formal/tla (see its README).
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - formal/tla/**
+      - .github/workflows/publish-chemilva-npm.yml
+      - .github/workflows/publish-chemilva-pypi.yml
+      - .github/workflows/formal-tla.yml
+
+permissions:
+  contents: read
+
+jobs:
+  tlc:
+    name: TLC model check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Model-check (pinned TLC, checksum verified)
+        run: formal/tla/run.sh
