@@ -1,6 +1,10 @@
 name = "classify"
 version = "0.1.0"
-defaultTargets = ["Classify"]
+defaultTargets = ["Classify", "classify-check"]
 
 [[lean_lib]]
 name = "Classify"
+
+[[lean_exe]]
+name = "classify-check"
+root = "Main"
