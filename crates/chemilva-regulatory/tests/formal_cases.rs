@@ -81,9 +81,10 @@ fn nested_shares_match_the_model_and_contain_the_product() {
         }
         let [a, b, c, d] = x;
         let (lo, hi) = engine(a, b, c, d);
-        // The model: lower end rounded down, upper end rounded up.
+        // The model: lower end rounded down, upper end rounded up
+        // (`(x + F - 1) / F` in Lean, which is `div_ceil`).
         assert_eq!(lo, a * c / FULL, "{x:?}");
-        assert_eq!(hi, (b * d + (FULL - 1)) / FULL, "{x:?}");
+        assert_eq!(hi, (b * d).div_ceil(FULL), "{x:?}");
         // The exact product lies inside, at every corner.
         for w in [a, b] {
             for p in [c, d] {
