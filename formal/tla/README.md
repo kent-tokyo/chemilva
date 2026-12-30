@@ -25,14 +25,16 @@ matching change here.
 
 | Configuration | Result |
 | --- | --- |
-| `Release.cfg`: every channel fails when its registry already holds the version from another commit | holds |
-| `Release.pypi-unchecked.cfg`: crates.io (cargo refuses an existing version) and npm (`scripts/release/check_npm_published.py` compares `gitHead`) do; PyPI uses `skip-existing: true` | **violated** |
+| `Release.cfg`: every channel fails when its registry already holds the version from another commit (the workflows now) | holds |
+| `Release.before-checks.cfg`: only crates.io does (cargo refuses an existing version); PyPI skipped existing files and npm skipped any version `npm view` found (the workflows before) | **violated** |
 
-Before the npm check, npm skipped any version it found, and the model was
-violated through npm as well. PyPI is still open: after a partly failed run and
-a moved tag, PyPI can keep wheels of the old commit while the GitHub Release
-names the new one. PyPI records no commit, and wheels are rebuilt on a re-run, so
-comparing hashes would also fail a legitimate recovery (`recover_tag`). Options
-are to compare the PEP 740 attestation of each published file, or to put the
-commit into the wheel. `run.sh` requires `Release.pypi-unchecked.cfg` to stay
-violated until PyPI is closed too.
+After a partly failed run and a moved tag, PyPI or npm could keep a build of
+the old commit while the GitHub Release names the new one. npm now compares the
+`gitHead` of the package (`scripts/release/check_npm_published.py`) and PyPI
+the commit in the attestation of each file it already holds
+(`scripts/release/check_pypi_published.py`); either fails the job instead of
+skipping. `run.sh` requires `Release.before-checks.cfg` to stay violated, so
+the model keeps finding the gap it was written for.
+
+The models are of the procedure; the scripts are tested separately
+(`scripts/tests`), and the workflows themselves run only on a release.

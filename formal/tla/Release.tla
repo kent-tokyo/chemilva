@@ -18,7 +18,7 @@
    ContentChecked is the set of channels whose job fails when the version
    already in the registry came from another commit.
      crates  cargo publish refuses any version that already exists
-     pypi    `skip-existing: true` skips it without looking: NOT checked today
+     pypi    scripts/release/check_pypi_published.py compares the commit in the attestation
      npm     scripts/release/check_npm_published.py compares gitHead
 *)
 EXTENDS Naturals

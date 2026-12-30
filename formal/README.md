@@ -24,7 +24,7 @@ Rust output is not yet compared with the models; that is the next step.
   A, ATE 140, 10–20 %; B, ATE 100000, 20–40 %. The engine says category 4;
   A 20 % with B 20 % is category 3. `Classify/Acute.lean` proves the numbers.
   **Not fixed in this change.**
-- **Release procedure.** npm now compares the published `gitHead` before skipping a version; PyPI is still open. See [tla/README.md](tla/README.md).
+- **Release procedure.** npm and PyPI now skip an already published version only when it is from this commit. See [tla/README.md](tla/README.md).
 
 ## Running
 
