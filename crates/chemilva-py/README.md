@@ -19,6 +19,8 @@ It needs Python 3.9 or later. `import chemilva` gives `sds`, `ghs`, `classify`,
 
 ## MCP server
 
+<!-- mcp-name: io.github.kent-tokyo/chemilva -->
+
 The package installs `chemilva-mcp`, a [Model Context Protocol](https://modelcontextprotocol.io)
 server on stdin and stdout, so that an AI assistant can run the checks. With
 [uv](https://docs.astral.sh/uv/):

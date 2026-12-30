@@ -43,11 +43,11 @@ from chemilva import regulatory
 assert regulatory.lookup(cas="71-43-2", as_of="2026-12-27").status == "needs_review"
 ```
 
-The current version is 0.7.1. Changes are listed in the [changelog](CHANGELOG.md).
+The current version is 0.8.0. Changes are listed in the [changelog](CHANGELOG.md).
 
 ## Use it from an AI assistant
 
-The Python package includes an MCP server, `uvx --from chemilva chemilva-mcp` (from the next release). See [the package README](crates/chemilva-py/README.md#mcp-server). Guides and online tools are at [chemilva.com](https://chemilva.com).
+The Python package includes an MCP server, `uvx --from chemilva chemilva-mcp`. See [the package README](crates/chemilva-py/README.md#mcp-server). Guides and online tools are at [chemilva.com](https://chemilva.com).
 
 ## What it does
 
