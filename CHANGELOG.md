@@ -33,6 +33,11 @@
 
 ### Fixed
 
+- HS suggestion: phosphate esters (e.g. triethyl phosphate) were read as
+  phosphites of heading 29.20; they now take 29.19.
+- Reading MHLW SDS data: a component named only under `CommonName.OtherName`
+  now keeps its name instead of being read as unnamed.
+
 - `chemilva-classify` decided the acute toxicity of a mixture with concentration
   ranges from the lower and upper ends only. When more than 10 % is unknown
   the numerator of the formula changes, so a point inside the ranges could
