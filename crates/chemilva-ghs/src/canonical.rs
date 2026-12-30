@@ -3,7 +3,8 @@
 //! reported as undetermined, never as equal or as "not classified".
 
 use crate::ClassificationState;
-use std::collections::BTreeSet;
+use std::collections::{BTreeSet, HashMap};
+use std::sync::LazyLock;
 
 /// One category token with the qualifier published next to it, if any.
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
@@ -65,11 +66,17 @@ pub fn endpoint_label(key: &str, lang: chemilva_core::Lang) -> Option<&'static s
 /// or Traditional Chinese, or Korean. Unknown wording returns `None`; no fuzzy
 /// matching occurs.
 pub fn endpoint_key(name: &str) -> Option<&'static str> {
-    let wanted = endpoint_form(name);
-    crate::endpoints::ENDPOINTS
-        .iter()
-        .find(|(_, names)| names.iter().any(|n| endpoint_form(n) == wanted))
-        .map(|(key, _)| *key)
+    // The names are folded once: this is called for every ingredient and class.
+    static FORMS: LazyLock<HashMap<String, &'static str>> = LazyLock::new(|| {
+        let mut forms = HashMap::new();
+        for (key, names) in crate::endpoints::ENDPOINTS.iter() {
+            for name in names.iter() {
+                forms.entry(endpoint_form(name)).or_insert(*key);
+            }
+        }
+        forms
+    });
+    FORMS.get(&endpoint_form(name)).copied()
 }
 
 const WHOLE: [(&str, ClassificationState); 17] = [
@@ -227,5 +234,23 @@ pub fn compare(a: &str, b: &str) -> Comparison {
         Comparison::Undetermined
     } else {
         Comparison::QualifierDiffers
+    }
+}
+
+#[cfg(test)]
+mod endpoint_key_tests {
+    use super::*;
+
+    #[test]
+    fn every_published_name_reads_as_the_first_endpoint_listing_it() {
+        for (_, names) in crate::endpoints::ENDPOINTS.iter() {
+            for name in names.iter() {
+                let first = crate::endpoints::ENDPOINTS
+                    .iter()
+                    .find(|(_, n)| n.iter().any(|n| endpoint_form(n) == endpoint_form(name)));
+                assert_eq!(endpoint_key(name), first.map(|(key, _)| *key), "{name}");
+            }
+        }
+        assert_eq!(endpoint_key("no such hazard"), None);
     }
 }

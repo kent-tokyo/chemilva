@@ -4,6 +4,14 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- `chemilva-classify` answered `not_classified` for respiratory and skin
+  sensitisation, germ cell mutagenicity, carcinogenicity and reproductive
+  toxicity although an unknown ingredient below 1 % could already reach the
+  class limit (0.1 %, reproductive toxicity 0.3 %). These are now
+  `undetermined` (`unknown_components`), under both rule books.
+
 ## [0.6.0] - 2026-12-30
 
 ### Added

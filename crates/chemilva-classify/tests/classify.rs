@@ -147,9 +147,9 @@ fn missing_data_is_never_not_classified() {
             ..
         }
     ));
-    // Below 1 % an unlisted ingredient is not a relevant ingredient.
-    let trace = comp("t", "0.5", "0.5", json!({}));
-    let o = run(&mixture(true, vec![trace, water("99.5")]), ep);
+    // Below the 0.1 % limit of a carcinogen it cannot change the result.
+    let trace = comp("t", "0.05", "0.05", json!({}));
+    let o = run(&mixture(true, vec![trace, water("99.95")]), ep);
     assert_eq!(o.verdict, Verdict::NotClassified);
     // Declared incomplete: the unaccounted share counts as unknown.
     let o = run(&mixture(false, vec![water("90")]), ep);
@@ -678,4 +678,66 @@ fn concentrations_of_different_kinds_give_no_category() {
     let report = classify(&m, RuleBook::Clp).unwrap();
     assert!(report.limitations.iter().any(|l| l.contains("gas mixture")));
     assert_eq!(category(&run(&m, ep)), Some("1A"));
+}
+
+#[test]
+fn an_unknown_ingredient_counts_from_the_lowest_limit_of_the_class() {
+    // (endpoint, just below the lowest limit, the limit)
+    for (ep, below, at) in [
+        ("respiratory_sensitization", "0.099999999", "0.1"),
+        ("skin_sensitization", "0.099999999", "0.1"),
+        ("germ_cell_mutagenicity", "0.099999999", "0.1"),
+        ("carcinogenicity", "0.099999999", "0.1"),
+        ("reproductive_toxicity", "0.299999999", "0.3"),
+        ("stot_single", "0.999999999", "1"),
+        ("stot_repeated", "0.999999999", "1"),
+    ] {
+        let of = |p: &str, book: RuleBook| {
+            let p: f64 = p.parse().unwrap();
+            let (p, rest) = (format!("{p:.9}"), format!("{:.9}", 100.0 - p));
+            let m = mixture(
+                true,
+                vec![
+                    comp("u", &p, &p, json!({})),
+                    comp("known", &rest, &rest, json!({ ep: "not classified" })),
+                ],
+            );
+            let report = classify(&m, book).unwrap();
+            let o = report.outcomes.into_iter().find(|o| o.endpoint == ep);
+            o.unwrap().verdict
+        };
+        for book in [RuleBook::Clp, RuleBook::Jis] {
+            assert_eq!(of(below, book), Verdict::NotClassified, "{ep} {book:?}");
+            assert!(
+                matches!(
+                    of(at, book),
+                    Verdict::Undetermined {
+                        reason: Reason::UnknownComponents,
+                        ..
+                    }
+                ),
+                "{ep} {book:?}"
+            );
+        }
+    }
+}
+
+#[test]
+fn a_category_stays_but_is_flagged_beside_a_small_unknown_ingredient() {
+    let ep = "carcinogenicity";
+    let m = mixture(
+        true,
+        vec![
+            comp("a", "2", "2", json!({ ep: "Category 2" })),
+            comp("u", "0.5", "0.5", json!({})),
+            comp("w", "97.5", "97.5", json!({ ep: "not classified" })),
+        ],
+    );
+    let o = run(&m, ep);
+    assert_eq!(category(&o), Some("2"));
+    assert!(
+        o.limitations
+            .iter()
+            .any(|l| l.contains("0.5 percent unknown"))
+    );
 }

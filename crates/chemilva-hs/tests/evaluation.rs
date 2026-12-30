@@ -63,4 +63,15 @@ fn published_cases() {
     );
     // Holding back is acceptable; naming a wrong single candidate is not.
     assert!(wrong.is_empty(), "{wrong:?}");
+    // The README states the measured values.
+    let readme = include_str!("../README.md");
+    for row in [
+        format!(
+            "| Cases answered with a candidate | {answered} of {} |",
+            cases.len()
+        ),
+        format!("| Six digits correct | {} of {} (", correct[2], cases.len()),
+    ] {
+        assert!(readme.contains(&row), "README lacks: {row}");
+    }
 }

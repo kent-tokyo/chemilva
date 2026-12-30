@@ -81,7 +81,12 @@ fn set_aside_rulings() {
     assert!(s.cases == 68 && s.answered >= 26, "answered {}", s.answered);
     assert!(s.correct[0] >= 26 && s.correct[1] >= 24 && s.correct[2] >= 15);
     assert_eq!(s.wrong_single, 0);
-    // The table in the README is what users read: keep it at the measured values.
+    check_readme(&s, 1);
+}
+
+/// The table in the README is what users read: keep it at the measured values.
+/// `back` picks a "now" column, counted from the right.
+fn check_readme(s: &Score, back: usize) {
     let readme = include_str!("../README.md");
     let readme = &readme[readme
         .find("### Set-aside rulings")
@@ -93,7 +98,7 @@ fn set_aside_rulings() {
             .unwrap_or_else(|| panic!("README has no row {name}"));
         line.trim_end_matches('|')
             .rsplit('|')
-            .next()
+            .nth(back - 1)
             .unwrap()
             .trim()
     };
@@ -121,4 +126,5 @@ fn second_set_aside_rulings() {
     assert!(s.cases == 30 && s.answered >= 9, "answered {}", s.answered);
     assert!(s.correct[0] >= 9 && s.correct[1] >= 8 && s.correct[2] >= 3);
     assert!(s.wrong_single <= 1);
+    check_readme(&s, 2);
 }
