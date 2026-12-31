@@ -4,6 +4,12 @@
 
 ## [Unreleased]
 
+### Added
+
+- `chemilva-regulatory`: `handled::handled_json`, the annual handled amount per
+  substance under Japan's PRTR/SDS law from issued quantities and formulations
+  (WASM: `prtr_handled_json`). (#49)
+
 ## [0.9.2] - 2026-12-31
 
 ### Changed

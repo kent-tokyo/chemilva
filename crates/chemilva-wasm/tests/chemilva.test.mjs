@@ -87,6 +87,19 @@ test('hierarchical formulations expand to substance ranges and refuse cycles', (
   assert.throws(() => w.composition_expand_json(JSON.stringify(input)), /cycle/);
 });
 
+test('handled amounts follow the issued quantities and formulations', () => {
+  const r = JSON.parse(w.prtr_handled_json(JSON.stringify({
+    fiscal_year: 2026,
+    issues: [{ item: 'P', quantity: { value: '30', unit: 'kg' } }],
+    items: [{ id: 'P', basis: 'mass_percent', composition_complete: true, lines: [
+      { component: { kind: 'cas', cas: '108-88-3' }, percent: { min: '70', max: '70' } },
+      { component: { kind: 'cas', cas: '7732-18-5' }, percent: { min: '30', max: '30' } },
+    ] }],
+  })));
+  assert.equal(r.status, 'assessed');
+  assert.deepEqual(r.substances.map(s => [s.cas, s.handled_kg]), [['108-88-3', { min: '21', max: '21' }]]);
+});
+
 test('name candidates and bundled laws come from the bundled lists', () => {
   const found = JSON.parse(w.regulatory_suggest_json('べんぜん', 3));
   assert.equal(found.length, 3);

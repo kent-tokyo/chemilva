@@ -11,6 +11,7 @@ use wasm_bindgen::prelude::*;
 mod classify;
 mod composition;
 mod ghs;
+mod handled;
 mod hs;
 mod regulatory;
 mod sds;
