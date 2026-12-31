@@ -9,6 +9,21 @@
 - MCP `lookup_un_number`: `as_of` picks the edition of Japan's air or sea list.
   It is refused for `us49`, which has no editions to choose from.
 
+### Fixed
+
+- `chemilva-classify`: a single composition with exactly 10 % of unknown acute
+  toxicity was held as `straddles`; formula 1 applies up to and including 10 %.
+
+### Added (validation)
+
+- Comparison with go-clp on 10,000 mixtures, concentration ranges, missing
+  information and invalid input, with every result counted once
+  (`validation/results/classification-accuracy.json`, `docs/accuracy.md`).
+- 50 hand-derived JIS Z 7252 cases (`validation/jis-mixtures`) and a sheet for a
+  comparison with NITE-Gmiccs (not run).
+- Lean: a range search needs at most one free ingredient per slope class
+  (`formal/classify/lean/Classify/Search.lean`).
+
 ### Changed
 
 - `chemilva-classify`: the acute toxicity search over concentration ranges is two

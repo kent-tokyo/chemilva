@@ -1,0 +1,18 @@
+#!/usr/bin/env python3
+"""Fail unless docs/accuracy.md and accuracy_ja.md state the figures of
+validation/results/classification-accuracy.json (kept in step by hand-free
+regeneration; see scripts/checks/crosscheck_go_clp)."""
+import json, pathlib, sys
+
+root = pathlib.Path(__file__).resolve().parents[2]
+r = json.load(open(root / "validation/results/classification-accuracy.json"))
+s, g, m = r["single"], r["ranges"], r["missing"]
+need = [s["cases"], s["results"], s["agree"], s["subcategory_not_compared"], *s["known_differences"].values(),
+        g["cases"], g["points_checked"], g["determinate"], g["held"], g["held_both_ends_seen"],
+        g["points_known_difference"], m["variants"], m["mixtures"]]
+bad = []
+for name in ("accuracy.md", "accuracy_ja.md"):
+    text = (root / "docs" / name).read_text()
+    bad += [f"{name}: {n:,} missing" for n in need if f"{n:,}" not in text and str(n) not in text]
+print("\n".join(bad) or "docs match the results")
+sys.exit(1 if bad else 0)

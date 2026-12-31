@@ -724,7 +724,10 @@ fn acute_pair(m: &Mixture, route: Route, key: &'static str, jis: bool) -> (Eval,
                 return;
             }
             scan.points += 1;
-            if both || unknown_at(x) == ten {
+            // Without a range there is one composition: exactly 10 % unknown is
+            // "not more than 10 %", so formula 1 alone applies. With ranges a
+            // point on the plane is the limit of compositions above it.
+            if k > 0 && (both || unknown_at(x) == ten) {
                 scan.note(category_at(x, Some(100.0)));
                 scan.note(category_at(x, Some(100.0 - ten as f64 / scale)));
             } else {

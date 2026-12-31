@@ -849,3 +849,34 @@ fn a_decided_acute_range_holds_for_every_point_in_it() {
     }
     assert!(decided > 0);
 }
+
+/// CLP 3.1.3.6.2.3 and JIS Z 7252: formula 2 applies when the unknown share is
+/// *more than* 10 %. A single composition of exactly 10 % uses formula 1.
+#[test]
+fn unknown_share_of_exactly_ten_percent_uses_formula_1() {
+    let ep = "acute_toxicity_oral";
+    let case = |known: &str, unknown: &str| {
+        mixture(
+            true,
+            vec![
+                json!({"id": "a", "basis": "mass_percent", "concentration": {"min": known, "max": known},
+                       "classifications": {}, "ate": {"oral": 280.0}}),
+                comp("u", unknown, unknown, json!({})),
+            ],
+        )
+    };
+    for book in [RuleBook::Clp, RuleBook::Jis] {
+        let at = |m: &Mixture| {
+            classify(m, book)
+                .unwrap()
+                .outcomes
+                .into_iter()
+                .find(|o| o.endpoint == ep)
+                .unwrap()
+        };
+        // 100 / (90 / 280) = 311.1: category 4, not held.
+        assert_eq!(category(&at(&case("90", "10"))), Some("4"));
+        // Above 10 %, formula 2: 89.9 / (89.9 / 280) = 280: category 3.
+        assert_eq!(category(&at(&case("89.9", "10.1"))), Some("3"));
+    }
+}

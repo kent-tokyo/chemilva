@@ -1,0 +1,183 @@
+{
+  "go_clp": "v0.1.0",
+  "invalid": {
+    "by_input": {
+      "complete-below-100": "refused",
+      "duplicate-id": "refused",
+      "mass-and-volume": "held",
+      "min-above-max": "refused",
+      "mole-percent": "refused",
+      "negative-ate": "refused",
+      "negative-concentration": "refused",
+      "not-a-number": "refused",
+      "sum-above-100": "refused",
+      "unknown-field": "refused"
+    },
+    "classified": 0,
+    "held": 1,
+    "inputs": 10,
+    "refused": 9
+  },
+  "missing": {
+    "by_variant": {
+      "incomplete": {
+        "classified": 4135,
+        "undetermined": 1385
+      },
+      "unstated": {
+        "classified": 8495,
+        "undetermined": 7960
+      }
+    },
+    "lost_without_being_held": 0,
+    "mixtures": 2000,
+    "variants": 21975
+  },
+  "ranges": {
+    "cases": 1000,
+    "determinate": 12261,
+    "held": 739,
+    "held_both_ends_seen": 586,
+    "per_endpoint": {
+      "acute_toxicity_oral": {
+        "determinate": 915,
+        "held": 1,
+        "held_tight": 84
+      },
+      "aquatic_acute": {
+        "determinate": 906,
+        "held": 30,
+        "held_tight": 64
+      },
+      "aquatic_chronic": {
+        "determinate": 873,
+        "held": 69,
+        "held_tight": 58
+      },
+      "aspiration_hazard": {
+        "determinate": 965,
+        "held": 3,
+        "held_tight": 32
+      },
+      "carcinogenicity": {
+        "determinate": 971,
+        "held": 2,
+        "held_tight": 27
+      },
+      "germ_cell_mutagenicity": {
+        "determinate": 977,
+        "held": 2,
+        "held_tight": 21
+      },
+      "reproductive_toxicity": {
+        "determinate": 958,
+        "held": 2,
+        "held_tight": 40
+      },
+      "respiratory_sensitization": {
+        "determinate": 976,
+        "held": 1,
+        "held_tight": 23
+      },
+      "serious_eye_damage_irritation": {
+        "determinate": 944,
+        "held": 11,
+        "held_tight": 45
+      },
+      "skin_corrosion_irritation": {
+        "determinate": 958,
+        "held": 4,
+        "held_tight": 38
+      },
+      "skin_sensitization": {
+        "determinate": 978,
+        "held": 2,
+        "held_tight": 20
+      },
+      "stot_repeated": {
+        "determinate": 920,
+        "held": 10,
+        "held_tight": 70
+      },
+      "stot_single": {
+        "determinate": 920,
+        "held": 16,
+        "held_tight": 64
+      }
+    },
+    "points_checked": 260000,
+    "points_known_difference": 6376,
+    "points_outside_the_verdict": 0,
+    "points_per_case": 20,
+    "refused": 0,
+    "results": 13000,
+    "undetermined_other": 0
+  },
+  "rule_book": "clp",
+  "seed": 20261229,
+  "single": {
+    "agree": 96481,
+    "cases": 10000,
+    "known_differences": {
+      "aquatic-single-class": 3031,
+      "aspiration-small-ingredients": 1,
+      "stot-summed": 103
+    },
+    "per_endpoint": {
+      "acute_toxicity_oral": {
+        "agree": 10000
+      },
+      "aquatic_acute": {
+        "agree": 10000
+      },
+      "aquatic_chronic": {
+        "agree": 6969,
+        "known": 3031
+      },
+      "aspiration_hazard": {
+        "agree": 9999,
+        "known": 1
+      },
+      "carcinogenicity": {
+        "agree": 4193,
+        "subcategory": 5807
+      },
+      "germ_cell_mutagenicity": {
+        "agree": 4272,
+        "subcategory": 5728
+      },
+      "reproductive_toxicity": {
+        "agree": 4407,
+        "subcategory": 5593
+      },
+      "respiratory_sensitization": {
+        "agree": 5099,
+        "subcategory": 4901
+      },
+      "serious_eye_damage_irritation": {
+        "agree": 10000
+      },
+      "skin_corrosion_irritation": {
+        "agree": 6435,
+        "subcategory": 3565
+      },
+      "skin_sensitization": {
+        "agree": 5210,
+        "subcategory": 4790
+      },
+      "stot_repeated": {
+        "agree": 9947,
+        "known": 53
+      },
+      "stot_single": {
+        "agree": 9950,
+        "known": 50
+      }
+    },
+    "rejected": 0,
+    "results": 130000,
+    "subcategory_not_compared": 30384,
+    "undetermined": 0,
+    "unexplained_differences": 0
+  }
+}
