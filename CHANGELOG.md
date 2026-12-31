@@ -4,6 +4,11 @@
 
 ## [Unreleased]
 
+### Added
+
+- MCP `lookup_un_number`: `as_of` picks the edition of Japan's air or sea list.
+  It is refused for `us49`, which has no editions to choose from.
+
 ### Changed
 
 - `chemilva-classify`: the acute toxicity search over concentration ranges is two

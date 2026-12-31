@@ -47,6 +47,21 @@ def test_every_tool_answers():
         assert not failed and "1090" in text, (rules, text)
 
 
+def test_un_number_as_of_picks_the_edition():
+    failed, text = call("lookup_un_number", number="1090", rules="jp_ship", as_of="2026-12-31")
+    before = json.loads(text)
+    assert not failed and before["as_of"] == "2026-12-31"
+    assert before["edition"]["effective_until"] == "2026-12-31"
+    failed, text = call("lookup_un_number", number="1090", rules="jp_ship", as_of="2027-01-01")
+    assert not failed and json.loads(text)["edition"]["effective_from"] == "2027-01-01"
+    failed, text = call("lookup_un_number", number="1090", rules="jp_air", as_of="2027-01-01")
+    assert not failed and json.loads(text)["edition"]["effective_from"] == "2027-01-01"
+    # Outside every bundled edition, and a table without editions: refused.
+    for rules, day in (("jp_air", "2026-12-31"), ("jp_ship", "2000-01-01"), ("us49", "2027-01-01")):
+        failed, text = call("lookup_un_number", number="1090", rules=rules, as_of=day)
+        assert failed and "edition" in text, (rules, text)
+
+
 def test_bad_input():
     failed, text = call("check_japanese_regulation", law="jp_prtr", as_of="2026-12-27")
     assert failed and text
