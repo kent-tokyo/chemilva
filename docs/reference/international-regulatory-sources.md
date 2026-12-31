@@ -30,6 +30,24 @@ fail checksum validation: their raw text and explicit identity warnings remain,
 with no repaired/invented CAS index. Deletion and inactive flags remain visible;
 they are never silently discarded or treated as unrestricted use.
 
+## Why no US or Chinese list is bundled
+
+Checked on 2026-12-31 (kent-tokyo/chemilva#59). Chemilva's licences allow
+commercial use, and neither publisher's statement clearly does.
+
+- US: the [EPA disclaimer](https://www.epa.gov/web-policies-and-procedures/epa-disclaimers)
+  says its documents "may be freely distributed and used for non-commercial,
+  scientific and educational purposes" and that commercial use "may be
+  protected" by US and foreign copyright laws. US federal works have no
+  domestic copyright (17 U.S.C. § 105); the statement does not settle other
+  uses, so the inventory is not redistributed here.
+- China: the [MEE website statement](https://www.mee.gov.cn/home/wzsm/) forbids
+  commercial reprinting of the site's content in its original form. No adapter
+  exists yet for the Catalogue of Hazardous Chemicals.
+
+Acquire and import the lists yourself as below. The imported JSON loads into
+`Registry` in Rust and Python and `RegulatoryRegistry` in JavaScript.
+
 ## Acquisition and local import
 
 Acquisition is separate and explicit. It sends only a chosen public-source URL,
