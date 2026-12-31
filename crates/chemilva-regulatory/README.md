@@ -446,7 +446,8 @@ assert!(out.contains(r#""handled_kg":{"min":"21","max":"21"}"#));
 ## International source editions
 
 Explicit local source adapters and exact source-identifier indexing cover EU
-REACH/CLP, US TSCA, CN IECSC and KR K-REACH. See the [source/terms/import guide](../../docs/reference/international-regulatory-sources.md)
+REACH/CLP, US TSCA, CN IECSC, the CN Catalogue of Hazardous Chemicals and KR
+K-REACH. See the [source/terms/import guide](../../docs/reference/international-regulatory-sources.md)
 for supported official formats, real validation evidence, edition bounds and
 incomplete-inventory semantics. No foreign database is redistributed; all
 runtime lookups remain offline. Source absence never provides legal clearance.

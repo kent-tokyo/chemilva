@@ -1,7 +1,8 @@
 # International regulatory source adapters
 
 These adapters extend `chematic-regulatory::registry` to **caller-held, dated
-source editions** for EU REACH/CLP, US TSCA, Chinese IECSC and Korean K-REACH.
+source editions** for EU REACH/CLP, US TSCA, Chinese IECSC, the Chinese
+Catalogue of Hazardous Chemicals and Korean K-REACH.
 They do not establish full legal coverage or determine product compliance.
 No foreign source workbook, PDF, ZIP or converted database is redistributed in
 this repository or the published Rust/Python/WASM packages.
@@ -14,6 +15,9 @@ this repository or the published Rust/Python/WASM packages.
 | `kr-kreach-annex1-xlsx`, `kr-kreach-annex2-xlsx` | [Official Notice 2026-103](https://www.law.go.kr/admRulLsInfoP.do?admRulSeq=2100000278190), 2026-04-28, attached Excel files | Both existing-chemical annexes, KE/notice IDs, all source names/CAS wording, deletion markers and global hydrate/anhydrous footnotes. Other recognition provisions/annexes and registration obligations need separate review. |
 | `cn-iecsc-2013-pdf` | [MEE official 2013 baseline](https://www.mee.gov.cn/gkml/hbb/bgg/201301/t20130131_245810.htm), PDF inside official RAR | Public names/aliases/formulas/CAS-or-serial field and the generic/serial table. This is the 2013 baseline; later amendments are not silently merged. |
 | `cn-iecsc-2026-additions-pdf`, `cn-iecsc-2026-registered-pdf` | [MEE Notice 2026-40](https://www.mee.gov.cn/xxgk2018/xxgk/xxgk01/202608/t20260806_1163640.html), 2026-08-04, both attached PDFs | All 4 existing additions and 482 registered additions, including generic serial identities and new-use management conditions. These supplements do not make the 2013 baseline a complete current inventory. |
+| `cn-hazchem-2015-pdf` | [MEM classification table](https://www.mem.gov.cn/fw/cxfw/202605/t20260501_602351.shtml) for the 2015 catalogue, PDF | All 2,828 numbers: names, aliases, CAS numbers, hazard categories and the highly toxic (剧毒) remark (148 numbers). One entry per number; its listed forms and concentrations stay in `classification_raw` and `source_row_json`. |
+| `cn-hazchem-2022-amendment-pdf` | [Notice 2022-8](https://www.mem.gov.cn/gk/zfxxgkpt/fdzdgknr/202211/t20221107_426077.shtml), PDF | Number 1674 became "diesel" without a flash point limit from 2023-01-01. The table above still shows the old wording. |
+| `cn-hazchem-2026-additions-html` | [Notice 2026-3](https://www.mem.gov.cn/gk/zfxxgkpt/fdzdgknr/202604/t20260429_602103.shtml), published 2026-04-16, web page | The five added chemicals. The notice gives no hazard categories. |
 | `eu-clp-annex6-pdf` | [EC official Annex VI PDF](https://webgate.ec.europa.eu/reqs2/public/v2/requirement/auxi/eu/32008R1272_chemkt_clp_annex_6.pdf), source header 2026-05-01 | Table 3 index/EC/CAS identifiers, harmonised categories/H codes, label elements, supplementary statements, specific limits, M-factors, ATEs and notes. Retain every qualifier; no product classification or missing-label inference. |
 | `eu-reach-annex14-pdf` | [EC official Annex XIV PDF](https://webgate.ec.europa.eu/reqs2/public/v2/requirement/auxi/eu/32006R1907_chemkt_reach_annex_14.pdf), source header 2023-12-01 | Authorisation main entries, intrinsic properties, latest application/sunset dates, exempt uses and review periods. These transition dates are distinct from source-edition dates. |
 | `eu-reach-annex17-pdf` | [EC official Annex XVII PDF](https://webgate.ec.europa.eu/reqs2/public/v2/requirement/auxi/eu/32006R1907_chemkt_reach_annex_17.pdf), source header 2026-05-11 | Main restriction entries, lettered entries and shared restrictions/exemptions across merged cells/pages (e.g. 28–30). Appendix-based scopes are retained as references, not expanded into guessed CAS memberships. |
@@ -42,8 +46,9 @@ commercial use, and neither publisher's statement clearly does.
   domestic copyright (17 U.S.C. § 105); the statement does not settle other
   uses, so the inventory is not redistributed here.
 - China: the [MEE website statement](https://www.mee.gov.cn/home/wzsm/) forbids
-  commercial reprinting of the site's content in its original form. No adapter
-  exists yet for the Catalogue of Hazardous Chemicals.
+  commercial reprinting of the site's content in its original form. No terms of
+  reuse were found on the Ministry of Emergency Management (MEM) site, which
+  publishes the Catalogue of Hazardous Chemicals.
 
 Acquire and import the lists yourself as below. The imported JSON loads into
 `Registry` in Rust and Python and `RegulatoryRegistry` in JavaScript.
@@ -99,6 +104,23 @@ bounded to the retrieval/verification day by default. Per-entry dates retain
 published legal-edition dates when known; otherwise they explicitly denote the
 retrieved edition, not an invented original registration date. A covered date
 means evidence is available from this source edition, not complete legal currency.
+
+The Catalogue of Hazardous Chemicals has three sources. Import all three and
+concatenate their arrays, or the 2022 and 2026 changes are missing:
+
+```sh
+for p in cn-hazchem-2015-pdf cn-hazchem-2022-amendment-pdf cn-hazchem-2026-additions-html; do
+  python3 scripts/generators/acquire_international_regulatory.py $p \
+    --download --rights-reviewed --output source-$p
+  python3 scripts/generators/import_international_regulatory.py $p \
+    source-$p/china-hazchem-* --retrieved-on YYYY-MM-DD --rights-reviewed --output $p.json
+done
+jq -s add cn-hazchem-*.json > local-hazchem.json
+```
+
+The law code is `cn_hazchem`. A CAS number that is not listed gives
+`insufficient_information`: an unlisted chemical still needs classification.
+The 70 % rule for mixtures and the flash point test of number 2828 are not judged.
 
 ## Offline lookup
 

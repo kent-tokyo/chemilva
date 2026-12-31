@@ -20,6 +20,7 @@ const LABELS: &[(&str, Table)] = &[
     ("eu_clp", ["CLP規則（EU）", "CLP Regulation (EU)", "CLP法规（欧盟）", "CLP法規（歐盟）", "CLP 규정（EU）"]),
     ("us_tsca", ["有害物質規制法 TSCA（米国）", "Toxic Substances Control Act (US)", "有毒物质控制法TSCA（美国）", "有毒物質控制法TSCA（美國）", "유해물질규제법 TSCA（미국）"]),
     ("cn_iecsc", ["現有化学物質名録 IECSC（中国）", "Inventory of Existing Chemical Substances (China)", "中国现有化学物质名录", "中國現有化學物質名錄", "기존화학물질목록 IECSC（중국）"]),
+    ("cn_hazchem", ["危険化学品目録（中国）", "Catalogue of Hazardous Chemicals (China)", "中国危险化学品目录", "中國危險化學品目錄", "위험화학품목록（중국）"]),
     ("kr_kreach", ["化評法 K-REACH（韓国）", "K-REACH (Korea)", "化学物质注册评估法K-REACH（韩国）", "化學物質註冊評估法K-REACH（韓國）", "화학물질의 등록 및 평가 등에 관한 법률（K-REACH）"]),
     ("applicable", ["該当する", "Applicable", "适用", "適用", "해당"]),
     ("not_applicable", ["該当しない", "Not applicable", "不适用", "不適用", "해당 없음"]),
@@ -104,6 +105,7 @@ mod tests {
             Law::EuClp,
             Law::UsTsca,
             Law::CnIecsc,
+            Law::CnHazchem,
             Law::KrKreach,
         ];
         let statuses = [

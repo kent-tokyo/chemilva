@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 import zipfile
-from scripts.generators.international_sources import pdf,tabular
+from scripts.generators.international_sources import china_hazchem,pdf,tabular
 from scripts.generators import acquire_international_regulatory as acquire
 from scripts.generators import import_international_regulatory as importer
 from scripts.checks.check_international_sources import verify_tsca
@@ -72,5 +72,71 @@ class InternationalImportTests(unittest.TestCase):
         with patch('sys.argv',['import','us-tsca-zip','/unused','--retrieved-on','2026-12-27','--output','/unused']),patch.object(importer,'transform') as run:
             with self.assertRaises(SystemExit):importer.main()
             run.assert_not_called()
+
+    def hazchem_pages(self,rows):
+        class Page:
+            def get_text(self,kind='text',clip=None):return clip
+        class Row:
+            def __init__(self,english):self.cells=[None,None,None,english]
+        class Table:
+            col_count=7
+            def __init__(self):
+                self.data=[['序号','品名','别名','英文名','CAS 号','危险性类别','备注']]+rows
+                # The clip returns the wrapped text with the spaces extraction drops.
+                self.rows=[Row((r[3] or '').replace('|','')) for r in self.data]
+            def extract(self):return [[c.replace(' \n','\n').replace('|','') if c else c for c in r] for r in self.data]
+        return patch.object(china_hazchem,'tables',return_value=iter([(1,Page(),[Table()])]))
+
+    def test_hazchem_forms_wrapped_identifiers_and_remarks_are_kept(self):
+        rows=[['1','合 成 甲\n物','别名一；别名二[甲;乙]','qa sub\nstance;more \nthan one','71-43-2;1\n2141-20-7','易燃液体,类别2','剧毒'],
+              [None,'合成甲物[溶液]',None,'qa solution',None,'易燃液体,类别3',None],
+              ['2','含易燃溶剂的制品','','products','','易燃液体,类别2\n判断。',''],
+              [None,'常见品种如下：',None,None,None,None,None],
+              [None,'1.涂料','漆','paints','',None,None],
+              ['2','2.胶','','glue','','',''],
+              ['','3.油墨','','ink','','判断。','']]
+        with self.hazchem_pages(rows),patch.object(china_hazchem,'NUMBERS',2):
+            entries,meta=china_hazchem.catalogue(Path('unused'),'2026-12-31')
+        self.assertEqual(meta['law'],'cn_hazchem')
+        first,last=entries
+        self.assertEqual(first['names'],['合成甲物','别名一','别名二[甲;乙]','qa substance','more than one','合成甲物[溶液]','qa solution'])
+        # A number wrapped inside the cell must not become another substance's CAS.
+        self.assertEqual(first['cas_numbers'],['71-43-2','12141-20-7'])
+        self.assertEqual(first['designation'],'hazardous_chemical_highly_toxic')
+        self.assertEqual(first['codes']['classification_raw'],'合成甲物:\n易燃液体,类别2\n\n合成甲物[溶液]:\n易燃液体,类别3')
+        self.assertEqual(last['names'],['含易燃溶剂的制品','products','涂料','漆','paints','胶','glue','油墨','ink'])
+        self.assertEqual(last['codes']['classification_raw'],'易燃液体,类别2\n判断。')
+        self.assertEqual((last['designation'],last['cas_numbers']),('hazardous_chemical',[]))
+
+    def test_hazchem_missing_numbers_and_unnamed_rows_are_refused(self):
+        row=lambda number,name:[number,name,'','','','','']
+        for rows,message in [([row('1','甲'),row('3','丙')],'out of order'),([row('1','甲')],'found 1'),([row('1','')],'without a name'),([row('','甲')],'no number')]:
+            with self.hazchem_pages(rows),patch.object(china_hazchem,'NUMBERS',3),self.assertRaisesRegex(ValueError,message):
+                china_hazchem.catalogue(Path('unused'),'2026-12-31')
+
+    def test_hazchem_notices_need_their_own_wording(self):
+        import gzip
+        cells=lambda *v:'<tr>'+''.join(f'<td><p>{c}</p></td>' for c in v)+'</tr>'
+        items=[('1','甲','','624-65-7',''),('2','乙','别名一</p><p>别名二','71-43-2','剧毒')]+[(str(n),f'丙{n}','','71-43-2','') for n in (3,4,5)]
+        html='<script>x</script><p>发布日期：</p><p>2026年04月16日</p><p>2026年</p><p>第 3 号</p><p>本公告自公布之日起施行。</p><table>'+cells('序号','品名','别名','CAS号','备注')+''.join(cells(*i) for i in items)+'</table>'
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/'notice.html';path.write_bytes(gzip.compress(html.encode()))
+            entries=importer.transform('cn-hazchem-2026-additions-html',path,'2026-12-31')['entries']
+            self.assertEqual([e['cas_numbers'][0] for e in entries[:2]],['624-65-7','71-43-2'])
+            self.assertEqual(entries[1]['names'],['乙','别名一','别名二'])
+            self.assertEqual(entries[1]['designation'],'hazardous_chemical_highly_toxic')
+            self.assertEqual(entries[0]['effective']['from'],'2026-04-16')
+            for broken in [html.replace('第 3 号','第 4 号'),html.replace('发布日期',''),html.replace('<p>5</p>','<p>6</p>')]:
+                path.write_text(broken,encoding='utf-8')
+                with self.assertRaises(ValueError):importer.transform('cn-hazchem-2026-additions-html',path,'2026-12-31')
+        class Page:
+            def __init__(self,text):self.text=text
+            def get_text(self):return self.text
+        notice='2022 年 第8号 将“1674 柴油[闭杯闪点≤60℃]”调整为“1674 柴\n油”。本公告自 2023 年 1 月 1 日起施行。'
+        with patch.object(china_hazchem,'tables',return_value=iter([(1,Page(notice),[])])):
+            entries,_=china_hazchem.diesel(Path('unused'),'2026-12-31')
+        self.assertEqual((entries[0]['names'],entries[0]['effective']['from']),(['柴油'],'2023-01-01'))
+        with patch.object(china_hazchem,'tables',return_value=iter([(1,Page('other'),[])])),self.assertRaisesRegex(ValueError,'wording'):
+            china_hazchem.diesel(Path('unused'),'2026-12-31')
 
 if __name__=='__main__':unittest.main()

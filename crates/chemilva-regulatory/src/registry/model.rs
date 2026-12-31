@@ -20,6 +20,8 @@ pub enum Law {
     EuClp,
     UsTsca,
     CnIecsc,
+    /// Catalogue of Hazardous Chemicals (危险化学品目录).
+    CnHazchem,
     KrKreach,
 }
 
@@ -35,7 +37,7 @@ impl Law {
             | Self::JpCscl => "JP",
             Self::EuReach | Self::EuClp => "EU",
             Self::UsTsca => "US",
-            Self::CnIecsc => "CN",
+            Self::CnIecsc | Self::CnHazchem => "CN",
             Self::KrKreach => "KR",
         }
     }

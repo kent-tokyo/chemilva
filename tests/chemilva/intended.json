@@ -129,7 +129,7 @@
    ],
    "exit": 2,
    "input_sha256": {},
-   "stderr": "chematic: unknown variant `nope`, expected one of `jp_prtr`, `jp_ishl`, `jp_ishl_exposure_limit`, `jp_ishl_carcinogen`, `jp_ishl_skin`, `jp_pdscl`, `jp_cscl`, `eu_reach`, `eu_clp`, `us_tsca`, `cn_iecsc`, `kr_kreach`\n",
+   "stderr": "chematic: unknown variant `nope`, expected one of `jp_prtr`, `jp_ishl`, `jp_ishl_exposure_limit`, `jp_ishl_carcinogen`, `jp_ishl_skin`, `jp_pdscl`, `jp_cscl`, `eu_reach`, `eu_clp`, `us_tsca`, `cn_iecsc`, `cn_hazchem`, `kr_kreach`\n",
    "stdout": ""
   },
   "sds/bad-cas": {
