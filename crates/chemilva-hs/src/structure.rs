@@ -467,6 +467,44 @@ fn facts(mol: &Molecule, found: &Found) -> Result<Facts, Error> {
     })
 }
 
+/// Whether the acids' own side carries nothing but carbon, hydrogen and the
+/// carbonyl oxygens: the acid itself, its salts and its esters. A line naming an
+/// acid does not take its halides or its halogenated, sulphonated or nitrated
+/// derivatives when the series has an "other" line (subheading note 1).
+fn is_unsubstituted(mol: &Molecule, side: &BTreeSet<usize>, acids: &[usize]) -> bool {
+    side.iter().all(|&a| {
+        is_element(mol, a, "C")
+            || is_element(mol, a, "H")
+            || is_element(mol, a, "O") && neighbours(mol, a).any(|(n, _)| acids.contains(&n))
+    })
+}
+
+/// Mono-, di- or trichloroacetic acid, its salts and esters: chlorine and no
+/// other substituent, on the methyl carbon and not on the carbonyl.
+fn is_chloroacetic(mol: &Molecule, side: &BTreeSet<usize>, acids: &[usize]) -> bool {
+    let substituents: Vec<usize> = side
+        .iter()
+        .copied()
+        .filter(|&a| !["C", "H", "O"].iter().any(|e| is_element(mol, a, e)))
+        .collect();
+    !substituents.is_empty()
+        && substituents.iter().all(|&a| {
+            is_element(mol, a, "Cl") && neighbours(mol, a).all(|(n, _)| !acids.contains(&n))
+        })
+}
+
+/// Unbranched chains of the acids that lines name together with their esters.
+const PALMITIC: &str =
+    "[CX3](=O)[CH2][CH2][CH2][CH2][CH2][CH2][CH2][CH2][CH2][CH2][CH2][CH2][CH2][CH2][CH3]";
+const STEARIC: &str = "[CX3](=O)[CH2][CH2][CH2][CH2][CH2][CH2][CH2][CH2][CH2][CH2][CH2][CH2][CH2][CH2][CH2][CH2][CH3]";
+const OLEIC: &str = "[CX3](=O)CCCCCCCC=CCCCCCCCC";
+const LINOLEIC: &str = "[CX3](=O)CCCCCCCC=CCC=CCCCCC";
+const LINOLENIC: &str = "[CX3](=O)CCCCCCCC=CCC=CCC=CCC";
+const OXALIC: &str = "[CX3](=O)[CX3]=O";
+const ADIPIC: &str = "[CX3](=O)[CH2][CH2][CH2][CH2][CX3]=O";
+const AZELAIC: &str = "[CX3](=O)[CH2][CH2][CH2][CH2][CH2][CH2][CH2][CX3]=O";
+const SEBACIC: &str = "[CX3](=O)[CH2][CH2][CH2][CH2][CH2][CH2][CH2][CH2][CX3]=O";
+
 /// The subheading of an acid heading, where the form of the compound decides it.
 fn acid_subheading(
     heading: &str,
@@ -477,7 +515,6 @@ fn acid_subheading(
 ) -> Result<Option<&'static str>, Error> {
     let labelled = |label: &str| found.iter().any(|x| x.0 == label);
     let ester = labelled("ester");
-    let anhydride = labelled("acid anhydride");
     // Carbons of the acid's side, for a single acid group.
     let acids: BTreeSet<usize> = found
         .iter()
@@ -495,6 +532,8 @@ fn acid_subheading(
             .any(|a| in_side.contains(a)))
     };
     let (ring, aromatic) = (in_acid("[R]")?, in_acid("a")?);
+    let plain = is_unsubstituted(mol, &in_side, &all);
+    let skeleton_carbons = in_side.iter().filter(|&&a| is_element(mol, a, "C")).count();
     let side_carbons = match acids.iter().next() {
         Some(&start) if acids.len() == 1 => Some(
             acid_side(mol, start, &all)
@@ -506,40 +545,52 @@ fn acid_subheading(
     };
     Ok(match heading {
         "2915" => match side_carbons {
+            Some(2) if is_chloroacetic(mol, &in_side, &all) => Some("291540"),
+            Some(_) if !plain => Some("291590"),
             Some(1) if ester => Some("291513"),
             Some(1) if salt => Some("291512"),
-            Some(2) if anhydride => None,
-            Some(2) if has("[F,Cl,Br,I][CX4][CX3]=O", mol)? => Some("291540"),
             Some(2) if ester => Some("291539"),
             Some(2) if salt => Some("291529"),
             Some(3) => Some("291550"),
             Some(4 | 5) => Some("291560"),
-            Some(16 | 18) => Some("291570"),
+            Some(16) if in_acid(PALMITIC)? => Some("291570"),
+            Some(18) if in_acid(STEARIC)? => Some("291570"),
             Some(_) => Some("291590"),
             None => None,
         },
         "2916" if !ring => match side_carbons {
-            Some(3) if ester && !f.halogen => Some("291612"),
-            Some(4) if ester && !f.halogen && has("C=C(C)C=O", mol)? => Some("291614"),
+            Some(3) if ester && plain && in_acid("C=CC=O")? => Some("291612"),
+            Some(4) if ester && plain && in_acid("C=C([CH3])C=O")? => Some("291614"),
+            Some(18) if plain && (in_acid(OLEIC)? || in_acid(LINOLEIC)? || in_acid(LINOLENIC)?) => {
+                Some("291615")
+            }
             Some(_) if !labelled("acid anhydride") => Some("291619"),
             _ => None,
         },
         "2916" if !aromatic => Some("291620"),
         "2916" => {
-            if has("c[CX3](=O)[OX2,OX1-]", mol)? && side_carbons == Some(7) && !f.halogen {
+            if has("c[CX3](=O)[OX2,OX1-]", mol)? && side_carbons == Some(7) && plain {
                 Some("291631")
-            } else if has("c[CX4H2][CX3](=O)", mol)? && side_carbons == Some(8) && !ester {
+            } else if has("c[CX4H2][CX3](=O)", mol)? && side_carbons == Some(8) && plain && !ester {
                 Some("291634")
             } else {
                 Some("291639")
             }
         }
-        "2917" if !ring => Some("291719"),
+        "2917" if !ring => Some(match skeleton_carbons {
+            2 if plain && in_acid(OXALIC)? => "291711",
+            6 if plain && in_acid(ADIPIC)? => "291712",
+            9 if plain && in_acid(AZELAIC)? => "291713",
+            10 if plain && in_acid(SEBACIC)? => "291713",
+            _ => "291719",
+        }),
         "2917" if !aromatic => Some("291720"),
         "2917" => {
-            if has("c1c(C(=O)OC)c(C(=O)OC)ccc1", mol)? {
+            if ester && plain && skeleton_carbons == 8 && has("c(C(=O)O)c(C(=O)O)", mol)? {
                 // Orthophthalates: dioctyl and dinonyl or didecyl are named.
+                let diester = has("c(C(=O)O[#6])c(C(=O)O[#6])", mol)?;
                 match f.carbons {
+                    _ if !diester => Some("291734"),
                     24 => Some("291732"),
                     26 | 28 => Some("291733"),
                     _ => Some("291734"),
@@ -643,14 +694,14 @@ fn subheading(
             }
         }
         "2914" => {
-            if labelled("alcohol") || labelled("aldehyde") {
+            if f.halogen || f.nitro_or_sulpho {
+                Some("291479")
+            } else if labelled("alcohol") || labelled("aldehyde") {
                 Some("291440")
             } else if labelled("phenol") || labelled("ether") {
                 Some("291450")
             } else if has("C1(=O)C=CC(=O)C=C1", mol)? || has("O=C1C=CC(=O)c2ccccc12", mol)? {
                 Some("291469")
-            } else if f.halogen || f.nitro_or_sulpho {
-                Some("291479")
             } else if f.aromatic {
                 Some("291439")
             } else if f.ring {
