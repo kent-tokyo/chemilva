@@ -5,6 +5,8 @@
 
 mod code;
 mod estimate;
+#[cfg(feature = "structure")]
+mod inorganic;
 mod input;
 mod model;
 #[cfg(feature = "structure")]

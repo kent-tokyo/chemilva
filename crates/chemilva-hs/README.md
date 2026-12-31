@@ -56,8 +56,13 @@ assert_eq!(estimator.suggest(&product)?.candidates[0].code.as_str(), "281512");
 
 Candidates come from a list of about 90 substances that tariff lines name (CAS
 numbers added by chematic), from exact matches of a name with a tariff line,
-and, with the `structure` feature, from functional groups read out of a SMILES.
-Structure alone gives a heading of chapter 29, and a subheading where the
+and, with the `structure` feature, from a SMILES.
+An inorganic compound is read by its formula, that is its cations and anions, and
+usually reaches six digits of chapter 28; compounds of precious metals, rare
+earths and mercury go to 28.43, 28.46 and 28.52, organic or not. Double salts
+other than alums, complexes and mixed anions get no answer, and goods of chapters
+25 and 31 such as sodium chloride and ammonium nitrate are named as such.
+For organic compounds, functional groups give a heading of chapter 29, and a subheading where the
 table's split settles it: a compound a line names, or the "other" line once the
 named ones are excluded. Otherwise it gives the four-digit heading with its
 subheadings listed. Salts and hydrates are read as their one organic part
@@ -127,10 +132,10 @@ the rules. `tests/rulings_evaluation.rs` runs them and fails if a result drops.
 
 | Measure | 68 rulings, first run | 30 more, first run | 30 more, now | 68, now |
 |---|---|---|---|---|
-| Cases answered with a candidate | 26 of 68 | 9 of 30 | 9 of 30 | 26 of 68 |
-| Chapter correct, of those answered | 26 of 26 | 9 of 9 | 9 of 9 | 26 of 26 |
-| Heading correct, of those answered | 22 of 26 | 7 of 9 | 8 of 9 | 24 of 26 |
-| Six digits correct, where six were given | 12 of 15 | 3 of 4 | 3 of 3 | 15 of 17 |
+| Cases answered with a candidate | 26 of 68 | 9 of 30 | 9 of 30 | 27 of 68 |
+| Chapter correct, of those answered | 26 of 26 | 9 of 9 | 9 of 9 | 27 of 27 |
+| Heading correct, of those answered | 22 of 26 | 7 of 9 | 8 of 9 | 25 of 27 |
+| Six digits correct, where six were given | 12 of 15 | 3 of 4 | 3 of 3 | 16 of 18 |
 | Wrong single candidate | 5 | 2 | 1 | 0 |
 
 The two first-run columns are the independent measures; the "now" columns are
@@ -140,6 +145,23 @@ result, not accuracy on unseen goods. The second sample was typed after those
 corrections; one of its two wrong answers was a bug in reading nitrate esters,
 since fixed (now heading 8 of 9, one wrong single candidate: a foaming agent
 that customs put in 38.24). Check a candidate before relying on it.
+
+#### Chapter 28 alone
+
+The remaining 21 rulings of chapter 28 were typed after the rules for inorganic
+compounds were written and before their codes were looked at. The person typing
+knew that all of them were ruled into chapter 28, and wrote the SMILES from the
+name in the ruling.
+
+| Measure | Before the rules | First run | Now |
+|---|---|---|---|
+| Cases answered with a candidate | 5 of 21 | 15 of 21 | 14 of 21 |
+| Six digits correct, of those answered | 5 of 5 | 14 of 15 | 14 of 14 |
+| Wrong single candidate | 0 | 1 | 0 |
+
+The wrong one was potassium trifluorozincate, a double salt of 2842.90 that the
+rules had put in 2826.90. Three of the unanswered cases are nonwoven cloth
+soaked in a salt, and two are mixed oxides without a stated formula.
 
 A stated use as a fertiliser does not settle the chapter: candidates are kept and
 `chapter_31_listed_goods` is asked for.
