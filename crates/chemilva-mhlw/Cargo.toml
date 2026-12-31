@@ -1,6 +1,6 @@
 [package]
 name = "chemilva-mhlw"
-version = "0.9.2"
+version = "0.10.0"
 # Kept at 2021 so the code ported from sdsforge stays unchanged.
 edition = "2021"
 # elixcee needs 1.95.
@@ -16,7 +16,7 @@ categories = ["science"]
 include = ["src/**", "README.md"]
 
 [dependencies]
-chemilva-ghs = { path = "../chemilva-ghs", version = "0.9.2" }
+chemilva-ghs = { path = "../chemilva-ghs", version = "0.10.0" }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 tokio = { version = "1.42", features = ["rt-multi-thread", "macros", "time"] }

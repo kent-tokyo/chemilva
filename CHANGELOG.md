@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+## [0.10.0] - 2027-01-01
+
 ### Added
 
 - `chemilva-regulatory`: `handled::handled_json`, the annual handled amount per
@@ -40,6 +42,10 @@
 
 ### Changed
 
+- Rust API: `chemilva_classify::Component` has a new public field
+  `specific_limits`, and `chemilva_regulatory::registry::Law` has a new variant
+  `CnHazchem`. Code that builds the struct field by field or matches the enum
+  exhaustively needs an update. JSON input without the field is read as before.
 - `chemilva-hs`: a SMILES of an inorganic compound now gives its chapter 28 line,
   usually to six digits; before, it gave none. On 21 customs rulings of chapter 28
   not used while writing the rules, answers rose from 5 to 15, 14 of them right to
