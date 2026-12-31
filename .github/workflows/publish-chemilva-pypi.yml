@@ -106,3 +106,15 @@ jobs:
       - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # release/v1
         with:
           skip-existing: true
+
+  mcp:
+    name: Start the MCP server release
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.recover_tag || github.ref_name }}
+        run: gh workflow run publish-chemilva-mcp.yml --repo "$GITHUB_REPOSITORY" --ref "$TAG" -f version="${TAG#chemilva-v}"

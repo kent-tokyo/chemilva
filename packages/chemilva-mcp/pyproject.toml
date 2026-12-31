@@ -1,0 +1,31 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "chemilva-mcp"
+# publish-chemilva-mcp.yml replaces both 0.0.0 with the released version.
+version = "0.0.0"
+dependencies = ["chemilva==0.0.0"]
+description = "MCP server for offline chemical regulation, GHS, SDS, HS code and UN number checks (not a compliance decision)"
+readme = "README.md"
+license = "MIT OR Apache-2.0"
+authors = [{ name = "Kentaro Tanabe (kent-tokyo)", email = "kent-tokyo@users.noreply.github.com" }]
+requires-python = ">=3.9"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Chemistry",
+    "Development Status :: 4 - Beta",
+]
+keywords = ["mcp", "sds", "safety data sheet", "ghs", "chemical regulation", "cas number", "hs code", "dangerous goods", "japan"]
+
+[project.scripts]
+chemilva-mcp = "chemilva_mcp:main"
+
+[project.urls]
+Homepage = "https://chemilva.com"
+Repository = "https://github.com/kent-tokyo/chemilva"
+Changelog = "https://github.com/kent-tokyo/chemilva/blob/master/CHANGELOG.md"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/chemilva_mcp"]

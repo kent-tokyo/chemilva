@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-31
+
 ### Changed
 
 - `chemilva-classify` acute toxicity with concentration ranges: the least and
@@ -19,6 +21,8 @@
 
 ### Added
 
+- `chemilva-mcp` on PyPI: a small package that starts the MCP server
+  (`uvx chemilva-mcp`), listed on the MCP Registry.
 - `Outcome.search` (`ranged_components`, `points_evaluated`, `limit_reached`,
   `total_limited`) for outcomes whose ranges were searched; absent for single
   concentrations. A new field of `Outcome`: struct literals need it.

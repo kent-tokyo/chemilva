@@ -1,0 +1,86 @@
+name: Publish the Chemilva MCP server
+
+# Publishes the small `chemilva-mcp` package to PyPI and lists it on
+# registry.modelcontextprotocol.io. publish-chemilva-pypi.yml starts this after
+# `chemilva` itself is on PyPI; run it by hand for a version that is already
+# there. PyPI and the registry both trust GitHub OIDC, so no secret is stored.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version of chemilva on PyPI, such as 0.8.0
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+env:
+  VERSION: ${{ inputs.version }}
+
+jobs:
+  pypi:
+    name: Publish chemilva-mcp to PyPI
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: pypi
+      url: https://pypi.org/project/chemilva-mcp/
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: '3.12'
+      - name: Build
+        run: |
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          sed -i "s/\"0\.0\.0\"/\"$VERSION\"/; s/chemilva==0\.0\.0/chemilva==$VERSION/" packages/chemilva-mcp/pyproject.toml
+          pipx run build==1.6.1 --outdir dist packages/chemilva-mcp
+      - name: Install from PyPI and start the server
+        run: |
+          python -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet --no-cache-dir dist/*.whl
+          echo '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' \
+            | "$RUNNER_TEMP/venv/bin/chemilva-mcp" \
+            | jq -e --arg v "$VERSION" '.result.serverInfo.version == $v'
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # release/v1
+        with:
+          skip-existing: true
+
+  registry:
+    name: List on the MCP Registry
+    needs: pypi
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      PUBLISHER_VERSION: v1.8.30
+      PUBLISHER_SHA256: a0d546ee7d174b8c47465be5053df11992faf805cc13fb76720cb5c7b446247f
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Wait until PyPI serves the version
+        run: curl -fsS --retry 20 --retry-delay 15 --retry-all-errors -o /dev/null "https://pypi.org/pypi/chemilva-mcp/$VERSION/json"
+      - name: Install mcp-publisher
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSL --retry 3 -o mcp-publisher.tar.gz \
+            "https://github.com/modelcontextprotocol/registry/releases/download/$PUBLISHER_VERSION/mcp-publisher_linux_amd64.tar.gz"
+          echo "$PUBLISHER_SHA256  mcp-publisher.tar.gz" | sha256sum -c -
+          tar xzf mcp-publisher.tar.gz mcp-publisher
+      - name: List the version
+        run: |
+          jq --arg v "$VERSION" '.version = $v | .packages[].version = $v' \
+            packages/chemilva-mcp/server.json > "$RUNNER_TEMP/server.json"
+          cd "$RUNNER_TEMP"
+          ./mcp-publisher validate server.json
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher publish --skip-existing server.json

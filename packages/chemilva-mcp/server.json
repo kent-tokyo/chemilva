@@ -1,0 +1,21 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.kent-tokyo/chemilva",
+  "title": "Chemilva",
+  "description": "Offline chemical safety checks: Japanese regulations, GHS mixtures, SDS, HS codes and UN numbers",
+  "repository": {
+    "url": "https://github.com/kent-tokyo/chemilva",
+    "source": "github",
+    "subfolder": "packages/chemilva-mcp"
+  },
+  "websiteUrl": "https://chemilva.com",
+  "version": "0.0.0",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "chemilva-mcp",
+      "version": "0.0.0",
+      "transport": { "type": "stdio" }
+    }
+  ]
+}
