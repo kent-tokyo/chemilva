@@ -122,6 +122,63 @@ fn unknown_possible_at(
     unknown + unaccounted
 }
 
+/// Published specific concentration limits of this ingredient for this endpoint
+/// (Annex I 1.1.2.3): they replace the generic limits of the categories they
+/// name, for this ingredient only.
+fn specific_limits<'a>(c: &'a Component, key: &str) -> Option<&'a [SpecificLimit]> {
+    c.specific_limits
+        .iter()
+        .find(|(k, _)| k.as_str() == key || endpoint_key(k) == Some(key))
+        .map(|(_, v)| v.as_slice())
+}
+
+/// The lowest specific limit any ingredient states for this endpoint, so that a
+/// limit below the generic one also lowers the share that can still matter.
+fn lowest_specific_limit(m: &Mixture, key: &str) -> Option<u128> {
+    m.components
+        .iter()
+        .filter_map(|c| specific_limits(c, key))
+        .flatten()
+        .map(|l| u128::from(l.min.units()))
+        .min()
+}
+
+/// Categories an ingredient reaches through its own published limits.
+fn by_specific_limits(c: &Component, key: &str, sel: Sel) -> Vec<String> {
+    let x = conc(c, sel);
+    specific_limits(c, key)
+        .unwrap_or(&[])
+        .iter()
+        .filter(|l| x >= u128::from(l.min.units()))
+        .map(|l| l.category.clone())
+        .collect()
+}
+
+/// Note to the concentration tables: an ingredient whose own limits are
+/// published is evaluated against them and leaves the sums (Annex I 1.1.2.3).
+fn apart_from_the_sums(m: &Mixture, key: &str) -> bool {
+    m.components
+        .iter()
+        .any(|c| specific_limits(c, key).is_some())
+}
+
+/// The summation and additivity rules have no place for a published limit of a
+/// single ingredient, so a mixture that states one is not classified by them.
+fn summation_blocked(m: &Mixture, key: &str) -> Option<String> {
+    let ids: Vec<&str> = m
+        .components
+        .iter()
+        .filter(|c| specific_limits(c, key).is_some_and(|l| !l.is_empty()))
+        .map(|c| c.id.as_str())
+        .collect();
+    (!ids.is_empty()).then(|| {
+        format!(
+            "{key}: specific concentration limits are published for {} and this class is decided by summation or by the additivity formula, which they do not fit",
+            ids.join(", ")
+        )
+    })
+}
+
 fn is_unknown(key: &'static str) -> impl Fn(&Component) -> bool {
     move |c| matches!(seen(c, key), Seen::Unknown)
 }
@@ -166,6 +223,7 @@ fn per_component_at(
     tiers: &dyn Fn(&str) -> Vec<Tier>,
     relevant: u128,
 ) -> Eval {
+    let relevant = lowest_specific_limit(m, key).map_or(relevant, |l| l.min(relevant));
     let mut e = Eval {
         relevant: Some(relevant),
         ..Eval::default()
@@ -175,12 +233,39 @@ fn per_component_at(
     for c in &m.components {
         let x = conc(c, sel);
         if let Seen::Cats(tokens) = seen(c, key) {
+            let published = specific_limits(c, key).unwrap_or(&[]);
+            // A published limit for a category the ingredient's own categories do
+            // not reach is a classification of its own (Annex VI states it for
+            // the mixture, e.g. lead compounds: Repr. 2 at C ≥ 2.5 %).
+            let own_tiers: Vec<&str> = tokens
+                .iter()
+                .flat_map(|t| tiers(t).into_iter().map(|tr| tr.cat))
+                .collect();
+            for l in published {
+                if !own_tiers.contains(&l.category.as_str()) && x >= u128::from(l.min.units()) {
+                    found.push(l.category.clone());
+                    if sel == Sel::Upper {
+                        e.contributions.push(contribution(c, &l.category, None));
+                    }
+                }
+            }
             for t in tokens {
                 if !supported(&t) && x >= relevant {
                     e.unsupported = Some(format!("{key}: category {t} is not evaluated"));
                 }
                 for tr in tiers(&t) {
-                    match tr.limit {
+                    // A published limit for this category replaces the generic one.
+                    let own = published
+                        .iter()
+                        .find(|l| l.category == tr.cat || l.category == t)
+                        .map(|l| u128::from(l.min.units()));
+                    if own.is_some() {
+                        e.limitations.insert(format!(
+                            "{}: the specific concentration limits published for it are used instead of the generic ones",
+                            c.id
+                        ));
+                    }
+                    match own.map_or(tr.limit, Ok) {
                         Ok(limit) if x >= limit => {
                             found.push(tr.cat.to_string());
                             if sel == Sel::Upper {
@@ -288,8 +373,18 @@ fn skin(m: &Mixture, sel: Sel) -> Eval {
     // Corrosive sums per published sub-category (1A, 1B, 1C, 1 unsubdivided).
     let (mut sub, mut c2, mut n1, mut n2) = ([0u128; 4], 0u128, 0u128, 0u128);
     let mut e = Eval::default();
+    let mut published = Vec::new();
     for c in &m.components {
         let x = conc(c, sel);
+        if specific_limits(c, key).is_some() {
+            published.extend(by_specific_limits(c, key, sel));
+            if sel == Sel::Upper {
+                for cat in by_specific_limits(c, key, sel) {
+                    e.contributions.push(contribution(c, &cat, None));
+                }
+            }
+            continue;
+        }
         if let Seen::Cats(t) = seen(c, key) {
             let corrosive = severest(
                 t.iter()
@@ -348,15 +443,49 @@ fn skin(m: &Mixture, sel: Sel) -> Eval {
     } else {
         None
     };
+    e.cat = severest(e.cat.clone().into_iter().chain(published));
+    note_specific_limits(m, key, &mut e);
     e.unknown = unknown_possible(m, &is_unknown(key));
     e
+}
+
+/// Says in the outcome that an ingredient left the sums.
+fn note_specific_limits(m: &Mixture, key: &str, e: &mut Eval) {
+    if apart_from_the_sums(m, key) {
+        e.limitations.insert(
+            "an ingredient whose own concentration limits are published is evaluated against them and does not enter the sums of this class"
+                .into(),
+        );
+    }
 }
 
 fn eye(m: &Mixture, sel: Sel) -> Eval {
     let (mut c1, mut c2, mut n1, mut n2) = (0u128, 0u128, 0u128, 0u128);
     let mut e = Eval::default();
+    let mut published = Vec::new();
     for c in &m.components {
         let x = conc(c, sel);
+        // Skin corrosives count towards eye damage, so a published limit for
+        // either class takes this ingredient out of the sums as well.
+        if specific_limits(c, "serious_eye_damage_irritation").is_some()
+            || specific_limits(c, "skin_corrosion_irritation").is_some()
+        {
+            let mut cats = by_specific_limits(c, "serious_eye_damage_irritation", sel);
+            // A published skin corrosion limit of category 1 is eye category 1.
+            if by_specific_limits(c, "skin_corrosion_irritation", sel)
+                .iter()
+                .any(|t| t.starts_with('1'))
+            {
+                cats.push("1".into());
+            }
+            if sel == Sel::Upper {
+                for cat in &cats {
+                    e.contributions.push(contribution(c, cat, None));
+                }
+            }
+            published.extend(cats);
+            continue;
+        }
         let skin_corrosive = matches!(seen(c, "skin_corrosion_irritation"),
             Seen::Cats(t) if t.iter().any(|t| matches!(t.as_str(), "1" | "1A" | "1B" | "1C")));
         let eye_tokens = match seen(c, "serious_eye_damage_irritation") {
@@ -385,6 +514,9 @@ fn eye(m: &Mixture, sel: Sel) -> Eval {
     } else {
         None
     };
+    e.cat = severest(e.cat.clone().into_iter().chain(published));
+    note_specific_limits(m, "serious_eye_damage_irritation", &mut e);
+    note_specific_limits(m, "skin_corrosion_irritation", &mut e);
     // Unknown only where neither the eye nor the skin class is usable.
     e.unknown = unknown_possible(m, &|c| {
         matches!(seen(c, "serious_eye_damage_irritation"), Seen::Unknown)
@@ -397,8 +529,13 @@ fn aspiration(m: &Mixture, sel: Sel) -> Eval {
     let key = "aspiration_hazard";
     let mut e = Eval::default();
     let mut sum = 0u128;
+    let mut published = Vec::new();
     for c in &m.components {
         let x = conc(c, sel);
+        if specific_limits(c, key).is_some() {
+            published.extend(by_specific_limits(c, key, sel));
+            continue;
+        }
         if x >= pc("1") && matches!(seen(c, key), Seen::Cats(t) if t.iter().any(|t| t == "1")) {
             sum += x;
             if sel == Sel::Upper {
@@ -413,6 +550,17 @@ fn aspiration(m: &Mixture, sel: Sel) -> Eval {
             None => e.missing = Some("kinematic viscosity at 40 °C is needed".into()),
         }
     }
+    if !published.is_empty() {
+        match m.kinematic_viscosity_40c {
+            Some(v) if v <= 20.5 => {
+                e.cat = Some("1".into());
+                e.missing = None;
+            }
+            Some(_) => {}
+            None => e.missing = Some("kinematic viscosity at 40 °C is needed".into()),
+        }
+    }
+    note_specific_limits(m, key, &mut e);
     e.limitations
         .insert("a mixture that separates into layers is not evaluated per layer".into());
     e.unknown = unknown_possible(m, &is_unknown(key));
@@ -421,6 +569,12 @@ fn aspiration(m: &Mixture, sel: Sel) -> Eval {
 
 fn aquatic_acute(m: &Mixture, sel: Sel, jis: bool) -> Eval {
     let key = "aquatic_acute";
+    if let Some(msg) = summation_blocked(m, key) {
+        return Eval {
+            unsupported: Some(msg),
+            ..Eval::default()
+        };
+    }
     let mut e = Eval::default();
     let (mut s, mut assumed) = ([0u128; 3], false);
     for c in &m.components {
@@ -468,6 +622,12 @@ fn aquatic_acute(m: &Mixture, sel: Sel, jis: bool) -> Eval {
 
 fn aquatic_chronic(m: &Mixture, sel: Sel) -> Eval {
     let key = "aquatic_chronic";
+    if let Some(msg) = summation_blocked(m, key) {
+        return Eval {
+            unsupported: Some(msg),
+            ..Eval::default()
+        };
+    }
     let mut e = Eval::default();
     let (mut s, mut assumed) = ([0u128; 4], false);
     for c in &m.components {
@@ -652,6 +812,13 @@ impl Scan {
 /// the full formula. With `skip` false every point gets the full formula: the
 /// result is the same, which the unit test below checks.
 fn acute_pair(m: &Mixture, route: Route, key: &'static str, jis: bool, skip: bool) -> (Eval, Eval) {
+    if let Some(msg) = summation_blocked(m, key) {
+        let held = || Eval {
+            unsupported: Some(msg.clone()),
+            ..Eval::default()
+        };
+        return (held(), held());
+    }
     let mut severe = Eval::default();
     let converted = tables::ate_conversion(route);
     let mut parts = Vec::new();

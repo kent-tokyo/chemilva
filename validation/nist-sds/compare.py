@@ -57,6 +57,30 @@ ROUTE = {"H30": ORAL, "H31": DERMAL, "H33": "inhalation"}
 
 # ---- extraction ---------------------------------------------------------------
 
+LIMIT = re.compile(
+    r"((?:Acute Tox|STOT SE|STOT RE|Skin Corr|Skin Irrit|Skin Sens|Eye Dam|Eye ?Irrit|Resp Sens|Muta|Carc|Repr|Asp Tox)\.? ?(\d[A-C]?))"
+    r"[;,.]? ?H\d{3}[A-Za-z() ,]*[;:,]? ?"
+    r"(?:C ?[≥>] ?(?P<ge>[\d,.]+) ?%|(?P<lo>[\d,.]+) ?% ?[≤<] ?C)"
+)
+
+
+def published_limits(raw):
+    """Specific concentration limits of an Annex VI row, per endpoint.
+
+    Only the lower bound matters: it is the concentration at or above which the
+    ingredient gives that category. M-factors and ATEs are read elsewhere.
+    """
+    out = collections.defaultdict(list)
+    for whole, cat, ge, lo in LIMIT.findall(" ".join(raw.split())):
+        name = " ".join(whole[: whole.rindex(cat)].replace(".", " ").split())
+        name = {"Eye Irrit": "Eye Irrit", "EyeIrrit": "Eye Irrit"}.get(name, name)
+        ep = CLASSES.get(name)
+        if ep is None or ep == "stot_single" and cat == "3":
+            continue  # acute toxicity has no concentration limit; category 3 is not evaluated
+        out[ep].append({"category": cat, "min": (ge or lo).replace(",", ".")})
+    return {k: v for k, v in out.items()}
+
+
 def annex_entry(entry, organic):
     """Classes, and which of them carry a specific limit, of an Annex VI entry."""
     codes = entry["codes"]
@@ -89,8 +113,9 @@ def annex_entry(entry, organic):
         old = out.get(ep)
         if old in (None, "not classified") or cat < old[9:]:
             out[ep] = f"Category {cat}"
-    specific = sorted({ep for k, ep in CLASSES.items() if re.search(k.replace(" ", r"\.? ?") + r"[.;\s]", limits)})
-    return {"index": codes["index_number"], "classes": out, "ate": ate, "specific_limits_for": specific}
+    published = published_limits(codes["specific_limits_m_factors_ates_raw"])
+    return {"index": codes["index_number"], "classes": out, "ate": ate,
+            "specific_limits": published, "specific_limits_for": sorted(published)}
 
 
 def number_range(tail):
@@ -237,6 +262,8 @@ def mixture(case, substances, strict):
         comp = {"id": c["cas"], "basis": "mass_percent", "concentration": {"min": lo, "max": hi}, "classifications": classes}
         if s.get("ate"):
             comp["ate"] = s["ate"]
+        if s.get("specific_limits"):
+            comp["specific_limits"] = s["specific_limits"]
         if c["cas"] in NO_ADDITIVITY:
             comp["additivity_not_applicable"] = True
         comps.append(comp)

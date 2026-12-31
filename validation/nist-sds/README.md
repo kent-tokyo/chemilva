@@ -35,7 +35,9 @@ statement that the substance is harmless. So every SDS is run twice:
   that has an entry. This is an assumption, not a fact. A substance without an entry
   stays unknown in both.
 
-Water counts as "not classified" in both. The additivity approach is switched off for
+Specific concentration limits are taken from the same row (the "Specific Conc.
+Limits" column) and passed to the classifier, which applies them in place of the
+generic limits of the categories they name. Water counts as "not classified" in both. The additivity approach is switched off for
 nitric, hydrochloric, hydrofluoric, sulfuric, perchloric and hydrobromic acid and for
 sodium, potassium and ammonium hydroxide (CLP 3.2.3.3.4).
 

@@ -44,6 +44,16 @@ pub enum Route {
     DustMist,
 }
 
+/// A published concentration limit for one category of one ingredient.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SpecificLimit {
+    /// The category this limit leads to, as published (`1A`, `1B`, `1`, `2`).
+    pub category: String,
+    /// Concentration at or above which the ingredient gives that category.
+    pub min: Percent,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Component {
@@ -66,6 +76,12 @@ pub struct Component {
     /// degradability).
     #[serde(default)]
     pub m_chronic: Option<u32>,
+    /// Specific concentration limits published for this ingredient (CLP Annex VI
+    /// column "Specific Conc. Limits"), per endpoint name or key. Where one is
+    /// given, it replaces the generic limit of that category for this ingredient
+    /// (Annex I 1.1.2.3). An endpoint that is not listed uses the generic limits.
+    #[serde(default)]
+    pub specific_limits: BTreeMap<String, Vec<SpecificLimit>>,
     /// True where the additivity approach cannot be used for this ingredient
     /// (e.g. strong acids and bases, CLP 3.2.3.3.4); the 1 % / 3 % limits apply.
     #[serde(default)]

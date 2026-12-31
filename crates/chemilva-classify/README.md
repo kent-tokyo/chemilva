@@ -38,6 +38,33 @@ compliance.
   compare as integers, so 0.1 + 0.2 reaches 0.3. Mole percent is refused. Only
   the acute toxicity estimate is a floating-point calculation.
 
+## Published concentration limits of an ingredient
+
+Where Annex VI states a **specific concentration limit** for an ingredient, it
+replaces the generic limit of that category for that ingredient (Annex I
+1.1.2.3). Give them per component:
+
+```json
+{"id": "sulphuric acid", "basis": "mass_percent",
+ "concentration": {"min": "10", "max": "10"},
+ "classifications": {"skin_corrosion_irritation": "Category 1A"},
+ "specific_limits": {"skin_corrosion_irritation": [{"category": "1A", "min": "15"},
+                                                   {"category": "2", "min": "5"}]}}
+```
+
+- A limit for a category the ingredient does not itself carry is a
+  classification of its own, as Annex VI writes it for mixtures (lead compounds:
+  Repr. 1A, and Repr. 2 at C ≥ 2.5 %).
+- For a class decided by summation (skin, eye) or by the relevant-ingredient sum
+  (aspiration), an ingredient whose own limits are published is evaluated against
+  them and **does not enter the sums**; the outcome says so. Carrying the limit
+  into the summation, as ECHA's guidance describes, is not implemented, so a
+  mixture with a second corrosive ingredient can be under-classified by this
+  engine; the outcome's limitations name the ingredient that left the sums.
+- Aquatic classes take M-factors (`m_acute`, `m_chronic`), not concentration
+  limits, and acute toxicity takes an ATE; a concentration limit given for one of
+  those classes gives `undetermined` (`unsupported_input`) rather than a guess.
+
 ## Rule sets
 
 - `clp`: Regulation (EC) No 1272/2008, Annex I (consolidated 2025-09-01).

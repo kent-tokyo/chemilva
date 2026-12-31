@@ -109,31 +109,36 @@ classified" would get.
 | Measure | strict | as listed |
 |---|---|---|
 | Comparisons (13 classes per mixture; the refused input counts once) | 1,197 | 1,197 |
-| Same category | 105 | 422 |
+| Same category | 94 | 411 |
 | chemilva more severe | 44 | 33 |
-| chemilva less severe | 5 | 29 |
-| Held (`undetermined`) | 1,042 | 712 |
+| chemilva less severe | 5 | 27 |
+| Held (`undetermined`) | 1,053 | 725 |
 | Input refused | 1 | 1 |
 | Differences without a reason | 0 | 0 |
 
 Counting only the 273 comparisons where the SDS names a class:
-same 105, chemilva more severe 3, less severe
-29, held 136 (`as listed`).
+same 94, chemilva more severe 3, less severe
+27, held 149 (`as listed`).
 
 Every difference has a reason computed from the input:
 
 | Count (strict / as listed) | Reason |
 |---|---|
 | 19 / 21 | Acute toxicity: the additivity formula over the harmonised categories reaches a category the SDS does not state (mostly nitric and hydrofluoric acid solutions, where the harmonised acute classes count at any concentration) |
-| 12 / 12 | A harmonised class of an ingredient reaches its generic limit and the SDS does not state that class (nickel, cobalt, cadmium and beryllium salts, crude oil, n-hexane) |
+| 12 / 12 | A harmonised class of an ingredient reaches its limit and the SDS does not state that class (nickel, cobalt, cadmium and beryllium salts, crude oil, n-hexane) |
 | 13 / 0 | Acute toxicity: with more than 10 % of the mixture unknown, Annex I 3.1.3.6.2.3 removes that share from the numerator, which raises the category |
 | 4 / 11 | The SDS states eye or skin 2A or 2B; CLP has no such sub-category |
 | 0 / 10 | No ingredient has that class in Annex VI (aspiration for base oils and crude oil, carcinogenicity and reproductive toxicity for lead and mercury salts) |
-| 0 / 2 | Annex VI gives a **specific concentration limit** below the generic one, and the engine applies generic limits only (lead nitrate, STOT RE 2 at ≥ 0.5 %) |
-| 0 / 3 | The ingredient carries the class but below the generic limit, and the SDS classifies the mixture anyway |
+| 0 / 3 | The ingredient carries the class but below the limit, and the SDS classifies the mixture anyway |
 | 1 / 1 | The ingredient is category 1 below the limit for mixture category 1, so the rule gives category 2 (beryllium nitrate 1 %, STOT RE) |
 | 0 / 2 | Acute toxicity: 10 % methanol does not reach a category by the formula, the SDS keeps the ingredient's own category |
 | 1 / 1 | The SDS's minimum concentrations add up to more than 100 % (SRM 3106) |
+
+The specific concentration limits of Annex VI are applied where the entry states
+them: they decide the skin and eye sub-category of 17 acid solutions and the
+repeated-exposure class of the lead and mercury ones. Where such an ingredient is
+taken out of the summation and nothing else carries the class, the result is held
+rather than classified.
 
 The held results are the point of the exercise: most ingredients of these
 mixtures (metal nitrates, petroleum streams, pesticide standards) have no

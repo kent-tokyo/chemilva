@@ -16,6 +16,7 @@
     "aspiration_hazard": "Category 1"
    },
    "ate": {},
+   "specific_limits": {},
    "specific_limits_for": []
   },
   "10022-31-8": {
@@ -27,6 +28,7 @@
     "acute_toxicity_oral": "Category 4"
    },
    "ate": {},
+   "specific_limits": {},
    "specific_limits_for": []
   },
   "10025-65-5": {
@@ -56,6 +58,14 @@
     "stot_repeated": "Category 2"
    },
    "ate": {},
+   "specific_limits": {
+    "stot_repeated": [
+     {
+      "category": "2",
+      "min": "0.1"
+     }
+    ]
+   },
    "specific_limits_for": [
     "stot_repeated"
    ]
@@ -87,6 +97,20 @@
     "stot_repeated": "Category 2"
    },
    "ate": {},
+   "specific_limits": {
+    "reproductive_toxicity": [
+     {
+      "category": "2",
+      "min": "2.5"
+     }
+    ],
+    "stot_repeated": [
+     {
+      "category": "2",
+      "min": "0.5"
+     }
+    ]
+   },
    "specific_limits_for": [
     "reproductive_toxicity",
     "stot_repeated"
@@ -102,6 +126,7 @@
     "stot_repeated": "Category 2"
    },
    "ate": {},
+   "specific_limits": {},
    "specific_limits_for": []
   },
   "10102-45-1": {
@@ -114,6 +139,7 @@
     "stot_repeated": "Category 2"
    },
    "ate": {},
+   "specific_limits": {},
    "specific_limits_for": []
   },
   "10108-73-3": {
@@ -139,6 +165,14 @@
     "skin_sensitization": "Category 1"
    },
    "ate": {},
+   "specific_limits": {
+    "carcinogenicity": [
+     {
+      "category": "1B",
+      "min": "0.01"
+     }
+    ]
+   },
    "specific_limits_for": [
     "carcinogenicity"
    ]
@@ -172,6 +206,14 @@
     "stot_repeated": "Category 1"
    },
    "ate": {},
+   "specific_limits": {
+    "carcinogenicity": [
+     {
+      "category": "1B",
+      "min": "0.01"
+     }
+    ]
+   },
    "specific_limits_for": [
     "carcinogenicity"
    ]
@@ -214,6 +256,7 @@
     "skin_corrosion_irritation": "Category 2"
    },
    "ate": {},
+   "specific_limits": {},
    "specific_limits_for": []
   },
   "106-97-8": {
@@ -221,6 +264,7 @@
    "index": "601-004-00-0",
    "classes": {},
    "ate": {},
+   "specific_limits": {},
    "specific_limits_for": []
   },
   "108-38-3": {
@@ -233,6 +277,7 @@
     "skin_corrosion_irritation": "Category 2"
    },
    "ate": {},
+   "specific_limits": {},
    "specific_limits_for": []
   },
   "108-88-3": {
@@ -246,6 +291,7 @@
     "stot_single": "Category 3"
    },
    "ate": {},
+   "specific_limits": {},
    "specific_limits_for": []
   },
   "109-66-0": {
@@ -256,6 +302,7 @@
     "stot_single": "Category 3"
    },
    "ate": {},
+   "specific_limits": {},
    "specific_limits_for": []
   },
   "110-54-3": {
@@ -269,6 +316,7 @@
     "skin_corrosion_irritation": "Category 2"
    },
    "ate": {},
+   "specific_limits": {},
    "specific_limits_for": []
   },
   "110-82-7": {
@@ -280,6 +328,7 @@
     "stot_single": "Category 3"
    },
    "ate": {},
+   "specific_limits": {},
    "specific_limits_for": []
   },
   "11096-82-5": {
@@ -301,6 +350,7 @@
     "reproductive_toxicity": "Category 1B"
    },
    "ate": {},
+   "specific_limits": {},
    "specific_limits_for": []
   },
   "117-84-0": {
@@ -344,6 +394,30 @@
     "skin_sensitization": "Category 1"
    },
    "ate": {},
+   "specific_limits": {
+    "stot_repeated": [
+     {
+      "category": "1",
+      "min": "1"
+     },
+     {
+      "category": "2",
+      "min": "0.1"
+     }
+    ],
+    "skin_corrosion_irritation": [
+     {
+      "category": "2",
+      "min": "20"
+     }
+    ],
+    "skin_sensitization": [
+     {
+      "category": "1",
+      "min": "0.01"
+     }
+    ]
+   },
    "specific_limits_for": [
     "skin_corrosion_irritation",
     "skin_sensitization",
@@ -360,6 +434,7 @@
     "skin_corrosion_irritation": "Category 2"
    },
    "ate": {},
+   "specific_limits": {},
    "specific_limits_for": []
   },
   "13453-07-1": {
@@ -397,6 +472,7 @@
     "skin_sensitization": "Category 1"
    },
    "ate": {},
+   "specific_limits": {},
    "specific_limits_for": []
   },
   "13768-67-7": {
@@ -416,6 +492,7 @@
     "stot_single": "Category 3"
    },
    "ate": {},
+   "specific_limits": {},
    "specific_limits_for": []
   },
   "14808-60-7": {
@@ -446,6 +523,7 @@
     "skin_sensitization": "Category 1"
    },
    "ate": {},
+   "specific_limits": {},
    "specific_limits_for": []
   },
   "20328-96-5": {
@@ -457,6 +535,7 @@
     "acute_toxicity_oral": "Category 4"
    },
    "ate": {},
+   "specific_limits": {},
    "specific_limits_for": []
   },
   "3251-23-8": {
@@ -488,6 +567,7 @@
     "stot_single": "Category 3"
    },
    "ate": {},
+   "specific_limits": {},
    "specific_limits_for": []
   },
   "549-18-8": {
@@ -503,6 +583,7 @@
    "index": "603-002-00-5",
    "classes": {},
    "ate": {},
+   "specific_limits": {},
    "specific_limits_for": []
   },
   "64742-53-6": {
@@ -512,6 +593,7 @@
     "carcinogenicity": "Category 1B"
    },
    "ate": {},
+   "specific_limits": {},
    "specific_limits_for": []
   },
   "66-22-8": {
@@ -529,6 +611,18 @@
     "stot_single": "Category 1"
    },
    "ate": {},
+   "specific_limits": {
+    "stot_single": [
+     {
+      "category": "1",
+      "min": "10"
+     },
+     {
+      "category": "2",
+      "min": "3"
+     }
+    ]
+   },
    "specific_limits_for": [
     "stot_single"
    ]
@@ -541,6 +635,7 @@
     "stot_single": "Category 3"
    },
    "ate": {},
+   "specific_limits": {},
    "specific_limits_for": []
   },
   "71-43-2": {
@@ -555,6 +650,7 @@
     "skin_corrosion_irritation": "Category 2"
    },
    "ate": {},
+   "specific_limits": {},
    "specific_limits_for": []
   },
   "75-65-0": {
@@ -567,6 +663,7 @@
     "stot_single": "Category 3"
    },
    "ate": {},
+   "specific_limits": {},
    "specific_limits_for": []
   },
   "7647-01-0": {
@@ -577,10 +674,27 @@
     "stot_single": "Category 3"
    },
    "ate": {},
+   "specific_limits": {
+    "skin_corrosion_irritation": [
+     {
+      "category": "1B",
+      "min": "25"
+     },
+     {
+      "category": "2",
+      "min": "10"
+     }
+    ],
+    "serious_eye_damage_irritation": [
+     {
+      "category": "2",
+      "min": "10"
+     }
+    ]
+   },
    "specific_limits_for": [
     "serious_eye_damage_irritation",
-    "skin_corrosion_irritation",
-    "stot_single"
+    "skin_corrosion_irritation"
    ]
   },
   "7647-10-1": {
@@ -602,6 +716,24 @@
     "skin_corrosion_irritation": "Category 1A"
    },
    "ate": {},
+   "specific_limits": {
+    "skin_corrosion_irritation": [
+     {
+      "category": "1A",
+      "min": "7"
+     },
+     {
+      "category": "1B",
+      "min": "1"
+     }
+    ],
+    "serious_eye_damage_irritation": [
+     {
+      "category": "2",
+      "min": "0.1"
+     }
+    ]
+   },
    "specific_limits_for": [
     "serious_eye_damage_irritation",
     "skin_corrosion_irritation"
@@ -614,6 +746,24 @@
     "skin_corrosion_irritation": "Category 1A"
    },
    "ate": {},
+   "specific_limits": {
+    "skin_corrosion_irritation": [
+     {
+      "category": "1A",
+      "min": "15"
+     },
+     {
+      "category": "2",
+      "min": "5"
+     }
+    ],
+    "serious_eye_damage_irritation": [
+     {
+      "category": "2",
+      "min": "5"
+     }
+    ]
+   },
    "specific_limits_for": [
     "serious_eye_damage_irritation",
     "skin_corrosion_irritation"
@@ -629,6 +779,18 @@
    },
    "ate": {
     "vapour": 2.65
+   },
+   "specific_limits": {
+    "skin_corrosion_irritation": [
+     {
+      "category": "1A",
+      "min": "20"
+     },
+     {
+      "category": "1B",
+      "min": "5"
+     }
+    ]
    },
    "specific_limits_for": [
     "skin_corrosion_irritation"
@@ -653,6 +815,7 @@
     "skin_corrosion_irritation": "Category 1B"
    },
    "ate": {},
+   "specific_limits": {},
    "specific_limits_for": []
   },
   "7778-39-4": {
@@ -665,6 +828,7 @@
     "acute_toxicity_oral": "Category 3"
    },
    "ate": {},
+   "specific_limits": {},
    "specific_limits_for": []
   },
   "7779-88-6": {
@@ -679,6 +843,7 @@
     "acute_toxicity_inhalation_dust_mist": "Category 2"
    },
    "ate": {},
+   "specific_limits": {},
    "specific_limits_for": []
   },
   "7783-08-6": {
@@ -691,6 +856,7 @@
     "stot_repeated": "Category 2"
    },
    "ate": {},
+   "specific_limits": {},
    "specific_limits_for": []
   },
   "7783-63-3": {
@@ -716,6 +882,7 @@
     "carcinogenicity": "Category 1B"
    },
    "ate": {},
+   "specific_limits": {},
    "specific_limits_for": []
   },
   "8006-61-9": {
@@ -727,6 +894,7 @@
     "aspiration_hazard": "Category 1"
    },
    "ate": {},
+   "specific_limits": {},
    "specific_limits_for": []
   },
   "81-64-1": {
@@ -744,6 +912,7 @@
     "reproductive_toxicity": "Category 1B"
    },
    "ate": {},
+   "specific_limits": {},
    "specific_limits_for": []
   },
   "85-68-7": {
@@ -753,6 +922,7 @@
     "reproductive_toxicity": "Category 1B"
    },
    "ate": {},
+   "specific_limits": {},
    "specific_limits_for": []
   },
   "91-20-3": {
@@ -763,6 +933,7 @@
     "acute_toxicity_oral": "Category 4"
    },
    "ate": {},
+   "specific_limits": {},
    "specific_limits_for": []
   },
   "95-47-6": {
@@ -775,6 +946,7 @@
     "skin_corrosion_irritation": "Category 2"
    },
    "ate": {},
+   "specific_limits": {},
    "specific_limits_for": []
   },
   "95-63-6": {
@@ -788,6 +960,7 @@
     "skin_corrosion_irritation": "Category 2"
    },
    "ate": {},
+   "specific_limits": {},
    "specific_limits_for": []
   },
   "994-05-8": {
@@ -798,6 +971,7 @@
     "stot_single": "Category 3"
    },
    "ate": {},
+   "specific_limits": {},
    "specific_limits_for": []
   }
  },

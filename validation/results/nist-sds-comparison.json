@@ -12,17 +12,17 @@
   "strict": {
    "compared": 1197,
    "results": {
-    "held": 1042,
+    "held": 1053,
     "less severe": 5,
     "more severe": 44,
     "refused": 1,
-    "same": 105
+    "same": 94
    },
    "classes_the_sds_names": {
-    "held": 159,
+    "held": 170,
     "less severe": 5,
     "more severe": 7,
-    "same": 102
+    "same": 91
    },
    "differences": {
     "less severe: below the limit for the more severe category": 1,
@@ -37,23 +37,22 @@
   "as_listed": {
    "compared": 1197,
    "results": {
-    "held": 712,
-    "less severe": 29,
+    "held": 725,
+    "less severe": 27,
     "more severe": 33,
     "refused": 1,
-    "same": 422
+    "same": 411
    },
    "classes_the_sds_names": {
-    "held": 136,
-    "less severe": 29,
+    "held": 149,
+    "less severe": 27,
     "more severe": 3,
-    "same": 105
+    "same": 94
    },
    "differences": {
     "less severe: below the generic limit": 3,
     "less severe: below the limit for the more severe category": 1,
     "less severe: class not in Annex VI for any component": 10,
-    "less severe: specific limit not applied": 2,
     "less severe: sub-category not in CLP": 11,
     "less severe: the additivity formula reaches no category at these concentrations": 2,
     "more severe: Annex VI class of a component reaches the generic limit": 12,

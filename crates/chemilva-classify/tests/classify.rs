@@ -880,3 +880,117 @@ fn unknown_share_of_exactly_ten_percent_uses_formula_1() {
         assert_eq!(category(&at(&case("89.9", "10.1"))), Some("3"));
     }
 }
+
+/// A published specific concentration limit replaces the generic one for that
+/// ingredient (Annex I 1.1.2.3), in both directions.
+#[test]
+fn specific_limit_replaces_the_generic_one() {
+    let lower = json!({"id": "a", "concentration": {"min": "0.05", "max": "0.05"},
+        "basis": "mass_percent", "classifications": {"carcinogenicity": "Category 1B"},
+        "specific_limits": {"carcinogenicity": [{"category": "1B", "min": "0.01"}]}});
+    let m = mixture(true, vec![lower, water("99.95")]);
+    let o = run(&m, "carcinogenicity");
+    assert_eq!(
+        category(&o),
+        Some("1B"),
+        "0.05 % is above the published 0.01 %"
+    );
+    assert!(
+        o.limitations
+            .iter()
+            .any(|l| l.contains("specific concentration limits published")),
+        "{:?}",
+        o.limitations
+    );
+
+    let higher = json!({"id": "a", "concentration": {"min": "5", "max": "5"},
+        "basis": "mass_percent", "classifications": {"skin_sensitization": "Category 1"},
+        "specific_limits": {"skin_sensitization": [{"category": "1", "min": "10"}]}});
+    let m = mixture(true, vec![higher, water("95")]);
+    assert_eq!(
+        category(&run(&m, "skin_sensitization")),
+        None,
+        "below the published 10 %"
+    );
+}
+
+/// Annex VI also states a limit for a category the ingredient itself does not
+/// carry (lead compounds: Repr. 1A, with Repr. 2 for mixtures at C ≥ 2.5 %).
+#[test]
+fn specific_limit_for_another_category_is_its_own_classification() {
+    let at = |c: &str| {
+        let lead = json!({"id": "lead", "concentration": {"min": c, "max": c},
+            "basis": "mass_percent",
+            "classifications": {"reproductive_toxicity": "Category 1A", "stot_repeated": "Category 2"},
+            "specific_limits": {"reproductive_toxicity": [{"category": "2", "min": "2.5"}],
+                                "stot_repeated": [{"category": "2", "min": "0.5"}]}});
+        let m = mixture(
+            true,
+            vec![
+                lead,
+                water(&format!("{}", 100.0 - c.parse::<f64>().unwrap())),
+            ],
+        );
+        (
+            category(&run(&m, "reproductive_toxicity")).map(str::to_string),
+            category(&run(&m, "stot_repeated")).map(str::to_string),
+        )
+    };
+    // 1.6 %: Repr. 1A by the generic 0.3 % limit, STOT RE 2 by the published 0.5 %
+    // (the generic limit for a category 2 ingredient is 10 %).
+    assert_eq!(at("1.6"), (Some("1A".into()), Some("2".into())));
+    // 0.2 %: below both.
+    assert_eq!(at("0.2"), (None, None));
+}
+
+/// An ingredient whose own limits are published leaves the sums and is evaluated
+/// against them: 10 % sulphuric acid is skin category 2, not category 1, even
+/// though the substance is Skin Corr. 1A and 10 % is above the generic 5 %.
+#[test]
+fn specific_limit_takes_an_ingredient_out_of_the_sums() {
+    let acid = |c: &str| {
+        json!({"id": "acid", "concentration": {"min": c, "max": c},
+            "basis": "mass_percent", "classifications": {"skin_corrosion_irritation": "Category 1A"},
+            "specific_limits": {"skin_corrosion_irritation": [{"category": "1A", "min": "15"},
+                                                              {"category": "2", "min": "5"}],
+                                "serious_eye_damage_irritation": [{"category": "2", "min": "5"}]}})
+    };
+    let m = mixture(true, vec![acid("10"), water("90")]);
+    let o = run(&m, "skin_corrosion_irritation");
+    assert_eq!(category(&o), Some("2"));
+    assert!(
+        o.limitations
+            .iter()
+            .any(|l| l.contains("does not enter the sums")),
+        "{:?}",
+        o.limitations
+    );
+    assert_eq!(
+        category(&run(&m, "serious_eye_damage_irritation")),
+        Some("2")
+    );
+
+    let m = mixture(true, vec![acid("20"), water("80")]);
+    assert_eq!(category(&run(&m, "skin_corrosion_irritation")), Some("1A"));
+
+    let m = mixture(true, vec![acid("4"), water("96")]);
+    assert_eq!(category(&run(&m, "skin_corrosion_irritation")), None);
+}
+
+/// Aquatic classes have no published concentration limits in Annex VI (they have
+/// M-factors, which are a separate input), so one given there is not guessed at.
+#[test]
+fn specific_limit_on_an_aquatic_class_is_held() {
+    let comp = json!({"id": "a", "concentration": {"min": "10", "max": "10"},
+        "basis": "mass_percent", "classifications": {"aquatic_chronic": "Category 1"},
+        "m_chronic": 1,
+        "specific_limits": {"aquatic_chronic": [{"category": "1", "min": "5"}]}});
+    let m = mixture(true, vec![comp, water("90")]);
+    let o = run(&m, "aquatic_chronic");
+    assert!(
+        matches!(&o.verdict, Verdict::Undetermined { reason: Reason::UnsupportedInput, detail, .. }
+            if detail.contains("summation")),
+        "{:?}",
+        o.verdict
+    );
+}
