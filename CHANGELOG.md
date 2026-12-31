@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+## [0.9.2] - 2026-12-31
+
 ### Changed
 
 - `chemilva-classify`: the acute toxicity search over concentration ranges updates
