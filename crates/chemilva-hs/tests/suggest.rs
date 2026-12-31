@@ -256,7 +256,7 @@ fn esters_follow_their_acid() {
         ("CC(=O)OCCOC(C)=O", "2915"),
         ("C=CC(=O)OCC", "291612"),
         ("CCOC(=O)c1ccccc1O", "2918"),
-        ("CCOC(=O)CCCCC(=O)OCC", "291719"),
+        ("CCOC(=O)CCCCC(=O)OCC", "291712"),
     ] {
         let input = format!(r#"{{"smiles":"{smiles}",{SUBSTANCE}}}"#);
         assert_eq!(suggest(&input).1, [heading], "{smiles}");

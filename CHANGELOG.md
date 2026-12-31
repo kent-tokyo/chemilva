@@ -9,6 +9,15 @@
 - `chemilva-mhlw`: URL input also refuses `localhost.` and `*.localhost`.
 - `chemilva-mhlw`: a source-verification finding is printed once as
   `[SourceVerify]`, not as `[WARN][SourceVerify]`.
+- `chemilva-hs`: acid halides and halogenated or nitrated acids took the
+  subheading of the parent acid. They now take the "other" line (chapter 29
+  subheading note 1): ethyl chloroformate and 2-chloropropionic acid are
+  2915.90, not 2915.13 and 2915.50. A substituent on an ester's alcohol no longer
+  moves an acrylate, methacrylate or benzoate off its line, and halogenated
+  ketones and quinones take 2914.79.
+- `chemilva-hs`: esters of oxalic, adipic, azelaic, sebacic, oleic, linoleic and
+  linolenic acid take the line that names them, and branched C16 and C18 acids
+  no longer take the palmitic and stearic acid line.
 
 ## [0.9.1] - 2026-12-31
 
