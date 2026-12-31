@@ -5,7 +5,7 @@ required CI check or a shipped package.
 
 | Project | What it covers |
 | --- | --- |
-| [classify](classify/lean) | Lean 4: outward rounding of nested shares (`composition.rs`), and a counterexample showing that two endpoints do not decide the acute toxicity category of an incomplete mixture |
+| [classify](classify/lean) | Lean 4: outward rounding of nested shares (`composition.rs`), and a counterexample showing that two endpoints do not decide the acute toxicity category of an incomplete mixture, and a proof that a range search needs at most one free ingredient per slope class (`Search.lean`; the pinning by the 100 % and 10 % planes is not proved) |
 | [tla](tla/README.md) | TLA+: publishing a release to crates.io, PyPI and npm |
 
 ## What "proved" means here
@@ -23,7 +23,7 @@ Rust output is compared with a model only where a project says so: `classify/run
   can give another category. Example (oral, `complete: false`):
   A, ATE 140, 10–20 %; B, ATE 100000, 20–40 %. The engine says category 4;
   A 20 % with B 20 % is category 3. `Classify/Acute.lean` proves the numbers.
-  **Not fixed in this change.**
+  Fixed in 0.7.1.
 - **Release procedure.** npm and PyPI now skip an already published version only when it is from this commit. See [tla/README.md](tla/README.md).
 
 ## Running

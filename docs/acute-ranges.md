@@ -76,5 +76,14 @@ recorded by the JavaScript test as a diagnostic.
   `chemilva-classify` (`tests/acute_search.rs`): compositions sampled inside the
   ranges are checked against the reported span.
 - The Lean model in `formal/classify` shows that the two ends are not enough
-  (`Classify.endpoints_do_not_decide`); it does not prove that the search is
-  complete.
+  (`Classify.endpoints_do_not_decide`) and proves one step of the argument for
+  the search (`Classify/Search.lean`): for any number of ingredients, a
+  composition can be replaced by one with the same sum and unknown share, a linear
+  score that is not larger (or not smaller), and at most one ingredient of each
+  slope class strictly inside its range. It does **not** prove that the
+  compositions the engine builds from there (corners, edges meeting the 100 % or
+  10 % plane, faces meeting both) are all that is needed, nor that the Rust code
+  builds them.
+- A single composition with exactly 10 % unknown uses formula 1. With ranges, a
+  composition on the 10 % plane is evaluated with both formulas, which can hold a
+  result that no composition above 10 % would change.

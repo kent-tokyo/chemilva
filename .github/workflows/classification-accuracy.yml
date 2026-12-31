@@ -12,6 +12,7 @@ on:
       - 'crates/chemilva-classify/src/**'
       - 'scripts/checks/crosscheck_go_clp/**'
       - 'validation/results/classification-accuracy.json'
+      - 'docs/accuracy*.md'
       - '.github/workflows/classification-accuracy.yml'
 
 permissions:
@@ -33,6 +34,8 @@ jobs:
         run: |
           cargo build --release --locked -p chemilva-cli
           (cd scripts/checks/crosscheck_go_clp && go build -o /tmp/xcheck .)
+      - name: Documents state the results
+        run: python3 scripts/checks/check_accuracy_docs.py
       - name: Compare
         shell: bash
         run: |
