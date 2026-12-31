@@ -170,3 +170,37 @@ fn entry_points_take_json() {
     assert!(assess_changes_json("{}", "[]", "[]").is_err());
     assert!(validate_json("{").is_err());
 }
+
+#[test]
+fn what_the_format_cannot_hold_is_listed_rather_than_dropped() {
+    let mut v: Value = serde_json::from_str(BASE).unwrap();
+    v["schema_version"] = json!(2);
+    v["supplier"]["contact"] = json!("03-0000-0000");
+    v["properties"][0]["value"] = Value::Null;
+    v["details"] = json!({"hazard_summary": {"classifications": [
+        {"endpoint": "a new class", "category": "1"}]}});
+    let document = StructuredDocument::from_json(&v.to_string()).unwrap();
+    let written = to_mhlw(&document).unwrap();
+    assert!(
+        written.json.contains(r#""Phone":"03-0000-0000""#),
+        "{}",
+        written.json
+    );
+    assert!(!written.json.contains("Email"), "{}", written.json);
+    assert!(
+        written
+            .not_written
+            .iter()
+            .any(|i| i.value.contains("a new class")),
+        "{:?}",
+        written.not_written
+    );
+}
+
+#[test]
+fn an_import_without_an_issue_date_or_with_a_bad_one_is_refused() {
+    for sheet in [json!({}), json!({"IssueDate": "yesterday"})] {
+        let text = json!({"Datasheet": sheet}).to_string();
+        assert!(from_mhlw(&text, Some(source())).is_err(), "{text}");
+    }
+}
