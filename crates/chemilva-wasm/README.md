@@ -55,6 +55,7 @@ command line versions. Dates are `YYYY-MM-DD`. Errors are thrown as strings. Cal
 | `regulatory_code_lookup_json(namespace, value, law, as_of, snapshots)` | source identifiers other than CAS |
 | `new RegulatoryRegistry(snapshots?)`: `screen`, `screen_code` | the same with a reusable index |
 | `mixture_evaluate_json(mixture, as_of, rules?)` | concentration rules; default Japanese PRTR/SDS products |
+| `prtr_handled_json(input)` | annual handled amount per listed substance under Japan's PRTR/SDS law, from issued quantities and formulations; see [the regulatory crate](https://github.com/kent-tokyo/chemilva/blob/master/crates/chemilva-regulatory/README.md#handled-amounts-prtr) |
 | `composition_expand_json(input)` | a product made of materials and substances, as per-substance ranges; see [the schema](https://github.com/kent-tokyo/chemilva/blob/master/crates/chemilva-regulatory/README.md#hierarchical-formulations) |
 | `ghs_lookup_json(query, jurisdiction, as_of, datasets)` | published classifications in your dataset; none is bundled |
 | `sds_check_statements_json(mhlw, lang)`, `sds_with_published_statements_json(mhlw, lang)`, `ghs_detect_sds_language(text)`, `ghs_detect_language(text)`, `ghs_check_sds_headings(text, lang)`, `ghs_label_json(request)`, `ghs_check_label_json(request)` | compare or fill statement texts; tell an SDS's language |

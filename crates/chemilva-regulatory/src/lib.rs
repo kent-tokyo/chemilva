@@ -16,6 +16,7 @@
 
 mod check;
 pub mod composition;
+pub mod handled;
 mod labels;
 pub mod mixture;
 mod model;

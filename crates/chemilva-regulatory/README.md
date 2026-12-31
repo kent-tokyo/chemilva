@@ -403,6 +403,46 @@ assert!(out.contains(r#""cas":"71-43-2","total":{"min":"42","max":"42"}"#));
 - A cycle, a reversed range, amounts that cannot make up an item, more than 64
   nested items or more than 100,000 paths are errors.
 
+## Handled amounts (PRTR)
+
+`handled::handled_json` (JavaScript: `prtr_handled_json`; no Python or command
+line binding) splits the quantities issued in a Japanese fiscal year into the
+substances of the bundled 化管法 list.
+
+```rust
+use chemilva_regulatory::handled::handled_json;
+let out = handled_json(r#"{"fiscal_year":2026,
+  "issues":[{"item":"P","quantity":{"value":"30","unit":"kg"}}],
+  "items":[{"id":"P","basis":"mass_percent","composition_complete":true,"lines":[
+    {"component":{"kind":"cas","cas":"108-88-3"},"percent":{"min":"70","max":"70"}},
+    {"component":{"kind":"cas","cas":"7732-18-5"},"percent":{"min":"30","max":"30"}}]}]}"#)?;
+assert!(out.contains(r#""handled_kg":{"min":"21","max":"21"}"#));
+# Ok::<(), chemilva_regulatory::Error>(())
+```
+
+- `issues` take `kg`, `g`, `t`, `L`, `mL` or `m3`. A volume needs a `density`
+  (`min`, `max`, `unit: "kg/L"`, `references` into `sources`).
+- `items` are as for [hierarchical formulations](#hierarchical-formulations). An
+  issued item must be on a mass basis. Without `composition_complete`, what the
+  lines leave unaccounted for is unknown: `handled_kg.max` is `null`.
+- The threshold (1 %, or 0.1 % for specified Class I, both inclusive) applies to
+  the sum of all substances under one ordinance number. An item whose range
+  straddles it is in `undecided_items` and counts towards `max` only.
+- A designation counted as an element or without water needs a `conversions`
+  entry (`cas`, `basis` such as `鉛` or `anhydrous`, `numerator`,
+  `denominator`, `references`). No factor is estimated. Other conditions in a
+  designation's note are not decided.
+- Class II substances are `not_reportable`. CAS numbers that are not on the list
+  are in `not_in_source_list`, which does not mean they are out of scope.
+- `warnings` names an issued item that contains another issued item.
+- The result is not the law's whole handled amount (which includes manufacture
+  and other use), does not evaluate excluded products (solids, sealed, consumer,
+  recycled) and does not decide whether a report is due. Release amounts are not
+  estimated.
+- A year that begins before the list took effect (2023-04-01) is not calculated.
+  A year that ends after the list was last verified says
+  `outside_snapshot_period`.
+
 ## International source editions
 
 Explicit local source adapters and exact source-identifier indexing cover EU
