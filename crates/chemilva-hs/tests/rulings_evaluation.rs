@@ -78,8 +78,8 @@ fn set_aside_rulings() {
     let s = score(include_str!("data/ruling-cases.json"));
     // Floors at the measured result: a change that answers less or less well
     // fails here. Raise them when the result improves.
-    assert!(s.cases == 68 && s.answered >= 26, "answered {}", s.answered);
-    assert!(s.correct[0] >= 26 && s.correct[1] >= 24 && s.correct[2] >= 15);
+    assert!(s.cases == 68 && s.answered >= 27, "answered {}", s.answered);
+    assert!(s.correct[0] >= 27 && s.correct[1] >= 25 && s.correct[2] >= 16);
     assert_eq!(s.wrong_single, 0);
     check_readme(&s, 1);
 }
@@ -127,4 +127,17 @@ fn second_set_aside_rulings() {
     assert!(s.correct[0] >= 9 && s.correct[1] >= 8 && s.correct[2] >= 3);
     assert!(s.wrong_single <= 1);
     check_readme(&s, 2);
+}
+
+/// All 21 chapter 28 rulings outside the two samples above, typed after the
+/// chapter 28 rules were written and before the ruled codes were looked at.
+/// First run: answered 15, heading and subheading 14/15, wrong single
+/// candidates 1. That one, a double fluoride, now gets no candidate.
+#[test]
+fn chapter_28_rulings() {
+    let s = score(include_str!("data/ruling-cases-ch28.json"));
+    assert!(s.cases == 21 && s.answered >= 14, "answered {}", s.answered);
+    assert_eq!(s.correct, s.deepest);
+    assert!(s.correct[2] >= 14);
+    assert_eq!(s.wrong_single, 0);
 }

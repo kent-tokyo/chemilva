@@ -1,0 +1,23 @@
+[
+  {"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J6/23/J62300071.htm", "expected": "283630", "product": {"name": "炭酸水素ナトリウムを不織布に染み込ませたもの", "composition": {"kind": "preparation"}, "preparation_function": "other"}},
+  {"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J1/24/J12400085.htm", "expected": "281122", "product": {"name": "化学的に単一の二酸化けい素", "composition": {"kind": "substance"}, "smiles": "O=[Si]=O"}},
+  {"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J5/24/J52400297.htm", "expected": "284290", "product": {"name": "セスキ炭酸ナトリウムを不織布に染み込ませたもの", "composition": {"kind": "preparation"}, "preparation_function": "other"}},
+  {"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J1/24/J12400879.htm", "expected": "282720", "product": {"name": "塩化カルシウム水溶液", "composition": {"kind": "aqueous_solution"}, "smiles": "[Ca+2].[Cl-].[Cl-]"}},
+  {"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J4/24/J42400383.htm", "expected": "284290", "product": {"name": "セスキ炭酸ナトリウムを不織布に吹き付けたもの", "composition": {"kind": "preparation"}, "preparation_function": "other"}},
+  {"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J1/24/J12401439.htm", "expected": "283329", "product": {"name": "硫酸コバルト", "composition": {"kind": "substance"}, "smiles": "[Co+2].[O-]S(=O)(=O)[O-].O"}},
+  {"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J1/24/J12401450.htm", "expected": "282890", "product": {"name": "次亜塩素酸塩", "composition": {"kind": "aqueous_solution"}, "smiles": "[Na+].[O-]Cl"}},
+  {"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J5/25/J52500042.htm", "expected": "284290", "product": {"name": "三ふっ化亜鉛酸カリウム", "composition": {"kind": "substance"}, "smiles": "[K+].[Zn+2].[F-].[F-].[F-]"}},
+  {"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J3/25/J32500202.htm", "expected": "281129", "product": {"name": "二酸化塩素の水溶液", "composition": {"kind": "aqueous_solution"}, "smiles": "O=Cl=O"}},
+  {"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J3/25/J32500203.htm", "expected": "282810", "product": {"name": "次亜塩素酸カルシウムの水溶液", "composition": {"kind": "aqueous_solution"}, "smiles": "[Ca+2].[O-]Cl.[O-]Cl"}},
+  {"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J3/25/J32500229.htm", "expected": "281820", "product": {"name": "酸化アルミニウム", "composition": {"kind": "substance"}, "smiles": "O=[Al]O[Al]=O"}},
+  {"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J2/25/J22500494.htm", "expected": "283329", "product": {"name": "硫酸カルシウム", "composition": {"kind": "substance"}, "smiles": "[Ca+2].[O-]S(=O)(=O)[O-].O.O"}},
+  {"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J6/25/J62500067.htm", "expected": "283630", "product": {"name": "炭酸水素ナトリウム", "composition": {"kind": "substance"}, "smiles": "[Na+].OC(=O)[O-]"}},
+  {"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J5/25/J52500425.htm", "expected": "281122", "product": {"name": "シリカフューム", "composition": {"kind": "substance"}, "smiles": "O=[Si]=O"}},
+  {"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J5/26/J52600053.htm", "expected": "283660", "product": {"name": "炭酸バリウム", "composition": {"kind": "substance"}, "smiles": "[Ba+2].[O-]C(=O)[O-]"}},
+  {"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J5/26/J52600094.htm", "expected": "281820", "product": {"name": "酸化アルミニウム", "composition": {"kind": "substance"}, "smiles": "O=[Al]O[Al]=O"}},
+  {"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J2/26/J22600289.htm", "expected": "283329", "product": {"name": "硫酸亜鉛", "composition": {"kind": "substance"}, "smiles": "[Zn+2].[O-]S(=O)(=O)[O-].O"}},
+  {"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J2/26/J22600293.htm", "expected": "283325", "product": {"name": "硫酸銅", "composition": {"kind": "substance"}, "smiles": "[Cu+2].[O-]S(=O)(=O)[O-].O.O.O.O.O"}},
+  {"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J2/26/J22600341.htm", "expected": "283329", "product": {"name": "硫酸鉄", "composition": {"kind": "substance"}, "smiles": "[Fe+2].[O-]S(=O)(=O)[O-].O"}},
+  {"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J5/26/J52600369.htm", "expected": "284190", "product": {"name": "マンガンコバルト複合酸化物", "composition": {"kind": "substance"}}},
+  {"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J5/26/J52600370.htm", "expected": "284190", "product": {"name": "マンガンコバルト複合酸化物", "composition": {"kind": "substance"}}}
+]

@@ -2,6 +2,7 @@
 //! table's own split settles them. Every atom other than carbon and hydrogen has
 //! to belong to a recognised group, otherwise there is no answer: an
 //! unrecognised group could move the product to a later heading.
+use crate::inorganic;
 use crate::named::{NAMED, VITAMINS};
 use chematic_core::{BondOrder, Molecule};
 use chematic_smarts::{MatchConfig, find_match_atom_sets_perceived, parse_smarts};
@@ -132,7 +133,7 @@ fn count(smarts: &str, mol: &Molecule) -> Result<usize, Error> {
     Ok(matches(smarts, mol)?.len())
 }
 
-fn outside(reason: &'static str) -> Reading {
+pub(crate) fn outside(reason: &'static str) -> Reading {
     Reading {
         code: None,
         groups: Vec::new(),
@@ -750,9 +751,14 @@ fn subheading(
 
 /// Reads a SMILES. A salt or hydrate is read as its one organic part (chapter
 /// 29 note 5(C)).
-pub(crate) fn read(smiles: &str) -> Result<Reading, Error> {
+pub(crate) fn read(smiles: &str, aqueous: bool) -> Result<Reading, Error> {
     // Errors in any part are reported, not only in the organic one.
     let whole = parse(smiles)?;
+    if let Some(reading) =
+        inorganic::by_element(&whole).or_else(|| inorganic::read(&whole, aqueous))
+    {
+        return Ok(reading);
+    }
     let fragments: Vec<&str> = smiles.split('.').collect();
     let mut organic: Vec<(String, Molecule)> = Vec::new();
     let mut counter_ions = 0;
@@ -773,7 +779,6 @@ pub(crate) fn read(smiles: &str) -> Result<Reading, Error> {
     }
     let salt = counter_ions > 0 || smiles.contains("[O-]") && !smiles.contains("[N+]");
     let mol = match organic.len() {
-        0 if whole.atoms().next().is_some() => return Ok(outside("no carbon: see chapter 28")),
         1 => &organic[0].1,
         _ => return Ok(outside("an adduct or mixture of several organic parts")),
     };

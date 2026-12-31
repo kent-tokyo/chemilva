@@ -14,6 +14,14 @@
   (2,828 numbers with hazard categories) and the 2022 and 2026 notices from files
   you download. (#59)
 
+### Changed
+
+- `chemilva-hs`: a SMILES of an inorganic compound now gives its chapter 28 line,
+  usually to six digits; before, it gave none. On 21 customs rulings of chapter 28
+  not used while writing the rules, answers rose from 5 to 15, 14 of them right to
+  six digits. The wrong one, a double fluoride, now gets no candidate. A chapter 28
+  line found by CAS number or name is checked against the formula.
+
 ## [0.9.2] - 2026-12-31
 
 ### Changed

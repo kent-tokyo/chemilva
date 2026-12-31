@@ -110,7 +110,13 @@ impl Estimator {
         };
         let aqueous = product.composition == Some(Composition::AqueousSolution);
         let mut candidates = self.named(by_cas, by_name, name, aqueous);
-        self.check_structure(smiles, &mut candidates, &mut conflict, &mut result.notes)?;
+        self.check_structure(
+            smiles,
+            aqueous,
+            &mut candidates,
+            &mut conflict,
+            &mut result.notes,
+        )?;
         if let Some(detail) = conflict {
             result.status = Status::ConflictingEvidence;
             result.notes.push(Evidence {
@@ -331,6 +337,7 @@ impl Estimator {
     fn check_structure(
         &self,
         smiles: Option<&str>,
+        aqueous: bool,
         candidates: &mut Vec<Candidate>,
         conflict: &mut Option<String>,
         notes: &mut Vec<Evidence>,
@@ -338,7 +345,7 @@ impl Estimator {
         let Some(smiles) = smiles else {
             return Ok(());
         };
-        let reading = crate::structure::read(smiles)?;
+        let reading = crate::structure::read(smiles, aqueous)?;
         let Some(code) = reading.code else {
             notes.push(Evidence {
                 kind: EvidenceKind::Structure,
@@ -351,7 +358,12 @@ impl Estimator {
         };
         // Note 3 decides the heading; a subheading only refines it.
         let heading = &code[..4];
-        let detail = if reading.groups.is_empty() {
+        let detail = if heading.starts_with("28") {
+            format!(
+                "{}: code {code}, read from the formula",
+                reading.groups.join(", ")
+            )
+        } else if reading.groups.is_empty() {
             format!("hydrocarbon: code {code}")
         } else {
             format!("{}: code {code}", reading.groups.join(", "))
@@ -365,8 +377,8 @@ impl Estimator {
             return Ok(());
         }
         for c in candidates.iter_mut() {
-            // Chapter 28 lines are inorganic and have no structural rule.
-            if c.code.chapter() != "29" {
+            // A chapter 28 line may be named without a rule that reads it.
+            if c.code.chapter() != "29" && !heading.starts_with("28") {
                 continue;
             }
             if c.code.as_str().starts_with(heading) {
@@ -385,6 +397,7 @@ impl Estimator {
     fn check_structure(
         &self,
         smiles: Option<&str>,
+        _: bool,
         _: &mut Vec<Candidate>,
         _: &mut Option<String>,
         notes: &mut Vec<Evidence>,
