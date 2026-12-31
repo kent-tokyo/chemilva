@@ -279,3 +279,50 @@ fn mixed_bases_and_gas_mass_percent_are_undetermined() {
     let report = classify(&no_state, RuleBook::Clp).unwrap();
     assert!(report.limitations.iter().any(|l| l.contains("gas mixture")));
 }
+
+#[test]
+fn ingredients_outside_additivity_are_judged_on_their_own_sum() {
+    let with = |endpoint: &str, class: &str, conc: &str| {
+        let mut c = comp("a", conc, json!({ endpoint: class }));
+        c["additivity_not_applicable"] = json!(true);
+        mixture(None, vec![c])
+    };
+    let clp = RuleBook::Clp;
+    let skin = "skin_corrosion_irritation";
+    assert_eq!(
+        category(clp, &with(skin, "区分1B", "2"), skin).as_deref(),
+        Some("1")
+    );
+    assert_eq!(
+        category(clp, &with(skin, "区分2", "5"), skin).as_deref(),
+        Some("2")
+    );
+    let eye = "serious_eye_damage_irritation";
+    assert_eq!(
+        category(clp, &with(eye, "区分1", "2"), eye).as_deref(),
+        Some("1")
+    );
+    assert_eq!(
+        category(clp, &with(eye, "区分2A", "5"), eye).as_deref(),
+        Some("2")
+    );
+}
+
+#[test]
+fn a_single_category_sensitiser_uses_the_one_percent_limit() {
+    let clp = RuleBook::Clp;
+    let key = "skin_sensitization";
+    assert_eq!(
+        category(clp, &one(key, "区分1", "1"), key).as_deref(),
+        Some("1")
+    );
+    assert_eq!(category(clp, &one(key, "区分1", "0.5"), key), None);
+}
+
+#[test]
+fn a_category_that_is_not_evaluated_is_not_guessed() {
+    let report = classify(&one("carcinogenicity", "区分3", "50"), RuleBook::Clp).unwrap();
+    let text = serde_json::to_string(&outcome(&report, "carcinogenicity")).unwrap();
+    assert!(text.contains("category 3 is not evaluated"), "{text}");
+    assert!(text.contains("undetermined"), "{text}");
+}
