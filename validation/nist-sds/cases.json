@@ -1,0 +1,4611 @@
+{
+ "source": "https://tsapps.nist.gov/srmext/msds/<srm>-MSDS.pdf",
+ "retrieved_on": "2026-12-31",
+ "annex_vi": {
+  "edition": "2026-05-01",
+  "url": "https://webgate.ec.europa.eu/reqs2/public/v2/requirement/auxi/eu/32008R1272_chemkt_clp_annex_6.pdf"
+ },
+ "substances": {
+  "100-41-4": {
+   "name": "Ethylbenzene",
+   "index": "601-023-00-4",
+   "classes": {
+    "acute_toxicity_inhalation_dust_mist": "not classified",
+    "acute_toxicity_inhalation_vapour": "Category 4",
+    "stot_repeated": "Category 2",
+    "aspiration_hazard": "Category 1"
+   },
+   "ate": {},
+   "specific_limits": {},
+   "specific_limits_for": []
+  },
+  "10022-31-8": {
+   "name": "Barium nitrate",
+   "index": "056-002-00-7",
+   "classes": {
+    "acute_toxicity_inhalation_vapour": "not classified",
+    "acute_toxicity_inhalation_dust_mist": "Category 4",
+    "acute_toxicity_oral": "Category 4"
+   },
+   "ate": {},
+   "specific_limits": {},
+   "specific_limits_for": []
+  },
+  "10025-65-5": {
+   "name": "Platinum chloride",
+   "index": null
+  },
+  "10026-07-0": {
+   "name": "Tellurium chloride",
+   "index": null
+  },
+  "10042-76-9": {
+   "name": "Strontium nitrate",
+   "index": null
+  },
+  "10043-27-3": {
+   "name": "Terbium nitrate",
+   "index": null
+  },
+  "10045-94-0": {
+   "name": "Mercury nitrate",
+   "index": "080-002-00-6",
+   "classes": {
+    "acute_toxicity_inhalation_vapour": "not classified",
+    "acute_toxicity_inhalation_dust_mist": "Category 2",
+    "acute_toxicity_dermal": "Category 1",
+    "acute_toxicity_oral": "Category 2",
+    "stot_repeated": "Category 2"
+   },
+   "ate": {},
+   "specific_limits": {
+    "stot_repeated": [
+     {
+      "category": "2",
+      "min": "0.1"
+     }
+    ]
+   },
+   "specific_limits_for": [
+    "stot_repeated"
+   ]
+  },
+  "10045-95-1": {
+   "name": "Neodymium nitrate",
+   "index": null
+  },
+  "10049-07-7": {
+   "name": "Rhodium trichloride",
+   "index": null
+  },
+  "10099-59-9": {
+   "name": "Lanthanum nitrate",
+   "index": null
+  },
+  "10099-67-9": {
+   "name": "Lutetium nitrate",
+   "index": null
+  },
+  "10099-74-8": {
+   "name": "Lead nitrate",
+   "index": "082-001-00-6",
+   "classes": {
+    "reproductive_toxicity": "Category 1A",
+    "acute_toxicity_inhalation_vapour": "not classified",
+    "acute_toxicity_inhalation_dust_mist": "Category 4",
+    "acute_toxicity_oral": "Category 4",
+    "stot_repeated": "Category 2"
+   },
+   "ate": {},
+   "specific_limits": {
+    "reproductive_toxicity": [
+     {
+      "category": "2",
+      "min": "2.5"
+     }
+    ],
+    "stot_repeated": [
+     {
+      "category": "2",
+      "min": "0.5"
+     }
+    ]
+   },
+   "specific_limits_for": [
+    "reproductive_toxicity",
+    "stot_repeated"
+   ]
+  },
+  "10102-06-4": {
+   "name": "Uranyl nitrate",
+   "index": "092-002-00-3",
+   "classes": {
+    "acute_toxicity_inhalation_vapour": "not classified",
+    "acute_toxicity_inhalation_dust_mist": "Category 2",
+    "acute_toxicity_oral": "Category 2",
+    "stot_repeated": "Category 2"
+   },
+   "ate": {},
+   "specific_limits": {},
+   "specific_limits_for": []
+  },
+  "10102-45-1": {
+   "name": "Thallium nitrate",
+   "index": "081-002-00-9",
+   "classes": {
+    "acute_toxicity_inhalation_vapour": "not classified",
+    "acute_toxicity_inhalation_dust_mist": "Category 2",
+    "acute_toxicity_oral": "Category 2",
+    "stot_repeated": "Category 2"
+   },
+   "ate": {},
+   "specific_limits": {},
+   "specific_limits_for": []
+  },
+  "10108-73-3": {
+   "name": "Cerium nitrate",
+   "index": null
+  },
+  "10124-37-5": {
+   "name": "Calcium nitrate",
+   "index": null
+  },
+  "10138-01-9": {
+   "name": "Europium nitrate",
+   "index": null
+  },
+  "10141-05-6": {
+   "name": "Cobalt nitrate",
+   "index": "027-009-00-2",
+   "classes": {
+    "carcinogenicity": "Category 1B",
+    "germ_cell_mutagenicity": "Category 2",
+    "reproductive_toxicity": "Category 1B",
+    "respiratory_sensitization": "Category 1",
+    "skin_sensitization": "Category 1"
+   },
+   "ate": {},
+   "specific_limits": {
+    "carcinogenicity": [
+     {
+      "category": "1B",
+      "min": "0.01"
+     }
+    ]
+   },
+   "specific_limits_for": [
+    "carcinogenicity"
+   ]
+  },
+  "10143-38-1": {
+   "name": "Dysprosium nitrate",
+   "index": null
+  },
+  "10168-80-6": {
+   "name": "Erbium nitrate",
+   "index": null
+  },
+  "10168-82-8": {
+   "name": "Holmium nitrate",
+   "index": null
+  },
+  "10241-05-1": {
+   "name": "Molybdenum Chloride",
+   "index": null
+  },
+  "10325-94-7": {
+   "name": "Cadmium nitrate",
+   "index": "048-014-00-6",
+   "classes": {
+    "carcinogenicity": "Category 1B",
+    "germ_cell_mutagenicity": "Category 1B",
+    "acute_toxicity_inhalation_vapour": "not classified",
+    "acute_toxicity_inhalation_dust_mist": "Category 4",
+    "acute_toxicity_dermal": "Category 4",
+    "acute_toxicity_oral": "Category 4",
+    "stot_repeated": "Category 1"
+   },
+   "ate": {},
+   "specific_limits": {
+    "carcinogenicity": [
+     {
+      "category": "1B",
+      "min": "0.01"
+     }
+    ]
+   },
+   "specific_limits_for": [
+    "carcinogenicity"
+   ]
+  },
+  "10361-44-1": {
+   "name": "Bismuth Nitrate",
+   "index": null
+  },
+  "10361-80-5": {
+   "name": "Praseodymium Nitrate",
+   "index": null
+  },
+  "10361-83-8": {
+   "name": "Samarium nitrate",
+   "index": null
+  },
+  "10361-93-0": {
+   "name": "Yttrium nitrate",
+   "index": null
+  },
+  "10377-60-3": {
+   "name": "Magnesium nitrate",
+   "index": null
+  },
+  "10377-66-9": {
+   "name": "Manganese nitrate",
+   "index": null
+  },
+  "10421-48-4": {
+   "name": "Ferric nitrate",
+   "index": null
+  },
+  "106-42-3": {
+   "name": "p-Xylene",
+   "index": "601-022-00-9",
+   "classes": {
+    "acute_toxicity_inhalation_dust_mist": "not classified",
+    "acute_toxicity_inhalation_vapour": "Category 4",
+    "acute_toxicity_dermal": "Category 4",
+    "skin_corrosion_irritation": "Category 2"
+   },
+   "ate": {},
+   "specific_limits": {},
+   "specific_limits_for": []
+  },
+  "106-97-8": {
+   "name": "n-Butane",
+   "index": "601-004-00-0",
+   "classes": {},
+   "ate": {},
+   "specific_limits": {},
+   "specific_limits_for": []
+  },
+  "108-38-3": {
+   "name": "m-Xylene",
+   "index": "601-022-00-9",
+   "classes": {
+    "acute_toxicity_inhalation_dust_mist": "not classified",
+    "acute_toxicity_inhalation_vapour": "Category 4",
+    "acute_toxicity_dermal": "Category 4",
+    "skin_corrosion_irritation": "Category 2"
+   },
+   "ate": {},
+   "specific_limits": {},
+   "specific_limits_for": []
+  },
+  "108-88-3": {
+   "name": "Toluene",
+   "index": "601-021-00-3",
+   "classes": {
+    "reproductive_toxicity": "Category 2",
+    "aspiration_hazard": "Category 1",
+    "stot_repeated": "Category 2",
+    "skin_corrosion_irritation": "Category 2",
+    "stot_single": "Category 3"
+   },
+   "ate": {},
+   "specific_limits": {},
+   "specific_limits_for": []
+  },
+  "109-66-0": {
+   "name": "n-Pentane",
+   "index": "601-006-00-1",
+   "classes": {
+    "aspiration_hazard": "Category 1",
+    "stot_single": "Category 3"
+   },
+   "ate": {},
+   "specific_limits": {},
+   "specific_limits_for": []
+  },
+  "110-54-3": {
+   "name": "Hexane",
+   "index": "601-037-00-0",
+   "classes": {
+    "reproductive_toxicity": "Category 2",
+    "aspiration_hazard": "Category 1",
+    "stot_single": "Category 3",
+    "stot_repeated": "Category 1",
+    "skin_corrosion_irritation": "Category 2"
+   },
+   "ate": {},
+   "specific_limits": {},
+   "specific_limits_for": []
+  },
+  "110-82-7": {
+   "name": "Cyclohexane",
+   "index": "601-017-00-1",
+   "classes": {
+    "aspiration_hazard": "Category 1",
+    "skin_corrosion_irritation": "Category 2",
+    "stot_single": "Category 3"
+   },
+   "ate": {},
+   "specific_limits": {},
+   "specific_limits_for": []
+  },
+  "11096-82-5": {
+   "name": "Aroclor 1260",
+   "index": null
+  },
+  "11097-69-1": {
+   "name": "Aroclor 1254",
+   "index": null
+  },
+  "11141-16-5": {
+   "name": "Aroclor 1232",
+   "index": null
+  },
+  "117-81-7": {
+   "name": "Bis(2-ethylhexyl)phthalate",
+   "index": "607-317-00-9",
+   "classes": {
+    "reproductive_toxicity": "Category 1B"
+   },
+   "ate": {},
+   "specific_limits": {},
+   "specific_limits_for": []
+  },
+  "117-84-0": {
+   "name": "Di-n-octylphthalate",
+   "index": null
+  },
+  "12672-29-6": {
+   "name": "Aroclor 1248",
+   "index": null
+  },
+  "1308-31-2": {
+   "name": "Chromite",
+   "index": null
+  },
+  "131-11-3": {
+   "name": "Dimethylphthalate",
+   "index": null
+  },
+  "1310-53-8": {
+   "name": "Germanium oxide",
+   "index": null
+  },
+  "13126-12-0": {
+   "name": "Rubidium nitrate",
+   "index": null
+  },
+  "13138-45-9": {
+   "name": "Nickel nitrate",
+   "index": "028-012-00-1",
+   "classes": {
+    "carcinogenicity": "Category 1A",
+    "germ_cell_mutagenicity": "Category 2",
+    "reproductive_toxicity": "Category 1B",
+    "stot_repeated": "Category 1",
+    "acute_toxicity_inhalation_vapour": "not classified",
+    "acute_toxicity_inhalation_dust_mist": "Category 4",
+    "acute_toxicity_oral": "Category 4",
+    "skin_corrosion_irritation": "Category 2",
+    "serious_eye_damage_irritation": "Category 1",
+    "respiratory_sensitization": "Category 1",
+    "skin_sensitization": "Category 1"
+   },
+   "ate": {},
+   "specific_limits": {
+    "stot_repeated": [
+     {
+      "category": "1",
+      "min": "1"
+     },
+     {
+      "category": "2",
+      "min": "0.1"
+     }
+    ],
+    "skin_corrosion_irritation": [
+     {
+      "category": "2",
+      "min": "20"
+     }
+    ],
+    "skin_sensitization": [
+     {
+      "category": "1",
+      "min": "0.01"
+     }
+    ]
+   },
+   "specific_limits_for": [
+    "skin_corrosion_irritation",
+    "skin_sensitization",
+    "stot_repeated"
+   ]
+  },
+  "1330-20-7": {
+   "name": "Xylene",
+   "index": "601-022-00-9",
+   "classes": {
+    "acute_toxicity_inhalation_dust_mist": "not classified",
+    "acute_toxicity_inhalation_vapour": "Category 4",
+    "acute_toxicity_dermal": "Category 4",
+    "skin_corrosion_irritation": "Category 2"
+   },
+   "ate": {},
+   "specific_limits": {},
+   "specific_limits_for": []
+  },
+  "13453-07-1": {
+   "name": "Gold chloride",
+   "index": null
+  },
+  "13465-60-6": {
+   "name": "Scandium nitrate",
+   "index": null
+  },
+  "13473-90-0": {
+   "name": "Aluminum nitrate",
+   "index": null
+  },
+  "13494-90-1": {
+   "name": "Gallium nitrate",
+   "index": null
+  },
+  "13548-38-4": {
+   "name": "Chromic nitrate",
+   "index": null
+  },
+  "13597-99-4": {
+   "name": "Beryllium nitrate",
+   "index": "004-002-00-2",
+   "classes": {
+    "carcinogenicity": "Category 1B",
+    "acute_toxicity_inhalation_vapour": "not classified",
+    "acute_toxicity_inhalation_dust_mist": "Category 2",
+    "acute_toxicity_oral": "Category 3",
+    "stot_repeated": "Category 1",
+    "serious_eye_damage_irritation": "Category 2",
+    "stot_single": "Category 3",
+    "skin_corrosion_irritation": "Category 2",
+    "skin_sensitization": "Category 1"
+   },
+   "ate": {},
+   "specific_limits": {},
+   "specific_limits_for": []
+  },
+  "13768-67-7": {
+   "name": "Ytterbium nitrate",
+   "index": null
+  },
+  "13770-61-1": {
+   "name": "Indium nitrate",
+   "index": null
+  },
+  "142-82-5": {
+   "name": "n-Heptane",
+   "index": "601-008-00-2",
+   "classes": {
+    "aspiration_hazard": "Category 1",
+    "skin_corrosion_irritation": "Category 2",
+    "stot_single": "Category 3"
+   },
+   "ate": {},
+   "specific_limits": {},
+   "specific_limits_for": []
+  },
+  "14808-60-7": {
+   "name": "Silica, crystalline quartz",
+   "index": null
+  },
+  "14985-19-4": {
+   "name": "Tantalum nitrate",
+   "index": null
+  },
+  "15509-05-4": {
+   "name": "Hafnium nitrate",
+   "index": null
+  },
+  "16092-48-1": {
+   "name": "Zirconium nitrate",
+   "index": null
+  },
+  "1635-04-4": {
+   "name": "Methyl-t-butyl Ether",
+   "index": null
+  },
+  "18540-29-9": {
+   "name": "Hexavalent chromium",
+   "index": "024-017-00-8",
+   "classes": {
+    "carcinogenicity": "Category 1B",
+    "skin_sensitization": "Category 1"
+   },
+   "ate": {},
+   "specific_limits": {},
+   "specific_limits_for": []
+  },
+  "20328-96-5": {
+   "name": "Antimony nitrate",
+   "index": "051-003-00-9",
+   "classes": {
+    "acute_toxicity_inhalation_vapour": "not classified",
+    "acute_toxicity_inhalation_dust_mist": "Category 4",
+    "acute_toxicity_oral": "Category 4"
+   },
+   "ate": {},
+   "specific_limits": {},
+   "specific_limits_for": []
+  },
+  "3251-23-8": {
+   "name": "Copper Nitrate",
+   "index": null
+  },
+  "39318-18-8": {
+   "name": "Tungsten oxide",
+   "index": null
+  },
+  "41480-79-9": {
+   "name": "Tin Nitrate",
+   "index": null
+  },
+  "52788-53-1": {
+   "name": "Gadolinium nitrate",
+   "index": null
+  },
+  "53469-21-9": {
+   "name": "Aroclor 1242",
+   "index": null
+  },
+  "540-84-1": {
+   "name": "Isooctane",
+   "index": "601-009-00-8",
+   "classes": {
+    "aspiration_hazard": "Category 1",
+    "skin_corrosion_irritation": "Category 2",
+    "stot_single": "Category 3"
+   },
+   "ate": {},
+   "specific_limits": {},
+   "specific_limits_for": []
+  },
+  "549-18-8": {
+   "name": "Amitriptyline hydrochloride",
+   "index": null
+  },
+  "637-92-3": {
+   "name": "Ethyl-t-butyl Ether",
+   "index": null
+  },
+  "64-17-5": {
+   "name": "Ethanol",
+   "index": "603-002-00-5",
+   "classes": {},
+   "ate": {},
+   "specific_limits": {},
+   "specific_limits_for": []
+  },
+  "64742-53-6": {
+   "name": "Transformer oil",
+   "index": "649-466-00-2",
+   "classes": {
+    "carcinogenicity": "Category 1B"
+   },
+   "ate": {},
+   "specific_limits": {},
+   "specific_limits_for": []
+  },
+  "66-22-8": {
+   "name": "Uracil",
+   "index": null
+  },
+  "67-56-1": {
+   "name": "Methanol",
+   "index": "603-001-00-X",
+   "classes": {
+    "acute_toxicity_inhalation_dust_mist": "not classified",
+    "acute_toxicity_inhalation_vapour": "Category 3",
+    "acute_toxicity_dermal": "Category 3",
+    "acute_toxicity_oral": "Category 3",
+    "stot_single": "Category 1"
+   },
+   "ate": {},
+   "specific_limits": {
+    "stot_single": [
+     {
+      "category": "1",
+      "min": "10"
+     },
+     {
+      "category": "2",
+      "min": "3"
+     }
+    ]
+   },
+   "specific_limits_for": [
+    "stot_single"
+   ]
+  },
+  "6834-92-0": {
+   "name": "Sodium metasilicate",
+   "index": "014-010-00-8",
+   "classes": {
+    "skin_corrosion_irritation": "Category 1B",
+    "stot_single": "Category 3"
+   },
+   "ate": {},
+   "specific_limits": {},
+   "specific_limits_for": []
+  },
+  "71-43-2": {
+   "name": "Benzene",
+   "index": "601-020-00-8",
+   "classes": {
+    "carcinogenicity": "Category 1A",
+    "germ_cell_mutagenicity": "Category 1B",
+    "stot_repeated": "Category 1",
+    "aspiration_hazard": "Category 1",
+    "serious_eye_damage_irritation": "Category 2",
+    "skin_corrosion_irritation": "Category 2"
+   },
+   "ate": {},
+   "specific_limits": {},
+   "specific_limits_for": []
+  },
+  "75-65-0": {
+   "name": "t-butanol",
+   "index": "603-005-00-1",
+   "classes": {
+    "acute_toxicity_inhalation_dust_mist": "not classified",
+    "acute_toxicity_inhalation_vapour": "Category 4",
+    "serious_eye_damage_irritation": "Category 2",
+    "stot_single": "Category 3"
+   },
+   "ate": {},
+   "specific_limits": {},
+   "specific_limits_for": []
+  },
+  "7647-01-0": {
+   "name": "Hydrochloric acid",
+   "index": "017-002-01-X",
+   "classes": {
+    "skin_corrosion_irritation": "Category 1B",
+    "stot_single": "Category 3"
+   },
+   "ate": {},
+   "specific_limits": {
+    "skin_corrosion_irritation": [
+     {
+      "category": "1B",
+      "min": "25"
+     },
+     {
+      "category": "2",
+      "min": "10"
+     }
+    ],
+    "serious_eye_damage_irritation": [
+     {
+      "category": "2",
+      "min": "10"
+     }
+    ]
+   },
+   "specific_limits_for": [
+    "serious_eye_damage_irritation",
+    "skin_corrosion_irritation"
+   ]
+  },
+  "7647-10-1": {
+   "name": "Palladium chloride",
+   "index": null
+  },
+  "7647-14-5": {
+   "name": "Sodium chloride",
+   "index": null
+  },
+  "7664-39-3": {
+   "name": "Hydrofluoric acid",
+   "index": "009-003-00-1",
+   "classes": {
+    "acute_toxicity_inhalation_dust_mist": "not classified",
+    "acute_toxicity_inhalation_vapour": "Category 2",
+    "acute_toxicity_dermal": "Category 1",
+    "acute_toxicity_oral": "Category 2",
+    "skin_corrosion_irritation": "Category 1A"
+   },
+   "ate": {},
+   "specific_limits": {
+    "skin_corrosion_irritation": [
+     {
+      "category": "1A",
+      "min": "7"
+     },
+     {
+      "category": "1B",
+      "min": "1"
+     }
+    ],
+    "serious_eye_damage_irritation": [
+     {
+      "category": "2",
+      "min": "0.1"
+     }
+    ]
+   },
+   "specific_limits_for": [
+    "serious_eye_damage_irritation",
+    "skin_corrosion_irritation"
+   ]
+  },
+  "7664-93-9": {
+   "name": "Sulfuric acid",
+   "index": "016-020-00-8",
+   "classes": {
+    "skin_corrosion_irritation": "Category 1A"
+   },
+   "ate": {},
+   "specific_limits": {
+    "skin_corrosion_irritation": [
+     {
+      "category": "1A",
+      "min": "15"
+     },
+     {
+      "category": "2",
+      "min": "5"
+     }
+    ],
+    "serious_eye_damage_irritation": [
+     {
+      "category": "2",
+      "min": "5"
+     }
+    ]
+   },
+   "specific_limits_for": [
+    "serious_eye_damage_irritation",
+    "skin_corrosion_irritation"
+   ]
+  },
+  "7697-37-2": {
+   "name": "Nitric acid",
+   "index": "007-030-00-3",
+   "classes": {
+    "acute_toxicity_inhalation_dust_mist": "not classified",
+    "acute_toxicity_inhalation_vapour": "Category 3",
+    "skin_corrosion_irritation": "Category 1A"
+   },
+   "ate": {
+    "vapour": 2.65
+   },
+   "specific_limits": {
+    "skin_corrosion_irritation": [
+     {
+      "category": "1A",
+      "min": "20"
+     },
+     {
+      "category": "1B",
+      "min": "5"
+     }
+    ]
+   },
+   "specific_limits_for": [
+    "skin_corrosion_irritation"
+   ]
+  },
+  "7722-76-1": {
+   "name": "Ammonium phosphate",
+   "index": null
+  },
+  "7732-18-5": {
+   "name": "Water",
+   "index": null
+  },
+  "7757-79-1": {
+   "name": "Potassium nitrate",
+   "index": null
+  },
+  "7761-88-8": {
+   "name": "Silver Nitrate",
+   "index": "047-001-00-2",
+   "classes": {
+    "skin_corrosion_irritation": "Category 1B"
+   },
+   "ate": {},
+   "specific_limits": {},
+   "specific_limits_for": []
+  },
+  "7778-39-4": {
+   "name": "Arsenic Acid",
+   "index": "033-005-00-1",
+   "classes": {
+    "carcinogenicity": "Category 1A",
+    "acute_toxicity_inhalation_vapour": "not classified",
+    "acute_toxicity_inhalation_dust_mist": "Category 3",
+    "acute_toxicity_oral": "Category 3"
+   },
+   "ate": {},
+   "specific_limits": {},
+   "specific_limits_for": []
+  },
+  "7779-88-6": {
+   "name": "Zinc nitrate",
+   "index": null
+  },
+  "7783-06-4": {
+   "name": "Hydrogen Sulfide",
+   "index": "016-001-00-4",
+   "classes": {
+    "acute_toxicity_inhalation_vapour": "not classified",
+    "acute_toxicity_inhalation_dust_mist": "Category 2"
+   },
+   "ate": {},
+   "specific_limits": {},
+   "specific_limits_for": []
+  },
+  "7783-08-6": {
+   "name": "Selenic acid",
+   "index": "034-002-00-8",
+   "classes": {
+    "acute_toxicity_inhalation_vapour": "not classified",
+    "acute_toxicity_inhalation_dust_mist": "Category 3",
+    "acute_toxicity_oral": "Category 3",
+    "stot_repeated": "Category 2"
+   },
+   "ate": {},
+   "specific_limits": {},
+   "specific_limits_for": []
+  },
+  "7783-63-3": {
+   "name": "Titanium tetrafluoride",
+   "index": null
+  },
+  "7783-68-8": {
+   "name": "Niobium fluoride",
+   "index": null
+  },
+  "7789-18-6": {
+   "name": "Cesium nitrate",
+   "index": null
+  },
+  "7790-69-4": {
+   "name": "Lithium nitrate",
+   "index": null
+  },
+  "8002-05-9": {
+   "name": "Crude oil",
+   "index": "649-049-00-5",
+   "classes": {
+    "carcinogenicity": "Category 1B"
+   },
+   "ate": {},
+   "specific_limits": {},
+   "specific_limits_for": []
+  },
+  "8006-61-9": {
+   "name": "Reformulated Gasoline",
+   "index": "649-261-00-8",
+   "classes": {
+    "carcinogenicity": "Category 1B",
+    "germ_cell_mutagenicity": "Category 1B",
+    "aspiration_hazard": "Category 1"
+   },
+   "ate": {},
+   "specific_limits": {},
+   "specific_limits_for": []
+  },
+  "81-64-1": {
+   "name": "Quinizarin (1,4-Dihydroxy-9,10-anthracenedione)",
+   "index": null
+  },
+  "84-66-2": {
+   "name": "Diethylphthalate",
+   "index": null
+  },
+  "84-74-2": {
+   "name": "Di-n-butylphthalate",
+   "index": "607-318-00-4",
+   "classes": {
+    "reproductive_toxicity": "Category 1B"
+   },
+   "ate": {},
+   "specific_limits": {},
+   "specific_limits_for": []
+  },
+  "85-68-7": {
+   "name": "Benzylbutylphthalate",
+   "index": "607-430-00-3",
+   "classes": {
+    "reproductive_toxicity": "Category 1B"
+   },
+   "ate": {},
+   "specific_limits": {},
+   "specific_limits_for": []
+  },
+  "91-20-3": {
+   "name": "Naphthalene",
+   "index": "601-052-00-2",
+   "classes": {
+    "carcinogenicity": "Category 2",
+    "acute_toxicity_oral": "Category 4"
+   },
+   "ate": {},
+   "specific_limits": {},
+   "specific_limits_for": []
+  },
+  "95-47-6": {
+   "name": "o-Xylene",
+   "index": "601-022-00-9",
+   "classes": {
+    "acute_toxicity_inhalation_dust_mist": "not classified",
+    "acute_toxicity_inhalation_vapour": "Category 4",
+    "acute_toxicity_dermal": "Category 4",
+    "skin_corrosion_irritation": "Category 2"
+   },
+   "ate": {},
+   "specific_limits": {},
+   "specific_limits_for": []
+  },
+  "95-63-6": {
+   "name": "1,2,4-Trimethylbenzene",
+   "index": "601-043-00-3",
+   "classes": {
+    "acute_toxicity_inhalation_dust_mist": "not classified",
+    "acute_toxicity_inhalation_vapour": "Category 4",
+    "serious_eye_damage_irritation": "Category 2",
+    "stot_single": "Category 3",
+    "skin_corrosion_irritation": "Category 2"
+   },
+   "ate": {},
+   "specific_limits": {},
+   "specific_limits_for": []
+  },
+  "994-05-8": {
+   "name": "t-Amyl-methyl Ether",
+   "index": "603-213-00-2",
+   "classes": {
+    "acute_toxicity_oral": "Category 4",
+    "stot_single": "Category 3"
+   },
+   "ate": {},
+   "specific_limits": {},
+   "specific_limits_for": []
+  }
+ },
+ "skipped": {
+  "1489": "no GHS health classification",
+  "1491a": "fewer than two components with a number",
+  "1492": "fewer than two components with a number",
+  "1493": "fewer than two components with a number",
+  "1494": "fewer than two components with a number",
+  "1496": "no GHS health classification",
+  "1497": "no GHS health classification",
+  "1580": "fewer than two components with a number",
+  "1582": "fewer than two components with a number",
+  "1584": "fewer than two components with a number",
+  "1586": "no GHS health classification",
+  "1587": "no GHS health classification",
+  "1589": "no GHS health classification",
+  "1595": "fewer than two components with a number",
+  "1595a": "fewer than two components with a number",
+  "1596": "fewer than two components with a number",
+  "1598": "no GHS health classification",
+  "1598a": "no GHS health classification",
+  "1599": "no GHS health classification",
+  "1614": "fewer than two components with a number",
+  "1616b": "fewer than two components with a number",
+  "1617a": "no GHS health classification",
+  "1617b": "fewer than two components with a number",
+  "1619b": "fewer than two components with a number",
+  "1660a": "gas",
+  "1661a": "gas",
+  "1662a": "gas",
+  "1663a": "gas",
+  "1664a": "gas",
+  "1665b": "gas",
+  "1666b": "gas",
+  "1667b": "gas",
+  "1668b": "gas",
+  "1669b": "gas",
+  "1674b": "gas",
+  "1676": "no GHS health classification",
+  "1680b": "gas",
+  "1681b": "gas",
+  "1683b": "gas",
+  "1684b": "gas",
+  "1685b": "gas",
+  "1686b": "gas",
+  "1687b": "gas",
+  "1689": "gas",
+  "1690": "no GHS health classification",
+  "1691": "no GHS health classification",
+  "1692": "no GHS health classification",
+  "1693a": "gas",
+  "1694a": "gas",
+  "1696a": "gas",
+  "1828a": "no GHS health classification",
+  "1828b": "no GHS health classification",
+  "1830": "no GHS health classification",
+  "1831": "no GHS health classification",
+  "1834": "no GHS health classification",
+  "1835": "no component in Annex VI",
+  "1836": "no GHS health classification",
+  "1838": "table also lists constituents of a component",
+  "1845a": "fewer than two components with a number",
+  "1847": "no GHS health classification",
+  "1848": "fewer than two components with a number",
+  "1849": "no GHS health classification",
+  "1849a": "no GHS health classification",
+  "1849b": "no GHS health classification",
+  "2257": "fewer than two components with a number",
+  "2258": "fewer than two components with a number",
+  "2259": "fewer than two components with a number",
+  "2260": "no GHS health classification",
+  "2260a": "fewer than two components with a number",
+  "2261": "fewer than two components with a number",
+  "2261a": "fewer than two components with a number",
+  "2262": "fewer than two components with a number",
+  "2264": "fewer than two components with a number",
+  "2265": "fewer than two components with a number",
+  "2266": "fewer than two components with a number",
+  "2267": "fewer than two components with a number",
+  "2268": "no GHS health classification",
+  "2273": "fewer than two components with a number",
+  "2274": "fewer than two components with a number",
+  "2275": "fewer than two components with a number",
+  "2276": "fewer than two components with a number",
+  "2277": "no GHS health classification",
+  "2278": "no GHS health classification",
+  "2285": "fewer than two components with a number",
+  "2289": "no GHS health classification",
+  "2291": "no GHS health classification",
+  "2294": "table also lists constituents of a component",
+  "2295": "table also lists constituents of a component",
+  "2296": "table also lists constituents of a component",
+  "2297": "table also lists constituents of a component",
+  "2298": "table also lists constituents of a component",
+  "2299": "table also lists constituents of a component",
+  "2612a": "gas",
+  "2613a": "gas",
+  "2614a": "gas",
+  "2617": "gas",
+  "2619a": "gas",
+  "2620a": "gas",
+  "2621a": "gas",
+  "2622a": "gas",
+  "2623a": "gas",
+  "2624a": "gas",
+  "2625a": "gas",
+  "2627a": "gas",
+  "2628a": "gas",
+  "2629a": "gas",
+  "2630": "gas",
+  "2631a": "gas",
+  "2635a": "gas",
+  "2636a": "gas",
+  "2637a": "gas",
+  "2638a": "gas",
+  "2639a": "gas",
+  "2640a": "gas",
+  "2641a": "gas",
+  "2642a": "gas",
+  "2644a": "gas",
+  "2646a": "gas",
+  "2647a": "gas",
+  "2657a": "gas",
+  "2658a": "gas",
+  "2659a": "gas",
+  "2660a": "no GHS health classification",
+  "2668": "no GHS health classification",
+  "2669": "no GHS health classification",
+  "2670a": "no GHS health classification",
+  "2672a": "no GHS health classification",
+  "2678": "no GHS health classification",
+  "2681": "no GHS health classification",
+  "2682b": "fewer than two components with a number",
+  "2684b": "fewer than two components with a number",
+  "2685b": "no GHS health classification",
+  "2686a": "no component in Annex VI",
+  "2686b": "no component in Annex VI",
+  "2687": "no component in Annex VI",
+  "2687a": "no component in Annex VI",
+  "2688": "no component in Annex VI",
+  "2689": "no component in Annex VI",
+  "2690": "no component in Annex VI",
+  "2691": "no component in Annex VI",
+  "2693": "fewer than two components with a number",
+  "2693a": "fewer than two components with a number",
+  "2695": "fewer than two components with a number",
+  "2696": "fewer than two components with a number",
+  "2702": "fewer than two components with a number",
+  "2703": "fewer than two components with a number",
+  "2706": "fewer than two components with a number",
+  "2709a": "fewer than two components with a number",
+  "2710a": "fewer than two components with a number",
+  "2711a": "fewer than two components with a number",
+  "2716": "no GHS health classification",
+  "2717a": "fewer than two components with a number",
+  "2718": "no GHS health classification",
+  "2718a": "fewer than two components with a number",
+  "2719": "fewer than two components with a number",
+  "2720": "fewer than two components with a number",
+  "2723a": "no GHS health classification",
+  "2723b": "fewer than two components with a number",
+  "2724b": "no GHS health classification",
+  "2730": "gas",
+  "2731": "gas",
+  "2735": "gas",
+  "2737": "gas",
+  "2738": "gas",
+  "2740a": "gas",
+  "2741a": "gas",
+  "2745": "gas",
+  "2750": "gas",
+  "2751": "gas",
+  "2764": "gas",
+  "2765": "gas",
+  "2770": "fewer than two components with a number",
+  "2771": "no GHS health classification",
+  "2772": "no GHS health classification",
+  "2773": "no GHS health classification",
+  "2775": "fewer than two components with a number",
+  "2776": "fewer than two components with a number",
+  "2890a": "no component in Annex VI",
+  "2891": "no GHS health classification",
+  "2892": "no GHS health classification",
+  "2893": "no GHS health classification",
+  "2893a": "no GHS health classification",
+  "2894": "no GHS health classification",
+  "2895": "no GHS health classification",
+  "2896": "no GHS health classification",
+  "2897": "no GHS health classification",
+  "2898": "no GHS health classification",
+  "2900": "fewer than two components with a number",
+  "3060": "fewer than two components with a number",
+  "3064": "no GHS health classification",
+  "3065": "no GHS health classification",
+  "3066": "no GHS health classification",
+  "3067": "fewer than two components with a number",
+  "3068": "fewer than two components with a number",
+  "3075": "no GHS health classification",
+  "3081": "no GHS health classification",
+  "3082": "no GHS health classification",
+  "3083": "no GHS health classification",
+  "3084": "no GHS health classification",
+  "3085": "no GHS health classification",
+  "3086": "no GHS health classification",
+  "3090": "one SDS for several solutions",
+  "3107": "no GHS health classification",
+  "3159": "no GHS health classification",
+  "3180": "no GHS health classification",
+  "3181": "no GHS health classification",
+  "3182": "no GHS health classification",
+  "3183": "no GHS health classification",
+  "3184": "no GHS health classification",
+  "3185": "no GHS health classification",
+  "3186": "no GHS health classification",
+  "3190": "no GHS health classification",
+  "3191": "no GHS health classification",
+  "3192": "no GHS health classification",
+  "3193": "no GHS health classification",
+  "3198": "no GHS health classification",
+  "3199": "no GHS health classification",
+  "8509": "fewer than two components with a number",
+  "8510": "fewer than two components with a number",
+  "869b": "fewer than two components with a number"
+ },
+ "cases": [
+  {
+   "srm": "1597a",
+   "sha256": "cd68a08340874deed61cab42987a2a93670d6a74715517db701b2e66a8916975",
+   "components": [
+    {
+     "cas": "108-88-3",
+     "percent": [
+      "99",
+      "99"
+     ]
+    },
+    {
+     "cas": "91-20-3",
+     "percent": [
+      "0.1",
+      "0.1"
+     ]
+    }
+   ],
+   "viscosity": null,
+   "stated": {
+    "acute_toxicity_inhalation": "4",
+    "aspiration_hazard": "1",
+    "carcinogenicity": "2",
+    "reproductive_toxicity": "2",
+    "serious_eye_damage_irritation": "2B",
+    "skin_corrosion_irritation": "2",
+    "stot_repeated": "2",
+    "stot_single": "3"
+   }
+  },
+  {
+   "srm": "1829",
+   "sha256": "5c1c800715dd5b1b10244d14a92fe39c910be2f34e7e1516f7bc715a43bdb51f",
+   "components": [
+    {
+     "cas": "540-84-1",
+     "percent": [
+      "76",
+      "76"
+     ]
+    },
+    {
+     "cas": "142-82-5",
+     "percent": [
+      "8",
+      "8"
+     ]
+    },
+    {
+     "cas": "67-56-1",
+     "percent": [
+      "10",
+      "10"
+     ]
+    },
+    {
+     "cas": "75-65-0",
+     "percent": [
+      "6",
+      "6"
+     ]
+    }
+   ],
+   "viscosity": null,
+   "stated": {
+    "acute_toxicity_inhalation": "4",
+    "acute_toxicity_oral": "4",
+    "aspiration_hazard": "1",
+    "serious_eye_damage_irritation": "2B",
+    "skin_corrosion_irritation": "2",
+    "stot_single": "1"
+   }
+  },
+  {
+   "srm": "1837",
+   "sha256": "148d7342c8fa89bc37f97653ccf9aa427d7bea9828c862aa33d4d407c82761e4",
+   "components": [
+    {
+     "cas": "540-84-1",
+     "percent": [
+      "76",
+      "76"
+     ]
+    },
+    {
+     "cas": "142-82-5",
+     "percent": [
+      "8",
+      "8"
+     ]
+    },
+    {
+     "cas": "67-56-1",
+     "percent": [
+      "10",
+      "10"
+     ]
+    },
+    {
+     "cas": "75-65-0",
+     "percent": [
+      "6",
+      "6"
+     ]
+    }
+   ],
+   "viscosity": null,
+   "stated": {
+    "acute_toxicity_inhalation": "4",
+    "acute_toxicity_oral": "4",
+    "aspiration_hazard": "1",
+    "serious_eye_damage_irritation": "2B",
+    "skin_corrosion_irritation": "2",
+    "stot_single": "1"
+   }
+  },
+  {
+   "srm": "1839",
+   "sha256": "628914a3ff01eaf06cc1201388a5c1781d14ee71e69ef7cf616e09da01d84637",
+   "components": [
+    {
+     "cas": "540-84-1",
+     "percent": [
+      "90",
+      "100"
+     ]
+    },
+    {
+     "cas": "142-82-5",
+     "percent": [
+      "8",
+      "100"
+     ]
+    },
+    {
+     "cas": "67-56-1",
+     "percent": [
+      "0.3",
+      "0.3"
+     ]
+    }
+   ],
+   "viscosity": null,
+   "stated": {
+    "aspiration_hazard": "1",
+    "serious_eye_damage_irritation": "2B",
+    "skin_corrosion_irritation": "2",
+    "stot_single": "3"
+   }
+  },
+  {
+   "srm": "2269",
+   "sha256": "3b3b82ba553f69a4071a68e4a56be3b88dcf24d5dc4510899179cbc892fe0995",
+   "components": [
+    {
+     "cas": "110-54-3",
+     "percent": [
+      "96",
+      "96"
+     ]
+    },
+    {
+     "cas": "108-88-3",
+     "percent": [
+      "4",
+      "4"
+     ]
+    }
+   ],
+   "viscosity": 0.484,
+   "stated": {
+    "aspiration_hazard": "1",
+    "reproductive_toxicity": "2",
+    "serious_eye_damage_irritation": "2B",
+    "skin_corrosion_irritation": "2",
+    "stot_repeated": "2",
+    "stot_single": "3"
+   }
+  },
+  {
+   "srm": "2270",
+   "sha256": "cf72686ac123eb74b138e65e743a3da9c31aac0b06c118ff7d89ee3f7423c2fa",
+   "components": [
+    {
+     "cas": "110-54-3",
+     "percent": [
+      "96",
+      "96"
+     ]
+    },
+    {
+     "cas": "108-88-3",
+     "percent": [
+      "4",
+      "4"
+     ]
+    }
+   ],
+   "viscosity": 0.484,
+   "stated": {
+    "aspiration_hazard": "1",
+    "reproductive_toxicity": "2",
+    "serious_eye_damage_irritation": "2B",
+    "skin_corrosion_irritation": "2",
+    "stot_repeated": "2",
+    "stot_single": "3"
+   }
+  },
+  {
+   "srm": "2286",
+   "sha256": "0dbf0ca2907fb15a70392daf0dcae45924a8731ed450fb042cfa4734246b343a",
+   "components": [
+    {
+     "cas": "8006-61-9",
+     "percent": [
+      "94",
+      "94"
+     ]
+    },
+    {
+     "cas": "64-17-5",
+     "percent": [
+      "6",
+      "6"
+     ]
+    },
+    {
+     "cas": "108-38-3",
+     "percent": null
+    },
+    {
+     "cas": "95-47-6",
+     "percent": [
+      "0",
+      "21"
+     ]
+    },
+    {
+     "cas": "106-42-3",
+     "percent": null
+    },
+    {
+     "cas": "108-88-3",
+     "percent": [
+      "0",
+      "15"
+     ]
+    },
+    {
+     "cas": "71-43-2",
+     "percent": [
+      "0",
+      "5"
+     ]
+    },
+    {
+     "cas": "95-63-6",
+     "percent": [
+      "0",
+      "5"
+     ]
+    },
+    {
+     "cas": "100-41-4",
+     "percent": [
+      "0",
+      "5"
+     ]
+    },
+    {
+     "cas": "110-54-3",
+     "percent": [
+      "0",
+      "4"
+     ]
+    },
+    {
+     "cas": "110-82-7",
+     "percent": [
+      "0",
+      "2"
+     ]
+    }
+   ],
+   "viscosity": null,
+   "stated": {
+    "aspiration_hazard": "1",
+    "carcinogenicity": "1B",
+    "germ_cell_mutagenicity": "1B",
+    "reproductive_toxicity": "2",
+    "serious_eye_damage_irritation": "2B",
+    "skin_corrosion_irritation": "2",
+    "stot_repeated": "1",
+    "stot_single": "3"
+   }
+  },
+  {
+   "srm": "2287",
+   "sha256": "94dc5bf1bd63430b702a0f81fedda0f4646a9519e34106d00221c8c9708b3fd1",
+   "components": [
+    {
+     "cas": "8006-61-9",
+     "percent": [
+      "90",
+      "90"
+     ]
+    },
+    {
+     "cas": "64-17-5",
+     "percent": [
+      "10",
+      "10"
+     ]
+    },
+    {
+     "cas": "108-38-3",
+     "percent": null
+    },
+    {
+     "cas": "95-47-6",
+     "percent": [
+      "0",
+      "21"
+     ]
+    },
+    {
+     "cas": "106-42-3",
+     "percent": null
+    },
+    {
+     "cas": "108-88-3",
+     "percent": [
+      "0",
+      "15"
+     ]
+    },
+    {
+     "cas": "71-43-2",
+     "percent": [
+      "0",
+      "5"
+     ]
+    },
+    {
+     "cas": "95-63-6",
+     "percent": [
+      "0",
+      "5"
+     ]
+    },
+    {
+     "cas": "100-41-4",
+     "percent": [
+      "0",
+      "5"
+     ]
+    },
+    {
+     "cas": "110-54-3",
+     "percent": [
+      "0",
+      "4"
+     ]
+    },
+    {
+     "cas": "110-82-7",
+     "percent": [
+      "0",
+      "2"
+     ]
+    }
+   ],
+   "viscosity": null,
+   "stated": {
+    "aspiration_hazard": "1",
+    "carcinogenicity": "1B",
+    "germ_cell_mutagenicity": "1B",
+    "reproductive_toxicity": "2",
+    "serious_eye_damage_irritation": "2B",
+    "skin_corrosion_irritation": "2",
+    "stot_repeated": "1",
+    "stot_single": "3"
+   }
+  },
+  {
+   "srm": "2288",
+   "sha256": "daf83fca836f0f8e1fc309003bb8b4b4af59901cec108d6c25e6b0aa63ae7e77",
+   "components": [
+    {
+     "cas": "8006-61-9",
+     "percent": [
+      "87",
+      "87"
+     ]
+    },
+    {
+     "cas": "994-05-8",
+     "percent": [
+      "13",
+      "13"
+     ]
+    },
+    {
+     "cas": "108-38-3",
+     "percent": null
+    },
+    {
+     "cas": "95-47-6",
+     "percent": [
+      "0",
+      "21"
+     ]
+    },
+    {
+     "cas": "106-42-3",
+     "percent": null
+    },
+    {
+     "cas": "108-88-3",
+     "percent": [
+      "0",
+      "15"
+     ]
+    },
+    {
+     "cas": "71-43-2",
+     "percent": [
+      "0",
+      "5"
+     ]
+    },
+    {
+     "cas": "95-63-6",
+     "percent": [
+      "0",
+      "5"
+     ]
+    },
+    {
+     "cas": "100-41-4",
+     "percent": [
+      "0",
+      "5"
+     ]
+    },
+    {
+     "cas": "110-54-3",
+     "percent": [
+      "0",
+      "4"
+     ]
+    },
+    {
+     "cas": "110-82-7",
+     "percent": [
+      "0",
+      "2"
+     ]
+    }
+   ],
+   "viscosity": null,
+   "stated": {
+    "aspiration_hazard": "1",
+    "carcinogenicity": "1B",
+    "germ_cell_mutagenicity": "1B",
+    "reproductive_toxicity": "2",
+    "serious_eye_damage_irritation": "2B",
+    "skin_corrosion_irritation": "2",
+    "stot_repeated": "1",
+    "stot_single": "3"
+   }
+  },
+  {
+   "srm": "2290",
+   "sha256": "178a4440f2835be8a3539a71b89a973868b815c58130db2022bbdb6e11a7bfa7",
+   "components": [
+    {
+     "cas": "8006-61-9",
+     "percent": [
+      "87",
+      "87"
+     ]
+    },
+    {
+     "cas": "637-92-3",
+     "percent": [
+      "13",
+      "13"
+     ]
+    },
+    {
+     "cas": "108-38-3",
+     "percent": null
+    },
+    {
+     "cas": "95-47-6",
+     "percent": [
+      "0",
+      "21"
+     ]
+    },
+    {
+     "cas": "106-42-3",
+     "percent": null
+    },
+    {
+     "cas": "108-88-3",
+     "percent": [
+      "0",
+      "15"
+     ]
+    },
+    {
+     "cas": "71-43-2",
+     "percent": [
+      "0",
+      "5"
+     ]
+    },
+    {
+     "cas": "95-63-6",
+     "percent": [
+      "0",
+      "5"
+     ]
+    },
+    {
+     "cas": "100-41-4",
+     "percent": [
+      "0",
+      "5"
+     ]
+    },
+    {
+     "cas": "110-54-3",
+     "percent": [
+      "0",
+      "4"
+     ]
+    },
+    {
+     "cas": "110-82-7",
+     "percent": [
+      "0",
+      "2"
+     ]
+    }
+   ],
+   "viscosity": null,
+   "stated": {
+    "aspiration_hazard": "1",
+    "carcinogenicity": "1B",
+    "germ_cell_mutagenicity": "1B",
+    "reproductive_toxicity": "2",
+    "serious_eye_damage_irritation": "2B",
+    "skin_corrosion_irritation": "2",
+    "stot_repeated": "1",
+    "stot_single": "3"
+   }
+  },
+  {
+   "srm": "2293",
+   "sha256": "62d0f081cf10cdeeed0cd3e0d29310a1e1e3615d0f8d6f9c518cd31864fccb14",
+   "components": [
+    {
+     "cas": "8006-61-9",
+     "percent": [
+      "85",
+      "85"
+     ]
+    },
+    {
+     "cas": "1635-04-4",
+     "percent": [
+      "15",
+      "15"
+     ]
+    },
+    {
+     "cas": "108-38-3",
+     "percent": null
+    },
+    {
+     "cas": "95-47-6",
+     "percent": [
+      "0",
+      "21"
+     ]
+    },
+    {
+     "cas": "106-42-3",
+     "percent": null
+    },
+    {
+     "cas": "108-88-3",
+     "percent": [
+      "0",
+      "15"
+     ]
+    },
+    {
+     "cas": "71-43-2",
+     "percent": [
+      "0",
+      "5"
+     ]
+    },
+    {
+     "cas": "95-63-6",
+     "percent": [
+      "0",
+      "5"
+     ]
+    },
+    {
+     "cas": "100-41-4",
+     "percent": [
+      "0",
+      "5"
+     ]
+    },
+    {
+     "cas": "110-54-3",
+     "percent": [
+      "0",
+      "4"
+     ]
+    },
+    {
+     "cas": "110-82-7",
+     "percent": [
+      "0",
+      "2"
+     ]
+    }
+   ],
+   "viscosity": null,
+   "stated": {
+    "aspiration_hazard": "1",
+    "carcinogenicity": "1B",
+    "germ_cell_mutagenicity": "1B",
+    "reproductive_toxicity": "2",
+    "serious_eye_damage_irritation": "2B",
+    "skin_corrosion_irritation": "2",
+    "stot_repeated": "1",
+    "stot_single": "3"
+   }
+  },
+  {
+   "srm": "2700",
+   "sha256": "ae72beca104dfe70488085694f27997e26fa416b5a590142119c9a85fa138580",
+   "components": [
+    {
+     "cas": "14808-60-7",
+     "percent": [
+      "0.1",
+      "100"
+     ]
+    },
+    {
+     "cas": "1308-31-2",
+     "percent": [
+      "0.1055",
+      "0.1055"
+     ]
+    },
+    {
+     "cas": "18540-29-9",
+     "percent": [
+      "0.0015",
+      "0.0015"
+     ]
+    }
+   ],
+   "viscosity": null,
+   "stated": {
+    "carcinogenicity": "1",
+    "stot_repeated": "1"
+   }
+  },
+  {
+   "srm": "2701",
+   "sha256": "7b84219ac911590b7d98ae8166a2e6c4105375ae40ce780eb4f3ba3e6d72ffe9",
+   "components": [
+    {
+     "cas": "1308-31-2",
+     "percent": [
+      "4.26",
+      "4.26"
+     ]
+    },
+    {
+     "cas": "18540-29-9",
+     "percent": [
+      "0.055",
+      "0.055"
+     ]
+    }
+   ],
+   "viscosity": null,
+   "stated": {}
+  },
+  {
+   "srm": "2721",
+   "sha256": "d95ddd5c6e5d1834afaeb9b5ee19b6f1aa027c1b083af3bace3b0e97562fdb31",
+   "components": [
+    {
+     "cas": "8002-05-9",
+     "percent": [
+      "98",
+      "100"
+     ]
+    },
+    {
+     "cas": "110-54-3",
+     "percent": [
+      "0",
+      "3"
+     ]
+    },
+    {
+     "cas": "108-88-3",
+     "percent": [
+      "0",
+      "5"
+     ]
+    },
+    {
+     "cas": "1330-20-7",
+     "percent": [
+      "0",
+      "5"
+     ]
+    },
+    {
+     "cas": "71-43-2",
+     "percent": [
+      "0",
+      "2"
+     ]
+    },
+    {
+     "cas": "7783-06-4",
+     "percent": [
+      "0",
+      "4"
+     ]
+    }
+   ],
+   "viscosity": 3.0,
+   "stated": {
+    "aspiration_hazard": "1",
+    "carcinogenicity": "1B",
+    "germ_cell_mutagenicity": "1B",
+    "reproductive_toxicity": "1B",
+    "serious_eye_damage_irritation": "2A",
+    "skin_corrosion_irritation": "2",
+    "stot_repeated": "1",
+    "stot_single": "3"
+   }
+  },
+  {
+   "srm": "2722",
+   "sha256": "0ef05b2f48ef4d293aa86cd8c42b7220645f94ca0f6f566642029b70714141c7",
+   "components": [
+    {
+     "cas": "8002-05-9",
+     "percent": [
+      "98",
+      "100"
+     ]
+    },
+    {
+     "cas": "110-54-3",
+     "percent": [
+      "0.1",
+      "8"
+     ]
+    },
+    {
+     "cas": "108-88-3",
+     "percent": [
+      "0.1",
+      "5"
+     ]
+    },
+    {
+     "cas": "1330-20-7",
+     "percent": [
+      "0.1",
+      "5"
+     ]
+    },
+    {
+     "cas": "71-43-2",
+     "percent": [
+      "0.1",
+      "5"
+     ]
+    },
+    {
+     "cas": "100-41-4",
+     "percent": [
+      "0.1",
+      "3"
+     ]
+    },
+    {
+     "cas": "7783-06-4",
+     "percent": [
+      "0",
+      "4"
+     ]
+    }
+   ],
+   "viscosity": 9.0,
+   "stated": {
+    "aspiration_hazard": "1",
+    "carcinogenicity": "1B",
+    "germ_cell_mutagenicity": "1B",
+    "reproductive_toxicity": "2",
+    "serious_eye_damage_irritation": "2A",
+    "stot_repeated": "1",
+    "stot_single": "3"
+   }
+  },
+  {
+   "srm": "2777",
+   "sha256": "e951b7a73558c22b44a8a66ca8b82705c81be2e68a1253b49bdb9ffc82cb90bc",
+   "components": [
+    {
+     "cas": "108-88-3",
+     "percent": [
+      "93",
+      "93"
+     ]
+    },
+    {
+     "cas": "8002-05-9",
+     "percent": [
+      "7",
+      "7"
+     ]
+    }
+   ],
+   "viscosity": null,
+   "stated": {
+    "acute_toxicity_inhalation": "4",
+    "aspiration_hazard": "1",
+    "reproductive_toxicity": "2",
+    "serious_eye_damage_irritation": "2B",
+    "skin_corrosion_irritation": "2",
+    "stot_repeated": "2",
+    "stot_single": "3"
+   }
+  },
+  {
+   "srm": "2778",
+   "sha256": "a9e8847b03c055bc3031b4773f25d700b2129ee7a1b96b03226519a5337569a5",
+   "components": [
+    {
+     "cas": "8002-05-9",
+     "percent": [
+      "99",
+      "100"
+     ]
+    },
+    {
+     "cas": "71-43-2",
+     "percent": [
+      "0.1",
+      "1"
+     ]
+    }
+   ],
+   "viscosity": null,
+   "stated": {
+    "aspiration_hazard": "1",
+    "carcinogenicity": "1B",
+    "germ_cell_mutagenicity": "1B",
+    "reproductive_toxicity": "2",
+    "serious_eye_damage_irritation": "2B",
+    "skin_corrosion_irritation": "2",
+    "stot_repeated": "1",
+    "stot_single": "3"
+   }
+  },
+  {
+   "srm": "2779",
+   "sha256": "191d82e9b10a8ec2d9f426ef93726ec0015051028478c1c7994d0059f53348ef",
+   "components": [
+    {
+     "cas": "8002-05-9",
+     "percent": [
+      "98",
+      "100"
+     ]
+    },
+    {
+     "cas": "106-97-8",
+     "percent": [
+      "0",
+      "5"
+     ]
+    },
+    {
+     "cas": "109-66-0",
+     "percent": [
+      "0",
+      "5"
+     ]
+    },
+    {
+     "cas": "110-54-3",
+     "percent": [
+      "0",
+      "6"
+     ]
+    },
+    {
+     "cas": "108-88-3",
+     "percent": [
+      "0",
+      "5"
+     ]
+    },
+    {
+     "cas": "1330-20-7",
+     "percent": [
+      "0",
+      "5"
+     ]
+    },
+    {
+     "cas": "71-43-2",
+     "percent": [
+      "0.1",
+      "1.8"
+     ]
+    },
+    {
+     "cas": "91-20-3",
+     "percent": [
+      "0",
+      "1"
+     ]
+    },
+    {
+     "cas": "100-41-4",
+     "percent": [
+      "0",
+      "0.4"
+     ]
+    },
+    {
+     "cas": "7783-06-4",
+     "percent": [
+      "0",
+      "0.001"
+     ]
+    }
+   ],
+   "viscosity": null,
+   "stated": {
+    "aspiration_hazard": "1",
+    "carcinogenicity": "1B",
+    "germ_cell_mutagenicity": "1B",
+    "reproductive_toxicity": "2",
+    "serious_eye_damage_irritation": "2B",
+    "skin_corrosion_irritation": "2",
+    "stot_repeated": "1",
+    "stot_single": "3"
+   }
+  },
+  {
+   "srm": "2897a",
+   "sha256": "1a4a05556d385dc8f5e08ce5c0b4aed8e0b6baea7580642e2ae80b9980fcd668",
+   "components": [
+    {
+     "cas": "64-17-5",
+     "percent": [
+      "2",
+      "2"
+     ]
+    },
+    {
+     "cas": "7732-18-5",
+     "percent": [
+      "98",
+      "98"
+     ]
+    }
+   ],
+   "viscosity": null,
+   "stated": {}
+  },
+  {
+   "srm": "2898a",
+   "sha256": "c685e34093db72ebfd0bd79191ccac18ff74fbece196107017180aaeec867e82",
+   "components": [
+    {
+     "cas": "64-17-5",
+     "percent": [
+      "6",
+      "6"
+     ]
+    },
+    {
+     "cas": "7732-18-5",
+     "percent": [
+      "94",
+      "94"
+     ]
+    }
+   ],
+   "viscosity": null,
+   "stated": {}
+  },
+  {
+   "srm": "2899a",
+   "sha256": "05cb00abd5a50693c0fde4a33b6828999d11e7c457fe1edb71c8a9ea67afd9da",
+   "components": [
+    {
+     "cas": "64-17-5",
+     "percent": [
+      "25",
+      "25"
+     ]
+    },
+    {
+     "cas": "7732-18-5",
+     "percent": [
+      "75",
+      "75"
+     ]
+    }
+   ],
+   "viscosity": null,
+   "stated": {}
+  },
+  {
+   "srm": "3074",
+   "sha256": "654ceb75ff87a47e4fbed19418f73672335e9e7b2b7e85292a4f9139da700ba1",
+   "components": [
+    {
+     "cas": "67-56-1",
+     "percent": [
+      "99.9",
+      "100"
+     ]
+    },
+    {
+     "cas": "131-11-3",
+     "percent": [
+      "0",
+      "0.01"
+     ]
+    },
+    {
+     "cas": "84-66-2",
+     "percent": [
+      "0",
+      "0.01"
+     ]
+    },
+    {
+     "cas": "84-74-2",
+     "percent": [
+      "0",
+      "0.01"
+     ]
+    },
+    {
+     "cas": "85-68-7",
+     "percent": [
+      "0",
+      "0.01"
+     ]
+    },
+    {
+     "cas": "117-81-7",
+     "percent": [
+      "0",
+      "0.01"
+     ]
+    },
+    {
+     "cas": "117-84-0",
+     "percent": [
+      "0",
+      "0.01"
+     ]
+    }
+   ],
+   "viscosity": null,
+   "stated": {
+    "acute_toxicity_dermal": "3",
+    "acute_toxicity_inhalation": "3",
+    "acute_toxicity_oral": "3",
+    "stot_single": "1"
+   }
+  },
+  {
+   "srm": "3076",
+   "sha256": "0d9e934d5d76a3b3bfd32d34e8d8befb87daf97c23f82c7174e9cc5043aeef7a",
+   "components": [
+    {
+     "cas": "64742-53-6",
+     "percent": [
+      "99",
+      "100"
+     ]
+    },
+    {
+     "cas": "11141-16-5",
+     "percent": [
+      "0.43",
+      "0.43"
+     ]
+    }
+   ],
+   "viscosity": 12.0,
+   "stated": {
+    "aspiration_hazard": "1",
+    "carcinogenicity": "1B",
+    "reproductive_toxicity": "2"
+   }
+  },
+  {
+   "srm": "3077",
+   "sha256": "7b80596b18f86addea9ec5a094bb486b4ba3e71d4dac8a98920d7f1101712984",
+   "components": [
+    {
+     "cas": "64742-53-6",
+     "percent": [
+      "99",
+      "100"
+     ]
+    },
+    {
+     "cas": "53469-21-9",
+     "percent": [
+      "0.41",
+      "0.41"
+     ]
+    }
+   ],
+   "viscosity": 12.0,
+   "stated": {
+    "aspiration_hazard": "1",
+    "carcinogenicity": "1B",
+    "reproductive_toxicity": "2"
+   }
+  },
+  {
+   "srm": "3078",
+   "sha256": "57abc67bf8829d531c12390ff902638e616f9dac45c01ef0eef394edf5d48f2d",
+   "components": [
+    {
+     "cas": "64742-53-6",
+     "percent": [
+      "99",
+      "100"
+     ]
+    },
+    {
+     "cas": "12672-29-6",
+     "percent": [
+      "0.3",
+      "0.3"
+     ]
+    }
+   ],
+   "viscosity": 12.0,
+   "stated": {
+    "aspiration_hazard": "1",
+    "carcinogenicity": "1B",
+    "reproductive_toxicity": "2"
+   }
+  },
+  {
+   "srm": "3079",
+   "sha256": "c93d298099af24c075d3c79099dfb61a70637a7c3e4ecf07d70eb5e5a905ce85",
+   "components": [
+    {
+     "cas": "64742-53-6",
+     "percent": [
+      "99",
+      "100"
+     ]
+    },
+    {
+     "cas": "11097-69-1",
+     "percent": [
+      "0.3",
+      "0.3"
+     ]
+    }
+   ],
+   "viscosity": 12.0,
+   "stated": {
+    "aspiration_hazard": "1",
+    "carcinogenicity": "1B",
+    "reproductive_toxicity": "2"
+   }
+  },
+  {
+   "srm": "3080",
+   "sha256": "146ca27bcdebfa762d69b89735bb4a59ac6a6211cde3363dae543217d1f342c6",
+   "components": [
+    {
+     "cas": "64742-53-6",
+     "percent": [
+      "99",
+      "100"
+     ]
+    },
+    {
+     "cas": "11096-82-5",
+     "percent": [
+      "0.3",
+      "0.3"
+     ]
+    }
+   ],
+   "viscosity": 12.0,
+   "stated": {
+    "aspiration_hazard": "1",
+    "carcinogenicity": "1B",
+    "reproductive_toxicity": "2"
+   }
+  },
+  {
+   "srm": "3101a",
+   "sha256": "4d8c665e8a303b95c36c3a6784d375c163f0379ca28bdce4c11488d8cbdc965e",
+   "components": [
+    {
+     "cas": "7697-37-2",
+     "percent": [
+      "10",
+      "10"
+     ]
+    },
+    {
+     "cas": "13473-90-0",
+     "percent": [
+      "7.9",
+      "7.9"
+     ]
+    },
+    {
+     "cas": "7732-18-5",
+     "percent": [
+      "82",
+      "100"
+     ]
+    }
+   ],
+   "viscosity": null,
+   "stated": {
+    "serious_eye_damage_irritation": "1",
+    "skin_corrosion_irritation": "1B"
+   }
+  },
+  {
+   "srm": "3102a",
+   "sha256": "aa7e769cca0206686b0a8bf64f69b81b7a1a715deaeee21419c8855642582287",
+   "components": [
+    {
+     "cas": "7697-37-2",
+     "percent": [
+      "0",
+      "20"
+     ]
+    },
+    {
+     "cas": "20328-96-5",
+     "percent": [
+      "2.5",
+      "2.5"
+     ]
+    },
+    {
+     "cas": "7732-18-5",
+     "percent": [
+      "77.5",
+      "100"
+     ]
+    }
+   ],
+   "viscosity": null,
+   "stated": {
+    "serious_eye_damage_irritation": "1",
+    "skin_corrosion_irritation": "1B"
+   }
+  },
+  {
+   "srm": "3103a",
+   "sha256": "8cb7032e2310880023a16e4a23474ecdcd56d6bb1e9fb0c9de51b2f94f0d9def",
+   "components": [
+    {
+     "cas": "7697-37-2",
+     "percent": [
+      "0",
+      "23"
+     ]
+    },
+    {
+     "cas": "7778-39-4",
+     "percent": [
+      "1.9",
+      "1.9"
+     ]
+    },
+    {
+     "cas": "7732-18-5",
+     "percent": [
+      "75",
+      "100"
+     ]
+    }
+   ],
+   "viscosity": null,
+   "stated": {
+    "carcinogenicity": "1A",
+    "serious_eye_damage_irritation": "1",
+    "skin_corrosion_irritation": "1"
+   }
+  },
+  {
+   "srm": "3104a",
+   "sha256": "c27720d82d9ce4ac30f938c1883b4614c6ac7d3ab25e09d678f6b7fe6e32eafa",
+   "components": [
+    {
+     "cas": "7697-37-2",
+     "percent": [
+      "1",
+      "10"
+     ]
+    },
+    {
+     "cas": "10022-31-8",
+     "percent": [
+      "1",
+      "2"
+     ]
+    },
+    {
+     "cas": "7732-18-5",
+     "percent": [
+      "88",
+      "100"
+     ]
+    }
+   ],
+   "viscosity": null,
+   "stated": {
+    "serious_eye_damage_irritation": "1",
+    "skin_corrosion_irritation": "1B"
+   }
+  },
+  {
+   "srm": "3105a",
+   "sha256": "2476275d352d5c5e28fa0d7dba8bdff7e6af1e8055af8dd86809dc611922bc64",
+   "components": [
+    {
+     "cas": "7697-37-2",
+     "percent": [
+      "0",
+      "20"
+     ]
+    },
+    {
+     "cas": "13597-99-4",
+     "percent": [
+      "1",
+      "1"
+     ]
+    },
+    {
+     "cas": "7732-18-5",
+     "percent": [
+      "79",
+      "100"
+     ]
+    }
+   ],
+   "viscosity": null,
+   "stated": {
+    "carcinogenicity": "1A",
+    "serious_eye_damage_irritation": "1",
+    "skin_corrosion_irritation": "1B",
+    "stot_repeated": "1"
+   }
+  },
+  {
+   "srm": "3106",
+   "sha256": "d294b92464f1f3f77096794c8f75d75dea7dafe625b9a3aeffa88c4fc9ce892e",
+   "components": [
+    {
+     "cas": "7697-37-2",
+     "percent": [
+      "13",
+      "13"
+     ]
+    },
+    {
+     "cas": "10361-44-1",
+     "percent": [
+      "1.9",
+      "1.9"
+     ]
+    },
+    {
+     "cas": "7732-18-5",
+     "percent": [
+      "87",
+      "100"
+     ]
+    }
+   ],
+   "viscosity": null,
+   "stated": {
+    "serious_eye_damage_irritation": "1",
+    "skin_corrosion_irritation": "1B"
+   }
+  },
+  {
+   "srm": "3108",
+   "sha256": "70cc4a330a290d4971d06e3531aea5f585736c931939f22013c53a77232080ca",
+   "components": [
+    {
+     "cas": "7697-37-2",
+     "percent": [
+      "0",
+      "20"
+     ]
+    },
+    {
+     "cas": "10325-94-7",
+     "percent": [
+      "2.1",
+      "2.1"
+     ]
+    },
+    {
+     "cas": "7732-18-5",
+     "percent": [
+      "77",
+      "100"
+     ]
+    }
+   ],
+   "viscosity": null,
+   "stated": {
+    "carcinogenicity": "1A",
+    "serious_eye_damage_irritation": "1",
+    "skin_corrosion_irritation": "1B"
+   }
+  },
+  {
+   "srm": "3109a",
+   "sha256": "30db9984f36ae51b84993696b04557f7f9a15d397e4769cfc7276fe202dc82e7",
+   "components": [
+    {
+     "cas": "7697-37-2",
+     "percent": [
+      "0",
+      "20"
+     ]
+    },
+    {
+     "cas": "10124-37-5",
+     "percent": [
+      "1",
+      "1"
+     ]
+    },
+    {
+     "cas": "7732-18-5",
+     "percent": [
+      "79",
+      "100"
+     ]
+    }
+   ],
+   "viscosity": null,
+   "stated": {
+    "serious_eye_damage_irritation": "1",
+    "skin_corrosion_irritation": "1B"
+   }
+  },
+  {
+   "srm": "3110",
+   "sha256": "797e7490b18072a0491663ab6dd72889f4cec6bcc0aa424142f6e471af337245",
+   "components": [
+    {
+     "cas": "7697-37-2",
+     "percent": [
+      "0",
+      "20"
+     ]
+    },
+    {
+     "cas": "10108-73-3",
+     "percent": [
+      "2.3",
+      "2.3"
+     ]
+    },
+    {
+     "cas": "7732-18-5",
+     "percent": [
+      "77",
+      "100"
+     ]
+    }
+   ],
+   "viscosity": null,
+   "stated": {
+    "serious_eye_damage_irritation": "1",
+    "skin_corrosion_irritation": "1B"
+   }
+  },
+  {
+   "srm": "3111a",
+   "sha256": "4a95bba24644494eaa917087c6e6a464cff137ce926432a463ad41fd7145762a",
+   "components": [
+    {
+     "cas": "7697-37-2",
+     "percent": [
+      "0",
+      "20"
+     ]
+    },
+    {
+     "cas": "7789-18-6",
+     "percent": [
+      "1",
+      "1"
+     ]
+    },
+    {
+     "cas": "7732-18-5",
+     "percent": [
+      "0",
+      "100"
+     ]
+    }
+   ],
+   "viscosity": null,
+   "stated": {
+    "serious_eye_damage_irritation": "1",
+    "skin_corrosion_irritation": "1B"
+   }
+  },
+  {
+   "srm": "3112a",
+   "sha256": "dc796d4c0a0490aacfba271467cd4bb20e2dba3f8d7cedf3b4b52c7aa306e262",
+   "components": [
+    {
+     "cas": "7697-37-2",
+     "percent": [
+      "0",
+      "20"
+     ]
+    },
+    {
+     "cas": "13548-38-4",
+     "percent": [
+      "2.6",
+      "2.6"
+     ]
+    },
+    {
+     "cas": "7732-18-5",
+     "percent": [
+      "87",
+      "100"
+     ]
+    }
+   ],
+   "viscosity": null,
+   "stated": {
+    "serious_eye_damage_irritation": "1",
+    "skin_corrosion_irritation": "1B"
+   }
+  },
+  {
+   "srm": "3113",
+   "sha256": "08d4860752ddd1ae1b18ac321cf8567bd846aaa9753230bb61420049cfad534f",
+   "components": [
+    {
+     "cas": "7697-37-2",
+     "percent": [
+      "0",
+      "20"
+     ]
+    },
+    {
+     "cas": "10141-05-6",
+     "percent": [
+      "3.1",
+      "3.1"
+     ]
+    },
+    {
+     "cas": "7732-18-5",
+     "percent": [
+      "76",
+      "100"
+     ]
+    }
+   ],
+   "viscosity": null,
+   "stated": {
+    "carcinogenicity": "1B",
+    "germ_cell_mutagenicity": "2",
+    "reproductive_toxicity": "1B",
+    "serious_eye_damage_irritation": "1",
+    "skin_corrosion_irritation": "1B"
+   }
+  },
+  {
+   "srm": "3114",
+   "sha256": "53466be7633bbffa527c4b986bc0ac2f14359b7513ebfc5c053332f7fb3f9ec6",
+   "components": [
+    {
+     "cas": "7697-37-2",
+     "percent": [
+      "0",
+      "20"
+     ]
+    },
+    {
+     "cas": "3251-23-8",
+     "percent": [
+      "2.9",
+      "2.9"
+     ]
+    },
+    {
+     "cas": "7732-18-5",
+     "percent": [
+      "77",
+      "100"
+     ]
+    }
+   ],
+   "viscosity": null,
+   "stated": {
+    "serious_eye_damage_irritation": "1",
+    "skin_corrosion_irritation": "1B"
+   }
+  },
+  {
+   "srm": "3115a",
+   "sha256": "2875eca4cb0f820331df51a4fd60885305651e30409465b2752b71bb2b4e1d85",
+   "components": [
+    {
+     "cas": "7697-37-2",
+     "percent": [
+      "14",
+      "14"
+     ]
+    },
+    {
+     "cas": "10143-38-1",
+     "percent": [
+      "2.1",
+      "2.1"
+     ]
+    },
+    {
+     "cas": "7732-18-5",
+     "percent": [
+      "77",
+      "100"
+     ]
+    }
+   ],
+   "viscosity": null,
+   "stated": {
+    "serious_eye_damage_irritation": "1",
+    "skin_corrosion_irritation": "1B"
+   }
+  },
+  {
+   "srm": "3116a",
+   "sha256": "21a46aa96275f529180dd339ac8e87bf410ebdabc87874931df26742fee17cfa",
+   "components": [
+    {
+     "cas": "7697-37-2",
+     "percent": [
+      "0",
+      "20"
+     ]
+    },
+    {
+     "cas": "10168-80-6",
+     "percent": [
+      "2.1",
+      "2.1"
+     ]
+    },
+    {
+     "cas": "7732-18-5",
+     "percent": [
+      "0",
+      "78"
+     ]
+    }
+   ],
+   "viscosity": null,
+   "stated": {
+    "serious_eye_damage_irritation": "1",
+    "skin_corrosion_irritation": "1B"
+   }
+  },
+  {
+   "srm": "3117a",
+   "sha256": "2ef3f5acd2cfb079adff24c3d0e96dd9905ea67d596be7d893279fdc5cc534ce",
+   "components": [
+    {
+     "cas": "7697-37-2",
+     "percent": [
+      "0",
+      "20"
+     ]
+    },
+    {
+     "cas": "10138-01-9",
+     "percent": [
+      "2.2",
+      "2.2"
+     ]
+    },
+    {
+     "cas": "7732-18-5",
+     "percent": [
+      "80",
+      "100"
+     ]
+    }
+   ],
+   "viscosity": null,
+   "stated": {
+    "serious_eye_damage_irritation": "1",
+    "skin_corrosion_irritation": "1B"
+   }
+  },
+  {
+   "srm": "3118a",
+   "sha256": "f8ce1d9c81f53a47bb950d008b63f318011600b2c641f71369de8f0625492479",
+   "components": [
+    {
+     "cas": "7697-37-2",
+     "percent": [
+      "0",
+      "20"
+     ]
+    },
+    {
+     "cas": "52788-53-1",
+     "percent": [
+      "2.8",
+      "2.8"
+     ]
+    },
+    {
+     "cas": "7732-18-5",
+     "percent": [
+      "0",
+      "78"
+     ]
+    }
+   ],
+   "viscosity": null,
+   "stated": {
+    "serious_eye_damage_irritation": "1",
+    "skin_corrosion_irritation": "1B"
+   }
+  },
+  {
+   "srm": "3119a",
+   "sha256": "4ed7b97c7d97482e284731bc84a50cabd7d4125fca95a70119abaabe2ca24969",
+   "components": [
+    {
+     "cas": "7697-37-2",
+     "percent": [
+      "10",
+      "10"
+     ]
+    },
+    {
+     "cas": "13494-90-1",
+     "percent": [
+      "3.7",
+      "3.7"
+     ]
+    },
+    {
+     "cas": "7732-18-5",
+     "percent": [
+      "86",
+      "100"
+     ]
+    }
+   ],
+   "viscosity": null,
+   "stated": {
+    "serious_eye_damage_irritation": "1",
+    "skin_corrosion_irritation": "1B"
+   }
+  },
+  {
+   "srm": "3120a",
+   "sha256": "ba4720fe56b6333744c2c09c5210637bd4248d070c5c743512d67629debe1fff",
+   "components": [
+    {
+     "cas": "7697-37-2",
+     "percent": [
+      "0",
+      "20"
+     ]
+    },
+    {
+     "cas": "7664-39-3",
+     "percent": [
+      "0",
+      "3"
+     ]
+    },
+    {
+     "cas": "1310-53-8",
+     "percent": [
+      "1",
+      "1"
+     ]
+    },
+    {
+     "cas": "7732-18-5",
+     "percent": [
+      "76",
+      "100"
+     ]
+    }
+   ],
+   "viscosity": null,
+   "stated": {
+    "serious_eye_damage_irritation": "1",
+    "skin_corrosion_irritation": "1B"
+   }
+  },
+  {
+   "srm": "3121",
+   "sha256": "9f0d549c5cb5123913ca19d5478d9c7942c248e3ca1904566d6b7f1ac4feb6e1",
+   "components": [
+    {
+     "cas": "7647-01-0",
+     "percent": [
+      "0",
+      "25"
+     ]
+    },
+    {
+     "cas": "13453-07-1",
+     "percent": [
+      "1.5",
+      "1.5"
+     ]
+    },
+    {
+     "cas": "7732-18-5",
+     "percent": [
+      "75",
+      "100"
+     ]
+    }
+   ],
+   "viscosity": null,
+   "stated": {
+    "serious_eye_damage_irritation": "1",
+    "skin_corrosion_irritation": "1B"
+   }
+  },
+  {
+   "srm": "3122",
+   "sha256": "8d8511ef793e23060972c88bb2c4347a99158a4e0c82f20bf68fa3a634587b27",
+   "components": [
+    {
+     "cas": "7697-37-2",
+     "percent": [
+      "0",
+      "20"
+     ]
+    },
+    {
+     "cas": "15509-05-4",
+     "percent": [
+      "2.4",
+      "2.4"
+     ]
+    },
+    {
+     "cas": "7732-18-5",
+     "percent": [
+      "77.6",
+      "100"
+     ]
+    }
+   ],
+   "viscosity": null,
+   "stated": {
+    "serious_eye_damage_irritation": "1",
+    "skin_corrosion_irritation": "1B"
+   }
+  },
+  {
+   "srm": "3123a",
+   "sha256": "891e1a4c75e861410c1ec6354b5a29f797c91151773525d3298a7c78de35f7f2",
+   "components": [
+    {
+     "cas": "7697-37-2",
+     "percent": [
+      "0",
+      "20"
+     ]
+    },
+    {
+     "cas": "10168-82-8",
+     "percent": [
+      "1",
+      "1"
+     ]
+    },
+    {
+     "cas": "7732-18-5",
+     "percent": [
+      "80",
+      "80"
+     ]
+    }
+   ],
+   "viscosity": null,
+   "stated": {
+    "serious_eye_damage_irritation": "1",
+    "skin_corrosion_irritation": "1B"
+   }
+  },
+  {
+   "srm": "3124a",
+   "sha256": "8ed1d599897a17514c70be15d37ff22b7dc294fe7a3aeda8b462076fcf57b9bf",
+   "components": [
+    {
+     "cas": "7697-37-2",
+     "percent": [
+      "21",
+      "21"
+     ]
+    },
+    {
+     "cas": "13770-61-1",
+     "percent": [
+      "2.6",
+      "2.6"
+     ]
+    },
+    {
+     "cas": "7732-18-5",
+     "percent": [
+      "0",
+      "77"
+     ]
+    }
+   ],
+   "viscosity": null,
+   "stated": {
+    "serious_eye_damage_irritation": "1",
+    "skin_corrosion_irritation": "1A"
+   }
+  },
+  {
+   "srm": "3126a",
+   "sha256": "0957df66dee2fea5f1b66cdbfa25708a563e4c847a468ad5d8ff2492d50050ff",
+   "components": [
+    {
+     "cas": "7697-37-2",
+     "percent": [
+      "0",
+      "20"
+     ]
+    },
+    {
+     "cas": "10421-48-4",
+     "percent": [
+      "4.3",
+      "4.3"
+     ]
+    },
+    {
+     "cas": "7732-18-5",
+     "percent": [
+      "75",
+      "100"
+     ]
+    }
+   ],
+   "viscosity": null,
+   "stated": {
+    "serious_eye_damage_irritation": "1",
+    "skin_corrosion_irritation": "1B"
+   }
+  },
+  {
+   "srm": "3127a",
+   "sha256": "26c83ce3db4697a20784876522239df25548968dea6c4d642c9c6b067b20da53",
+   "components": [
+    {
+     "cas": "7697-37-2",
+     "percent": [
+      "10",
+      "10"
+     ]
+    },
+    {
+     "cas": "10099-59-9",
+     "percent": [
+      "2.34",
+      "2.34"
+     ]
+    },
+    {
+     "cas": "7732-18-5",
+     "percent": [
+      "87",
+      "100"
+     ]
+    }
+   ],
+   "viscosity": null,
+   "stated": {
+    "serious_eye_damage_irritation": "1",
+    "skin_corrosion_irritation": "1B"
+   }
+  },
+  {
+   "srm": "3128",
+   "sha256": "3d42fe3aeba6ab13de7df6bc3835489503c975dd89dd98e62c862c0cc0e94df6",
+   "components": [
+    {
+     "cas": "7697-37-2",
+     "percent": [
+      "10",
+      "10"
+     ]
+    },
+    {
+     "cas": "10099-74-8",
+     "percent": [
+      "1.6",
+      "1.6"
+     ]
+    },
+    {
+     "cas": "7732-18-5",
+     "percent": [
+      "88",
+      "100"
+     ]
+    }
+   ],
+   "viscosity": null,
+   "stated": {
+    "carcinogenicity": "1B",
+    "reproductive_toxicity": "1A",
+    "serious_eye_damage_irritation": "1",
+    "skin_corrosion_irritation": "1B",
+    "stot_repeated": "2"
+   }
+  },
+  {
+   "srm": "3129a",
+   "sha256": "6aaccc14b4942bdc8b3e8b0572ff9638a88bc176455feb0f26b236046ba975e7",
+   "components": [
+    {
+     "cas": "7697-37-2",
+     "percent": [
+      "1",
+      "1"
+     ]
+    },
+    {
+     "cas": "7790-69-4",
+     "percent": [
+      "9.9",
+      "9.9"
+     ]
+    },
+    {
+     "cas": "7732-18-5",
+     "percent": [
+      "89",
+      "100"
+     ]
+    }
+   ],
+   "viscosity": null,
+   "stated": {
+    "serious_eye_damage_irritation": "1",
+    "skin_corrosion_irritation": "1B"
+   }
+  },
+  {
+   "srm": "3130a",
+   "sha256": "3e495b704dd788ce92292b37b669d9404e6174d9ef0f4e85c5d962631859013c",
+   "components": [
+    {
+     "cas": "7697-37-2",
+     "percent": [
+      "10",
+      "10"
+     ]
+    },
+    {
+     "cas": "10099-67-9",
+     "percent": [
+      "2.1",
+      "2.1"
+     ]
+    },
+    {
+     "cas": "7732-18-5",
+     "percent": [
+      "87",
+      "100"
+     ]
+    }
+   ],
+   "viscosity": null,
+   "stated": {
+    "serious_eye_damage_irritation": "1",
+    "skin_corrosion_irritation": "1B"
+   }
+  },
+  {
+   "srm": "3131a",
+   "sha256": "a1915925753d8bf325059dbc4c948b42c184241ed86185d9e98baf43fb26954c",
+   "components": [
+    {
+     "cas": "7697-37-2",
+     "percent": [
+      "10",
+      "10"
+     ]
+    },
+    {
+     "cas": "10377-60-3",
+     "percent": [
+      "6",
+      "6"
+     ]
+    },
+    {
+     "cas": "7732-18-5",
+     "percent": [
+      "84",
+      "84"
+     ]
+    }
+   ],
+   "viscosity": null,
+   "stated": {
+    "serious_eye_damage_irritation": "1",
+    "skin_corrosion_irritation": "1B"
+   }
+  },
+  {
+   "srm": "3132",
+   "sha256": "fc39dcc5e1b70fbe934056add0068a369bba3068c24554d91eb032dec7e2c500",
+   "components": [
+    {
+     "cas": "7697-37-2",
+     "percent": [
+      "0",
+      "20"
+     ]
+    },
+    {
+     "cas": "10377-66-9",
+     "percent": [
+      "1",
+      "1"
+     ]
+    },
+    {
+     "cas": "7732-18-5",
+     "percent": [
+      "80",
+      "80"
+     ]
+    }
+   ],
+   "viscosity": null,
+   "stated": {
+    "serious_eye_damage_irritation": "1",
+    "skin_corrosion_irritation": "1B",
+    "stot_repeated": "2"
+   }
+  },
+  {
+   "srm": "3133",
+   "sha256": "dd2d2edbf580c10e83718893c6692f4e9ec63e758ea22a542400e5b24c99874f",
+   "components": [
+    {
+     "cas": "7697-37-2",
+     "percent": [
+      "0",
+      "20"
+     ]
+    },
+    {
+     "cas": "10045-94-0",
+     "percent": [
+      "1.6",
+      "1.6"
+     ]
+    },
+    {
+     "cas": "7732-18-5",
+     "percent": [
+      "78",
+      "100"
+     ]
+    }
+   ],
+   "viscosity": null,
+   "stated": {
+    "acute_toxicity_oral": "4",
+    "reproductive_toxicity": "1A",
+    "serious_eye_damage_irritation": "1",
+    "skin_corrosion_irritation": "1B",
+    "stot_repeated": "2"
+   }
+  },
+  {
+   "srm": "3134",
+   "sha256": "99d50044e66d05fa8c8d97c51bcb53e9d587e0623995ebb664cf7bbb44e31ae6",
+   "components": [
+    {
+     "cas": "7647-01-0",
+     "percent": [
+      "0",
+      "20"
+     ]
+    },
+    {
+     "cas": "10241-05-1",
+     "percent": [
+      "2.8",
+      "2.8"
+     ]
+    },
+    {
+     "cas": "7732-18-5",
+     "percent": [
+      "77",
+      "100"
+     ]
+    }
+   ],
+   "viscosity": null,
+   "stated": {
+    "serious_eye_damage_irritation": "1",
+    "skin_corrosion_irritation": "1B"
+   }
+  },
+  {
+   "srm": "3135a",
+   "sha256": "15c5493783c4d904514797160b04d03ddff5951e3c91948c1d7347ea5f6e94d9",
+   "components": [
+    {
+     "cas": "7697-37-2",
+     "percent": [
+      "10",
+      "10"
+     ]
+    },
+    {
+     "cas": "10045-95-1",
+     "percent": [
+      "2.3",
+      "2.3"
+     ]
+    },
+    {
+     "cas": "7732-18-5",
+     "percent": [
+      "87",
+      "100"
+     ]
+    }
+   ],
+   "viscosity": null,
+   "stated": {
+    "serious_eye_damage_irritation": "1",
+    "skin_corrosion_irritation": "1B"
+   }
+  },
+  {
+   "srm": "3136",
+   "sha256": "de9caf41a96acb09c08639123f7d2ff2a8515cb826ebdb879b0d621bd1bee59e",
+   "components": [
+    {
+     "cas": "7697-37-2",
+     "percent": [
+      "0",
+      "20"
+     ]
+    },
+    {
+     "cas": "13138-45-9",
+     "percent": [
+      "3.0",
+      "3.0"
+     ]
+    },
+    {
+     "cas": "7732-18-5",
+     "percent": [
+      "77",
+      "100"
+     ]
+    }
+   ],
+   "viscosity": null,
+   "stated": {
+    "carcinogenicity": "1B",
+    "germ_cell_mutagenicity": "2",
+    "reproductive_toxicity": "1B",
+    "serious_eye_damage_irritation": "1",
+    "skin_corrosion_irritation": "1B"
+   }
+  },
+  {
+   "srm": "3137",
+   "sha256": "71acb70f4a2bc94f81b6a05ff855e682f594cd288369ec4819e9d84ff2688234",
+   "components": [
+    {
+     "cas": "7697-37-2",
+     "percent": [
+      "0",
+      "20"
+     ]
+    },
+    {
+     "cas": "7664-39-3",
+     "percent": [
+      "2",
+      "2"
+     ]
+    },
+    {
+     "cas": "7783-68-8",
+     "percent": [
+      "2",
+      "2"
+     ]
+    },
+    {
+     "cas": "7732-18-5",
+     "percent": [
+      "80",
+      "100"
+     ]
+    }
+   ],
+   "viscosity": null,
+   "stated": {
+    "serious_eye_damage_irritation": "1",
+    "skin_corrosion_irritation": "1B"
+   }
+  },
+  {
+   "srm": "3138",
+   "sha256": "45754da3eccaf90affbfe634dc3edde0d92db30cdee1b3fda1335e92e66d0c13",
+   "components": [
+    {
+     "cas": "7647-01-0",
+     "percent": [
+      "0",
+      "25"
+     ]
+    },
+    {
+     "cas": "7647-10-1",
+     "percent": [
+      "1.7",
+      "1.7"
+     ]
+    },
+    {
+     "cas": "7732-18-5",
+     "percent": [
+      "73.3",
+      "100"
+     ]
+    }
+   ],
+   "viscosity": null,
+   "stated": {
+    "serious_eye_damage_irritation": "1",
+    "skin_corrosion_irritation": "1B"
+   }
+  },
+  {
+   "srm": "3139a",
+   "sha256": "9fbd9bb64c27dd80dd1074295ce1eaeac6d82b04d657111bfb6a404dbaf923f6",
+   "components": [
+    {
+     "cas": "7697-37-2",
+     "percent": [
+      "0",
+      "20"
+     ]
+    },
+    {
+     "cas": "7722-76-1",
+     "percent": [
+      "3.7",
+      "3.7"
+     ]
+    },
+    {
+     "cas": "7732-18-5",
+     "percent": [
+      "76.3",
+      "100"
+     ]
+    }
+   ],
+   "viscosity": null,
+   "stated": {
+    "serious_eye_damage_irritation": "1",
+    "skin_corrosion_irritation": "1B"
+   }
+  },
+  {
+   "srm": "3140",
+   "sha256": "9f29f23d0b510d2dc91842c0a81362df9b377a167b49494a60835dbc993051cd",
+   "components": [
+    {
+     "cas": "7647-01-0",
+     "percent": [
+      "4",
+      "4"
+     ]
+    },
+    {
+     "cas": "10025-65-5",
+     "percent": [
+      "1.4",
+      "1.4"
+     ]
+    },
+    {
+     "cas": "7732-18-5",
+     "percent": [
+      "94",
+      "100"
+     ]
+    }
+   ],
+   "viscosity": null,
+   "stated": {
+    "serious_eye_damage_irritation": "1",
+    "skin_corrosion_irritation": "1B"
+   }
+  },
+  {
+   "srm": "3141a",
+   "sha256": "46eb076f6566a74d06089c870bc3ed6494e78b5833d6bb07f09c968974b5a879",
+   "components": [
+    {
+     "cas": "7697-37-2",
+     "percent": [
+      "1",
+      "1"
+     ]
+    },
+    {
+     "cas": "7757-79-1",
+     "percent": [
+      "2.6",
+      "2.6"
+     ]
+    },
+    {
+     "cas": "7732-18-5",
+     "percent": [
+      "96",
+      "100"
+     ]
+    }
+   ],
+   "viscosity": null,
+   "stated": {
+    "serious_eye_damage_irritation": "1",
+    "skin_corrosion_irritation": "1B"
+   }
+  },
+  {
+   "srm": "3142a",
+   "sha256": "fefcaff2a1cf673ae2e87f4bf04de366dff53d2d1c2d5221622d103423640677",
+   "components": [
+    {
+     "cas": "7697-37-2",
+     "percent": [
+      "0",
+      "20"
+     ]
+    },
+    {
+     "cas": "10361-80-5",
+     "percent": [
+      "2.3",
+      "2.3"
+     ]
+    },
+    {
+     "cas": "7732-18-5",
+     "percent": [
+      "80",
+      "100"
+     ]
+    }
+   ],
+   "viscosity": null,
+   "stated": {
+    "serious_eye_damage_irritation": "1",
+    "skin_corrosion_irritation": "1B"
+   }
+  },
+  {
+   "srm": "3143",
+   "sha256": "c8558fdb624aaff4e74f957f5ba849b033dc6e6ac16d9b75e1d00f81c8ba4847",
+   "components": [
+    {
+     "cas": "7697-37-2",
+     "percent": [
+      "0",
+      "20"
+     ]
+    },
+    {
+     "cas": "7732-18-5",
+     "percent": [
+      "77",
+      "100"
+     ]
+    }
+   ],
+   "viscosity": null,
+   "stated": {
+    "serious_eye_damage_irritation": "1",
+    "skin_corrosion_irritation": "1B"
+   }
+  },
+  {
+   "srm": "3144",
+   "sha256": "6813d5ad4d871479a42f4ddededa78dcfc8d66a67ad25176645399859e8c358f",
+   "components": [
+    {
+     "cas": "7647-01-0",
+     "percent": [
+      "0",
+      "25"
+     ]
+    },
+    {
+     "cas": "10049-07-7",
+     "percent": [
+      "0.2",
+      "0.2"
+     ]
+    },
+    {
+     "cas": "7732-18-5",
+     "percent": [
+      "0",
+      "75"
+     ]
+    }
+   ],
+   "viscosity": null,
+   "stated": {
+    "serious_eye_damage_irritation": "1",
+    "skin_corrosion_irritation": "1B"
+   }
+  },
+  {
+   "srm": "3145a",
+   "sha256": "5c4b2b252078259ec700b9d53f3c4e818756fd046531557ff22b29e38f306e5d",
+   "components": [
+    {
+     "cas": "7697-37-2",
+     "percent": [
+      "1",
+      "1"
+     ]
+    },
+    {
+     "cas": "13126-12-0",
+     "percent": [
+      "1.7",
+      "1.7"
+     ]
+    },
+    {
+     "cas": "7732-18-5",
+     "percent": [
+      "97",
+      "100"
+     ]
+    }
+   ],
+   "viscosity": null,
+   "stated": {
+    "serious_eye_damage_irritation": "1",
+    "skin_corrosion_irritation": "1B"
+   }
+  },
+  {
+   "srm": "3147a",
+   "sha256": "15d9bea12a0f7bc2c714acc9b313a6fd2b4862004581b47f7e6f7791118e8885",
+   "components": [
+    {
+     "cas": "7697-37-2",
+     "percent": [
+      "10",
+      "10"
+     ]
+    },
+    {
+     "cas": "10361-83-8",
+     "percent": [
+      "2.0",
+      "2.0"
+     ]
+    },
+    {
+     "cas": "7732-18-5",
+     "percent": [
+      "87",
+      "100"
+     ]
+    }
+   ],
+   "viscosity": null,
+   "stated": {
+    "serious_eye_damage_irritation": "1",
+    "skin_corrosion_irritation": "1B"
+   }
+  },
+  {
+   "srm": "3148a",
+   "sha256": "42557f225ddeec4e470a4210487dfb078ef35f665318d9a27c069d32ea81bb52",
+   "components": [
+    {
+     "cas": "7697-37-2",
+     "percent": [
+      "10",
+      "10"
+     ]
+    },
+    {
+     "cas": "13465-60-6",
+     "percent": [
+      "5.1",
+      "5.1"
+     ]
+    },
+    {
+     "cas": "7732-18-5",
+     "percent": [
+      "84",
+      "100"
+     ]
+    }
+   ],
+   "viscosity": null,
+   "stated": {
+    "serious_eye_damage_irritation": "1",
+    "skin_corrosion_irritation": "1B"
+   }
+  },
+  {
+   "srm": "3149",
+   "sha256": "bdeec0283f13369702c308e58930a863216f3892e5bc6546d26cd0071a577c28",
+   "components": [
+    {
+     "cas": "7697-37-2",
+     "percent": [
+      "10",
+      "10"
+     ]
+    },
+    {
+     "cas": "7783-08-6",
+     "percent": [
+      "1.8",
+      "1.8"
+     ]
+    },
+    {
+     "cas": "7732-18-5",
+     "percent": [
+      "88",
+      "100"
+     ]
+    }
+   ],
+   "viscosity": null,
+   "stated": {
+    "serious_eye_damage_irritation": "1",
+    "skin_corrosion_irritation": "1B"
+   }
+  },
+  {
+   "srm": "3150",
+   "sha256": "a36e67d624ce1366d227025f527e58a1c1354cfd2172de3740850a3a4f15905a",
+   "components": [
+    {
+     "cas": "6834-92-0",
+     "percent": [
+      "5",
+      "5"
+     ]
+    },
+    {
+     "cas": "7732-18-5",
+     "percent": [
+      "95",
+      "100"
+     ]
+    }
+   ],
+   "viscosity": null,
+   "stated": {
+    "serious_eye_damage_irritation": "1",
+    "skin_corrosion_irritation": "2"
+   }
+  },
+  {
+   "srm": "3151",
+   "sha256": "da8de74fa49ecb2c036fe7797367604c1105e0d9eb482f9584d4f7ffaf69fbc2",
+   "components": [
+    {
+     "cas": "7697-37-2",
+     "percent": [
+      "0",
+      "20"
+     ]
+    },
+    {
+     "cas": "7761-88-8",
+     "percent": [
+      "1.6",
+      "1.6"
+     ]
+    },
+    {
+     "cas": "7732-18-5",
+     "percent": [
+      "78",
+      "100"
+     ]
+    }
+   ],
+   "viscosity": null,
+   "stated": {
+    "serious_eye_damage_irritation": "1",
+    "skin_corrosion_irritation": "1B"
+   }
+  },
+  {
+   "srm": "3152a",
+   "sha256": "734a94e89781c51ce190e8636099a39aa39a77b4b0c749f800708bea2c1c1067",
+   "components": [
+    {
+     "cas": "7697-37-2",
+     "percent": [
+      "0",
+      "20"
+     ]
+    },
+    {
+     "cas": "7647-14-5",
+     "percent": [
+      "1",
+      "1"
+     ]
+    },
+    {
+     "cas": "7732-18-5",
+     "percent": [
+      "80",
+      "80"
+     ]
+    }
+   ],
+   "viscosity": null,
+   "stated": {
+    "serious_eye_damage_irritation": "1",
+    "skin_corrosion_irritation": "1B"
+   }
+  },
+  {
+   "srm": "3153a",
+   "sha256": "9d5612d50d44f5e39f073a14a5c63deec7c8515f6113c46f492b4d3c8f5a4b24",
+   "components": [
+    {
+     "cas": "7697-37-2",
+     "percent": [
+      "0",
+      "20"
+     ]
+    },
+    {
+     "cas": "10042-76-9",
+     "percent": [
+      "2.4",
+      "2.4"
+     ]
+    },
+    {
+     "cas": "7732-18-5",
+     "percent": [
+      "80",
+      "100"
+     ]
+    }
+   ],
+   "viscosity": null,
+   "stated": {
+    "serious_eye_damage_irritation": "1",
+    "skin_corrosion_irritation": "1B"
+   }
+  },
+  {
+   "srm": "3154",
+   "sha256": "b3747c9685bdf33f99d36710b05cc4340a351b087019c6a516c48d14e703fb3e",
+   "components": [
+    {
+     "cas": "7664-93-9",
+     "percent": [
+      "0",
+      "5"
+     ]
+    },
+    {
+     "cas": "7732-18-5",
+     "percent": [
+      "95",
+      "100"
+     ]
+    }
+   ],
+   "viscosity": null,
+   "stated": {
+    "serious_eye_damage_irritation": "1",
+    "skin_corrosion_irritation": "1B"
+   }
+  },
+  {
+   "srm": "3155",
+   "sha256": "9e065e7e19d0905776922dabf41fc3c16bd803eef7226a7338d6886dfa5b350e",
+   "components": [
+    {
+     "cas": "7697-37-2",
+     "percent": [
+      "0",
+      "20"
+     ]
+    },
+    {
+     "cas": "7664-39-3",
+     "percent": [
+      "0",
+      "2"
+     ]
+    },
+    {
+     "cas": "14985-19-4",
+     "percent": [
+      "0",
+      "3"
+     ]
+    },
+    {
+     "cas": "7732-18-5",
+     "percent": [
+      "0",
+      "100"
+     ]
+    }
+   ],
+   "viscosity": null,
+   "stated": {
+    "serious_eye_damage_irritation": "1",
+    "skin_corrosion_irritation": "1B"
+   }
+  },
+  {
+   "srm": "3156",
+   "sha256": "0aabdeb30e473364e67710c6ec03499deef1b9ca6f6e9ac4bfd61c6dfb1b89af",
+   "components": [
+    {
+     "cas": "7647-01-0",
+     "percent": [
+      "0",
+      "20"
+     ]
+    },
+    {
+     "cas": "10026-07-0",
+     "percent": [
+      "2.1",
+      "2.1"
+     ]
+    },
+    {
+     "cas": "7732-18-5",
+     "percent": [
+      "77",
+      "100"
+     ]
+    }
+   ],
+   "viscosity": null,
+   "stated": {
+    "serious_eye_damage_irritation": "1",
+    "skin_corrosion_irritation": "1B"
+   }
+  },
+  {
+   "srm": "3157a",
+   "sha256": "505369c8397815accd6d0e9e64b34c81a06608279c23ba0912ce38ac8bd14806",
+   "components": [
+    {
+     "cas": "7697-37-2",
+     "percent": [
+      "0",
+      "20"
+     ]
+    },
+    {
+     "cas": "10043-27-3",
+     "percent": [
+      "2.2",
+      "2.2"
+     ]
+    },
+    {
+     "cas": "7732-18-5",
+     "percent": [
+      "0",
+      "78"
+     ]
+    }
+   ],
+   "viscosity": null,
+   "stated": {
+    "serious_eye_damage_irritation": "1",
+    "skin_corrosion_irritation": "1B"
+   }
+  },
+  {
+   "srm": "3158",
+   "sha256": "4d948fe2f6a81adf82d0677bc0800d96d25a3b6507f5bb8afb610debabe4a0bf",
+   "components": [
+    {
+     "cas": "7697-37-2",
+     "percent": [
+      "10",
+      "10"
+     ]
+    },
+    {
+     "cas": "10102-45-1",
+     "percent": [
+      "1.3",
+      "1.3"
+     ]
+    },
+    {
+     "cas": "7732-18-5",
+     "percent": [
+      "88",
+      "100"
+     ]
+    }
+   ],
+   "viscosity": null,
+   "stated": {
+    "acute_toxicity_oral": "4",
+    "serious_eye_damage_irritation": "1",
+    "skin_corrosion_irritation": "1B",
+    "stot_repeated": "2"
+   }
+  },
+  {
+   "srm": "3160a",
+   "sha256": "fad850ab47567053a8f7ed45fa62098c60b6ce68ca48815a8f5cf164dedb8d7b",
+   "components": [
+    {
+     "cas": "7697-37-2",
+     "percent": [
+      "10",
+      "10"
+     ]
+    },
+    {
+     "cas": "14985-19-4",
+     "percent": [
+      "2.7",
+      "2.7"
+     ]
+    },
+    {
+     "cas": "7732-18-5",
+     "percent": [
+      "87",
+      "100"
+     ]
+    }
+   ],
+   "viscosity": null,
+   "stated": {
+    "serious_eye_damage_irritation": "1",
+    "skin_corrosion_irritation": "1B"
+   }
+  },
+  {
+   "srm": "3161a",
+   "sha256": "ae0606e942fdc5c69645afe931b5f44a76e6dd3190cd50883df79746bd4f0e4b",
+   "components": [
+    {
+     "cas": "7697-37-2",
+     "percent": [
+      "0",
+      "20"
+     ]
+    },
+    {
+     "cas": "7664-39-3",
+     "percent": [
+      "0",
+      "5"
+     ]
+    },
+    {
+     "cas": "41480-79-9",
+     "percent": [
+      "3",
+      "3"
+     ]
+    },
+    {
+     "cas": "7732-18-5",
+     "percent": [
+      "72",
+      "100"
+     ]
+    }
+   ],
+   "viscosity": null,
+   "stated": {
+    "serious_eye_damage_irritation": "1",
+    "skin_corrosion_irritation": "1B"
+   }
+  },
+  {
+   "srm": "3162a",
+   "sha256": "2bff2dbb8fc1efb55b56157ce706d5640ae49744c44f53212d25a0622f08d7e9",
+   "components": [
+    {
+     "cas": "7697-37-2",
+     "percent": [
+      "0",
+      "20"
+     ]
+    },
+    {
+     "cas": "7783-63-3",
+     "percent": [
+      "2.6",
+      "2.6"
+     ]
+    },
+    {
+     "cas": "7664-39-3",
+     "percent": [
+      "0",
+      "5"
+     ]
+    },
+    {
+     "cas": "7732-18-5",
+     "percent": [
+      "72",
+      "100"
+     ]
+    }
+   ],
+   "viscosity": null,
+   "stated": {
+    "serious_eye_damage_irritation": "1",
+    "skin_corrosion_irritation": "1B"
+   }
+  },
+  {
+   "srm": "3163",
+   "sha256": "d7b16c452ec82b930e7c95b6ffceb88a66e18682d3c9e7299a6e9e187bb9a955",
+   "components": [
+    {
+     "cas": "7697-37-2",
+     "percent": [
+      "7",
+      "7"
+     ]
+    },
+    {
+     "cas": "7664-39-3",
+     "percent": [
+      "4",
+      "4"
+     ]
+    },
+    {
+     "cas": "39318-18-8",
+     "percent": [
+      "1.3",
+      "1.3"
+     ]
+    },
+    {
+     "cas": "7732-18-5",
+     "percent": [
+      "87",
+      "100"
+     ]
+    }
+   ],
+   "viscosity": null,
+   "stated": {
+    "serious_eye_damage_irritation": "1",
+    "skin_corrosion_irritation": "1B"
+   }
+  },
+  {
+   "srm": "3164",
+   "sha256": "58a54516021b33d361fa3290c93047d65a2de75aad2851da544114192269a3c1",
+   "components": [
+    {
+     "cas": "7697-37-2",
+     "percent": [
+      "10",
+      "10"
+     ]
+    },
+    {
+     "cas": "10102-06-4",
+     "percent": [
+      "1.7",
+      "1.7"
+     ]
+    },
+    {
+     "cas": "7732-18-5",
+     "percent": [
+      "88",
+      "100"
+     ]
+    }
+   ],
+   "viscosity": null,
+   "stated": {
+    "serious_eye_damage_irritation": "1",
+    "skin_corrosion_irritation": "1B"
+   }
+  },
+  {
+   "srm": "3165",
+   "sha256": "6bc1f36391d92277ab7d056195d0fb7eaa0f533e9c38dfb4175cfec8ffd70e6e",
+   "components": [
+    {
+     "cas": "7697-37-2",
+     "percent": [
+      "0",
+      "20"
+     ]
+    },
+    {
+     "cas": "7732-18-5",
+     "percent": [
+      "78",
+      "100"
+     ]
+    }
+   ],
+   "viscosity": null,
+   "stated": {
+    "serious_eye_damage_irritation": "1",
+    "skin_corrosion_irritation": "1B"
+   }
+  },
+  {
+   "srm": "3166a",
+   "sha256": "b4f658eb620a21f3d5b07c3c66df15db75359e8a5d59a120d881651379688ddf",
+   "components": [
+    {
+     "cas": "7697-37-2",
+     "percent": [
+      "10",
+      "10"
+     ]
+    },
+    {
+     "cas": "13768-67-7",
+     "percent": [
+      "2",
+      "2"
+     ]
+    },
+    {
+     "cas": "7732-18-5",
+     "percent": [
+      "88",
+      "88"
+     ]
+    }
+   ],
+   "viscosity": null,
+   "stated": {
+    "serious_eye_damage_irritation": "1",
+    "skin_corrosion_irritation": "1B"
+   }
+  },
+  {
+   "srm": "3167a",
+   "sha256": "3798b83f5a13647ac921b540e8ee5136fa025d7f1084cdb05e56ada5eecada06",
+   "components": [
+    {
+     "cas": "7697-37-2",
+     "percent": [
+      "0",
+      "20"
+     ]
+    },
+    {
+     "cas": "10361-93-0",
+     "percent": [
+      "3.1",
+      "3.1"
+     ]
+    },
+    {
+     "cas": "7732-18-5",
+     "percent": [
+      "75",
+      "100"
+     ]
+    }
+   ],
+   "viscosity": null,
+   "stated": {
+    "serious_eye_damage_irritation": "1",
+    "skin_corrosion_irritation": "1B"
+   }
+  },
+  {
+   "srm": "3168a",
+   "sha256": "b56b80682eea08e7c1bf3071d52e3d26b3a00b3be8ba3dd00862568d092746ca",
+   "components": [
+    {
+     "cas": "7697-37-2",
+     "percent": [
+      "0",
+      "20"
+     ]
+    },
+    {
+     "cas": "7779-88-6",
+     "percent": [
+      "2.9",
+      "2.9"
+     ]
+    },
+    {
+     "cas": "7732-18-5",
+     "percent": [
+      "77.1",
+      "100"
+     ]
+    }
+   ],
+   "viscosity": null,
+   "stated": {
+    "serious_eye_damage_irritation": "1",
+    "skin_corrosion_irritation": "1B"
+   }
+  },
+  {
+   "srm": "3169",
+   "sha256": "bde1e5862cd6da0c565879c665fcf6bc52a1e1d4d037e19ba980264113d09e34",
+   "components": [
+    {
+     "cas": "7697-37-2",
+     "percent": [
+      "0",
+      "20"
+     ]
+    },
+    {
+     "cas": "16092-48-1",
+     "percent": [
+      "3.7",
+      "3.7"
+     ]
+    },
+    {
+     "cas": "7664-39-3",
+     "percent": [
+      "2",
+      "2"
+     ]
+    },
+    {
+     "cas": "7732-18-5",
+     "percent": [
+      "74",
+      "100"
+     ]
+    }
+   ],
+   "viscosity": null,
+   "stated": {
+    "serious_eye_damage_irritation": "1",
+    "skin_corrosion_irritation": "1B"
+   }
+  },
+  {
+   "srm": "870",
+   "sha256": "62da4fad285b7391aeb8ca30298d4ef27af63957a96f6825885f205854da5fff",
+   "components": [
+    {
+     "cas": "67-56-1",
+     "percent": [
+      "99.1",
+      "100"
+     ]
+    },
+    {
+     "cas": "549-18-8",
+     "percent": [
+      "0.27",
+      "0.27"
+     ]
+    },
+    {
+     "cas": "100-41-4",
+     "percent": [
+      "0.17",
+      "0.17"
+     ]
+    },
+    {
+     "cas": "108-88-3",
+     "percent": [
+      "0.14",
+      "0.14"
+     ]
+    },
+    {
+     "cas": "66-22-8",
+     "percent": [
+      "0",
+      "0.01"
+     ]
+    },
+    {
+     "cas": "81-64-1",
+     "percent": [
+      "0",
+      "0.01"
+     ]
+    }
+   ],
+   "viscosity": null,
+   "stated": {
+    "acute_toxicity_dermal": "3",
+    "acute_toxicity_inhalation": "3",
+    "acute_toxicity_oral": "3",
+    "carcinogenicity": "2",
+    "stot_single": "1"
+   }
+  }
+ ]
+}

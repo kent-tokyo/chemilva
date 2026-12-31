@@ -12,6 +12,8 @@ on:
       - 'crates/chemilva-classify/src/**'
       - 'scripts/checks/crosscheck_go_clp/**'
       - 'validation/results/classification-accuracy.json'
+      - 'validation/nist-sds/**'
+      - 'validation/results/nist-sds-comparison.json'
       - 'docs/accuracy*.md'
       - '.github/workflows/classification-accuracy.yml'
 
@@ -42,3 +44,9 @@ jobs:
           python3 scripts/checks/crosscheck_go_clp/compare.py target/release/chemilva /tmp/xcheck \
             --check validation/results/classification-accuracy.json | tee result.txt
           { echo '```'; cat result.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Compare with real safety data sheets
+        shell: bash
+        run: |
+          python3 validation/nist-sds/compare.py run target/release/chemilva \
+            --check validation/results/nist-sds-comparison.json | tee sds.txt
+          { echo '```'; cat sds.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

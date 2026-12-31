@@ -1,0 +1,65 @@
+{
+ "cases": 93,
+ "skipped": {
+  "no GHS health classification": 79,
+  "fewer than two components with a number": 59,
+  "gas": 64,
+  "no component in Annex VI": 10,
+  "table also lists constituents of a component": 7,
+  "one SDS for several solutions": 1
+ },
+ "modes": {
+  "strict": {
+   "compared": 1197,
+   "results": {
+    "held": 1053,
+    "less severe": 5,
+    "more severe": 44,
+    "refused": 1,
+    "same": 94
+   },
+   "classes_the_sds_names": {
+    "held": 170,
+    "less severe": 5,
+    "more severe": 7,
+    "same": 91
+   },
+   "differences": {
+    "less severe: below the limit for the more severe category": 1,
+    "less severe: sub-category not in CLP": 4,
+    "more severe: Annex VI class of a component reaches the generic limit": 12,
+    "more severe: acute toxicity from the Annex VI categories of the components": 19,
+    "more severe: unknown share removed from the numerator": 13,
+    "refused: concentrations add up to more than 100 %": 1
+   },
+   "unexplained": []
+  },
+  "as_listed": {
+   "compared": 1197,
+   "results": {
+    "held": 725,
+    "less severe": 27,
+    "more severe": 33,
+    "refused": 1,
+    "same": 411
+   },
+   "classes_the_sds_names": {
+    "held": 149,
+    "less severe": 27,
+    "more severe": 3,
+    "same": 94
+   },
+   "differences": {
+    "less severe: below the generic limit": 3,
+    "less severe: below the limit for the more severe category": 1,
+    "less severe: class not in Annex VI for any component": 10,
+    "less severe: sub-category not in CLP": 11,
+    "less severe: the additivity formula reaches no category at these concentrations": 2,
+    "more severe: Annex VI class of a component reaches the generic limit": 12,
+    "more severe: acute toxicity from the Annex VI categories of the components": 21,
+    "refused: concentrations add up to more than 100 %": 1
+   },
+   "unexplained": []
+  }
+ }
+}

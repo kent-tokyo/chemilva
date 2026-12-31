@@ -14,6 +14,30 @@
   (2,828 numbers with hazard categories) and the 2022 and 2026 notices from files
   you download. (#59)
 
+- Validation: `chemilva-classify` compared with 93 real safety data sheets of
+  NIST reference materials, ingredient classes taken from CLP Annex VI
+  ([`validation/nist-sds`](validation/nist-sds/README.md), figures in
+  [docs/accuracy.md](docs/accuracy.md)). Selection and lookup rules were fixed
+  before the run; every difference has a reason computed from the input. No SDS
+  and no regulation text is bundled, only the extracted values with the source
+  URL and a hash.
+
+### Fixed
+
+- Import tools: the CLP Annex VI reader no longer stops with "unsupported layout"
+  on PyMuPDF 1.26 and later, which reads the amendment-mark margin of some pages
+  as a twelfth column. The 4,418 entries are unchanged.
+
+- `chemilva-classify`: `specific_limits` on a component, the specific
+  concentration limits published for that ingredient (CLP Annex VI). They replace
+  the generic limits of the categories they name (Annex I 1.1.2.3), add a
+  classification where they name another category, and take the ingredient out of
+  the summation of skin, eye and aspiration; a limit given for an aquatic or
+  acute class, which Annex VI states as an M-factor or an ATE instead, gives
+  `undetermined`. Found by the comparison with real safety data sheets, where it
+  decides the sub-category of 17 acid solutions and the repeated-exposure class of
+  the lead and mercury ones.
+
 ### Changed
 
 - `chemilva-hs`: a SMILES of an inorganic compound now gives its chapter 28 line,
