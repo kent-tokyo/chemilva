@@ -569,4 +569,68 @@ Section 3. Composition\n...";
         let excerpt = extract_section2_excerpt(&text);
         assert!(excerpt.len() <= 500 && text.starts_with(&excerpt));
     }
+
+    #[test]
+    fn each_precaution_list_is_corrected_where_the_code_was() {
+        let entry = |code: &str| serde_json::json!([{"PrecautionaryStatementCode": code}]);
+        let mut sds: SdsRoot = serde_json::from_value(serde_json::json!({
+            "HazardIdentification": {"HazardLabelling": {"PrecautionaryStatements": {
+                "Prevention": entry("P999"), "Response": entry("P998"),
+                "Storage": entry("P997"), "Disposal": entry("P996")
+            }}}
+        }))
+        .unwrap();
+        let findings: Vec<_> = [
+            ("P999", PCodeCategory::Prevention),
+            ("P998", PCodeCategory::Response),
+            ("P997", PCodeCategory::Storage),
+            ("P996", PCodeCategory::Disposal),
+        ]
+        .into_iter()
+        .map(|(code, category)| ValidationFinding::UnknownPCode {
+            code: code.into(),
+            category,
+            statement_index: 0,
+            full_text: None,
+        })
+        .collect();
+        // One fixed, one deleted, one answered with another bad code, one not
+        // answered at all.
+        let corrections = parse_correction_response(
+            "```json\n[{\"original\":\"P999\",\"corrected\":\"p210\"},\
+             {\"original\":\"P998\",\"corrected\":null},\
+             {\"original\":\"P997\",\"corrected\":\"P000\"}]\n```",
+        )
+        .unwrap();
+        let mut notes = Vec::new();
+        let findings: Vec<_> = findings.iter().collect();
+        apply_code_corrections(&mut sds, &findings, &corrections, &mut notes);
+        let text = serde_json::to_string(&sds).unwrap();
+        for (code, present) in [
+            ("P210", true),
+            ("P998", false),
+            ("P997", true),
+            ("P996", true),
+        ] {
+            assert_eq!(text.contains(code), present, "{code}: {text}");
+        }
+        let notes = notes.join("\n");
+        for needle in [
+            "corrected",
+            "deleted",
+            "also invalid",
+            "not in LLM correction",
+        ] {
+            assert!(notes.contains(needle), "{needle}: {notes}");
+        }
+    }
+
+    #[test]
+    fn a_reply_without_an_array_is_an_error() {
+        for reply in ["nothing", "[", "] ["] {
+            assert!(parse_correction_response(reply).is_err(), "{reply}");
+        }
+        let long = format!("Section 2 {}", "あ".repeat(600));
+        assert!(extract_section2_excerpt(&long).len() <= 500);
+    }
 }
