@@ -41,6 +41,14 @@ jobs:
           [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
           sed -i "s/\"0\.0\.0\"/\"$VERSION\"/; s/chemilva==0\.0\.0/chemilva==$VERSION/" packages/chemilva-mcp/pyproject.toml
           pipx run build==1.6.1 --outdir dist packages/chemilva-mcp
+      - name: Wait until pip can find chemilva at the version
+        run: |
+          # The index can lag behind the upload that started this workflow.
+          for _ in $(seq 20); do
+            if pip download --quiet --no-cache-dir --no-deps -d "$RUNNER_TEMP/chemilva" "chemilva==$VERSION"; then exit 0; fi
+            sleep 15
+          done
+          exit 1
       - name: Install from PyPI and start the server
         run: |
           python -m venv "$RUNNER_TEMP/venv"
