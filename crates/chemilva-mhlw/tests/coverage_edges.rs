@@ -244,3 +244,32 @@ fn filled_and_hollow_sections_are_told_apart() {
         assert!(has(&hollow, present), "{present}: {hollow:#?}");
     }
 }
+
+/// Text read straight from JSON borrows it; objects without text are kept as
+/// JSON, and ones that hold nothing but blanks are dropped.
+#[test]
+fn text_fields_read_from_json_text_and_from_objects() {
+    let read = |text: &str| {
+        let mut d = serde_json::Deserializer::from_str(text);
+        flex_string_opt(&mut d).unwrap()
+    };
+    assert_eq!(read(r#""""#), None);
+    assert_eq!(read(r#""a""#).as_deref(), Some("a"));
+    let list = |text: &str| {
+        let mut d = serde_json::Deserializer::from_str(text);
+        flex_vec_string_opt(&mut d).unwrap()
+    };
+    assert_eq!(list(r#""""#), None);
+    assert_eq!(list(r#""a""#), Some(vec!["a".into()]));
+    let objects = flex_vec_string_or_obj_opt(json!([
+        {"AdditionalInfo": {"FullText": 3}},
+        {"AdditionalInfo": {}, "ItemName": ""},
+        "",
+        true
+    ]))
+    .unwrap()
+    .unwrap();
+    assert_eq!(objects.len(), 2, "{objects:?}");
+    assert!(objects[0].contains("FullText"), "{objects:?}");
+    assert_eq!(flex_vec_string_or_obj_opt(json!([])).unwrap(), None);
+}

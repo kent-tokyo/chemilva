@@ -181,3 +181,19 @@ fn repeated_entries_and_flags_are_written() {
         assert!(std::fs::metadata(&path).unwrap().len() > 1000);
     }
 }
+
+#[test]
+fn a_sheet_with_no_sections_says_so_in_each_language() {
+    let s: SdsRoot = serde_json::from_value(json!({})).unwrap();
+    for (lang, attr, words) in [
+        (Language::Japanese, "ja", "抽出されていません"),
+        (Language::English, "en", "not extracted"),
+        (Language::ChineseSimplified, "zh-Hans", "未提取"),
+        (Language::ChineseTraditional, "zh-Hant", "未擷取"),
+        (Language::Korean, "ko", "추출되지 않음"),
+    ] {
+        let html = chemilva_mhlw::converter::html::render_html(&s, lang).unwrap();
+        assert!(html.contains(words), "{lang:?}: {html}");
+        assert!(html.contains(&format!("lang=\"{attr}\"")), "{lang:?}");
+    }
+}
