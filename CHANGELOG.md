@@ -14,6 +14,20 @@
   (2,828 numbers with hazard categories) and the 2022 and 2026 notices from files
   you download. (#59)
 
+- Validation: `chemilva-classify` compared with 93 real safety data sheets of
+  NIST reference materials, ingredient classes taken from CLP Annex VI
+  ([`validation/nist-sds`](validation/nist-sds/README.md), figures in
+  [docs/accuracy.md](docs/accuracy.md)). Selection and lookup rules were fixed
+  before the run; every difference has a reason computed from the input. No SDS
+  and no regulation text is bundled, only the extracted values with the source
+  URL and a hash.
+
+### Fixed
+
+- Import tools: the CLP Annex VI reader no longer stops with "unsupported layout"
+  on PyMuPDF 1.26 and later, which reads the amendment-mark margin of some pages
+  as a twelfth column. The 4,418 entries are unchanged.
+
 ### Changed
 
 - `chemilva-hs`: a SMILES of an inorganic compound now gives its chapter 28 line,

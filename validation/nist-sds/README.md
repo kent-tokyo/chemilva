@@ -51,3 +51,19 @@ neither is compared. Each pair is `same`, `chemilva more severe`, `chemilva less
 
 The SDS is not the truth: it follows the US rules and NIST's own reading of the
 ingredient data. A difference shows where to look, not which side is wrong.
+
+## Reproduce it
+
+```
+python3 scripts/generators/acquire_international_regulatory.py eu-clp-annex6-pdf --output clp-annex6.pdf
+python3 scripts/generators/import_international_regulatory.py eu-clp-annex6-pdf clp-annex6.pdf \
+    --retrieved-on YYYY-MM-DD --rights-reviewed --output annex6.json
+# download the SDSs of the pool into sds/ (one request each, no bulk crawl)
+python3 validation/nist-sds/compare.py extract sds annex6.json > validation/nist-sds/cases.json
+cargo build --release -p chemilva-cli
+python3 validation/nist-sds/compare.py run target/release/chemilva \
+    --check validation/results/nist-sds-comparison.json
+```
+
+`run` needs only `cases.json`, which keeps each SDS's extracted values with its
+SHA-256; CI runs it. `extract` needs the PDFs and `pdftotext`.

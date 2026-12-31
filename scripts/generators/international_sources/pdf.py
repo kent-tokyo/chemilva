@@ -18,6 +18,17 @@ def tables(path):
             yield n,page,page.find_tables().tables
     finally:document.close()
 
+def annex_vi_rows(table):
+    """Rows of an Annex VI table as (cells, bbox, cell boxes), always 11 columns.
+
+    Some PyMuPDF versions see the margin with the amendment marks (▼M31) as a
+    column of its own. It is dropped only when nothing else is in it.
+    """
+    cells=table.extract();margin=table.col_count==12 and all(re.fullmatch(r'[\s▼►◄MCB\d]*',row[0] or '') and not INDEX.search(row[0] or '') for row in cells)
+    if table.col_count!=11 and not margin:return []
+    skip=int(margin)
+    return [(row[skip:],geometry.bbox,geometry.cells[skip:]) for row,geometry in zip(cells,table.rows)]
+
 def edition(page):
     m=re.search(r'020(?:06R1907|08R1272)\s*—\s*EN\s*—\s*(\d{2})\.(\d{2})\.(\d{4})',page.get_text())
     if not m:raise ValueError('consolidated legal edition date missing')
@@ -36,13 +47,12 @@ def clp(path,retrieved):
         if date is None:date=edition(page)
         matched=set()
         for table in found:
-            if table.col_count!=11:continue
-            for rn,(cells,geometry) in enumerate(zip(table.extract(),table.rows),1):
+            for rn,(cells,bbox,boxes) in enumerate(annex_vi_rows(table),1):
                 if not any(cells[1:]) or any(v and any(h in v for h in ['Chemical name', 'Hazard Class and', 'Category Code(s)']) for v in cells[1:]):continue
                 # The PDF's first column can be one giant merged/spanning cell.
                 # Recover only index tokens at this physical row, never guess them.
-                y0,y1=geometry.bbox[1],geometry.bbox[3]
-                indexes=[key for key,box in page_indexes if y0<=((box.y0+box.y1)/2)<y1 and box.x1<geometry.cells[1][2]]
+                y0,y1=bbox[1],bbox[3]
+                indexes=[key for key,box in page_indexes if y0<=((box.y0+box.y1)/2)<y1 and box.x1<boxes[1][2]]
                 if len(indexes)>1:raise ValueError(f'CLP ambiguous source row page {pn}/{rn}')
                 payload=[clean(v) for v in cells[1:]]
                 if indexes:
