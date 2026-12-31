@@ -1,0 +1,1993 @@
+{
+ "rule_book": "jis",
+ "note": "Expected categories are derived by hand from the cited tables of the Ministry of Health, Labour and Welfare document 'GHSにおける混合物の有害性分類の考え方' (JIS Z 7252:2019), not copied from chemilva's output. The unknown ingredient 'u' states no acute toxicity.",
+ "cases": [
+  {
+   "id": "muta-1a-below",
+   "description": "Category 1A ingredient just below 0.1 %",
+   "source": {
+    "document": "https://www.mhlw.go.jp/content/11201000/001250618.pdf",
+    "slide": 8,
+    "table": "Table 2"
+   },
+   "endpoint": "germ_cell_mutagenicity",
+   "mixture": {
+    "id": "muta-1a-below",
+    "complete": true,
+    "state": "solid_or_liquid",
+    "components": [
+     {
+      "id": "x",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "0.09",
+       "max": "0.09"
+      },
+      "classifications": {
+       "germ_cell_mutagenicity": "Category 1A"
+      }
+     },
+     {
+      "id": "water",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "99.91",
+       "max": "99.91"
+      },
+      "classifications": {
+       "germ_cell_mutagenicity": "not classified"
+      }
+     }
+    ]
+   },
+   "expected": null
+  },
+  {
+   "id": "muta-1a-at",
+   "description": "Category 1A ingredient at 0.1 %",
+   "source": {
+    "document": "https://www.mhlw.go.jp/content/11201000/001250618.pdf",
+    "slide": 8,
+    "table": "Table 2"
+   },
+   "endpoint": "germ_cell_mutagenicity",
+   "mixture": {
+    "id": "muta-1a-at",
+    "complete": true,
+    "state": "solid_or_liquid",
+    "components": [
+     {
+      "id": "x",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "0.1",
+       "max": "0.1"
+      },
+      "classifications": {
+       "germ_cell_mutagenicity": "Category 1A"
+      }
+     },
+     {
+      "id": "water",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "99.9",
+       "max": "99.9"
+      },
+      "classifications": {
+       "germ_cell_mutagenicity": "not classified"
+      }
+     }
+    ]
+   },
+   "expected": "1A"
+  },
+  {
+   "id": "muta-1b-at",
+   "description": "Category 1B ingredient at 0.1 %",
+   "source": {
+    "document": "https://www.mhlw.go.jp/content/11201000/001250618.pdf",
+    "slide": 8,
+    "table": "Table 2"
+   },
+   "endpoint": "germ_cell_mutagenicity",
+   "mixture": {
+    "id": "muta-1b-at",
+    "complete": true,
+    "state": "solid_or_liquid",
+    "components": [
+     {
+      "id": "x",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "0.1",
+       "max": "0.1"
+      },
+      "classifications": {
+       "germ_cell_mutagenicity": "Category 1B"
+      }
+     },
+     {
+      "id": "water",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "99.9",
+       "max": "99.9"
+      },
+      "classifications": {
+       "germ_cell_mutagenicity": "not classified"
+      }
+     }
+    ]
+   },
+   "expected": "1B"
+  },
+  {
+   "id": "muta-2-below",
+   "description": "Category 2 ingredient just below 1.0 %",
+   "source": {
+    "document": "https://www.mhlw.go.jp/content/11201000/001250618.pdf",
+    "slide": 8,
+    "table": "Table 2"
+   },
+   "endpoint": "germ_cell_mutagenicity",
+   "mixture": {
+    "id": "muta-2-below",
+    "complete": true,
+    "state": "solid_or_liquid",
+    "components": [
+     {
+      "id": "x",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "0.9",
+       "max": "0.9"
+      },
+      "classifications": {
+       "germ_cell_mutagenicity": "Category 2"
+      }
+     },
+     {
+      "id": "water",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "99.1",
+       "max": "99.1"
+      },
+      "classifications": {
+       "germ_cell_mutagenicity": "not classified"
+      }
+     }
+    ]
+   },
+   "expected": null
+  },
+  {
+   "id": "muta-2-at",
+   "description": "Category 2 ingredient at 1.0 %",
+   "source": {
+    "document": "https://www.mhlw.go.jp/content/11201000/001250618.pdf",
+    "slide": 8,
+    "table": "Table 2"
+   },
+   "endpoint": "germ_cell_mutagenicity",
+   "mixture": {
+    "id": "muta-2-at",
+    "complete": true,
+    "state": "solid_or_liquid",
+    "components": [
+     {
+      "id": "x",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "1.0",
+       "max": "1.0"
+      },
+      "classifications": {
+       "germ_cell_mutagenicity": "Category 2"
+      }
+     },
+     {
+      "id": "water",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "99",
+       "max": "99"
+      },
+      "classifications": {
+       "germ_cell_mutagenicity": "not classified"
+      }
+     }
+    ]
+   },
+   "expected": "2"
+  },
+  {
+   "id": "carc-1a-below",
+   "description": "Category 1A ingredient just below 0.1 %",
+   "source": {
+    "document": "https://www.mhlw.go.jp/content/11201000/001250618.pdf",
+    "slide": 8,
+    "table": "Table 3"
+   },
+   "endpoint": "carcinogenicity",
+   "mixture": {
+    "id": "carc-1a-below",
+    "complete": true,
+    "state": "solid_or_liquid",
+    "components": [
+     {
+      "id": "x",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "0.09",
+       "max": "0.09"
+      },
+      "classifications": {
+       "carcinogenicity": "Category 1A"
+      }
+     },
+     {
+      "id": "water",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "99.91",
+       "max": "99.91"
+      },
+      "classifications": {
+       "carcinogenicity": "not classified"
+      }
+     }
+    ]
+   },
+   "expected": null
+  },
+  {
+   "id": "carc-1a-at",
+   "description": "Category 1A ingredient at 0.1 %",
+   "source": {
+    "document": "https://www.mhlw.go.jp/content/11201000/001250618.pdf",
+    "slide": 8,
+    "table": "Table 3"
+   },
+   "endpoint": "carcinogenicity",
+   "mixture": {
+    "id": "carc-1a-at",
+    "complete": true,
+    "state": "solid_or_liquid",
+    "components": [
+     {
+      "id": "x",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "0.1",
+       "max": "0.1"
+      },
+      "classifications": {
+       "carcinogenicity": "Category 1A"
+      }
+     },
+     {
+      "id": "water",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "99.9",
+       "max": "99.9"
+      },
+      "classifications": {
+       "carcinogenicity": "not classified"
+      }
+     }
+    ]
+   },
+   "expected": "1A"
+  },
+  {
+   "id": "carc-1b-at",
+   "description": "Category 1B ingredient at 0.1 %",
+   "source": {
+    "document": "https://www.mhlw.go.jp/content/11201000/001250618.pdf",
+    "slide": 8,
+    "table": "Table 3"
+   },
+   "endpoint": "carcinogenicity",
+   "mixture": {
+    "id": "carc-1b-at",
+    "complete": true,
+    "state": "solid_or_liquid",
+    "components": [
+     {
+      "id": "x",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "0.1",
+       "max": "0.1"
+      },
+      "classifications": {
+       "carcinogenicity": "Category 1B"
+      }
+     },
+     {
+      "id": "water",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "99.9",
+       "max": "99.9"
+      },
+      "classifications": {
+       "carcinogenicity": "not classified"
+      }
+     }
+    ]
+   },
+   "expected": "1B"
+  },
+  {
+   "id": "carc-2-below",
+   "description": "Category 2 ingredient just below 1.0 %",
+   "source": {
+    "document": "https://www.mhlw.go.jp/content/11201000/001250618.pdf",
+    "slide": 8,
+    "table": "Table 3"
+   },
+   "endpoint": "carcinogenicity",
+   "mixture": {
+    "id": "carc-2-below",
+    "complete": true,
+    "state": "solid_or_liquid",
+    "components": [
+     {
+      "id": "x",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "0.9",
+       "max": "0.9"
+      },
+      "classifications": {
+       "carcinogenicity": "Category 2"
+      }
+     },
+     {
+      "id": "water",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "99.1",
+       "max": "99.1"
+      },
+      "classifications": {
+       "carcinogenicity": "not classified"
+      }
+     }
+    ]
+   },
+   "expected": null
+  },
+  {
+   "id": "carc-2-at",
+   "description": "Category 2 ingredient at 1.0 %",
+   "source": {
+    "document": "https://www.mhlw.go.jp/content/11201000/001250618.pdf",
+    "slide": 8,
+    "table": "Table 3"
+   },
+   "endpoint": "carcinogenicity",
+   "mixture": {
+    "id": "carc-2-at",
+    "complete": true,
+    "state": "solid_or_liquid",
+    "components": [
+     {
+      "id": "x",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "1.0",
+       "max": "1.0"
+      },
+      "classifications": {
+       "carcinogenicity": "Category 2"
+      }
+     },
+     {
+      "id": "water",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "99",
+       "max": "99"
+      },
+      "classifications": {
+       "carcinogenicity": "not classified"
+      }
+     }
+    ]
+   },
+   "expected": "2"
+  },
+  {
+   "id": "repr-1a-below",
+   "description": "Category 1A ingredient just below 0.3 %",
+   "source": {
+    "document": "https://www.mhlw.go.jp/content/11201000/001250618.pdf",
+    "slide": 9,
+    "table": "Table 4"
+   },
+   "endpoint": "reproductive_toxicity",
+   "mixture": {
+    "id": "repr-1a-below",
+    "complete": true,
+    "state": "solid_or_liquid",
+    "components": [
+     {
+      "id": "x",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "0.29",
+       "max": "0.29"
+      },
+      "classifications": {
+       "reproductive_toxicity": "Category 1A"
+      }
+     },
+     {
+      "id": "water",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "99.71",
+       "max": "99.71"
+      },
+      "classifications": {
+       "reproductive_toxicity": "not classified"
+      }
+     }
+    ]
+   },
+   "expected": null
+  },
+  {
+   "id": "repr-1a-at",
+   "description": "Category 1A ingredient at 0.3 %",
+   "source": {
+    "document": "https://www.mhlw.go.jp/content/11201000/001250618.pdf",
+    "slide": 9,
+    "table": "Table 4"
+   },
+   "endpoint": "reproductive_toxicity",
+   "mixture": {
+    "id": "repr-1a-at",
+    "complete": true,
+    "state": "solid_or_liquid",
+    "components": [
+     {
+      "id": "x",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "0.3",
+       "max": "0.3"
+      },
+      "classifications": {
+       "reproductive_toxicity": "Category 1A"
+      }
+     },
+     {
+      "id": "water",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "99.7",
+       "max": "99.7"
+      },
+      "classifications": {
+       "reproductive_toxicity": "not classified"
+      }
+     }
+    ]
+   },
+   "expected": "1A"
+  },
+  {
+   "id": "repr-2-below",
+   "description": "Category 2 ingredient just below 3.0 %",
+   "source": {
+    "document": "https://www.mhlw.go.jp/content/11201000/001250618.pdf",
+    "slide": 9,
+    "table": "Table 4"
+   },
+   "endpoint": "reproductive_toxicity",
+   "mixture": {
+    "id": "repr-2-below",
+    "complete": true,
+    "state": "solid_or_liquid",
+    "components": [
+     {
+      "id": "x",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "2.9",
+       "max": "2.9"
+      },
+      "classifications": {
+       "reproductive_toxicity": "Category 2"
+      }
+     },
+     {
+      "id": "water",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "97.1",
+       "max": "97.1"
+      },
+      "classifications": {
+       "reproductive_toxicity": "not classified"
+      }
+     }
+    ]
+   },
+   "expected": null
+  },
+  {
+   "id": "repr-2-at",
+   "description": "Category 2 ingredient at 3.0 %",
+   "source": {
+    "document": "https://www.mhlw.go.jp/content/11201000/001250618.pdf",
+    "slide": 9,
+    "table": "Table 4"
+   },
+   "endpoint": "reproductive_toxicity",
+   "mixture": {
+    "id": "repr-2-at",
+    "complete": true,
+    "state": "solid_or_liquid",
+    "components": [
+     {
+      "id": "x",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "3.0",
+       "max": "3.0"
+      },
+      "classifications": {
+       "reproductive_toxicity": "Category 2"
+      }
+     },
+     {
+      "id": "water",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "97",
+       "max": "97"
+      },
+      "classifications": {
+       "reproductive_toxicity": "not classified"
+      }
+     }
+    ]
+   },
+   "expected": "2"
+  },
+  {
+   "id": "resp-1-below",
+   "description": "Category 1 ingredient just below 1.0 % (solid or liquid)",
+   "source": {
+    "document": "https://www.mhlw.go.jp/content/11201000/001250618.pdf",
+    "slide": 11,
+    "table": "Table 5"
+   },
+   "endpoint": "respiratory_sensitization",
+   "mixture": {
+    "id": "resp-1-below",
+    "complete": true,
+    "state": "solid_or_liquid",
+    "components": [
+     {
+      "id": "x",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "0.9",
+       "max": "0.9"
+      },
+      "classifications": {
+       "respiratory_sensitization": "Category 1"
+      }
+     },
+     {
+      "id": "water",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "99.1",
+       "max": "99.1"
+      },
+      "classifications": {
+       "respiratory_sensitization": "not classified"
+      }
+     }
+    ]
+   },
+   "expected": null
+  },
+  {
+   "id": "resp-1-at",
+   "description": "Category 1 ingredient at 1.0 % (solid or liquid)",
+   "source": {
+    "document": "https://www.mhlw.go.jp/content/11201000/001250618.pdf",
+    "slide": 11,
+    "table": "Table 5"
+   },
+   "endpoint": "respiratory_sensitization",
+   "mixture": {
+    "id": "resp-1-at",
+    "complete": true,
+    "state": "solid_or_liquid",
+    "components": [
+     {
+      "id": "x",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "1.0",
+       "max": "1.0"
+      },
+      "classifications": {
+       "respiratory_sensitization": "Category 1"
+      }
+     },
+     {
+      "id": "water",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "99",
+       "max": "99"
+      },
+      "classifications": {
+       "respiratory_sensitization": "not classified"
+      }
+     }
+    ]
+   },
+   "expected": "1"
+  },
+  {
+   "id": "resp-1a-at",
+   "description": "Category 1A ingredient at 0.1 %",
+   "source": {
+    "document": "https://www.mhlw.go.jp/content/11201000/001250618.pdf",
+    "slide": 11,
+    "table": "Table 5"
+   },
+   "endpoint": "respiratory_sensitization",
+   "mixture": {
+    "id": "resp-1a-at",
+    "complete": true,
+    "state": "solid_or_liquid",
+    "components": [
+     {
+      "id": "x",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "0.1",
+       "max": "0.1"
+      },
+      "classifications": {
+       "respiratory_sensitization": "Category 1A"
+      }
+     },
+     {
+      "id": "water",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "99.9",
+       "max": "99.9"
+      },
+      "classifications": {
+       "respiratory_sensitization": "not classified"
+      }
+     }
+    ]
+   },
+   "expected": "1A"
+  },
+  {
+   "id": "resp-1b-below",
+   "description": "Category 1B ingredient just below 1.0 % (solid or liquid)",
+   "source": {
+    "document": "https://www.mhlw.go.jp/content/11201000/001250618.pdf",
+    "slide": 11,
+    "table": "Table 5"
+   },
+   "endpoint": "respiratory_sensitization",
+   "mixture": {
+    "id": "resp-1b-below",
+    "complete": true,
+    "state": "solid_or_liquid",
+    "components": [
+     {
+      "id": "x",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "0.9",
+       "max": "0.9"
+      },
+      "classifications": {
+       "respiratory_sensitization": "Category 1B"
+      }
+     },
+     {
+      "id": "water",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "99.1",
+       "max": "99.1"
+      },
+      "classifications": {
+       "respiratory_sensitization": "not classified"
+      }
+     }
+    ]
+   },
+   "expected": null
+  },
+  {
+   "id": "sskin-1a-at",
+   "description": "Category 1A ingredient at 0.1 %",
+   "source": {
+    "document": "https://www.mhlw.go.jp/content/11201000/001250618.pdf",
+    "slide": 11,
+    "table": "Table 5"
+   },
+   "endpoint": "skin_sensitization",
+   "mixture": {
+    "id": "sskin-1a-at",
+    "complete": true,
+    "state": "solid_or_liquid",
+    "components": [
+     {
+      "id": "x",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "0.1",
+       "max": "0.1"
+      },
+      "classifications": {
+       "skin_sensitization": "Category 1A"
+      }
+     },
+     {
+      "id": "water",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "99.9",
+       "max": "99.9"
+      },
+      "classifications": {
+       "skin_sensitization": "not classified"
+      }
+     }
+    ]
+   },
+   "expected": "1A"
+  },
+  {
+   "id": "sskin-1a-below",
+   "description": "Category 1A ingredient just below 0.1 %",
+   "source": {
+    "document": "https://www.mhlw.go.jp/content/11201000/001250618.pdf",
+    "slide": 11,
+    "table": "Table 5"
+   },
+   "endpoint": "skin_sensitization",
+   "mixture": {
+    "id": "sskin-1a-below",
+    "complete": true,
+    "state": "solid_or_liquid",
+    "components": [
+     {
+      "id": "x",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "0.09",
+       "max": "0.09"
+      },
+      "classifications": {
+       "skin_sensitization": "Category 1A"
+      }
+     },
+     {
+      "id": "water",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "99.91",
+       "max": "99.91"
+      },
+      "classifications": {
+       "skin_sensitization": "not classified"
+      }
+     }
+    ]
+   },
+   "expected": null
+  },
+  {
+   "id": "sskin-1b-at",
+   "description": "Category 1B ingredient at 1.0 %",
+   "source": {
+    "document": "https://www.mhlw.go.jp/content/11201000/001250618.pdf",
+    "slide": 11,
+    "table": "Table 5"
+   },
+   "endpoint": "skin_sensitization",
+   "mixture": {
+    "id": "sskin-1b-at",
+    "complete": true,
+    "state": "solid_or_liquid",
+    "components": [
+     {
+      "id": "x",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "1.0",
+       "max": "1.0"
+      },
+      "classifications": {
+       "skin_sensitization": "Category 1B"
+      }
+     },
+     {
+      "id": "water",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "99",
+       "max": "99"
+      },
+      "classifications": {
+       "skin_sensitization": "not classified"
+      }
+     }
+    ]
+   },
+   "expected": "1B"
+  },
+  {
+   "id": "sskin-1-below",
+   "description": "Category 1 ingredient just below 1.0 %",
+   "source": {
+    "document": "https://www.mhlw.go.jp/content/11201000/001250618.pdf",
+    "slide": 11,
+    "table": "Table 5"
+   },
+   "endpoint": "skin_sensitization",
+   "mixture": {
+    "id": "sskin-1-below",
+    "complete": true,
+    "state": "solid_or_liquid",
+    "components": [
+     {
+      "id": "x",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "0.9",
+       "max": "0.9"
+      },
+      "classifications": {
+       "skin_sensitization": "Category 1"
+      }
+     },
+     {
+      "id": "water",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "99.1",
+       "max": "99.1"
+      },
+      "classifications": {
+       "skin_sensitization": "not classified"
+      }
+     }
+    ]
+   },
+   "expected": null
+  },
+  {
+   "id": "stot-se-1-at-10",
+   "description": "Category 1 ingredient at 10 %",
+   "source": {
+    "document": "https://www.mhlw.go.jp/content/11201000/001250618.pdf",
+    "slide": 12,
+    "table": "Table 6"
+   },
+   "endpoint": "stot_single",
+   "mixture": {
+    "id": "stot-se-1-at-10",
+    "complete": true,
+    "state": "solid_or_liquid",
+    "components": [
+     {
+      "id": "x",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "10",
+       "max": "10"
+      },
+      "classifications": {
+       "stot_single": "Category 1"
+      }
+     },
+     {
+      "id": "water",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "90",
+       "max": "90"
+      },
+      "classifications": {
+       "stot_single": "not classified"
+      }
+     }
+    ]
+   },
+   "expected": "1"
+  },
+  {
+   "id": "stot-se-1-below-10",
+   "description": "Category 1 ingredient at 9.9 % gives category 2",
+   "source": {
+    "document": "https://www.mhlw.go.jp/content/11201000/001250618.pdf",
+    "slide": 12,
+    "table": "Table 6"
+   },
+   "endpoint": "stot_single",
+   "mixture": {
+    "id": "stot-se-1-below-10",
+    "complete": true,
+    "state": "solid_or_liquid",
+    "components": [
+     {
+      "id": "x",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "9.9",
+       "max": "9.9"
+      },
+      "classifications": {
+       "stot_single": "Category 1"
+      }
+     },
+     {
+      "id": "water",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "90.1",
+       "max": "90.1"
+      },
+      "classifications": {
+       "stot_single": "not classified"
+      }
+     }
+    ]
+   },
+   "expected": "2"
+  },
+  {
+   "id": "stot-se-1-below-1",
+   "description": "Category 1 ingredient just below 1.0 %",
+   "source": {
+    "document": "https://www.mhlw.go.jp/content/11201000/001250618.pdf",
+    "slide": 12,
+    "table": "Table 6"
+   },
+   "endpoint": "stot_single",
+   "mixture": {
+    "id": "stot-se-1-below-1",
+    "complete": true,
+    "state": "solid_or_liquid",
+    "components": [
+     {
+      "id": "x",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "0.9",
+       "max": "0.9"
+      },
+      "classifications": {
+       "stot_single": "Category 1"
+      }
+     },
+     {
+      "id": "water",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "99.1",
+       "max": "99.1"
+      },
+      "classifications": {
+       "stot_single": "not classified"
+      }
+     }
+    ]
+   },
+   "expected": null
+  },
+  {
+   "id": "stot-se-2-below-10",
+   "description": "Category 2 ingredient just below 10 %",
+   "source": {
+    "document": "https://www.mhlw.go.jp/content/11201000/001250618.pdf",
+    "slide": 12,
+    "table": "Table 6"
+   },
+   "endpoint": "stot_single",
+   "mixture": {
+    "id": "stot-se-2-below-10",
+    "complete": true,
+    "state": "solid_or_liquid",
+    "components": [
+     {
+      "id": "x",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "9.9",
+       "max": "9.9"
+      },
+      "classifications": {
+       "stot_single": "Category 2"
+      }
+     },
+     {
+      "id": "water",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "90.1",
+       "max": "90.1"
+      },
+      "classifications": {
+       "stot_single": "not classified"
+      }
+     }
+    ]
+   },
+   "expected": null
+  },
+  {
+   "id": "stot-re-1-at-10",
+   "description": "Category 1 ingredient at 10 %",
+   "source": {
+    "document": "https://www.mhlw.go.jp/content/11201000/001250618.pdf",
+    "slide": 12,
+    "table": "Table 6"
+   },
+   "endpoint": "stot_repeated",
+   "mixture": {
+    "id": "stot-re-1-at-10",
+    "complete": true,
+    "state": "solid_or_liquid",
+    "components": [
+     {
+      "id": "x",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "10",
+       "max": "10"
+      },
+      "classifications": {
+       "stot_repeated": "Category 1"
+      }
+     },
+     {
+      "id": "water",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "90",
+       "max": "90"
+      },
+      "classifications": {
+       "stot_repeated": "not classified"
+      }
+     }
+    ]
+   },
+   "expected": "1"
+  },
+  {
+   "id": "stot-re-1-below-10",
+   "description": "Category 1 ingredient at 9.9 % gives category 2",
+   "source": {
+    "document": "https://www.mhlw.go.jp/content/11201000/001250618.pdf",
+    "slide": 12,
+    "table": "Table 6"
+   },
+   "endpoint": "stot_repeated",
+   "mixture": {
+    "id": "stot-re-1-below-10",
+    "complete": true,
+    "state": "solid_or_liquid",
+    "components": [
+     {
+      "id": "x",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "9.9",
+       "max": "9.9"
+      },
+      "classifications": {
+       "stot_repeated": "Category 1"
+      }
+     },
+     {
+      "id": "water",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "90.1",
+       "max": "90.1"
+      },
+      "classifications": {
+       "stot_repeated": "not classified"
+      }
+     }
+    ]
+   },
+   "expected": "2"
+  },
+  {
+   "id": "stot-re-1-below-1",
+   "description": "Category 1 ingredient just below 1.0 %",
+   "source": {
+    "document": "https://www.mhlw.go.jp/content/11201000/001250618.pdf",
+    "slide": 12,
+    "table": "Table 6"
+   },
+   "endpoint": "stot_repeated",
+   "mixture": {
+    "id": "stot-re-1-below-1",
+    "complete": true,
+    "state": "solid_or_liquid",
+    "components": [
+     {
+      "id": "x",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "0.9",
+       "max": "0.9"
+      },
+      "classifications": {
+       "stot_repeated": "Category 1"
+      }
+     },
+     {
+      "id": "water",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "99.1",
+       "max": "99.1"
+      },
+      "classifications": {
+       "stot_repeated": "not classified"
+      }
+     }
+    ]
+   },
+   "expected": null
+  },
+  {
+   "id": "stot-re-2-below-10",
+   "description": "Category 2 ingredient just below 10 %",
+   "source": {
+    "document": "https://www.mhlw.go.jp/content/11201000/001250618.pdf",
+    "slide": 12,
+    "table": "Table 6"
+   },
+   "endpoint": "stot_repeated",
+   "mixture": {
+    "id": "stot-re-2-below-10",
+    "complete": true,
+    "state": "solid_or_liquid",
+    "components": [
+     {
+      "id": "x",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "9.9",
+       "max": "9.9"
+      },
+      "classifications": {
+       "stot_repeated": "Category 2"
+      }
+     },
+     {
+      "id": "water",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "90.1",
+       "max": "90.1"
+      },
+      "classifications": {
+       "stot_repeated": "not classified"
+      }
+     }
+    ]
+   },
+   "expected": null
+  },
+  {
+   "id": "skin-1-at-5",
+   "description": "Corrosive (Category 1) ingredient at 5 %",
+   "source": {
+    "document": "https://www.mhlw.go.jp/content/11201000/001250618.pdf",
+    "slide": 15,
+    "table": "Table 9"
+   },
+   "endpoint": "skin_corrosion_irritation",
+   "mixture": {
+    "id": "skin-1-at-5",
+    "complete": true,
+    "state": "solid_or_liquid",
+    "components": [
+     {
+      "id": "x",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "5",
+       "max": "5"
+      },
+      "classifications": {
+       "skin_corrosion_irritation": "Category 1"
+      }
+     },
+     {
+      "id": "water",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "95",
+       "max": "95"
+      },
+      "classifications": {
+       "skin_corrosion_irritation": "not classified"
+      }
+     }
+    ]
+   },
+   "expected": "1"
+  },
+  {
+   "id": "skin-1-below-5",
+   "description": "Corrosive ingredient at 4.9 % reaches category 2",
+   "source": {
+    "document": "https://www.mhlw.go.jp/content/11201000/001250618.pdf",
+    "slide": 15,
+    "table": "Table 9"
+   },
+   "endpoint": "skin_corrosion_irritation",
+   "mixture": {
+    "id": "skin-1-below-5",
+    "complete": true,
+    "state": "solid_or_liquid",
+    "components": [
+     {
+      "id": "x",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "4.9",
+       "max": "4.9"
+      },
+      "classifications": {
+       "skin_corrosion_irritation": "Category 1"
+      }
+     },
+     {
+      "id": "water",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "95.1",
+       "max": "95.1"
+      },
+      "classifications": {
+       "skin_corrosion_irritation": "not classified"
+      }
+     }
+    ]
+   },
+   "expected": "2"
+  },
+  {
+   "id": "skin-2-at-10",
+   "description": "Irritant (Category 2) ingredient at 10 %",
+   "source": {
+    "document": "https://www.mhlw.go.jp/content/11201000/001250618.pdf",
+    "slide": 15,
+    "table": "Table 9"
+   },
+   "endpoint": "skin_corrosion_irritation",
+   "mixture": {
+    "id": "skin-2-at-10",
+    "complete": true,
+    "state": "solid_or_liquid",
+    "components": [
+     {
+      "id": "x",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "10",
+       "max": "10"
+      },
+      "classifications": {
+       "skin_corrosion_irritation": "Category 2"
+      }
+     },
+     {
+      "id": "water",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "90",
+       "max": "90"
+      },
+      "classifications": {
+       "skin_corrosion_irritation": "not classified"
+      }
+     }
+    ]
+   },
+   "expected": "2"
+  },
+  {
+   "id": "skin-2-below-10",
+   "description": "Irritant ingredient just below 10 %",
+   "source": {
+    "document": "https://www.mhlw.go.jp/content/11201000/001250618.pdf",
+    "slide": 15,
+    "table": "Table 9"
+   },
+   "endpoint": "skin_corrosion_irritation",
+   "mixture": {
+    "id": "skin-2-below-10",
+    "complete": true,
+    "state": "solid_or_liquid",
+    "components": [
+     {
+      "id": "x",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "9.9",
+       "max": "9.9"
+      },
+      "classifications": {
+       "skin_corrosion_irritation": "Category 2"
+      }
+     },
+     {
+      "id": "water",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "90.1",
+       "max": "90.1"
+      },
+      "classifications": {
+       "skin_corrosion_irritation": "not classified"
+      }
+     }
+    ]
+   },
+   "expected": null
+  },
+  {
+   "id": "skin-weighted",
+   "description": "10 x corrosive 0.5 % + irritant 5.0 % reaches 10 %",
+   "source": {
+    "document": "https://www.mhlw.go.jp/content/11201000/001250618.pdf",
+    "slide": 15,
+    "table": "Table 9"
+   },
+   "endpoint": "skin_corrosion_irritation",
+   "mixture": {
+    "id": "skin-weighted",
+    "complete": true,
+    "state": "solid_or_liquid",
+    "components": [
+     {
+      "id": "c",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "0.5",
+       "max": "0.5"
+      },
+      "classifications": {
+       "skin_corrosion_irritation": "Category 1"
+      }
+     },
+     {
+      "id": "i",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "5.0",
+       "max": "5.0"
+      },
+      "classifications": {
+       "skin_corrosion_irritation": "Category 2"
+      }
+     },
+     {
+      "id": "water",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "94.5",
+       "max": "94.5"
+      },
+      "classifications": {
+       "skin_corrosion_irritation": "not classified"
+      }
+     }
+    ]
+   },
+   "expected": "2"
+  },
+  {
+   "id": "eye-1-at-3",
+   "description": "Eye damage (Category 1) ingredient at 3 %",
+   "source": {
+    "document": "https://www.mhlw.go.jp/content/11201000/001250618.pdf",
+    "slide": 16,
+    "table": "Table 11"
+   },
+   "endpoint": "serious_eye_damage_irritation",
+   "mixture": {
+    "id": "eye-1-at-3",
+    "complete": true,
+    "state": "solid_or_liquid",
+    "components": [
+     {
+      "id": "x",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "3",
+       "max": "3"
+      },
+      "classifications": {
+       "serious_eye_damage_irritation": "Category 1"
+      }
+     },
+     {
+      "id": "water",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "97",
+       "max": "97"
+      },
+      "classifications": {
+       "serious_eye_damage_irritation": "not classified"
+      }
+     }
+    ]
+   },
+   "expected": "1"
+  },
+  {
+   "id": "eye-1-below-3",
+   "description": "Eye damage ingredient at 2.9 % reaches category 2",
+   "source": {
+    "document": "https://www.mhlw.go.jp/content/11201000/001250618.pdf",
+    "slide": 16,
+    "table": "Table 11"
+   },
+   "endpoint": "serious_eye_damage_irritation",
+   "mixture": {
+    "id": "eye-1-below-3",
+    "complete": true,
+    "state": "solid_or_liquid",
+    "components": [
+     {
+      "id": "x",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "2.9",
+       "max": "2.9"
+      },
+      "classifications": {
+       "serious_eye_damage_irritation": "Category 1"
+      }
+     },
+     {
+      "id": "water",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "97.1",
+       "max": "97.1"
+      },
+      "classifications": {
+       "serious_eye_damage_irritation": "not classified"
+      }
+     }
+    ]
+   },
+   "expected": "2"
+  },
+  {
+   "id": "eye-2-below-10",
+   "description": "Eye irritant (Category 2) ingredient just below 10 %",
+   "source": {
+    "document": "https://www.mhlw.go.jp/content/11201000/001250618.pdf",
+    "slide": 16,
+    "table": "Table 11"
+   },
+   "endpoint": "serious_eye_damage_irritation",
+   "mixture": {
+    "id": "eye-2-below-10",
+    "complete": true,
+    "state": "solid_or_liquid",
+    "components": [
+     {
+      "id": "x",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "9.9",
+       "max": "9.9"
+      },
+      "classifications": {
+       "serious_eye_damage_irritation": "Category 2"
+      }
+     },
+     {
+      "id": "water",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "90.1",
+       "max": "90.1"
+      },
+      "classifications": {
+       "serious_eye_damage_irritation": "not classified"
+      }
+     }
+    ]
+   },
+   "expected": null
+  },
+  {
+   "id": "asp-at-10",
+   "description": "Aspiration 1 ingredient at 10 %, viscosity 20.5 mm2/s",
+   "source": {
+    "document": "https://www.mhlw.go.jp/content/11201000/001250618.pdf",
+    "slide": 17,
+    "table": "aspiration text"
+   },
+   "endpoint": "aspiration_hazard",
+   "mixture": {
+    "id": "asp-at-10",
+    "complete": true,
+    "state": "solid_or_liquid",
+    "components": [
+     {
+      "id": "x",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "10",
+       "max": "10"
+      },
+      "classifications": {
+       "aspiration_hazard": "Category 1"
+      }
+     },
+     {
+      "id": "water",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "90",
+       "max": "90"
+      },
+      "classifications": {
+       "aspiration_hazard": "not classified"
+      }
+     }
+    ],
+    "kinematic_viscosity_40c": 20.5
+   },
+   "expected": "1"
+  },
+  {
+   "id": "asp-below-10",
+   "description": "Aspiration 1 ingredient just below 10 %",
+   "source": {
+    "document": "https://www.mhlw.go.jp/content/11201000/001250618.pdf",
+    "slide": 17,
+    "table": "aspiration text"
+   },
+   "endpoint": "aspiration_hazard",
+   "mixture": {
+    "id": "asp-below-10",
+    "complete": true,
+    "state": "solid_or_liquid",
+    "components": [
+     {
+      "id": "x",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "9.9",
+       "max": "9.9"
+      },
+      "classifications": {
+       "aspiration_hazard": "Category 1"
+      }
+     },
+     {
+      "id": "water",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "90.1",
+       "max": "90.1"
+      },
+      "classifications": {
+       "aspiration_hazard": "not classified"
+      }
+     }
+    ],
+    "kinematic_viscosity_40c": 20.5
+   },
+   "expected": null
+  },
+  {
+   "id": "asp-viscous",
+   "description": "Aspiration 1 ingredient at 10 %, viscosity above 20.5 mm2/s",
+   "source": {
+    "document": "https://www.mhlw.go.jp/content/11201000/001250618.pdf",
+    "slide": 17,
+    "table": "aspiration text"
+   },
+   "endpoint": "aspiration_hazard",
+   "mixture": {
+    "id": "asp-viscous",
+    "complete": true,
+    "state": "solid_or_liquid",
+    "components": [
+     {
+      "id": "x",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "10",
+       "max": "10"
+      },
+      "classifications": {
+       "aspiration_hazard": "Category 1"
+      }
+     },
+     {
+      "id": "water",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "90",
+       "max": "90"
+      },
+      "classifications": {
+       "aspiration_hazard": "not classified"
+      }
+     }
+    ],
+    "kinematic_viscosity_40c": 20.6
+   },
+   "expected": null
+  },
+  {
+   "id": "acute-doc-example",
+   "description": "Worked example of formula 1: 60 % ATE 600, 30 % ATE 300, 10 % ATE 200 (ATEmix 400)",
+   "source": {
+    "document": "https://www.nite.go.jp/data/000156349.pdf",
+    "slide": 51,
+    "table": "formula 1 example"
+   },
+   "endpoint": "acute_toxicity_oral",
+   "mixture": {
+    "id": "acute-doc-example",
+    "complete": true,
+    "state": "solid_or_liquid",
+    "components": [
+     {
+      "id": "c0",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "60",
+       "max": "60"
+      },
+      "classifications": {},
+      "ate": {
+       "oral": 600
+      }
+     },
+     {
+      "id": "c1",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "30",
+       "max": "30"
+      },
+      "classifications": {},
+      "ate": {
+       "oral": 300
+      }
+     },
+     {
+      "id": "c2",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "10",
+       "max": "10"
+      },
+      "classifications": {},
+      "ate": {
+       "oral": 200
+      }
+     }
+    ]
+   },
+   "expected": "4"
+  },
+  {
+   "id": "acute-limit-300",
+   "description": "One ingredient, ATE 300: category 3 limit",
+   "source": {
+    "document": "https://www.mhlw.go.jp/content/11201000/001250618.pdf",
+    "slide": 13,
+    "table": "Table 7, formula 1"
+   },
+   "endpoint": "acute_toxicity_oral",
+   "mixture": {
+    "id": "acute-limit-300",
+    "complete": true,
+    "state": "solid_or_liquid",
+    "components": [
+     {
+      "id": "c0",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "100",
+       "max": "100"
+      },
+      "classifications": {},
+      "ate": {
+       "oral": 300
+      }
+     }
+    ]
+   },
+   "expected": "3"
+  },
+  {
+   "id": "acute-above-300",
+   "description": "One ingredient, ATE 301: category 4",
+   "source": {
+    "document": "https://www.mhlw.go.jp/content/11201000/001250618.pdf",
+    "slide": 13,
+    "table": "Table 7, formula 1"
+   },
+   "endpoint": "acute_toxicity_oral",
+   "mixture": {
+    "id": "acute-above-300",
+    "complete": true,
+    "state": "solid_or_liquid",
+    "components": [
+     {
+      "id": "c0",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "100",
+       "max": "100"
+      },
+      "classifications": {},
+      "ate": {
+       "oral": 301
+      }
+     }
+    ]
+   },
+   "expected": "4"
+  },
+  {
+   "id": "acute-limit-5",
+   "description": "One ingredient, ATE 5: category 1 limit",
+   "source": {
+    "document": "https://www.mhlw.go.jp/content/11201000/001250618.pdf",
+    "slide": 13,
+    "table": "Table 7, formula 1"
+   },
+   "endpoint": "acute_toxicity_oral",
+   "mixture": {
+    "id": "acute-limit-5",
+    "complete": true,
+    "state": "solid_or_liquid",
+    "components": [
+     {
+      "id": "c0",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "100",
+       "max": "100"
+      },
+      "classifications": {},
+      "ate": {
+       "oral": 5
+      }
+     }
+    ]
+   },
+   "expected": "1"
+  },
+  {
+   "id": "acute-above-2000",
+   "description": "One ingredient, ATE 2001: no category (JIS has no category 5)",
+   "source": {
+    "document": "https://www.mhlw.go.jp/content/11201000/001250618.pdf",
+    "slide": 13,
+    "table": "Table 7, formula 1"
+   },
+   "endpoint": "acute_toxicity_oral",
+   "mixture": {
+    "id": "acute-above-2000",
+    "complete": true,
+    "state": "solid_or_liquid",
+    "components": [
+     {
+      "id": "c0",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "100",
+       "max": "100"
+      },
+      "classifications": {},
+      "ate": {
+       "oral": 2001
+      }
+     }
+    ]
+   },
+   "expected": null
+  },
+  {
+   "id": "acute-mixed",
+   "description": "50 % ATE 100 and 50 % ATE 100000: ATEmix 199.8",
+   "source": {
+    "document": "https://www.mhlw.go.jp/content/11201000/001250618.pdf",
+    "slide": 13,
+    "table": "Table 7, formula 1"
+   },
+   "endpoint": "acute_toxicity_oral",
+   "mixture": {
+    "id": "acute-mixed",
+    "complete": true,
+    "state": "solid_or_liquid",
+    "components": [
+     {
+      "id": "c0",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "50",
+       "max": "50"
+      },
+      "classifications": {},
+      "ate": {
+       "oral": 100
+      }
+     },
+     {
+      "id": "c1",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "50",
+       "max": "50"
+      },
+      "classifications": {},
+      "ate": {
+       "oral": 100000
+      }
+     }
+    ]
+   },
+   "expected": "3"
+  },
+  {
+   "id": "acute-unknown-20",
+   "description": "80 % ATE 250, 20 % of unknown acute toxicity: formula 2 gives 250 (category 3); formula 1 would give 312.5",
+   "source": {
+    "document": "https://www.mhlw.go.jp/content/11201000/001250618.pdf",
+    "slide": 14,
+    "table": "formula 2 (unknown ingredients)"
+   },
+   "endpoint": "acute_toxicity_oral",
+   "mixture": {
+    "id": "acute-unknown-20",
+    "complete": true,
+    "state": "solid_or_liquid",
+    "components": [
+     {
+      "id": "a",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "80",
+       "max": "80"
+      },
+      "classifications": {},
+      "ate": {
+       "oral": 250
+      }
+     },
+     {
+      "id": "u",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "20",
+       "max": "20"
+      },
+      "classifications": {}
+     }
+    ]
+   },
+   "expected": "3"
+  },
+  {
+   "id": "acute-unknown-10",
+   "description": "90 % ATE 280, exactly 10 % unknown: formula 1 applies, ATEmix 311.1 (category 4)",
+   "source": {
+    "document": "https://www.mhlw.go.jp/content/11201000/001250618.pdf",
+    "slide": 14,
+    "table": "formula 2 (unknown ingredients)"
+   },
+   "endpoint": "acute_toxicity_oral",
+   "mixture": {
+    "id": "acute-unknown-10",
+    "complete": true,
+    "state": "solid_or_liquid",
+    "components": [
+     {
+      "id": "a",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "90",
+       "max": "90"
+      },
+      "classifications": {},
+      "ate": {
+       "oral": 280
+      }
+     },
+     {
+      "id": "u",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "10",
+       "max": "10"
+      },
+      "classifications": {}
+     }
+    ]
+   },
+   "expected": "4"
+  },
+  {
+   "id": "acute-unknown-101",
+   "description": "89.9 % ATE 280, 10.1 % unknown: formula 2 applies, ATEmix 280 (category 3)",
+   "source": {
+    "document": "https://www.mhlw.go.jp/content/11201000/001250618.pdf",
+    "slide": 14,
+    "table": "formula 2 (unknown ingredients)"
+   },
+   "endpoint": "acute_toxicity_oral",
+   "mixture": {
+    "id": "acute-unknown-101",
+    "complete": true,
+    "state": "solid_or_liquid",
+    "components": [
+     {
+      "id": "a",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "89.9",
+       "max": "89.9"
+      },
+      "classifications": {},
+      "ate": {
+       "oral": 280
+      }
+     },
+     {
+      "id": "u",
+      "basis": "mass_percent",
+      "concentration": {
+       "min": "10.1",
+       "max": "10.1"
+      },
+      "classifications": {}
+     }
+    ]
+   },
+   "expected": "3"
+  }
+ ]
+}
