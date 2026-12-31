@@ -4,6 +4,18 @@
 
 ## [Unreleased]
 
+### Added
+
+- MCP `lookup_un_number`: `as_of` picks the edition of Japan's air or sea list.
+  It is refused for `us49`, which has no editions to choose from.
+
+### Changed
+
+- `chemilva-classify`: the acute toxicity search over concentration ranges is two
+  to four times faster from eight ranged components (14 ranged components of a
+  complete mixture: 10.5 ms to 3.0 ms). The results and `points_evaluated` are
+  unchanged.
+
 ## [0.9.0] - 2026-12-31
 
 ### Changed

@@ -49,26 +49,25 @@ The outcome of an acute toxicity route with ranges carries `search`:
 ## Cost
 
 Measured with `cargo bench -p chemilva-classify` (criterion, release profile, one
-oral route, ingredients with a range of 0 to 98/n %, 4-core container, rustc
-1.100.1; median of 10 samples, 2026-12-30). "Before" is chemilva 0.8.0, which
-searched the corners of the box twice (once for each side) and not the 100 %
-plane.
+oral route, 4-core container, rustc 1.100.1; 10 samples, 2026-12-31). The ranges
+of the benchmark differ by the kind of mixture: 0 to 98/n % for an incomplete
+one, so that the 100 % limit never applies, and 0 to 200/n % for a complete one,
+so that the 100 % plane cuts the box. "Before" is chemilva 0.9.0, "now" is this
+version, both measured in the same environment.
 
 | ranged components | incomplete, before | incomplete, now | complete, before | complete, now |
 |---|---|---|---|---|
-| 2 | 7.0 µs | 7.1 µs | 11 µs | 6.8 µs |
-| 5 | 17 µs | 12 µs | 16.5 µs | 11.9 µs |
-| 8 | 161 µs | 106 µs | 44 µs | 97 µs |
-| 10 | 784 µs | 555 µs | 247 µs | 669 µs |
-| 12 | 5.1 ms | 2.5 ms | 1.2 ms | 2.4 ms |
-| 14 | 28.5 ms | 14.2 ms | 5.1 ms | 11.8 ms |
+| 2 | 6.3 µs | 6.6 µs | 6.6 µs | 6.9 µs |
+| 5 | 11.0 µs | 11.8 µs | 10.1 µs | 10.5 µs |
+| 8 | 95 µs | 51 µs | 100 µs | 58 µs |
+| 10 | 517 µs | 220 µs | 558 µs | 257 µs |
+| 12 | 2.6 ms | 1.0 ms | 2.2 ms | 0.61 ms |
+| 14 | 12.7 ms | 4.9 ms | 10.5 ms | 3.0 ms |
 
-An incomplete mixture is about twice as fast (one search instead of two). A
-complete mixture is slower than before, because its search region is the 100 %
-plane itself and is searched at its corners; before, compositions that cannot
-exist were evaluated instead of these. Time in WebAssembly was not measured in
-this environment (no wasm toolchain); the JavaScript test records the time of a
-10-component mixture as a diagnostic.
+The corners of the box are enumerated with their sum carried along, and branches
+that cannot meet the limit on the sum are left out as a whole. The compositions
+evaluated, and so the results, are the same as in 0.9.0. Time in WebAssembly is
+recorded by the JavaScript test as a diagnostic.
 
 ## What is not shown
 

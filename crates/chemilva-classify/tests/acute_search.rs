@@ -279,3 +279,69 @@ fn no_composition_in_the_ranges_is_outside_the_reported_span() {
         assert!(sampled > 0, "no feasible sample for {parts:?}");
     }
 }
+
+/// The mixture of `benches/acute.rs`: `n` ingredients with an oral ATE, 0 to
+/// 98/n % each (incomplete) or 0 to 200/n % (complete, cut by the 100 % plane).
+fn benchmark_mixture(n: usize, complete: bool) -> Mixture {
+    let hi = if complete { 200.0 } else { 98.0 } / n as f64;
+    let components = (0..n)
+        .map(|i| {
+            part(
+                &format!("c{i}"),
+                "0",
+                &format!("{hi:.3}"),
+                Some(100.0 * (i + 1) as f64),
+            )
+        })
+        .collect();
+    mixture(complete, components)
+}
+
+/// The number of compositions evaluated does not depend on the machine, so a
+/// change in it shows that the search has changed.
+#[test]
+fn the_size_of_the_search_is_pinned_by_the_number_of_ranges() {
+    let points = |n, complete| {
+        oral(&benchmark_mixture(n, complete))
+            .search
+            .unwrap()
+            .points_evaluated
+    };
+    for (n, incomplete, complete) in [
+        (2, 6, 6),
+        (5, 37, 30),
+        (8, 264, 630),
+        (12, 4108, 5544),
+        (14, 16566, 24024),
+    ] {
+        assert_eq!(
+            (points(n, false), points(n, true)),
+            (incomplete, complete),
+            "{n} ranged components"
+        );
+    }
+}
+
+/// Two more ranged components make four times the corners. A generous limit on
+/// the growth of the time (not on the time itself) catches a search that became
+/// a different order of work, without depending on how fast the machine is.
+#[test]
+fn the_time_grows_with_the_corners_of_the_ranges() {
+    let time = |n| {
+        let m = benchmark_mixture(n, true);
+        (0..5)
+            .map(|_| {
+                let start = std::time::Instant::now();
+                std::hint::black_box(oral(std::hint::black_box(&m)));
+                start.elapsed()
+            })
+            .min()
+            .unwrap()
+    };
+    let (small, large) = (time(10), time(14));
+    // 16 times the corners and more edges; 100 times would be another algorithm.
+    assert!(
+        large < small * 100,
+        "10 ranges {small:?}, 14 ranges {large:?}"
+    );
+}

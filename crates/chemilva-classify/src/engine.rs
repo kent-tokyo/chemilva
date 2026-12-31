@@ -521,6 +521,46 @@ struct Part {
     unknown: bool,
 }
 
+/// The corners of a box of ranges, in the order of a binary counter whose lowest
+/// bit is the first of `others`. The sum is carried along, so a corner costs no
+/// pass over the components, and a branch whose sums all lie outside `bounds` is
+/// left out as a whole.
+struct Corners<'a> {
+    others: Vec<usize>,
+    /// `reach[d]`: how much the first `d` of `others` can add to the sum.
+    reach: Vec<u128>,
+    parts: &'a [Part],
+    bounds: (u128, u128),
+    /// The corner: components not in `others` keep the value given here.
+    x: Vec<u128>,
+}
+
+impl Corners<'_> {
+    /// `total` is the sum with the first `d` of `others` at their lower ends.
+    /// Stops, returning true, when `leaf` does.
+    fn visit(
+        &mut self,
+        d: usize,
+        total: u128,
+        leaf: &mut dyn FnMut(&mut [u128], u128) -> bool,
+    ) -> bool {
+        if total > self.bounds.1 || total + self.reach[d] < self.bounds.0 {
+            return false;
+        }
+        if d == 0 {
+            return leaf(&mut self.x, total);
+        }
+        let i = self.others[d - 1];
+        let Part { lo, hi, .. } = self.parts[i];
+        self.x[i] = lo;
+        if self.visit(d - 1, total, leaf) {
+            return true;
+        }
+        self.x[i] = hi;
+        self.visit(d - 1, total + (hi - lo), leaf)
+    }
+}
+
 /// Most ranged components that are searched. The cost grows with every one:
 /// 14 components need about 6 x 10^5 evaluations of the formula.
 const MAX_RANGED: usize = 14;
@@ -692,65 +732,82 @@ fn acute_pair(m: &Mixture, route: Route, key: &'static str, jis: bool) -> (Eval,
             }
         };
         let base: Vec<u128> = parts.iter().map(|p| p.lo).collect();
-        // Set the ranged components not in `free` to their lower or upper end
-        // by the bits of `mask`; the free ones to 0.
-        let corner = |x: &mut Vec<u128>, free: &[usize], mask: u64| {
-            x.clone_from(&base);
-            let mut bit = 0;
+        let base_total: u128 = base.iter().sum();
+        // Every corner of the ranged components other than `free`, which are
+        // left at 0, whose sum lies within `bounds`.
+        let corners = |free: &[usize],
+                       bounds: (u128, u128),
+                       leaf: &mut dyn FnMut(&mut [u128], u128) -> bool| {
+            let mut walk = Corners {
+                others: Vec::with_capacity(k),
+                reach: vec![0],
+                parts: &parts,
+                bounds,
+                x: base.clone(),
+            };
+            let mut total = base_total;
             for i in &ranged {
                 if free.contains(i) {
-                    x[*i] = 0;
+                    total -= parts[*i].lo;
+                    walk.x[*i] = 0;
                 } else {
-                    if mask >> bit & 1 == 1 {
-                        x[*i] = parts[*i].hi;
-                    }
-                    bit += 1;
+                    walk.others.push(*i);
+                    let width = parts[*i].hi - parts[*i].lo;
+                    walk.reach.push(walk.reach[walk.reach.len() - 1] + width);
                 }
             }
+            walk.visit(walk.others.len(), total, leaf)
         };
-        let mut x = base.clone();
+        // The sum of a composition of the region.
+        let region = (if m.complete { full } else { 0 }, full);
         'search: {
             // Corners of the box.
-            for mask in 0u64..(1 << k) {
-                corner(&mut x, &[], mask);
-                visit(&x, false, &mut scan);
-                if scan.saturated() {
-                    break 'search;
-                }
+            if corners(&[], region, &mut |x, _| {
+                visit(x, false, &mut scan);
+                scan.saturated()
+            }) {
+                break 'search;
             }
             // Box edges meeting the 100 % plane.
             if limited {
                 for f in &ranged {
-                    for mask in 0u64..(1 << (k - 1)) {
-                        corner(&mut x, &[*f], mask);
-                        let rest: u128 = x.iter().sum();
-                        let t = full.wrapping_sub(rest);
-                        if rest <= full && t >= parts[*f].lo && t <= parts[*f].hi {
-                            x[*f] = t;
-                            visit(&x, false, &mut scan);
-                            if scan.saturated() {
-                                break 'search;
-                            }
-                        }
+                    let Part { lo, hi, .. } = parts[*f];
+                    if lo > full {
+                        continue;
+                    }
+                    let bounds = (full.saturating_sub(hi), full - lo);
+                    if corners(&[*f], bounds, &mut |x, rest| {
+                        x[*f] = full - rest;
+                        visit(x, false, &mut scan);
+                        x[*f] = 0;
+                        scan.saturated()
+                    }) {
+                        break 'search;
                     }
                 }
             }
             // Box edges meeting the 10 % plane: the unknown share is
             // unknown(0) + slope * t for the free component.
             for f in &ranged {
-                if slope[*f] == 0 {
+                let Part { lo, hi, .. } = parts[*f];
+                if slope[*f] == 0 || lo > full {
                     continue;
                 }
-                for mask in 0u64..(1 << (k - 1)) {
-                    corner(&mut x, &[*f], mask);
-                    let t = (ten as i128 - unknown_at(&x) as i128) / slope[*f];
-                    if t >= parts[*f].lo as i128 && t <= parts[*f].hi as i128 {
+                let least = if m.complete {
+                    full.saturating_sub(hi)
+                } else {
+                    0
+                };
+                if corners(&[*f], (least, full - lo), &mut |x, _| {
+                    let t = (ten as i128 - unknown_at(x) as i128) / slope[*f];
+                    if t >= lo as i128 && t <= hi as i128 {
                         x[*f] = t as u128;
-                        visit(&x, true, &mut scan);
-                        if scan.saturated() {
-                            break 'search;
-                        }
+                        visit(x, true, &mut scan);
+                        x[*f] = 0;
                     }
+                    scan.saturated()
+                }) {
+                    break 'search;
                 }
             }
             // Box faces meeting both planes: two free components solve
@@ -759,18 +816,18 @@ fn acute_pair(m: &Mixture, route: Route, key: &'static str, jis: bool) -> (Eval,
                 for (n, a) in ranged.iter().enumerate() {
                     for b in &ranged[n + 1..] {
                         let slope_gap = slope[*a] - slope[*b];
-                        if slope_gap == 0 {
+                        let least = parts[*a].lo + parts[*b].lo;
+                        if slope_gap == 0 || least > full {
                             continue;
                         }
-                        for mask in 0u64..(1 << (k - 2)) {
-                            corner(&mut x, &[*a, *b], mask);
-                            let rest: u128 = x.iter().sum();
-                            if rest > full {
-                                continue;
-                            }
+                        let bounds = (
+                            full.saturating_sub(parts[*a].hi + parts[*b].hi),
+                            full - least,
+                        );
+                        if corners(&[*a, *b], bounds, &mut |x, rest| {
                             let sum_ab = (full - rest) as i128;
                             let (mut num, mut den) = (
-                                ten as i128 - unknown_at(&x) as i128 - slope[*b] * sum_ab,
+                                ten as i128 - unknown_at(x) as i128 - slope[*b] * sum_ab,
                                 slope_gap,
                             );
                             if den < 0 {
@@ -780,8 +837,8 @@ fn acute_pair(m: &Mixture, route: Route, key: &'static str, jis: bool) -> (Eval,
                             // (one unit is 10^-9 percent): both neighbours
                             // are possible compositions.
                             let (q, r) = (num.div_euclid(den), num.rem_euclid(den));
-                            let candidates = if r == 0 { vec![q] } else { vec![q, q + 1] };
-                            for va in &candidates {
+                            let candidates = [q, q + 1];
+                            for va in &candidates[..if r == 0 { 1 } else { 2 }] {
                                 let vb = sum_ab - va;
                                 let inside = |v: i128, i: usize| {
                                     v >= parts[i].lo as i128 && v <= parts[i].hi as i128
@@ -789,12 +846,17 @@ fn acute_pair(m: &Mixture, route: Route, key: &'static str, jis: bool) -> (Eval,
                                 if inside(*va, *a) && inside(vb, *b) {
                                     x[*a] = *va as u128;
                                     x[*b] = vb as u128;
-                                    visit(&x, true, &mut scan);
+                                    visit(x, true, &mut scan);
+                                    x[*a] = 0;
+                                    x[*b] = 0;
                                     if scan.saturated() {
-                                        break 'search;
+                                        return true;
                                     }
                                 }
                             }
+                            false
+                        }) {
+                            break 'search;
                         }
                     }
                 }

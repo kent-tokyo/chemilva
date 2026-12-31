@@ -55,7 +55,15 @@ def _lookup_un_number(a: dict[str, Any]) -> Any:
     rules = a.get("rules", "us49")
     if rules not in lookup:
         raise ValueError("rules must be us49, jp_air or jp_ship")
-    return lookup[rules]({"op": "lookup", "number": a["number"]})
+    request = {"op": "lookup", "number": a["number"]}
+    if "as_of" in a:
+        # Only Japan's lists are bundled by edition; dropping the date for the
+        # US table would answer for a day nobody asked about.
+        if rules == "us49":
+            raise ValueError("us49 has no editions to choose by date: omit as_of; "
+                             "the source states how far it is amended")
+        request["as_of"] = a["as_of"]
+    return lookup[rules](request)
 
 
 _TOOLS: dict[str, tuple[str, dict[str, Any], Callable[[dict[str, Any]], Any]]] = {
@@ -96,9 +104,13 @@ _TOOLS: dict[str, tuple[str, dict[str, Any], Callable[[dict[str, Any]], Any]]] =
     ),
     "lookup_un_number": (
         "Look up a UN number for dangerous goods in the US 49 CFR table or Japan's air or "
-        "sea list. IMDG and IATA are not covered.",
+        "sea list. IMDG and IATA are not covered. For jp_air and jp_ship, as_of (the date of "
+        "carriage) picks the edition, the answer states the days it applies, and a date no "
+        "bundled edition covers is an error.",
         _schema({"number": {"type": "string", "description": "Four digits, such as 1090"},
-                 "rules": {"type": "string", "enum": ["us49", "jp_air", "jp_ship"]}},
+                 "rules": {"type": "string", "enum": ["us49", "jp_air", "jp_ship"]},
+                 "as_of": {"type": "string",
+                           "description": "Date of carriage, YYYY-MM-DD; jp_air and jp_ship only"}},
                 ["number"]),
         _lookup_un_number,
     ),
