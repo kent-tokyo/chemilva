@@ -5,9 +5,9 @@ use criterion::{BenchmarkId, Criterion, criterion_group, criterion_main};
 use serde_json::json;
 use std::hint::black_box;
 
-/// `n` ingredients with an oral ATE and a concentration range. Incomplete: the
-/// maximum concentrations add up to less than 100 %. Complete: the 100 % plane
-/// cuts the search as well, which is the larger search.
+/// `n` ingredients with an oral ATE and a concentration range. Incomplete: 0 to
+/// 98/n % each, so the maximum concentrations add up to less than 100 %.
+/// Complete: 0 to 200/n % each, so the 100 % plane cuts the search as well.
 fn mixture(n: usize, complete: bool) -> Mixture {
     let (lo, hi) = if complete {
         (0.0, 100.0 / n as f64 * 2.0)
