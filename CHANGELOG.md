@@ -4,6 +4,13 @@
 
 ## [Unreleased]
 
+### Changed
+
+- `chemilva-classify`: the acute toxicity search over concentration ranges is two
+  to four times faster from eight ranged components (14 ranged components of a
+  complete mixture: 10.5 ms to 3.0 ms). The results and `points_evaluated` are
+  unchanged.
+
 ## [0.9.0] - 2026-12-31
 
 ### Changed
