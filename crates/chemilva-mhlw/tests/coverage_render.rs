@@ -143,3 +143,41 @@ async fn bytes_and_urls_go_through_the_same_pipeline() {
         .await
         .is_err());
 }
+
+/// Repeated entries, flags and notes with no text of their own render in every
+/// format without losing the values.
+#[test]
+fn repeated_entries_and_flags_are_written() {
+    let v = json!({
+        "Identification": {"TradeProductIdentity": {"TradeNameEN": "Two of each"}},
+        "Composition": {"CompositionAndConcentration": [
+            {"SubstanceIdentifiers": {"CBI": true,
+                "SubstanceNames": {"GenericName": "secret"}}}]},
+        "PhysicalChemicalProperties": {"FlashPoint": [
+            {"ItemName": "closed cup", "AdditionalInfo": {"FullText": ["13 C", "note"]}},
+            {"ItemName": "open cup", "AdditionalInfo": {"FullText": ["16 C"]}}]},
+        "ToxicologicalInformation": [
+            {"CompositionType": "first-entry", "AcuteToxicity": {"AdditionalInfo": {}}},
+            {"CompositionType": "second-entry"}],
+        "EcologicalInformation": [
+            {"AdditionalInfo": {"FullText": ["eco one"]}},
+            {"AdditionalInfo": {"FullText": ["eco two"]}}]
+    });
+    let s: SdsRoot = serde_json::from_value(v).unwrap();
+    let dir = tempfile::tempdir().unwrap();
+    for lang in LANGUAGES {
+        let text = export::render_text(&s, lang).unwrap();
+        for needle in ["first-entry", "second-entry", "eco two", "secret"] {
+            assert!(text.contains(needle), "{lang:?} {needle}: {text}");
+        }
+        assert!(export::render_markdown(&s, lang).unwrap().contains("16 C"));
+        assert!(!export::render_xlsx(&s, lang).unwrap().is_empty());
+        let config = ConvertConfig {
+            output_language: lang,
+            ..ConvertConfig::default()
+        };
+        let path = dir.path().join("two.docx");
+        convert_from_json(&s, &path, &config).unwrap();
+        assert!(std::fs::metadata(&path).unwrap().len() > 1000);
+    }
+}
