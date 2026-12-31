@@ -19,7 +19,7 @@ fn engine_matches_the_hand_derived_jis_cases() {
     let file = cases();
     let list = file["cases"].as_array().unwrap();
     assert!(
-        list.len() >= 40,
+        list.len() >= 300,
         "the reference set shrank to {}",
         list.len()
     );

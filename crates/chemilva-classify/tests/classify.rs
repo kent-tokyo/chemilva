@@ -77,6 +77,36 @@ fn irritant_summation_with_weighting_factor_ten() {
 }
 
 #[test]
+fn an_irritant_below_one_percent_is_not_added_to_the_weighted_sum() {
+    // Annex I 3.2.3.3.1 and 3.3.3.3.1, JIS Z 7252 tables 9 and 11: only an
+    // ingredient of 1 % or more is considered; a corrosive is the exception.
+    // 10 x 0.99 + 0.5 = 10.4 would reach the limit if the 0.5 % counted.
+    for (ep, corrosive) in [
+        ("skin_corrosion_irritation", "Category 1"),
+        ("serious_eye_damage_irritation", "Category 1"),
+    ] {
+        let parts = |irritant: &str| {
+            vec![
+                comp("c", "0.99", "0.99", json!({ ep: corrosive })),
+                comp("i", irritant, irritant, json!({ ep: "Category 2" })),
+                water("0.01"),
+                comp("filler", "98.5", "98.5", json!({ ep: "not classified" })),
+            ]
+        };
+        let below = run(&mixture(true, parts("0.5")), ep);
+        assert_eq!(
+            category(&below),
+            None,
+            "{ep}: 0.5 % irritant must not count"
+        );
+        // The same arithmetic with 1 % irritant: 9.9 + 1 = 10.9 >= 10.
+        let mut at = parts("1");
+        at[3] = comp("filler", "98", "98", json!({ ep: "not classified" }));
+        assert_eq!(category(&run(&mixture(true, at), ep)), Some("2"), "{ep}");
+    }
+}
+
+#[test]
 fn eye_counts_a_skin_corrosive_once() {
     let ep = "serious_eye_damage_irritation";
     let both = comp(
