@@ -78,3 +78,7 @@ required-features = ["mhlw"]
 [[test]]
 name = "mhlw_convert"
 required-features = ["mhlw"]
+
+[[test]]
+name = "mhlw_ocr"
+required-features = ["mhlw"]
