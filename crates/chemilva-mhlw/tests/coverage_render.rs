@@ -197,3 +197,40 @@ fn a_sheet_with_no_sections_says_so_in_each_language() {
         assert!(html.contains(&format!("lang=\"{attr}\"")), "{lang:?}");
     }
 }
+
+/// First the extraction, then the answer of the correction pass.
+struct Corrects(std::sync::atomic::AtomicUsize);
+
+impl LlmBackend for Corrects {
+    async fn complete(&self, system: &str, _user: &str) -> Result<String, SdsError> {
+        self.0.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+        if system.contains("code validator") {
+            return Ok(r#"[{"original":"H999","corrected":"H225"}]"#.into());
+        }
+        Ok(r#"{"HazardIdentification": {"HazardLabelling": {
+            "HazardStatement": [{"HazardStatementCode": "H999"}]}}}"#
+            .into())
+    }
+}
+
+#[tokio::test]
+async fn invalid_codes_are_sent_back_when_correction_is_on() {
+    let config = ConvertConfig {
+        correction: Some(Default::default()),
+        ..ConvertConfig::default()
+    };
+    let backend = Corrects(Default::default());
+    let (sds, warnings) = convert_bytes_to_json(
+        b"Safety data sheet\nSection 2 H225\n",
+        "a.txt",
+        &backend,
+        &config,
+    )
+    .await
+    .unwrap();
+    assert!(serde_json::to_string(&sds).unwrap().contains("H225"));
+    assert!(
+        warnings.iter().any(|w| w.contains("corrected")),
+        "{warnings:?}"
+    );
+}
