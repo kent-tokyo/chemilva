@@ -439,3 +439,54 @@ fn statement_prints_texts_headings_and_detects_the_language() {
     ));
     assert!(label.to_string().contains("H225"), "{label}");
 }
+
+#[test]
+fn regulatory_codes_screens_and_statements_in_other_shapes() {
+    // A code lookup, plain and with labels.
+    let code = [
+        "regulatory",
+        "--law",
+        "jp_ishl",
+        "--namespace",
+        "entry_number",
+        "--code",
+        "1",
+        "--as-of",
+        AS_OF,
+    ];
+    let plain = json(&run(&code));
+    let labelled = json(&run(&[&code[..], &["--lang", "en"]].concat()));
+    assert!(plain.get("labels").is_none(), "{plain}");
+    assert!(labelled.to_string().contains("labels"), "{labelled}");
+
+    // Screening names the laws it mentions in the chosen language.
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("sds.json");
+    let mut sds: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(sds_fixture()).unwrap()).unwrap();
+    sds["composition"]["components"][0]["cas"] = "71-43-2".into();
+    sds["composition"]["components"][0]["name"] = "ベンゼン".into();
+    std::fs::write(&path, sds.to_string()).unwrap();
+    let path = path.to_str().unwrap();
+    let report = json(&run(&[
+        "sds", path, "--screen", "--as-of", AS_OF, "--lang", "en",
+    ]));
+    assert!(
+        report["law_labels"]
+            .as_object()
+            .is_some_and(|m| !m.is_empty()),
+        "{report}"
+    );
+    let out = run(&["sds", path, "--detailed", "--strict"]);
+    assert_eq!(out.status.code(), Some(2), "{out:?}");
+
+    // A statement the publisher leaves blank is named for the user to fill in.
+    let exchange = dir.path().join("x.json");
+    let body = serde_json::json!({"HazardIdentification": {"HazardLabelling": {
+        "PrecautionaryStatements": {"Response": [{"PrecautionaryStatementCode": "P321"}]}}}});
+    std::fs::write(&exchange, body.to_string()).unwrap();
+    let filled = run(&["sds", exchange.to_str().unwrap(), "--fill-statements", "en"]);
+    assert!(filled.status.success(), "{filled:?}");
+    let err = String::from_utf8_lossy(&filled.stderr).into_owned();
+    assert!(err.contains("to complete by hand: P321"), "{err}");
+}
