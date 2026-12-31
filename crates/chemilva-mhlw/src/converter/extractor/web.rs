@@ -21,7 +21,9 @@ fn check_status(status: reqwest::StatusCode) -> Result<(), SdsError> {
 /// Returns `true` for private, loopback, link-local, and metadata IP addresses/hostnames.
 fn is_private_host(host: &str) -> bool {
     use std::net::IpAddr;
-    // `Url::host_str` keeps the brackets of an IPv6 address.
+    // `Url::host_str` keeps the brackets of an IPv6 address, and the trailing
+    // dot of a fully qualified name, which resolves to the same machine.
+    let host = host.trim_end_matches('.');
     let host = host.trim_start_matches('[').trim_end_matches(']');
     // Block numeric IPs that are private/loopback/metadata
     if let Ok(ip) = host.parse::<IpAddr>() {
@@ -60,7 +62,7 @@ fn is_private_host(host: &str) -> bool {
     matches!(
         host,
         "localhost" | "metadata.google.internal" | "instance-data"
-    )
+    ) || host.ends_with(".localhost")
 }
 
 /// Extract text from a URL (fetches HTML and strips tags).
@@ -85,6 +87,11 @@ pub async fn extract_text_from_url_limited(
         ));
     }
 
+    fetch(url, max_chars).await
+}
+
+/// The request itself, for an address that passed the checks above.
+async fn fetch(url: &str, max_chars: usize) -> Result<String, SdsError> {
     const MAX_BODY_BYTES: usize = 50 * 1024 * 1024; // 50 MB
 
     let response = shared_http_client()
@@ -149,6 +156,39 @@ mod tests {
             assert!(is_private_host(url.host_str().unwrap()), "{url}");
         }
         assert!(!is_private_host("[2606:4700::1111]"));
+    }
+
+    #[test]
+    fn names_of_this_machine_are_blocked() {
+        for host in [
+            "localhost",
+            "localhost.",
+            "a.localhost",
+            "metadata.google.internal.",
+        ] {
+            assert!(is_private_host(host), "{host}");
+        }
+        assert!(!is_private_host("example.com."));
+    }
+
+    #[tokio::test]
+    async fn a_page_is_read_as_text_and_an_error_page_is_not() {
+        use wiremock::matchers::path;
+        use wiremock::{Mock, MockServer, ResponseTemplate};
+
+        let server = MockServer::start().await;
+        let page = "<html><body><h1>SDS</h1><p>Ethanol 64-17-5</p></body></html>";
+        Mock::given(path("/sds"))
+            .respond_with(ResponseTemplate::new(200).set_body_string(page))
+            .mount(&server)
+            .await;
+        let text = fetch(&format!("{}/sds", server.uri()), 1000).await.unwrap();
+        assert!(text.contains("Ethanol 64-17-5"), "{text}");
+        assert!(!text.contains('<'), "{text}");
+        let error = fetch(&format!("{}/missing", server.uri()), 1000).await;
+        assert!(error.unwrap_err().to_string().contains("404"));
+        let error = fetch("http://127.0.0.1:1/", 1000).await;
+        assert!(error.unwrap_err().to_string().contains("HTTP GET failed"));
     }
 
     #[test]
