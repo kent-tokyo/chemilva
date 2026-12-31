@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+## [0.9.1] - 2026-12-31
+
 ### Added
 
 - MCP `lookup_un_number`: `as_of` picks the edition of Japan's air or sea list.

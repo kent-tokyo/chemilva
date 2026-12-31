@@ -14,7 +14,7 @@ Task-by-task [guides](../guides/README.md) ([日本語](../guides/README_ja.md))
 
 ## Install
 
-The current version is 0.9.0.
+The current version is 0.9.1.
 
 ```bash
 cargo add chemilva          # Rust 1.88 or later
