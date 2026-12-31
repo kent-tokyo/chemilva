@@ -9,6 +9,10 @@
 - `chemilva-regulatory`: `handled::handled_json`, the annual handled amount per
   substance under Japan's PRTR/SDS law from issued quantities and formulations
   (WASM: `prtr_handled_json`). (#49)
+- `chemilva-regulatory`: law `cn_hazchem`, China's Catalogue of Hazardous
+  Chemicals. The list is not bundled; importers read the ministry's 2015 table
+  (2,828 numbers with hazard categories) and the 2022 and 2026 notices from files
+  you download. (#59)
 
 ## [0.9.2] - 2026-12-31
 

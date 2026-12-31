@@ -59,6 +59,19 @@ def text(path,first_page=None):
     return subprocess.run(args,check=True,capture_output=True,text=True).stdout
 
 CAS=re.compile(r'(?<![0-9A-Za-z-])[1-9][0-9]{1,6}-[0-9]{2}-[0-9](?![0-9-])')
+def verify_hazchem(data,path,profile):
+    same_source(data,path);entries=data['entries']
+    for e in entries:assert e['source_locator'] and e['codes']['source_row_json'] in e['notes'],'raw source wording missing from evidence'
+    if profile=='cn-hazchem-2015-pdf':
+        # Compare with a separate text extraction, cell wraps included.
+        cells=[str(c) for e in entries for row in json.loads(e['codes']['source_row_json']) for c in row if c]
+        missing=set(CAS.findall(text(path)))-set(CAS.findall('\n'.join(cells)))
+        assert not missing,f'catalogue CAS tokens lost: {sorted(missing)[:12]}'
+        assert [e['codes']['entry_number'] for e in entries]==[str(n) for n in range(1,2829)],'catalogue numbers lost'
+        assert sum(e['designation'].endswith('highly_toxic') for e in entries)==text(path).count('剧毒')==148,'highly toxic remarks lost'
+    elif profile=='cn-hazchem-2022-amendment-pdf':assert [e['names'] for e in entries]==[['柴油']],'diesel amendment changed'
+    else:assert len(entries)==5 and all(len(e['cas_numbers'])==1 for e in entries),'2026 additions changed'
+
 def verify_pdf(data,path,profile):
     same_source(data,path);raw=text(path,14 if profile=='eu-clp-annex6-pdf' else None)
     if profile=='eu-reach-annex17-pdf':
@@ -90,7 +103,7 @@ def verify_pdf(data,path,profile):
     elif profile=='cn-iecsc-2013-pdf':assert len(entries)==45612 and sum(e['codes']['table_kind']=='generic' for e in entries)==3270,'2013 IECSC baseline/generic rows lost'
     for e in entries:assert e['source_locator'] and e['codes']['source_row_json'] in e['notes'],'raw source wording missing from evidence'
 
-FILES={'us-tsca-zip':'epa-tsca.zip','kr-kreach-annex1-xlsx':'kr-annex1.xlsx','kr-kreach-annex2-xlsx':'kr-annex2.xlsx','cn-iecsc-2013-pdf':'china-2013.pdf','cn-iecsc-2026-additions-pdf':'china-2026-additions.pdf','cn-iecsc-2026-registered-pdf':'china-2026-registered.pdf','eu-reach-annex14-pdf':'reach-annex14.pdf','eu-reach-annex17-pdf':'reach-annex17.pdf','eu-clp-annex6-pdf':'clp-annex6.pdf'}
+FILES={'us-tsca-zip':'epa-tsca.zip','kr-kreach-annex1-xlsx':'kr-annex1.xlsx','kr-kreach-annex2-xlsx':'kr-annex2.xlsx','cn-iecsc-2013-pdf':'china-2013.pdf','cn-iecsc-2026-additions-pdf':'china-2026-additions.pdf','cn-iecsc-2026-registered-pdf':'china-2026-registered.pdf','cn-hazchem-2015-pdf':'china-hazchem-2015.pdf','cn-hazchem-2022-amendment-pdf':'china-hazchem-2022.pdf','cn-hazchem-2026-additions-html':'china-hazchem-2026.html','eu-reach-annex14-pdf':'reach-annex14.pdf','eu-reach-annex17-pdf':'reach-annex17.pdf','eu-clp-annex6-pdf':'clp-annex6.pdf'}
 def main():
     value=os.environ.get('SCHEMATIC_INTERNATIONAL_DIR')
     if not value:raise SystemExit('Set SCHEMATIC_INTERNATIONAL_DIR to explicitly acquired caller-local source files and imported snapshots.')
@@ -99,6 +112,7 @@ def main():
         data=json.loads((root/(profile+'.json')).read_text())[0]
         if profile=='us-tsca-zip':verify_tsca(data,root/filename)
         elif profile.startswith('kr-'):verify_korea(data,root/filename)
+        elif profile.startswith('cn-hazchem-'):verify_hazchem(data,root/filename,profile)
         else:verify_pdf(data,root/filename,profile)
         total+=len(data['entries']);print(profile,len(data['entries']),'OK',flush=True)
     print(f'International source checks OK: {total} rows; PDF scope is identifier/raw-column fidelity, not independent legal interpretation.')

@@ -185,6 +185,52 @@
   },
   {
     "schema_version": 2,
+    "id": "cn_hazchem-qa-edition",
+    "law": "cn_hazchem",
+    "coverage": {
+      "from": "2026-12-27",
+      "until": "2026-12-28"
+    },
+    "coverage_basis": "verified_edition",
+    "source": {
+      "publisher": "Synthetic test fixture; not chemical hazard information",
+      "title": "Synthetic QA only",
+      "url": "https://example.invalid/synthetic-fixture",
+      "download_url": "https://example.invalid/synthetic-fixture",
+      "terms_url": "https://example.invalid/synthetic-fixture",
+      "retrieved_on": "2026-12-27",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "attribution": "Original synthetic test data by chematic; no publisher claims",
+      "transformation": "Synthetic parser/API test only; never a production catalog"
+    },
+    "entries": [
+      {
+        "id": "cn_hazchem-qa",
+        "names": [
+          "Original synthetic QA only"
+        ],
+        "cas_numbers": [],
+        "legal_name": "Original synthetic QA only",
+        "designation": "synthetic_test_only",
+        "codes": {
+          "entry_number": "QA-CATALOGUE",
+          "source_scope": "Synthetic QA; not legal facts",
+          "ACTIVITY": "INACTIVE",
+          "confidential_identity": "yes"
+        },
+        "notes": "Original synthetic QA only; absent identity never inferred",
+        "scope": "conditional",
+        "effective": {
+          "from": "2026-12-27",
+          "until": null
+        },
+        "announced_on": null,
+        "source_locator": "synthetic fixture"
+      }
+    ]
+  },
+  {
+    "schema_version": 2,
     "id": "kr_kreach-qa-edition",
     "law": "kr_kreach",
     "coverage": {

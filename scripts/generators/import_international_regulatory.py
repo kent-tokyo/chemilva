@@ -10,9 +10,9 @@ from pathlib import Path
 import sys
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT))
-from scripts.generators.international_sources import pdf,tabular
+from scripts.generators.international_sources import china_hazchem,pdf,tabular
 from scripts.generators.regulatory_source_common import source,snapshot,tomorrow
-PROFILES=['cn-iecsc-2013-pdf','us-tsca-zip','kr-kreach-annex1-xlsx','kr-kreach-annex2-xlsx','eu-clp-annex6-pdf','eu-reach-annex14-pdf','eu-reach-annex17-pdf','cn-iecsc-2026-additions-pdf','cn-iecsc-2026-registered-pdf']
+PROFILES=['cn-iecsc-2013-pdf','us-tsca-zip','kr-kreach-annex1-xlsx','kr-kreach-annex2-xlsx','eu-clp-annex6-pdf','eu-reach-annex14-pdf','eu-reach-annex17-pdf','cn-iecsc-2026-additions-pdf','cn-iecsc-2026-registered-pdf','cn-hazchem-2015-pdf','cn-hazchem-2022-amendment-pdf','cn-hazchem-2026-additions-html']
 
 def transform(profile,path,retrieved,download_url=None):
     if profile=='us-tsca-zip':entries,meta=tabular.tsca(path,retrieved)
@@ -21,6 +21,9 @@ def transform(profile,path,retrieved,download_url=None):
     elif profile.startswith('eu-reach-'):entries,meta=pdf.reach(path,retrieved,14 if 'annex14' in profile else 17)
     elif profile=='cn-iecsc-2013-pdf':entries,meta=pdf.china_2013(path,retrieved)
     elif profile.startswith('cn-iecsc-'):entries,meta=pdf.china(path,retrieved,'registered' in profile)
+    elif profile=='cn-hazchem-2015-pdf':entries,meta=china_hazchem.catalogue(path,retrieved)
+    elif profile=='cn-hazchem-2022-amendment-pdf':entries,meta=china_hazchem.diesel(path,retrieved)
+    elif profile=='cn-hazchem-2026-additions-html':entries,meta=china_hazchem.additions(path,retrieved)
     else:raise ValueError('unsupported source profile')
     provenance=source(path,meta['publisher'],meta['title'],meta['url'],meta['terms'],retrieved,
                       meta['scope']+' No runtime network, inferred identity, redistributed database or legal applicability certification. Caller-reviewed source terms/rights are required.')

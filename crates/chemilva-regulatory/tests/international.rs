@@ -12,6 +12,7 @@ fn exact_source_namespaces_are_indexed_per_law_without_identity_guesses() {
         (Law::EuClp, "index_number", "QA-INDEX"),
         (Law::UsTsca, "accession_number", "QA-ACCESSION"),
         (Law::CnIecsc, "serial_number", "QA-SERIAL"),
+        (Law::CnHazchem, "entry_number", "QA-CATALOGUE"),
         (Law::KrKreach, "ke_number", "QA-KE"),
     ] {
         let a = r.lookup_code(ns, value, law, &day).unwrap();
@@ -98,6 +99,13 @@ fn real_official_imports_load_with_all_identifiers_conditions_and_nonnegative_ab
         ("kr-kreach-annex2-xlsx", Law::KrKreach, 7492, "67-52-7"),
         ("cn-iecsc-2026-additions-pdf", Law::CnIecsc, 4, "2182-55-0"),
         ("cn-iecsc-2026-registered-pdf", Law::CnIecsc, 482, "71-43-2"),
+        ("cn-hazchem-2015-pdf", Law::CnHazchem, 2828, "71-43-2"),
+        (
+            "cn-hazchem-2026-additions-html",
+            Law::CnHazchem,
+            5,
+            "624-65-7",
+        ),
         ("eu-reach-annex14-pdf", Law::EuReach, 59, "81-15-2"),
         ("eu-reach-annex17-pdf", Law::EuReach, 79, "71-43-2"),
         ("eu-clp-annex6-pdf", Law::EuClp, 4418, "71-43-2"),

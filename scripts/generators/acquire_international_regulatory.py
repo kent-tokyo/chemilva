@@ -20,6 +20,9 @@ URLS={
  'cn-iecsc-2013-pdf':('https://www.mee.gov.cn/gkml/hbb/bgg/201301/W020130131548538924943.rar','china-2013.rar',b'Rar!'),
  'cn-iecsc-2026-additions-pdf':('https://www.mee.gov.cn/xxgk2018/xxgk/xxgk01/202608/W020260806586726112123.pdf','china-2026-additions.pdf',b'%PDF'),
  'cn-iecsc-2026-registered-pdf':('https://www.mee.gov.cn/xxgk2018/xxgk/xxgk01/202608/W020260806586726403158.pdf','china-2026-registered.pdf',b'%PDF'),
+ 'cn-hazchem-2015-pdf':('https://www.mem.gov.cn/fw/cxfw/202605/W020260501391249442943.pdf','china-hazchem-2015.pdf',b'%PDF'),
+ 'cn-hazchem-2022-amendment-pdf':('https://www.mem.gov.cn/gk/zfxxgkpt/fdzdgknr/202211/P020221107750004104671.pdf','china-hazchem-2022.pdf',b'%PDF'),
+ 'cn-hazchem-2026-additions-html':('https://www.mem.gov.cn/gk/zfxxgkpt/fdzdgknr/202604/t20260429_602103.shtml','china-hazchem-2026.html',(b'<!DOCTYP',b'<!doctyp',b'\x1f\x8b')),
 }
 
 def main():
