@@ -136,3 +136,69 @@ fn run(node: Node) -> String {
     }
     out
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::io::Write;
+
+    fn docx(document: &str) -> tempfile::NamedTempFile {
+        let file = tempfile::NamedTempFile::new().unwrap();
+        let mut zip = zip::ZipWriter::new(file.reopen().unwrap());
+        let options = zip::write::SimpleFileOptions::default();
+        zip.start_file("word/document.xml", options).unwrap();
+        zip.write_all(document.as_bytes()).unwrap();
+        zip.finish().unwrap();
+        file
+    }
+
+    const NS: &str = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
+
+    fn read(body: &str) -> Result<String, SdsError> {
+        let xml = format!(r#"<w:document xmlns:w="{NS}">{body}</w:document>"#);
+        body_text(docx(&xml).path())
+    }
+
+    #[test]
+    fn controls_tabs_breaks_and_hyphens_are_read() {
+        let body = "<w:body>\
+            <w:sdt><w:sdtContent><w:p><w:r><w:t>in control</w:t></w:r></w:p></w:sdtContent></w:sdt>\
+            <w:p><w:hyperlink><w:r><w:t>a</w:t><w:tab/><w:t>b</w:t><w:br/><w:t>c</w:t>\
+              <w:noBreakHyphen/><w:t>d</w:t></w:r></w:hyperlink><w:bookmarkStart/></w:p>\
+            <w:tbl><w:sdt><w:sdtContent><w:tr><w:tc><w:p><w:r><w:t>cell</w:t></w:r></w:p></w:tc>\
+              </w:tr></w:sdtContent></w:sdt><w:tr><w:tc><w:p/></w:tc></w:tr></w:tbl>\
+            <w:sectPr/></w:body>";
+        let text = read(body).unwrap();
+        assert_eq!(text, "in control\r\na\tb\nc-d\r\ncell");
+    }
+
+    #[test]
+    fn nesting_beyond_the_limit_is_cut_off() {
+        let deep = |tag: &str| {
+            let open = format!("<w:{tag}>").repeat(80);
+            let close = format!("</w:{tag}>").repeat(80);
+            format!("<w:body>{open}<w:r><w:t>deep</w:t></w:r>{close}</w:body>")
+        };
+        assert_eq!(read(&deep("sdt")).unwrap(), "");
+        let inline = format!("<w:body><w:p>{}", "<w:ins>".repeat(80))
+            + "<w:r><w:t>deep</w:t></w:r>"
+            + &"</w:ins>".repeat(80)
+            + "</w:p></w:body>";
+        assert_eq!(read(&inline).unwrap(), "");
+    }
+
+    #[test]
+    fn a_file_that_is_not_a_document_is_an_error() {
+        let message = |r: Result<String, SdsError>| r.unwrap_err().to_string();
+        let plain = tempfile::NamedTempFile::new().unwrap();
+        assert!(message(body_text(plain.path())).contains("open failed"));
+        assert!(message(body_text(Path::new("/nonexistent.docx"))).contains("open failed"));
+        assert!(message(read("<w:sectPr/>")).contains("no document body"));
+        assert!(message(body_text(docx("<unclosed>").path())).contains("parse failed"));
+        let empty = tempfile::NamedTempFile::new().unwrap();
+        zip::ZipWriter::new(empty.reopen().unwrap())
+            .finish()
+            .unwrap();
+        assert!(message(body_text(empty.path())).contains("open failed"));
+    }
+}
