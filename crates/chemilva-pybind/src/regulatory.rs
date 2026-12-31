@@ -5,7 +5,7 @@ use chemilva_regulatory::{
 };
 use pyo3::{exceptions::PyValueError, prelude::*};
 
-#[pyclass(name = "_RegulatoryCatalog", frozen, skip_from_py_object)]
+#[pyclass(name = "_RegulatoryCatalog", frozen)]
 struct PyRegulatoryCatalog {
     local: Option<Catalog>,
 }
@@ -80,7 +80,7 @@ pub(crate) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<PyRegulatoryRegistry>()
 }
 
-#[pyclass(name = "_RegulatoryRegistry", frozen, skip_from_py_object)]
+#[pyclass(name = "_RegulatoryRegistry", frozen)]
 struct PyRegulatoryRegistry {
     local: Option<Registry>,
 }

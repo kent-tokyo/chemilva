@@ -5,7 +5,7 @@ fn error(e: impl std::fmt::Display) -> PyErr {
     PyValueError::new_err(e.to_string())
 }
 
-#[pyclass(name = "_HsTable", frozen, skip_from_py_object)]
+#[pyclass(name = "_HsTable", frozen)]
 struct PyHsTable(Table);
 
 #[pymethods]
