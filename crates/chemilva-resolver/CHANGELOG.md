@@ -6,6 +6,15 @@ All notable changes to this project will be documented in this file.
 
 ### Fixed
 
+- Structure naming: multiplied suffixes are written in full (`propanedioic
+  acid`, `ethane-1,2-diol`, `buta-1,3-diene`, `pent-1-en-4-yne`), and carbonic
+  acid, carbamic acid, carbon dioxide and ketene are refused instead of being
+  given a wrong name.
+- Name parsing: `propanedial`, `propanedinitrile` and `propanediamide` now put
+  the group on both ends of the chain, and `buta-1,3-diene` is read.
+
+### Fixed
+
 - SMILES bracket atoms with hydrogens (`[OH2]`, `[NH4+]`, `C[NH3+]`) are read
   instead of refused, and every bracket atom keeps the hydrogen count and charge
   it states. `[O-]` was read as an uncharged OH. Formulas end with the net

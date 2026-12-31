@@ -238,3 +238,26 @@ fn each_stated_function_of_a_preparation_names_its_line() {
         assert_eq!(result.status, expected, "{function}");
     }
 }
+
+#[test]
+fn further_acids_and_amines_take_their_line() {
+    let e = estimator();
+    let cases = [
+        ("[Na+].[O-]C=O", "291512"),
+        // No line names this anhydride, so the heading is as far as it goes.
+        ("CCCCCCCC(=O)OC(=O)CCCCCCC", "2915"),
+        ("OC(=O)C=Cc1ccccc1", "291639"),
+        ("O=C(O)c1ccccc1C", "291639"),
+        ("OC(=O)C1CCCCC1", "291620"),
+        ("CC(N)CN", "292129"),
+        ("OCCOCCOCCOCC", "290949"),
+    ];
+    for (smiles, expected) in cases {
+        let r = suggest(
+            &e,
+            json!({"smiles": smiles, "composition": {"kind": "substance"}}),
+        );
+        let codes: Vec<_> = r.candidates.iter().map(|c| c.code.to_string()).collect();
+        assert_eq!(codes, [expected], "{smiles}");
+    }
+}

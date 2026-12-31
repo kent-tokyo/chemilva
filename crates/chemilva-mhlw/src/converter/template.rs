@@ -242,6 +242,17 @@ fn escape_xml(s: &str) -> String {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn flatten_keeps_scalars_and_string_lists() {
+        let mut map = std::collections::HashMap::new();
+        let value = serde_json::json!({"a":{"n":-3,"b":true,"l":["x",1,"y"],"e":"","none":[1]}});
+        super::flatten_value("", &value, &mut map);
+        assert_eq!(map["a.n"], "-3");
+        assert_eq!(map["b"], "true");
+        assert_eq!(map["a.l"], "x\ny");
+        assert!(!map.contains_key("a.e") && !map.contains_key("a.none"));
+    }
+
     use super::*;
 
     #[test]

@@ -4,6 +4,12 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- `chemilva-mhlw`: URL input also refuses `localhost.` and `*.localhost`.
+- `chemilva-mhlw`: a source-verification finding is printed once as
+  `[SourceVerify]`, not as `[WARN][SourceVerify]`.
+
 ## [0.9.1] - 2026-12-31
 
 ### Added

@@ -431,3 +431,46 @@ pub(super) fn coerce_array_of_strings_to_string(val: &mut Value) {
 // ---------------------------------------------------------------------------
 // SDS extraction
 // ---------------------------------------------------------------------------
+
+#[cfg(test)]
+mod shape_tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn text_is_extracted_from_the_shapes_models_return() {
+        assert_eq!(
+            extract_text_from_value(&json!(["a", " ", "b"])),
+            Some("a\nb".into())
+        );
+        assert_eq!(extract_text_from_value(&json!([" "])), None);
+        assert_eq!(
+            extract_text_from_value(&json!({"FullText": "t"})),
+            Some("t".into())
+        );
+        let nested = json!({"AdditionalInfo": {"FullText": ["t"]}});
+        assert_eq!(extract_text_from_value(&nested), Some("t".into()));
+        assert_eq!(extract_text_from_value(&json!({"Other": 1})), None);
+        assert_eq!(extract_text_from_value(&json!(1)), None);
+    }
+
+    #[test]
+    fn string_fields_are_normalised_outside_additional_info() {
+        let mut v = json!([{
+            "Substance": ["a", "b"],
+            "Colour": {"FullText": "red"},
+            "AdditionalInfo": {"FullText": ["kept"]},
+        }]);
+        normalize_string_fields(&mut v, false);
+        assert_eq!(v[0]["Substance"], "a\nb");
+        assert_eq!(v[0]["Colour"], "red");
+        assert_eq!(v[0]["AdditionalInfo"]["FullText"], json!(["kept"]));
+    }
+
+    #[test]
+    fn quotes_after_escaped_backslashes_are_content() {
+        let fixed = fix_unescaped_quotes(r#"{"a":"x\\": y "z" w"}"#);
+        let v: Value = serde_json::from_str(&fixed).unwrap();
+        assert!(v["a"].as_str().unwrap().contains('z'), "{fixed}");
+    }
+}

@@ -373,3 +373,27 @@ mod tests {
         assert_eq!(html_escape("\"quoted\""), "&quot;quoted&quot;");
     }
 }
+
+#[cfg(test)]
+mod table_tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn a_table_has_every_key_and_escapes_every_cell() {
+        let items = [
+            json!({"a": 1, "b": true}),
+            json!({"c": ["<x>", null, {}]}),
+            json!("not a row"),
+        ];
+        let table = render_table_html(&items, Language::English);
+        assert_eq!(table.matches("<th>").count(), 3);
+        assert_eq!(table.matches("<tr>").count(), 3);
+        assert!(
+            table.contains("<td>1</td><td>true</td><td></td>"),
+            "{table}"
+        );
+        assert!(table.contains("<td>&lt;x&gt;</td>"), "{table}");
+        assert_eq!(render_table_html(&[json!("s")], Language::English), "");
+    }
+}

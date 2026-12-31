@@ -326,3 +326,20 @@ fn a_category_that_is_not_evaluated_is_not_guessed() {
     assert!(text.contains("category 3 is not evaluated"), "{text}");
     assert!(text.contains("undetermined"), "{text}");
 }
+
+#[test]
+fn a_missing_m_factor_is_reported_where_it_could_change_the_category() {
+    let m = mixture(
+        None,
+        vec![
+            comp("a", "5", json!({"aquatic_acute": "区分1"})),
+            comp("b", "95", json!({"aquatic_acute": "区分に該当しない"})),
+        ],
+    );
+    let report = classify(&m, RuleBook::Jis).unwrap();
+    let o = format!("{:?}", outcome(&report, "aquatic_acute"));
+    assert!(
+        o.contains("M-factor of an Acute 1 ingredient is not stated"),
+        "{o}"
+    );
+}

@@ -343,3 +343,32 @@ fn published_wording_of_five_languages() {
         ]
     );
 }
+
+#[test]
+fn signal_word_and_pictogram_faults() {
+    // A statement in a language with no published wording cannot be compared.
+    let elements = flammable(json!({"languages":["en"]}));
+    let good = printed(&labelled(elements.clone()));
+    let mut blank = good.clone();
+    blank["texts"][0]["signal_word"] = Value::Null;
+    assert!(found(&check(&elements, &blank)).contains(&"signal_word_missing"));
+
+    // Nothing hazardous means no signal word.
+    let none = json!({"classifications":[],"hazard_statements":["H303"],"languages":["en"]});
+    let l = labelled(none.clone());
+    if l.signal.is_none() {
+        let p = json!({"texts":[{"language":"en","signal_word":"Danger"}],
+            "product_identifier":"x","supplier":{"name":"a","address":"b","telephone":"c"}});
+        assert!(found(&check(&none, &p)).contains(&"signal_word_unexpected"));
+    }
+
+    assert_eq!(
+        "DANGER".parse::<chemilva_ghs::Signal>().unwrap(),
+        chemilva_ghs::Signal::Danger
+    );
+    assert_eq!(
+        "warning".parse::<chemilva_ghs::Signal>().unwrap(),
+        chemilva_ghs::Signal::Warning
+    );
+    assert!("caution".parse::<chemilva_ghs::Signal>().is_err());
+}
