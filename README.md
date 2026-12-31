@@ -4,6 +4,7 @@
 [![codecov](https://codecov.io/gh/kent-tokyo/chemilva/branch/master/graph/badge.svg)](https://app.codecov.io/github/kent-tokyo/chemilva)
 [![crates.io](https://img.shields.io/crates/v/chemilva.svg)](https://crates.io/crates/chemilva)
 [![docs.rs](https://docs.rs/chemilva/badge.svg)](https://docs.rs/chemilva)
+[![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/kent-tokyo/chemilva)
 
 **English** | [日本語](README_ja.md) | [中文](README_zh.md)
 
