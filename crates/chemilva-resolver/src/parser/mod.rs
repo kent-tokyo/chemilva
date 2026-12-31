@@ -99,7 +99,11 @@ fn extract_prefix_suffix_locants(input: &str) -> (Vec<u8>, &str) {
 /// Parse one or more suffix groups from `input`, handling the "an" connector.
 fn parse_suffix_groups(input: &str) -> Result<(Vec<SuffixGroup>, &str), ()> {
     let mut groups = Vec::new();
-    let mut rest = input;
+    // A multiplied ending takes a linking "a": buta-1,3-diene.
+    let mut rest = match input.strip_prefix('a') {
+        Some(r) if ["-", "di", "tri", "tetra"].iter().any(|p| r.starts_with(p)) => r,
+        _ => input,
+    };
 
     loop {
         // Try "an" connector FIRST to avoid "anedione" being parsed as "ane" + "dione".

@@ -185,3 +185,91 @@ async fn private_and_malformed_urls_are_refused() {
         );
     }
 }
+
+/// A filled-in section 1 to 3, 9, 14 raises none of the warnings about it, and
+/// an empty one raises only those that apply.
+#[test]
+fn filled_and_hollow_sections_are_told_apart() {
+    let filled = sds(json!({
+        "Datasheet": {"IssueDate": "2026-01-01", "RevisionDate": ["2026-02-01"]},
+        "Identification": {
+            "TradeProductIdentity": {"TradeNameEN": "Ethanol"},
+            "SupplierInformation": {"CompanyName": "X"}},
+        "HazardIdentification": {
+            "Classification": {"PhysicalHazard": {"FlammableLiquids": "区分2"}},
+            "HazardLabelling": {
+                "HazardPictogram": ["GHS02"],
+                "SignalWord": "危険",
+                "HazardStatement": [{"HazardStatementCode": "H225"}],
+                "PrecautionaryStatements": {
+                    "Prevention": [{"PrecautionaryStatementCode": "P210"}]}}},
+        "Composition": {"CompositionAndConcentration": [
+            {"SubstanceIdentifiers": {
+                "CommonName": {"OtherName": ["エタノール"]},
+                "SubstanceIdentity": {"CASno": {"FullText": ["64-17-5"]}}},
+             "Concentration": {"NumericRangeWithUnitAndQualifier":
+                {"ExactValue": {"Value": 99}, "Unit": "ppm"}}},
+            {}]},
+        "PhysicalChemicalProperties": {},
+        "TransportInformation": {"InternationalRegulations": [{"RegulationName": [
+            {"UnNo": "1170", "ProperShippingName": "ETHANOL", "PackingGroup": "II"},
+            {"UnNo": " "}]}]},
+        "ToxicologicalInformation": [{}],
+        "EcologicalInformation": [{}]
+    }));
+    let w = validate(&filled);
+    for absent in [
+        "S2-GHS-INCOMPLETE",
+        "S3-",
+        "S14-",
+        "DUPLICATE",
+        "placeholder",
+        "valid date",
+        "unknown H-code",
+        "outside the valid range",
+    ] {
+        assert!(!has(&w, absent), "{absent}: {w:#?}");
+    }
+    let hollow = validate(&sds(json!({
+        "Identification": {},
+        "HazardIdentification": {},
+        "Composition": {"CompositionAndConcentration": []}
+    })));
+    for present in [
+        "SupplierInformation is missing",
+        "no product name",
+        "neither Classification nor HazardLabelling",
+        "CompositionAndConcentration is empty",
+    ] {
+        assert!(has(&hollow, present), "{present}: {hollow:#?}");
+    }
+}
+
+/// Text read straight from JSON borrows it; objects without text are kept as
+/// JSON, and ones that hold nothing but blanks are dropped.
+#[test]
+fn text_fields_read_from_json_text_and_from_objects() {
+    let read = |text: &str| {
+        let mut d = serde_json::Deserializer::from_str(text);
+        flex_string_opt(&mut d).unwrap()
+    };
+    assert_eq!(read(r#""""#), None);
+    assert_eq!(read(r#""a""#).as_deref(), Some("a"));
+    let list = |text: &str| {
+        let mut d = serde_json::Deserializer::from_str(text);
+        flex_vec_string_opt(&mut d).unwrap()
+    };
+    assert_eq!(list(r#""""#), None);
+    assert_eq!(list(r#""a""#), Some(vec!["a".into()]));
+    let objects = flex_vec_string_or_obj_opt(json!([
+        {"AdditionalInfo": {"FullText": 3}},
+        {"AdditionalInfo": {}, "ItemName": ""},
+        "",
+        true
+    ]))
+    .unwrap()
+    .unwrap();
+    assert_eq!(objects.len(), 2, "{objects:?}");
+    assert!(objects[0].contains("FullText"), "{objects:?}");
+    assert_eq!(flex_vec_string_or_obj_opt(json!([])).unwrap(), None);
+}

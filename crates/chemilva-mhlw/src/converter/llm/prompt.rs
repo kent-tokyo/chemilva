@@ -320,3 +320,19 @@ pub(super) fn system_prompt(
          \nSchema example (use these EXACT key names):\n{MHLW_SCHEMA_HINT}"
     )
 }
+
+#[cfg(test)]
+mod country_tests {
+    use super::*;
+
+    #[test]
+    fn taiwan_and_korea_rules_follow_the_source_country() {
+        for pdf in [false, true] {
+            let tw = system_prompt(pdf, None, Some(SourceCountry::Taiwan));
+            assert!(tw.contains("CNS 15030"), "{pdf}");
+            let kr = system_prompt(pdf, None, Some(SourceCountry::Korea));
+            assert!(kr.contains("K-REACH"), "{pdf}");
+            assert!(!system_prompt(pdf, None, None).contains("COUNTRY-SPECIFIC"));
+        }
+    }
+}

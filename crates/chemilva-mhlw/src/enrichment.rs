@@ -640,6 +640,68 @@ mod tests {
         );
     }
 
+    #[tokio::test]
+    async fn a_detailed_lookup_reports_each_way_it_can_fail() {
+        let server = MockServer::start().await;
+        let mount = |p: &str, reply: ResponseTemplate| {
+            Mock::given(method("GET"))
+                .and(path(p.to_string()))
+                .respond_with(reply)
+                .mount(&server)
+        };
+        let cids = |cid: u64| {
+            ResponseTemplate::new(200)
+                .set_body_json(serde_json::json!({"IdentifierList": {"CID": [cid]}}))
+        };
+        let fault = ResponseTemplate::new(400).set_body_json(serde_json::json!(
+            {"Fault": {"Code": "PUGREST.BadRequest", "Message": "bad request"}}));
+        mount("/compound/name/64-17-5/cids/JSON", fault.clone()).await;
+        mount(
+            "/compound/name/7732-18-5/cids/JSON",
+            ResponseTemplate::new(200),
+        )
+        .await;
+        mount("/compound/name/67-56-1/cids/JSON", cids(1)).await;
+        mount("/compound/name/67-64-1/cids/JSON", cids(2)).await;
+        mount("/compound/name/108-88-3/cids/JSON", cids(3)).await;
+        let property =
+            "property/IUPACName,MolecularFormula,SMILES,ConnectivitySMILES,InChIKey/JSON";
+        mount(&format!("/compound/cid/1/{property}"), fault).await;
+        mount(
+            &format!("/compound/cid/2/{property}"),
+            ResponseTemplate::new(404),
+        )
+        .await;
+        mount(
+            &format!("/compound/cid/3/{property}"),
+            ResponseTemplate::new(200),
+        )
+        .await;
+        let client = reqwest::Client::new();
+        let url = server.uri();
+        for (cas, expected) in [
+            ("64-17-5", "bad request"),
+            ("7732-18-5", "JSON parse failed"),
+            ("67-56-1", "bad request"),
+            ("108-88-3", "JSON parse failed"),
+            ("1-2-3", "Invalid CAS number"),
+        ] {
+            let error = lookup_cas_detailed_at(cas, &client, &url)
+                .await
+                .unwrap_err();
+            assert!(error.to_string().contains(expected), "{cas}: {error}");
+        }
+        // Properties that are not found leave the CID with no description.
+        let found = lookup_cas_detailed_at("67-64-1", &client, &url)
+            .await
+            .unwrap();
+        assert!(matches!(found, CasResolution::Resolved { .. }), "{found:?}");
+        let error = lookup_cas_detailed_at("64-17-5", &client, "http://127.0.0.1:1")
+            .await
+            .unwrap_err();
+        assert!(error.to_string().contains("request failed"), "{error}");
+    }
+
     #[test]
     fn names_similar_identical() {
         assert!(names_similar("acetic acid", "acetic acid"));

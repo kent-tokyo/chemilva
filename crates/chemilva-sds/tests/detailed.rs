@@ -217,3 +217,38 @@ fn property_kinds_and_provenance_survive() {
         "unit": null, "conditions": "", "method": null, "references": []});
     assert_eq!(area(&d, Area::Properties), Outcome::NotEvaluated);
 }
+
+#[test]
+fn findings_carry_the_references_of_what_they_point_at() {
+    let mut d = complete();
+    d["sources"]["qa"]["source_id_unused"] = Value::Null;
+    d["sources"]["qa"]
+        .as_object_mut()
+        .unwrap()
+        .remove("source_id_unused");
+    // A component with a bad CAS number, a property without a unit and a
+    // claim that was not verified, each pointing at its own source lines.
+    d["composition"]["components"][0]["cas"] = json!("1-11-1");
+    d["properties"][0]["unit"] = Value::Null;
+    d["regulations"][0]["conditions_verified"] = json!(false);
+    let report = Document::from_json(&d.to_string())
+        .unwrap()
+        .validate_detailed();
+    for start in ["composition.", "properties.", "regulations."] {
+        assert!(
+            report
+                .findings
+                .iter()
+                .any(|f| f.path.starts_with(start) && !f.references.is_empty()),
+            "{start}: {:?}",
+            report.findings
+        );
+    }
+}
+
+#[test]
+fn ghs_entries_without_a_comparable_classification_are_flagged() {
+    let mut d = complete();
+    d["ghs"][0]["record"]["classifications"][0]["state"] = json!("insufficient_data");
+    assert!(has(&d, "ghs_not_comparable"), "{:?}", run(&d).2);
+}

@@ -66,3 +66,17 @@ fn nothing_to_look_up_is_not_evaluated() {
         TransportStatus::NotEvaluated
     );
 }
+
+#[test]
+fn a_missing_packing_group_is_asked_for_and_json_is_accepted() {
+    let (status, found) = codes(r#"{"un_number":"1090","hazard_class":"3"}"#);
+    assert_eq!(status, TransportStatus::NeedsReview);
+    assert!(
+        found.iter().any(|f| f == "packing_group_missing"),
+        "{found:?}"
+    );
+    let text = document(r#"{"un_number":"1090"}"#).to_json().unwrap();
+    let report = chemilva_sds::check_us49_json(&text).unwrap();
+    assert!(report.contains("packing_group_missing"), "{report}");
+    assert!(chemilva_sds::check_us49_json("[]").is_err());
+}

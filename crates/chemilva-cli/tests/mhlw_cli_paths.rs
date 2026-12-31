@@ -338,3 +338,62 @@ fn generate_rejects_other_extensions_and_reports_blocked_drafts() {
     let strict = [&args[..], &["--force", "--strict"]].concat();
     assert_eq!(run(&strict).status.code(), Some(1));
 }
+
+#[tokio::test]
+async fn every_language_and_country_choice_is_accepted() {
+    let server = llm_server(SDS_JSON).await;
+    let url = format!("{}/v1/chat/completions", server.uri());
+    let dir = tempfile::tempdir().unwrap();
+    let source = dir.path().join("sds.txt");
+    std::fs::write(&source, SOURCE).unwrap();
+    for (lang, country) in [
+        ("zh-cn", "cn"),
+        ("zh-tw", "tw"),
+        ("ko", "kr"),
+        ("en", "eu"),
+        ("en", "us"),
+        ("ja", "jp"),
+    ] {
+        let out = dir.path().join(format!("{lang}-{country}.json"));
+        let output = run(&[
+            "to-json",
+            "--input",
+            path(&source),
+            "--output",
+            path(&out),
+            "--lang",
+            lang,
+            "--country",
+            country,
+            "--provider",
+            "local",
+            "--base-url",
+            &url,
+        ]);
+        assert!(
+            output.status.success(),
+            "{lang} {country}: {}",
+            stderr(&output)
+        );
+        assert!(out.exists(), "{lang} {country}");
+    }
+}
+
+#[test]
+fn a_sheet_in_another_language_is_named_by_its_titles() {
+    let dir = tempfile::tempdir().unwrap();
+    let source = dir.path().join("sds.txt");
+    let german = (1..=5)
+        .map(|n| {
+            chemilva_ghs::sds_heading(&n.to_string(), "de")
+                .unwrap()
+                .unwrap()
+        })
+        .collect::<Vec<_>>()
+        .join("\n");
+    std::fs::write(&source, german).unwrap();
+    let output = run(&["detect-lang", "--input", path(&source)]);
+    assert!(output.status.success(), "{}", stderr(&output));
+    let stdout = String::from_utf8_lossy(&output.stdout).into_owned();
+    assert!(stdout.contains("section titles (de)"), "{stdout}");
+}

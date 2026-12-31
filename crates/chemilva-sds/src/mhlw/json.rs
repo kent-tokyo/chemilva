@@ -138,3 +138,46 @@ pub(super) fn leaves(v: &Value, path: &str, out: &mut Vec<MhlwItem>) {
         }),
     }
 }
+
+#[cfg(test)]
+mod strict_tests {
+    use super::*;
+
+    #[test]
+    fn strict_parse_keeps_every_json_type() {
+        let (tree, raw) = parse(r#"{"a":[null,true,-1,2,1.5,"s",{}]}"#).unwrap();
+        assert_eq!(
+            tree["a"],
+            serde_json::json!([null, true, -1, 2, 1.5, "s", {}])
+        );
+        assert!(raw.contains_key("a"));
+    }
+
+    #[test]
+    fn repeated_names_and_non_objects_are_refused() {
+        assert!(
+            parse(r#"{"a":1,"a":2}"#)
+                .unwrap_err()
+                .0
+                .contains("duplicate field a")
+        );
+        assert!(
+            parse("[1]")
+                .unwrap_err()
+                .0
+                .contains("must be a JSON object")
+        );
+        assert!(parse("{").is_err());
+    }
+
+    #[test]
+    fn taking_by_path() {
+        let mut v = serde_json::json!({"a":{"l":["x"," "]},"b":" "});
+        assert_eq!(take(&mut v, "a/l/0"), Some("x".into()));
+        assert_eq!(v["a"]["l"][0], Value::Null);
+        assert_eq!(take(&mut v, "a/l/9"), None);
+        assert_eq!(take(&mut v, "a/l/x"), None);
+        assert_eq!(take(&mut v, "missing/x"), None);
+        assert_eq!(string(&mut v, "b"), None);
+    }
+}

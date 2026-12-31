@@ -133,7 +133,10 @@ fn apply_suffix(
             }
         }
         Suffix::Al => {
-            g.attach(carbons[0], Element::O, BondOrder::Double);
+            for ci in chain_ends(carbons.len(), &locants_0, count) {
+                validate_atom_locant(ci, carbons.len(), "al", name)?;
+                g.attach(carbons[ci], Element::O, BondOrder::Double);
+            }
         }
         Suffix::OicAcid => {
             let positions: Vec<usize> = if locants_0.is_empty() {
@@ -174,24 +177,35 @@ fn apply_suffix(
             }
         }
         Suffix::Nitrile => {
-            // -nitrile: C-1 gains a triple bond to N (the carbon IS part of the chain).
-            let cidx = carbons[0];
-            g.attach(cidx, Element::N, BondOrder::Triple);
+            // -nitrile: the end carbon gains a triple bond to N (it IS part of the chain).
+            for ci in chain_ends(carbons.len(), &locants_0, count) {
+                validate_atom_locant(ci, carbons.len(), "nitrile", name)?;
+                g.attach(carbons[ci], Element::N, BondOrder::Triple);
+            }
         }
         Suffix::Amide => {
-            // -amide: C-1 gets -NH2 (single) and =O (double).
+            // -amide: the end carbon gets -NH2 (single) and =O (double).
             // N added before O so DFS places =O as branch and N as continuation → "C(=O)N".
-            let ci = if locants_0.is_empty() {
-                0
-            } else {
-                locants_0[0]
-            };
-            validate_atom_locant(ci, carbons.len(), "amide", name)?;
-            g.attach(carbons[ci], Element::N, BondOrder::Single);
-            g.attach(carbons[ci], Element::O, BondOrder::Double);
+            for ci in chain_ends(carbons.len(), &locants_0, count) {
+                validate_atom_locant(ci, carbons.len(), "amide", name)?;
+                g.attach(carbons[ci], Element::N, BondOrder::Single);
+                g.attach(carbons[ci], Element::O, BondOrder::Double);
+            }
         }
     }
     Ok(())
+}
+
+/// Where a group that ends a chain goes: the stated locants, or C-1, and for
+/// two of them both ends.
+fn chain_ends(len: usize, locants_0: &[usize], count: usize) -> Vec<usize> {
+    if !locants_0.is_empty() {
+        locants_0.to_vec()
+    } else if count == 1 {
+        vec![0]
+    } else {
+        vec![0, len - 1]
+    }
 }
 
 fn apply_substituent(

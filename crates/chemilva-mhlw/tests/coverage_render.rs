@@ -143,3 +143,94 @@ async fn bytes_and_urls_go_through_the_same_pipeline() {
         .await
         .is_err());
 }
+
+/// Repeated entries, flags and notes with no text of their own render in every
+/// format without losing the values.
+#[test]
+fn repeated_entries_and_flags_are_written() {
+    let v = json!({
+        "Identification": {"TradeProductIdentity": {"TradeNameEN": "Two of each"}},
+        "Composition": {"CompositionAndConcentration": [
+            {"SubstanceIdentifiers": {"CBI": true,
+                "SubstanceNames": {"GenericName": "secret"}}}]},
+        "PhysicalChemicalProperties": {"FlashPoint": [
+            {"ItemName": "closed cup", "AdditionalInfo": {"FullText": ["13 C", "note"]}},
+            {"ItemName": "open cup", "AdditionalInfo": {"FullText": ["16 C"]}}]},
+        "ToxicologicalInformation": [
+            {"CompositionType": "first-entry", "AcuteToxicity": {"AdditionalInfo": {}}},
+            {"CompositionType": "second-entry"}],
+        "EcologicalInformation": [
+            {"AdditionalInfo": {"FullText": ["eco one"]}},
+            {"AdditionalInfo": {"FullText": ["eco two"]}}]
+    });
+    let s: SdsRoot = serde_json::from_value(v).unwrap();
+    let dir = tempfile::tempdir().unwrap();
+    for lang in LANGUAGES {
+        let text = export::render_text(&s, lang).unwrap();
+        for needle in ["first-entry", "second-entry", "eco two", "secret"] {
+            assert!(text.contains(needle), "{lang:?} {needle}: {text}");
+        }
+        assert!(export::render_markdown(&s, lang).unwrap().contains("16 C"));
+        assert!(!export::render_xlsx(&s, lang).unwrap().is_empty());
+        let config = ConvertConfig {
+            output_language: lang,
+            ..ConvertConfig::default()
+        };
+        let path = dir.path().join("two.docx");
+        convert_from_json(&s, &path, &config).unwrap();
+        assert!(std::fs::metadata(&path).unwrap().len() > 1000);
+    }
+}
+
+#[test]
+fn a_sheet_with_no_sections_says_so_in_each_language() {
+    let s: SdsRoot = serde_json::from_value(json!({})).unwrap();
+    for (lang, attr, words) in [
+        (Language::Japanese, "ja", "抽出されていません"),
+        (Language::English, "en", "not extracted"),
+        (Language::ChineseSimplified, "zh-Hans", "未提取"),
+        (Language::ChineseTraditional, "zh-Hant", "未擷取"),
+        (Language::Korean, "ko", "추출되지 않음"),
+    ] {
+        let html = chemilva_mhlw::converter::html::render_html(&s, lang).unwrap();
+        assert!(html.contains(words), "{lang:?}: {html}");
+        assert!(html.contains(&format!("lang=\"{attr}\"")), "{lang:?}");
+    }
+}
+
+/// First the extraction, then the answer of the correction pass.
+struct Corrects(std::sync::atomic::AtomicUsize);
+
+impl LlmBackend for Corrects {
+    async fn complete(&self, system: &str, _user: &str) -> Result<String, SdsError> {
+        self.0.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+        if system.contains("code validator") {
+            return Ok(r#"[{"original":"H999","corrected":"H225"}]"#.into());
+        }
+        Ok(r#"{"HazardIdentification": {"HazardLabelling": {
+            "HazardStatement": [{"HazardStatementCode": "H999"}]}}}"#
+            .into())
+    }
+}
+
+#[tokio::test]
+async fn invalid_codes_are_sent_back_when_correction_is_on() {
+    let config = ConvertConfig {
+        correction: Some(Default::default()),
+        ..ConvertConfig::default()
+    };
+    let backend = Corrects(Default::default());
+    let (sds, warnings) = convert_bytes_to_json(
+        b"Safety data sheet\nSection 2 H225\n",
+        "a.txt",
+        &backend,
+        &config,
+    )
+    .await
+    .unwrap();
+    assert!(serde_json::to_string(&sds).unwrap().contains("H225"));
+    assert!(
+        warnings.iter().any(|w| w.contains("corrected")),
+        "{warnings:?}"
+    );
+}

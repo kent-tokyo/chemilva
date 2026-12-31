@@ -314,4 +314,15 @@ mod tests {
             cov.cas
         );
     }
+
+    #[test]
+    fn numbers_and_codes_that_only_look_alike_are_skipped() {
+        let ev = extract_evidence(
+            "1-23-4 123456789-12-3 12-3-4 12-345 12-34 12-34- 12-34-56 REACH H22 H225A \
+             AH225 UN12345 AUN1090 un 1090, UN:1090 UN 109",
+        );
+        assert!(ev.cas.is_empty(), "{:?}", ev.cas);
+        assert!(ev.h_codes.is_empty(), "{:?}", ev.h_codes);
+        assert_eq!(ev.un_numbers, ["1090"]);
+    }
 }

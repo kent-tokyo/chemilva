@@ -803,4 +803,54 @@ mod tests {
         let distinct: std::collections::BTreeSet<_> = reasons.iter().chain(&levels).collect();
         assert_eq!(distinct.len(), reasons.len() + levels.len());
     }
+
+    #[test]
+    fn findings_sort_by_level_and_an_empty_list_says_none() {
+        let finding = |level: &str| Finding {
+            level: level.into(),
+            rule: "R".into(),
+            message: level.into(),
+        };
+        let levels = ["OTHER", "WARN", "LOW", "MED", "HIGH", "CRIT"];
+        let sorted: Vec<String> = sorted_findings(&levels.map(finding))
+            .into_iter()
+            .map(|f| f.level)
+            .collect();
+        assert_eq!(sorted, ["CRIT", "HIGH", "MED", "LOW", "WARN", "OTHER"]);
+        let mut out = String::new();
+        render_findings_list(&mut out, &[]);
+        assert_eq!(out, "None.\n\n");
+    }
+
+    #[test]
+    fn every_detail_of_a_provenance_entry_is_written() {
+        let mut p = FieldProvenance::supplied("a.b", "typed");
+        p.source_reference = Some("ref".into());
+        p.source_value = Some("12".into());
+        p.sample_id = Some("s1".into());
+        p.batch_id = Some("b1".into());
+        p.test_method = Some("ISO".into());
+        p.retrieved_at = Some("2026-01-01".into());
+        p.warnings = vec!["w1".into(), "w2".into()];
+        let mut out = String::new();
+        render_provenance_entry(&mut out, &p);
+        for part in [
+            "reference: ref",
+            "value: 12",
+            "sample: s1",
+            "batch: b1",
+            "test method: ISO",
+            "retrieved: 2026-01-01",
+            "warnings: w1; w2",
+        ] {
+            assert!(out.contains(part), "{part}: {out}");
+        }
+        let mut report = build_generation_report(&empty_result());
+        report.release_gate.required_actions.clear();
+        report.unresolved.clear();
+        report.provenance.clear();
+        let text = render_review_report(&report);
+        assert!(text.contains("## Required actions\n\nNone."), "{text}");
+        assert!(text.contains("## Provenance\n\nNone."), "{text}");
+    }
 }

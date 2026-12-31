@@ -339,6 +339,34 @@ mod tests {
     use super::*;
 
     #[test]
+    fn punctuation_and_traditional_characters_are_folded() {
+        assert_eq!(
+            normalize_for_search("，、．。－（）異環鹼鹽鋰鈉鉀鐵銅鋁銀鋅氫氯無劑酸烴 x"),
+            ",,..-()异环碱盐锂钠钾铁铜铝银锌氢氯无剂酸烃x"
+        );
+    }
+
+    #[test]
+    fn long_and_numbered_names_match_their_core() {
+        // Over 40 characters: the part before the first bracket is enough.
+        let name = "Flammable liquid (containing a very long qualifying phrase here)";
+        assert!(source_contains_name("Flammable liquid\n(other)", name));
+        assert!(!source_contains_name("Corrosive solid", name));
+        // A source that prints the name without its positions.
+        assert!(source_contains_name(
+            "六氯-1,3-丁二烯",
+            "1,1,2,3,4,4-六氯-1,3-丁二烯"
+        ));
+        // A stereo mark lost in extraction.
+        assert!(source_contains_name(
+            "βDチオガラクトピラノシド",
+            "βD(-)チオガラクトピラノシド"
+        ));
+        assert!(source_contains("x", "ab"));
+        assert!(!source_contains("abc", " d e "));
+    }
+
+    #[test]
     fn test_source_contains_cas_ascii_hyphen() {
         let source = "成分: エタノール CAS No. 64-17-5 含有量 99%";
         assert!(source_contains_cas(source, "64-17-5"));

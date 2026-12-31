@@ -872,6 +872,33 @@ mod tests {
     }
 
     #[test]
+    fn every_evidence_level_has_a_summary_bucket() {
+        use EvidenceLevel as E;
+        let bucket = |e: E| std::mem::discriminant(&evidence_level_bucket(&e));
+        assert_eq!(
+            bucket(E::ProductTestReport),
+            bucket(E::EquivalentBatchTestReport)
+        );
+        assert_eq!(bucket(E::SupplierSds), bucket(E::UnverifiedUserInput));
+        assert_eq!(
+            bucket(E::RegulatoryDatabase),
+            bucket(E::PeerReviewedLiterature)
+        );
+        let distinct = [
+            E::ProductTestReport,
+            E::SupplierSds,
+            E::ReferenceDatabase,
+            E::DeterministicCalculation,
+            E::ModelEstimate,
+            E::None,
+        ]
+        .map(bucket);
+        for (i, a) in distinct.iter().enumerate() {
+            assert!(!distinct[i + 1..].contains(a), "{i}");
+        }
+    }
+
+    #[test]
     fn blocking_unresolved_produces_blocked() {
         let unresolved = vec![UnresolvedField {
             path: "x".into(),

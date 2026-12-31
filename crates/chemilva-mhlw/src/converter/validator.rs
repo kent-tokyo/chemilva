@@ -31,12 +31,20 @@ impl std::fmt::Display for Finding {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self.rule.as_str() {
             "STRUCTURAL" => write!(f, "{}", self.message),
-            rule if self.level == "WARN" && !rule.starts_with('S') => {
+            // "S2-…" style rules are MHLW compliance rules and keep their level;
+            // a source tag such as "SourceVerify" is written as it came.
+            rule if self.level == "WARN" && !is_section_rule(rule) => {
                 write!(f, "[{}] {}", rule, self.message)
             }
             _ => write!(f, "[{}][{}] {}", self.level, self.rule, self.message),
         }
     }
+}
+
+/// Whether `rule` names a numbered section, as in `S2-GHS-INCOMPLETE`.
+fn is_section_rule(rule: &str) -> bool {
+    rule.strip_prefix('S')
+        .is_some_and(|rest| rest.starts_with(|c: char| c.is_ascii_digit()))
 }
 
 /// Parse a single warning string into a typed [`Finding`].
@@ -691,5 +699,35 @@ mod tests {
         assert!(!looks_like_date("不明"));
         assert!(!looks_like_date("N/A"));
         assert!(!looks_like_date("改訂"));
+    }
+
+    #[test]
+    fn warnings_are_read_back_by_their_shape() {
+        let read = |w: &str| {
+            let f = parse_finding(w);
+            (f.level.clone(), f.rule.clone(), f.to_string())
+        };
+        assert_eq!(
+            read("[SourceVerify] not in source"),
+            (
+                "WARN".into(),
+                "SourceVerify".into(),
+                "[SourceVerify] not in source".into()
+            )
+        );
+        assert_eq!(read("[HIGH][S2-X] m").0, "HIGH");
+        assert_eq!(read("plain text").1, "STRUCTURAL");
+        let sds: SdsRoot = serde_json::from_value(serde_json::json!({
+            "HazardIdentification": {"HazardLabelling": {
+                "HazardStatement": [{"HazardStatementCode": "H225"}]}}
+        }))
+        .unwrap();
+        let warnings = validate(&sds);
+        assert!(
+            warnings
+                .iter()
+                .any(|w| w.contains("Classification is missing")),
+            "{warnings:?}"
+        );
     }
 }

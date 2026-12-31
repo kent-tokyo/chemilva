@@ -90,13 +90,6 @@ pub fn mol_to_iupac(graph: &MolGraph) -> Result<String, ResolveError> {
     let chain = trace_chain(graph, start);
     let chain_len = chain.len();
 
-    if chain_len == 0 {
-        return Err(ResolveError::ParseError {
-            pos: 0,
-            msg: "could not trace carbon chain".to_string(),
-        });
-    }
-
     // Identify the principal characteristic group (PCG) and its IUPAC priority rank.
     // We try numbering from both ends and pick the one giving the lowest locant for the PCG.
     let chain_rev: Vec<usize> = chain.iter().rev().copied().collect();
@@ -244,6 +237,29 @@ fn analyze_chain(graph: &MolGraph, chain: &[usize]) -> Result<ChainInfo, Resolve
                     if has_neighbour(graph, ci, |e| halogen_prefix(e).is_some()) {
                         return Err(unsupported("acyl halides are not supported by iupac_namer"));
                     }
+                    let singles = graph.bonds[ci]
+                        .iter()
+                        .filter(|b| {
+                            b.order == BondOrder::Single
+                                && matches!(graph.atoms[b.to].element, Element::O | Element::N)
+                        })
+                        .count();
+                    let doubles = graph.bonds[ci]
+                        .iter()
+                        .filter(|b| b.order == BondOrder::Double)
+                        .count();
+                    // Carbonic and carbamic acid, ketenes and carbon dioxide
+                    // would otherwise lose an atom or gain one in the name.
+                    let both_n = graph.bonds[ci]
+                        .iter()
+                        .filter(|b| graph.atoms[b.to].element == Element::N)
+                        .count()
+                        == 2;
+                    if doubles > 1 || (singles > 1 && !both_n) {
+                        return Err(unsupported(
+                            "this carbon group is not supported by iupac_namer",
+                        ));
+                    }
                     if has_neighbour(graph, ci, |e| *e == Element::N) {
                         // The amide arm names this carbon.
                     } else if has_oh {
@@ -335,22 +351,6 @@ fn analyze_chain(graph: &MolGraph, chain: &[usize]) -> Result<ChainInfo, Resolve
                 }
             }
         }
-
-        // Check for carbon substituents (methyl, ethyl, etc.) — neighbours that are C
-        // but NOT part of the main chain.
-        let chain_set: std::collections::HashSet<usize> = chain.iter().copied().collect();
-        for bond in &graph.bonds[ci] {
-            if graph.atoms[bond.to].element != Element::C {
-                continue;
-            }
-            if chain_set.contains(&bond.to) {
-                continue;
-            }
-            // It's a carbon substituent. Measure its length.
-            let sub_len = measure_branch(graph, bond.to, ci);
-            let sub_name = alkyl_prefix(sub_len);
-            prefix_map.entry(sub_name).or_default().push(locant);
-        }
     }
 
     // Only one kind of group is written as a suffix, and there are no prefixes
@@ -362,7 +362,7 @@ fn analyze_chain(graph: &MolGraph, chain: &[usize]) -> Result<ChainInfo, Resolve
     }
 
     // Build suffix string
-    let suffix = build_suffix(&pcg, &pcg_locants, n, &unsat);
+    let suffix = build_suffix(&pcg, &pcg_locants, &unsat);
 
     // Build prefix list
     let mut prefixes: Vec<PrefixEntry> = prefix_map
@@ -440,41 +440,6 @@ fn update_pcg(
     }
 }
 
-/// Measure straight-chain length of a substituent branch.
-fn measure_branch(graph: &MolGraph, start: usize, parent: usize) -> usize {
-    let mut len = 1;
-    let mut prev = parent;
-    let mut cur = start;
-    loop {
-        let next = graph.bonds[cur]
-            .iter()
-            .find(|b| graph.atoms[b.to].element == Element::C && b.to != prev)
-            .map(|b| b.to);
-        match next {
-            Some(n) => {
-                prev = cur;
-                cur = n;
-                len += 1;
-            }
-            None => break,
-        }
-    }
-    len
-}
-
-fn alkyl_prefix(len: usize) -> String {
-    match len {
-        1 => "methyl",
-        2 => "ethyl",
-        3 => "propyl",
-        4 => "butyl",
-        5 => "pentyl",
-        6 => "hexyl",
-        _ => "alkyl",
-    }
-    .to_string()
-}
-
 // ── Suffix builder ────────────────────────────────────────────────────────────
 //
 // IUPAC suffix pattern after the stem:
@@ -486,12 +451,7 @@ fn alkyl_prefix(len: usize) -> String {
 // "an" connector only appears when there is a PCG and no unsaturation.
 // Unsaturation infix uses "en"/"yn" (without trailing 'e') when followed by PCG.
 
-fn build_suffix(
-    pcg: &Option<PcgKind>,
-    pcg_locants: &[usize],
-    n: usize,
-    unsat: &[(usize, char)],
-) -> String {
+fn build_suffix(pcg: &Option<PcgKind>, pcg_locants: &[usize], unsat: &[(usize, char)]) -> String {
     match pcg {
         None => {
             if unsat.is_empty() {
@@ -508,7 +468,7 @@ fn build_suffix(
             } else {
                 unsat_suffix(unsat, "en", "yn")
             };
-            let pcg_part = pcg_suffix_part(kind, pcg_locants, n);
+            let pcg_part = pcg_suffix_part(kind, pcg_locants);
             format!("{}{}", unsat_part, pcg_part)
         }
     }
@@ -526,6 +486,9 @@ fn unsat_suffix(unsat: &[(usize, char)], ene: &str, yne: &str) -> String {
             .collect();
         if !locs.is_empty() {
             let mul = multiplier_prefix(locs.len());
+            // "ene" also loses its "e" before "yne".
+            let followed = tag == 'e' && unsat.iter().any(|&(_, t)| t == 'y');
+            let ending = if followed { "en" } else { ending };
             out.push_str(&format!("-{}-{mul}{ending}", locs_str(&locs)));
         }
     }
@@ -533,46 +496,23 @@ fn unsat_suffix(unsat: &[(usize, char)], ene: &str, yne: &str) -> String {
 }
 
 /// The PCG part of the suffix after the "an"/unsat connector.
-/// e.g. Alcohol locant [1] → "-1-ol", CarboxylicAcid locant [1] n=2 → "oic acid"
-fn pcg_suffix_part(kind: &PcgKind, pcg_locants: &[usize], n: usize) -> String {
+/// e.g. Alcohol locant [1] → "-1-ol", two acids → "edioic acid"
+fn pcg_suffix_part(kind: &PcgKind, pcg_locants: &[usize]) -> String {
+    let mult = multiplier_prefix(pcg_locants.len());
+    // The final "e" of the parent stays before a consonant, so before every
+    // multiplied ending.
+    let e = if mult.is_empty() { "" } else { "e" };
+    let locs = format!("-{}-", locs_str(pcg_locants));
     match kind {
-        PcgKind::CarboxylicAcid => {
-            let locs = locant_str_hide_terminal(pcg_locants, n);
-            if pcg_locants.len() > 1 {
-                format!("{}edioic acid", locs)
-            } else {
-                format!("{}oic acid", locs)
-            }
-        }
-        PcgKind::Amide => "amide".to_string(),
-        PcgKind::Nitrile => "enitrile".to_string(),
-        PcgKind::Aldehyde => "al".to_string(),
-        PcgKind::Ketone => {
-            let locs = locant_str_show(pcg_locants);
-            if pcg_locants.len() > 1 {
-                format!("{}edione", locs)
-            } else {
-                format!("{}one", locs)
-            }
-        }
-        PcgKind::Alcohol => {
-            let locs = locant_str_show(pcg_locants);
-            if pcg_locants.len() > 1 {
-                format!("{}ediol", locs)
-            } else {
-                format!("{}ol", locs)
-            }
-        }
-        PcgKind::Amine => {
-            // Amine starts with vowel → elide 'e', no 'e' connector needed.
-            let locs = locant_str_show(pcg_locants);
-            format!("{}amine", locs) // "amine" or "-1-amine"
-        }
-        PcgKind::Thiol => {
-            // Thiol starts with consonant → keep 'e' connector.
-            let locs = locant_str_show(pcg_locants);
-            format!("e{}thiol", locs) // "ethiol" or "e-1-thiol"
-        }
+        // These end a chain, so their locants are never written.
+        PcgKind::CarboxylicAcid => format!("{e}{mult}oic acid"),
+        PcgKind::Amide => format!("{e}{mult}amide"),
+        PcgKind::Aldehyde => format!("{e}{mult}al"),
+        PcgKind::Nitrile => format!("e{mult}nitrile"),
+        PcgKind::Ketone => format!("{e}{locs}{mult}one"),
+        PcgKind::Alcohol => format!("{e}{locs}{mult}ol"),
+        PcgKind::Amine => format!("{e}{locs}{mult}amine"),
+        PcgKind::Thiol => format!("e{locs}{mult}thiol"),
     }
 }
 
@@ -581,25 +521,6 @@ fn locs_str(locs: &[usize]) -> String {
         .map(|l| l.to_string())
         .collect::<Vec<_>>()
         .join(",")
-}
-
-/// Always show locant (for ketone, alcohol – position matters)
-fn locant_str_show(locants: &[usize]) -> String {
-    if locants.is_empty() {
-        return String::new();
-    }
-    format!("-{}-", locs_str(locants))
-}
-
-/// Hide locant if at terminal C-1 or C-n (for acid, aldehyde)
-fn locant_str_hide_terminal(locants: &[usize], n: usize) -> String {
-    if locants.is_empty() {
-        return String::new();
-    }
-    if locants.len() == 1 && (locants[0] == 1 || locants[0] == n) {
-        return String::new();
-    }
-    format!("-{}-", locs_str(locants))
 }
 
 fn multiplier_prefix(n: usize) -> &'static str {
@@ -635,6 +556,23 @@ fn choose_direction(fwd: ChainInfo, rev: ChainInfo) -> ChainInfo {
     let unsat_cmp = compare_locant_sets(&fwd_unsat, &rev_unsat);
     if unsat_cmp != std::cmp::Ordering::Equal {
         return if unsat_cmp == std::cmp::Ordering::Less {
+            fwd
+        } else {
+            rev
+        };
+    }
+
+    // With ene and yne on the same positions, the ene takes the lower one.
+    let enes = |info: &ChainInfo| -> Vec<usize> {
+        info.unsat
+            .iter()
+            .filter(|&&(_, t)| t == 'e')
+            .map(|&(l, _)| l)
+            .collect()
+    };
+    let ene_cmp = compare_locant_sets(&enes(&fwd), &enes(&rev));
+    if ene_cmp != std::cmp::Ordering::Equal {
+        return if ene_cmp == std::cmp::Ordering::Less {
             fwd
         } else {
             rev
@@ -689,6 +627,16 @@ fn assemble_name(info: &ChainInfo, chain_len: usize) -> Result<String, ResolveEr
     }
 
     name.push_str(stem);
+    // A multiplied ending ("diene") takes a linking "a": buta-1,3-diene.
+    let doubles = info.unsat.iter().filter(|&&(_, t)| t == 'e').count();
+    let first = if doubles > 0 {
+        doubles
+    } else {
+        info.unsat.len()
+    };
+    if first > 1 {
+        name.push('a');
+    }
     name.push_str(&info.suffix);
     Ok(name)
 }
