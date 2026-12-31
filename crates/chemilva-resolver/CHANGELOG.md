@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Changed
+
+- The Python bindings need Python 3.9 or later (PyO3 0.30 dropped 3.8).
+
 ### Fixed
 
 - Structure naming: multiplied suffixes are written in full (`propanedioic
