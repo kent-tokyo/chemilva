@@ -1,7 +1,7 @@
 use chemilva_ghs::{Catalog, Identifier};
 use pyo3::{exceptions::PyValueError, prelude::*};
 
-#[pyclass(name = "_GhsCatalog", frozen, skip_from_py_object)]
+#[pyclass(name = "_GhsCatalog", frozen)]
 struct PyGhsCatalog {
     local: Catalog,
 }

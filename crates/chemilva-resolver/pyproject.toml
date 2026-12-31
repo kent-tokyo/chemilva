@@ -6,7 +6,7 @@ build-backend = "maturin"
 name = "chemilva-resolver"
 version = "0.1.0"
 description = "Pure-Rust IUPAC chemical name resolver — Python bindings"
-requires-python = ">=3.8"
+requires-python = ">=3.9"
 license = { text = "MIT OR Apache-2.0" }
 classifiers = [
     "Programming Language :: Rust",
