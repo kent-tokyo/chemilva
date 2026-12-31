@@ -18,7 +18,11 @@ fn cases() -> Value {
 fn engine_matches_the_hand_derived_jis_cases() {
     let file = cases();
     let list = file["cases"].as_array().unwrap();
-    assert!(list.len() >= 40, "the reference set shrank to {}", list.len());
+    assert!(
+        list.len() >= 40,
+        "the reference set shrank to {}",
+        list.len()
+    );
     let mut wrong = Vec::new();
     for case in list {
         let mixture: Mixture = serde_json::from_value(case["mixture"].clone()).unwrap();
