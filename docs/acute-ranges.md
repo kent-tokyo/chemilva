@@ -52,21 +52,25 @@ Measured with `cargo bench -p chemilva-classify` (criterion, release profile, on
 oral route, 4-core container, rustc 1.100.1; 10 samples, 2026-12-31). The ranges
 of the benchmark differ by the kind of mixture: 0 to 98/n % for an incomplete
 one, so that the 100 % limit never applies, and 0 to 200/n % for a complete one,
-so that the 100 % plane cuts the box. "Before" is chemilva 0.9.0, "now" is this
+so that the 100 % plane cuts the box. "Before" is chemilva 0.9.1, "now" is this
 version, both measured in the same environment.
 
 | ranged components | incomplete, before | incomplete, now | complete, before | complete, now |
 |---|---|---|---|---|
-| 2 | 6.3 µs | 6.6 µs | 6.6 µs | 6.9 µs |
-| 5 | 11.0 µs | 11.8 µs | 10.1 µs | 10.5 µs |
-| 8 | 95 µs | 51 µs | 100 µs | 58 µs |
-| 10 | 517 µs | 220 µs | 558 µs | 257 µs |
-| 12 | 2.6 ms | 1.0 ms | 2.2 ms | 0.61 ms |
-| 14 | 12.7 ms | 4.9 ms | 10.5 ms | 3.0 ms |
+| 2 | 9.3 µs | 8.1 µs | 9.1 µs | 9.4 µs |
+| 5 | 15.8 µs | 13.2 µs | 12.8 µs | 13.2 µs |
+| 8 | 78 µs | 30 µs | 66 µs | 28 µs |
+| 10 | 263 µs | 91 µs | 290 µs | 77 µs |
+| 12 | 1.25 ms | 0.36 ms | 0.68 ms | 0.18 ms |
+| 14 | 5.6 ms | 1.5 ms | 3.2 ms | 0.71 ms |
 
-The corners of the box are enumerated with their sum carried along, and branches
-that cannot meet the limit on the sum are left out as a whole. The compositions
-evaluated, and so the results, are the same as in 0.9.0. Time in WebAssembly is
+Neighbouring corners differ in one component, so the sums (total, unknown share,
+concentration / ATE) are updated by that component instead of being added up
+again, and branches that cannot meet the limit on the total are left out as a
+whole. The updated concentration / ATE sum is only used to pass over a composition
+that lies inside the span already found by more than the rounding error; the
+category of every other composition comes from the full formula. The compositions
+counted, and the results, are the same as in 0.9.1. Time in WebAssembly is
 recorded by the JavaScript test as a diagnostic.
 
 ## What is not shown

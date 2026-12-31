@@ -4,6 +4,14 @@
 
 ## [Unreleased]
 
+### Changed
+
+- `chemilva-classify`: the acute toxicity search over concentration ranges updates
+  its sums by the component that changed instead of adding them up again. It is
+  about four times faster with 14 ranged components (complete mixture: 3.2 ms to
+  0.71 ms; incomplete: 5.6 ms to 1.5 ms). The results and `points_evaluated` are
+  unchanged.
+
 ### Fixed
 
 - `chemilva-mhlw`: URL input also refuses `localhost.` and `*.localhost`.
