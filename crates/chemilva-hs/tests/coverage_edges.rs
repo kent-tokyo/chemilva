@@ -141,3 +141,100 @@ fn a_solution_in_solvent_asks_what_is_missing() {
     );
     assert!(missing.contains("suited_to_specific_use"), "{missing}");
 }
+
+#[test]
+fn further_structures_take_their_line() {
+    let e = estimator();
+    for (smiles, code) in [
+        ("COC(=O)c1ccccc1O", "291823"),
+        ("CC(=O)OC(=O)C", "291524"),
+        ("C=C(C)C(=O)OC(=O)C(C)=C", "2916"),
+        ("CCC(=O)OC(=O)CC", "2915"),
+        ("O=C(O)/C=C/c1ccccc1", "291639"),
+        ("O=C(O)C1CCCCC1", "291620"),
+        ("CCCCCCC(=O)O", "291590"),
+        ("OC(=O)C=CC(=O)O", "291719"),
+        ("OC(=O)c1ccccc1C(=O)O", "291739"),
+        ("CC(C)(C)c1ccccc1", "290290"),
+        ("OC1(C)CCCCC1", "290619"),
+        ("Oc1cc(C)cc(C)c1", "290719"),
+        ("Oc1ccccc1CCO", "290729"),
+        ("Oc1ccc(Cl)cc1C(C)C", "290819"),
+        ("O=CC(O)c1ccccc1", "291249"),
+        ("CC(=O)c1ccc(OC)cc1", "291450"),
+        ("CC(=O)C1CCCCC1", "291429"),
+        ("NCCCCCCN", "292122"),
+        ("c1ccccc1CN", "2921"),
+        ("NC(=O)c1ccccc1", "292429"),
+        ("CSSC", "293090"),
+        ("CN(C)C(=S)S", "293020"),
+        ("CN(C)C(=S)SSC(=S)N(C)C", "293030"),
+        ("ClC(Cl)(Cl)C(=O)O", "291540"),
+        ("CC(=O)[O-].[Na+]", "291529"),
+        ("C=CC(=O)OCC", "291612"),
+        ("OC(=O)CC(O)(C(=O)O)CC(=O)O", "291814"),
+        ("OC(=O)CO", "291819"),
+        ("CC(=O)Oc1ccccc1C(=O)O", "291822"),
+    ] {
+        let result = suggest(
+            &e,
+            json!({"smiles": smiles, "composition": {"kind": "substance"}}),
+        );
+        let codes: Vec<String> = result
+            .candidates
+            .iter()
+            .map(|c| c.code.to_string())
+            .collect();
+        assert_eq!(codes, [code], "{smiles}");
+    }
+}
+
+#[test]
+fn each_stated_function_of_a_preparation_names_its_line() {
+    let e = estimator();
+    for (function, code) in [
+        ("solvent", "3814"),
+        ("antifreeze", "3820"),
+        ("brake_fluid", "3819"),
+        ("pesticide_or_disinfectant", "3808"),
+        ("catalyst", "3815"),
+        ("diagnostic_reagent", "3822"),
+        ("metal_treatment", "3810"),
+        ("fuel_or_oil_additive", "3811"),
+        ("graphite", "3801"),
+        ("activated_carbon", "3802"),
+        ("finishing_agent", "3809"),
+        ("rubber_or_plastics_additive", "3812"),
+        ("fire_extinguisher_charge", "3813"),
+        ("refractory_cement", "3816"),
+        ("culture_medium", "3821"),
+        ("industrial_fatty_acid_or_alcohol", "3823"),
+        ("biodiesel", "3826"),
+        ("insecticide", "380891"),
+        ("fungicide", "380892"),
+        ("herbicide", "380893"),
+        ("disinfectant", "380894"),
+        ("nickel_catalyst", "381511"),
+        ("precious_metal_catalyst", "381512"),
+        ("supported_catalyst", "381519"),
+        ("unsupported_catalyst", "381590"),
+        ("residual", "3824"),
+    ] {
+        let result = suggest(
+            &e,
+            json!({"name": "product X", "composition": {"kind": "preparation"},
+                   "preparation_function": function}),
+        );
+        let first = result.candidates.first().map(|c| c.code.to_string());
+        assert!(
+            first.as_deref().is_some_and(|c| c.starts_with(code)),
+            "{function}: {first:?}"
+        );
+        let expected = if matches!(function, "antifreeze" | "culture_medium") {
+            Status::MultipleCandidates
+        } else {
+            Status::SingleCandidate
+        };
+        assert_eq!(result.status, expected, "{function}");
+    }
+}
