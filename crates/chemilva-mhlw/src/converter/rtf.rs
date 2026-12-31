@@ -259,4 +259,13 @@ mod tests {
     fn not_rtf() {
         assert_eq!(text(b"plain"), None);
     }
+
+    #[test]
+    fn symbols_quotes_and_broken_escapes() {
+        let rtf = b"{\\rtf1\\ansi a\\~b\\_c\\\r\nd\\zz\\'zz\\lquote x\\rquote \\ldblquote y\\rdblquote \r\n}";
+        assert_eq!(
+            text(rtf).unwrap(),
+            "a b-c\nd\u{2018}x\u{2019}\u{201c}y\u{201d}"
+        );
+    }
 }
