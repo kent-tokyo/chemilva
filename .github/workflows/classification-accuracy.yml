@@ -11,6 +11,7 @@ on:
     paths:
       - 'crates/chemilva-classify/src/**'
       - 'scripts/checks/crosscheck_go_clp/**'
+      - 'validation/results/classification-accuracy.json'
       - '.github/workflows/classification-accuracy.yml'
 
 permissions:
@@ -35,5 +36,6 @@ jobs:
       - name: Compare
         shell: bash
         run: |
-          python3 scripts/checks/crosscheck_go_clp/compare.py target/release/chemilva /tmp/xcheck | tee result.txt
+          python3 scripts/checks/crosscheck_go_clp/compare.py target/release/chemilva /tmp/xcheck \
+            --check validation/results/classification-accuracy.json | tee result.txt
           { echo '```'; cat result.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
