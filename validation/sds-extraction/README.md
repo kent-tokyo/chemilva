@@ -92,6 +92,24 @@ numbers and amounts than Tesseract, but takes about 23 times as long. Only
 these two figures were scored: names, wrong extra text and table layout were
 not. Reproduce with `company_ocr.py`.
 
+#### mojifolia
+
+The same pages and scoring with [mojifolia](https://github.com/kent-tokyo/mojifolia)
+`ede1a93`, by model set:
+
+| | PP-OCRv5 mobile | PP-OCRv6 small | PP-OCRv5 server |
+|---|---|---|---|
+| CAS numbers read | 121/121 | 121/121 | 121/121 |
+| Amounts on the CAS line | 86/120 | 86/120 | 84/120 |
+| Seconds for 20 pages, 4 cores | 64 | 50 | 1008 |
+
+The server set is not shipped with mojifolia; it was built from the models used
+for ocrs-cjk. `--tables --format csv` with v6 small kept 107/121 CAS numbers;
+with the fix in [mojifolia#1](https://github.com/kent-tokyo/mojifolia/pull/1),
+119/121. Row structure in the CSV was not scored
+([mojifolia#2](https://github.com/kent-tokyo/mojifolia/issues/2)). Reproduce with
+`company_mojifolia.py` on the images that `company_ocr.py` wrote.
+
 ## Synthetic documents
 
 180 documents in Japanese, English, Chinese and Korean, in nine layouts
