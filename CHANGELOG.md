@@ -4,6 +4,14 @@
 
 ## [Unreleased]
 
+### Added
+
+- `chemilva-mhlw`: scanned PDFs and images are read with
+  [mojifolia](https://github.com/kent-tokyo/mojifolia) when
+  `CHEMILVA_MOJIFOLIA_MODELS` names its model manifest. Table cells of one row stay
+  on one line. Tesseract reads the pages mojifolia cannot, and everything when the
+  variable is not set, as before.
+
 ## [0.13.0] - 2027-01-01
 
 ### Breaking
