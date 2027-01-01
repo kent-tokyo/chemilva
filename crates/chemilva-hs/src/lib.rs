@@ -3,6 +3,7 @@
 //! It looks up and searches published descriptions. It does not classify goods.
 #![forbid(unsafe_code)]
 
+mod agreement;
 mod code;
 mod estimate;
 #[cfg(feature = "structure")]
@@ -22,6 +23,7 @@ mod suggestion;
 mod table;
 mod text;
 
+pub use agreement::{LevelAgreement, Question, Source as EvidenceSource, Verdict};
 pub use chemilva_core::{Date, Error, Source};
 pub use code::{Code, Level};
 pub use estimate::Estimator;
