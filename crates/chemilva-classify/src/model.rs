@@ -194,6 +194,43 @@ pub struct Outcome {
     /// Present when concentration ranges were searched.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub search: Option<Search>,
+    /// What would settle a `straddles` verdict; only given by
+    /// [`classify_explained`](crate::classify_explained).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub resolution: Option<Resolution>,
+}
+
+/// One sub-range of an ingredient's stated range and the result it gives.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct Part {
+    pub min: Percent,
+    pub max: Percent,
+    /// The category the endpoint reaches when the ingredient lies in
+    /// `min..=max`; `None` is "not classified". The other ranges stay as stated.
+    pub category: Option<String>,
+}
+
+/// An ingredient whose concentration alone settles a held result.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct Pivot {
+    pub component_id: String,
+    /// The range as stated.
+    pub stated: Interval,
+    /// The stated range cut into pieces that each decide the endpoint. Where two
+    /// neighbours differ, the result changes at the start of the second.
+    pub parts: Vec<Part>,
+}
+
+/// Why a result straddles and what would settle it (computed by classifying
+/// again with one ingredient's range narrowed; no rule is repeated).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct Resolution {
+    pub ranged_components: usize,
+    /// Ingredients whose own concentration settles the result wherever the others
+    /// stay within their stated ranges. Empty when several would have to be
+    /// narrowed together.
+    pub pivotal: Vec<Pivot>,
+    pub advice: String,
 }
 
 #[derive(Debug, Clone, Serialize)]

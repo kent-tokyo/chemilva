@@ -19,8 +19,9 @@
 
 mod engine;
 mod model;
+mod resolve;
 mod tables;
 
 pub use chemilva_core::{Error, Percent};
-pub use engine::{classify, classify_json};
+pub use engine::{classify, classify_explained, classify_explained_json, classify_json};
 pub use model::*;

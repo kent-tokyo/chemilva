@@ -41,7 +41,7 @@ The understood differences, each decided from the input:
 
 1,000 mixtures with ranges; 20 compositions inside the ranges, each adding up to 100 %
 (uniform, at the corners, one ingredient pushed to an end), were classified by
-go-clp: 260,000 compositions. A determinate verdict must equal go-clp at every
+go-clp: 20,000 compositions, 260,000 classification comparisons. A determinate verdict must equal go-clp at every
 point; a held verdict must contain every point between `at_lower` and `at_upper`.
 
 | Measure | Result |
@@ -149,6 +149,25 @@ Where the SDS names the class, **the concentration ranges are the largest cause*
 (`< 5`, `1 - 10`), and a result that differs inside the range is held; that is not a
 gap a better database closes. `as listed` removes the second cause by assumption and
 leaves the same other causes (532 / 17 without an entry).
+
+### What would settle a result held by ranges
+
+`chemilva classify --explain` (`classify_explained` in Rust) adds a `resolution` to
+each result held by `straddles`: the ingredients whose concentration alone settles it
+wherever the other ranges stay as stated, and the pieces of their range with the result
+of each (the result changes at the start of the next piece, to one unit of 10^-9 percent).
+It classifies again with one range narrowed, so it repeats no rule. The results held by
+ranges in `strict`, counted by `validation/nist-sds/compare.py`:
+
+| | all 1,196 | the 273 where the SDS names a class |
+|---|---|---|
+| Held by ranges | 163 | 121 |
+| One ingredient settles it | 21 (12.9 %) | 14 (11.6 %) |
+| No single ingredient settles it | 142 | 107 |
+
+Most held results therefore need several ranges narrowed together; naming which ones
+is the next step. Reading the ranges as "state the concentration of the one ingredient
+more exactly" settles about one result in nine here.
 
 ### The differences
 

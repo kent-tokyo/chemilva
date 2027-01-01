@@ -31,6 +31,11 @@ compliance.
   100 % when complete) and the points where the unknown share is 10 %, up to 14
   ranged components; `search` in the outcome says how many were evaluated. See
   [docs/acute-ranges.md](../../docs/acute-ranges.md).
+- `classify_explained` (CLI `classify --explain`) adds `resolution` to each result held
+  by `straddles`: the ingredients whose concentration alone settles it and the pieces of
+  their range with the result of each. It classifies again with one range narrowed and
+  repeats no rule. Where no single ingredient settles it, `pivotal` is empty and several
+  ranges have to be narrowed together.
 - A needed input that is absent (physical state, viscosity, an M-factor) gives
   `undetermined` (`missing_input`).
 - Physical hazards follow from tests; they are listed in `requires_testing`.
