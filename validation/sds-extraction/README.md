@@ -94,6 +94,12 @@ limits that Studio writes as a range to 0 or 100 % by design, and 7 are rows
 without a CAS number in one document that the scorer paired out of order (every
 certain amount there is one the document states).
 
+**Documents not used for the rules.** On 17 other published SDSs (URLs in the
+results file), every stated amount was compared with the page image: 0 of 113
+wrong with the fixes, 1 of 114 before (a version number). Claude made the
+comparison and no one else has checked it. It covers wrong stated amounts only,
+not rows left out, and the documents are mostly clean ruled tables.
+
 ### OCR on page images
 
 One composition page from each of 20 of the documents, rendered at 200 dpi.
