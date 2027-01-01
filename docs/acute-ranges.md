@@ -64,6 +64,21 @@ version, both measured in the same environment.
 | 12 | 1.25 ms | 0.36 ms | 0.68 ms | 0.18 ms |
 | 14 | 5.6 ms | 1.5 ms | 3.2 ms | 0.71 ms |
 
+Beyond the limit of 14, measured the same way (2026-12-31, chemilva 0.10.0):
+
+| components | every concentration a single value | every concentration a range |
+|---|---|---|
+| 16 | 14 µs | 16 µs, `undetermined` (`limit_reached`) |
+| 20 | 17 µs | 17 µs, `undetermined` (`limit_reached`) |
+| 24 | 19 µs | 19 µs, `undetermined` (`limit_reached`) |
+
+With single values there is nothing to search: the time is the classification of all
+endpoints, and grows only with the number of ingredients. With more than 14 ranges the
+search is not started, so the time says nothing about its cost, and the result is
+held. The limit is a cost bound, not a property of the rule: the Lean model
+(`formal/classify`) shows that a search needs at most one free ingredient per slope
+class (the pinning by the 100 % and 10 % planes is not proved), but the engine does not use that reduction yet.
+
 Neighbouring corners differ in one component, so the sums (total, unknown share,
 concentration / ATE) are updated by that component instead of being added up
 again, and branches that cannot meet the limit on the total are left out as a

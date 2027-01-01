@@ -14,6 +14,7 @@ on:
       - 'validation/results/classification-accuracy.json'
       - 'validation/nist-sds/**'
       - 'validation/results/nist-sds-comparison.json'
+      - 'validation/results/nist-sds-with-nite.json'
       - 'docs/accuracy*.md'
       - '.github/workflows/classification-accuracy.yml'
 

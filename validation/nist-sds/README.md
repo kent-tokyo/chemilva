@@ -54,6 +54,39 @@ neither is compared. Each pair is `same`, `chemilva more severe`, `chemilva less
 The SDS is not the truth: it follows the US rules and NIST's own reading of the
 ingredient data. A difference shows where to look, not which side is wrong.
 
+## What is recorded about each result
+
+- **Why a result is held**, computed from the input and the engine's own reason:
+  an ingredient of the relevant share has no entry, an ingredient has an entry but
+  no class for the endpoint, the concentration ranges reach different results, a
+  category the rules do not evaluate, or a viscosity the SDS does not state. The
+  counts add up to the number of held results, or the run fails.
+- **Decided and same**, as a pair: *decided* is a result that is not held, as a share
+  of the comparisons that were not refused; *same* is the share of the decided ones
+  equal to the SDS. Each is given for all classes and for those the SDS names.
+- **Where a difference comes from**: `ingredient_data` (the class or limit an ingredient
+  is given), `sds_judgement` (the SDS rests on something the classifier is not given),
+  `unsettled` (not decided here). The rule books are not separated: no difference is
+  attributed to them, and the eye 2A/2B the SDS states is only a difference when the
+  classifier finds no eye class at all.
+
+`python3 compare.py run BINARY --report differences.md` writes one line per
+difference where the SDS names the class, with the ingredients that carry it.
+The reading of each is in [`less-severe.md`](less-severe.md).
+
+## A second source: NITE integrated GHS classification results
+
+`compare.py run BINARY --nite list_nite_all.xlsx --retrieved-on YYYY-MM-DD
+[--out-nite FILE | --check-nite FILE]` reads the workbook from
+<https://www.chem-info.nite.go.jp/chem/ghs/files/list_nite_all.xlsx> (NITE's page says
+the results may be freely quoted or copied for making labels and SDSs; the workbook
+is **not** stored here) and fills the classes Annex VI does not state. Annex VI wins
+where it lists a class. A CAS number with two conflicting records is left out. Classes
+outside what the rule books evaluate (acute category 5, skin category 3) count as "not
+classified". The result is
+[`validation/results/nist-sds-with-nite.json`](../results/nist-sds-with-nite.json), with the
+workbook's SHA-256; only totals are kept, so CI does not run it.
+
 ## Reproduce it
 
 ```

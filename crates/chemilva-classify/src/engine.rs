@@ -406,9 +406,11 @@ fn skin(m: &Mixture, sel: Sel) -> Eval {
                 }
                 label = cat;
             } else if irritant {
+                // Only an ingredient of 1 % or more is considered (Annex I 3.2.3.3.1,
+                // JIS Z 7252 table 9); a corrosive is the exception.
                 if c.additivity_not_applicable {
                     n2 += x;
-                } else {
+                } else if x >= pc("1") {
                     c2 += x;
                 }
                 label = "2".into();
@@ -495,6 +497,9 @@ fn eye(m: &Mixture, sel: Sel) -> Eval {
         // An ingredient that is both skin corrosive and eye category 1 counts once.
         let corrosive = skin_corrosive || eye_tokens.iter().any(|t| t == "1");
         let irritant = eye_tokens.iter().any(|t| t.starts_with('2'));
+        // An irritant below 1 % is not a considered ingredient (Annex I 3.3.3.3.1,
+        // JIS Z 7252 table 11); a corrosive is the exception.
+        let irritant = irritant && (x >= pc("1") || c.additivity_not_applicable);
         let (slot, label) = match (corrosive, irritant, c.additivity_not_applicable) {
             (true, _, false) => (&mut c1, "1"),
             (true, _, true) => (&mut n1, "1"),
@@ -517,10 +522,13 @@ fn eye(m: &Mixture, sel: Sel) -> Eval {
     e.cat = severest(e.cat.clone().into_iter().chain(published));
     note_specific_limits(m, "serious_eye_damage_irritation", &mut e);
     note_specific_limits(m, "skin_corrosion_irritation", &mut e);
-    // Unknown only where neither the eye nor the skin class is usable.
+    // Unknown unless the eye class is stated or the skin class says "corrosive":
+    // only a skin corrosive is known to damage the eye (category 1). A skin
+    // irritant (category 2) or "not classified" says nothing about the eye.
     e.unknown = unknown_possible(m, &|c| {
         matches!(seen(c, "serious_eye_damage_irritation"), Seen::Unknown)
-            && !matches!(seen(c, "skin_corrosion_irritation"), Seen::Cats(_))
+            && !matches!(seen(c, "skin_corrosion_irritation"), Seen::Cats(t)
+                if t.iter().any(|t| matches!(t.as_str(), "1" | "1A" | "1B" | "1C")))
     });
     e
 }

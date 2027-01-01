@@ -81,8 +81,9 @@ ids, ...): 9 refused, 1 held, 0 classified.
   unknown-ingredient branch of the acute toxicity formula (go-clp has no such
   notion). That branch is covered by `tests/acute_search.rs` and the Lean model
   ([acute-ranges.md](acute-ranges.md)).
-- A hand-derived set of 50 JIS Z 7252 cases ([`validation/jis-mixtures`](../validation/jis-mixtures/cases.json))
-  is checked in `cargo test`. NITE-Gmiccs has **not** been compared: its results
+- A set of 360 JIS Z 7252 cases ([`validation/jis-mixtures`](../validation/jis-mixtures/cases.json)),
+  50 derived by hand and 310 built by `reference.py` from the tables of the ministry's document
+  without calling the engine, is checked in `cargo test`. NITE-Gmiccs has **not** been compared: its results
   need NITE's permission to be used ([how to prepare it](../scripts/checks/nite_gmiccs/README.md)).
 - Real safety data sheets are compared below ([Real safety data sheets](#real-safety-data-sheets));
   the mixtures of this section are synthetic.
@@ -111,28 +112,66 @@ classified" would get.
 | Comparisons (13 classes per mixture; the refused input counts once) | 1,197 | 1,197 |
 | Same category | 94 | 411 |
 | chemilva more severe | 44 | 33 |
-| chemilva less severe | 5 | 27 |
-| Held (`undetermined`) | 1,053 | 725 |
+| chemilva less severe | 1 | 27 |
+| Held (`undetermined`) | 1,057 | 725 |
 | Input refused | 1 | 1 |
 | Differences without a reason | 0 | 0 |
 
-Counting only the 273 comparisons where the SDS names a class:
-same 94, chemilva more severe 3, less severe
-27, held 149 (`as listed`).
+A result is only worth as much as the share of cases it decides, so both figures
+go together. *Decided* is a result that is not held, as a share of the 1,196
+comparisons that were not refused; *same* is the share of the decided results that
+equal the SDS.
 
-Every difference has a reason computed from the input:
+| | strict | as listed |
+|---|---|---|
+| Decided, all 1,196 comparisons | 139 (11.6 %) | 471 (39.4 %) |
+| Same, of the decided | 67.6 % | 87.3 % |
+| Decided, the 273 where the SDS names a class | 99 (36.3 %) | 124 (45.4 %) |
+| Same, of the decided | 91.9 % | 75.8 % |
+
+The agreement is not an accuracy: the SDS names only the classes NIST reached, so a
+class the classifier decides and the SDS does not name counts as "more severe".
+
+### Why results are held
+
+Each held result is given its cause, computed from the input.
+
+| Count (strict, all 1,196 / the 273 where the SDS names a class) | Cause |
+|---|---|
+| 532 / 17 | An ingredient of the relevant share has no entry in Annex VI |
+| 330 / 25 | An ingredient has an entry, but Annex VI states no class for this endpoint |
+| 163 / 121 | The stated concentration ranges reach different results |
+| 21 / 0 | STOT single category 3 (not evaluated) |
+| 11 / 11 | Aspiration needs a kinematic viscosity, which the SDS does not state |
+
+Where the SDS names the class, **the concentration ranges are the largest cause**
+(121 of 174), not missing ingredient classes (42). The SDSs give commercial ranges
+(`< 5`, `1 - 10`), and a result that differs inside the range is held; that is not a
+gap a better database closes. `as listed` removes the second cause by assumption and
+leaves the same other causes (532 / 17 without an entry).
+
+### The differences
+
+Every difference has a reason computed from the input. Where the SDS names the
+class, the reading of each is in
+[`validation/nist-sds/less-severe.md`](../validation/nist-sds/less-severe.md).
 
 | Count (strict / as listed) | Reason |
 |---|---|
-| 19 / 21 | Acute toxicity: the additivity formula over the harmonised categories reaches a category the SDS does not state (mostly nitric and hydrofluoric acid solutions, where the harmonised acute classes count at any concentration) |
+| 19 / 21 | Acute toxicity: the additivity formula over the categories of the ingredients reaches a category the SDS does not state (mostly nitric and hydrofluoric acid solutions, where the harmonised acute classes count at any concentration) |
 | 12 / 12 | A harmonised class of an ingredient reaches its limit and the SDS does not state that class (nickel, cobalt, cadmium and beryllium salts, crude oil, n-hexane) |
 | 13 / 0 | Acute toxicity: with more than 10 % of the mixture unknown, Annex I 3.1.3.6.2.3 removes that share from the numerator, which raises the category |
-| 4 / 11 | The SDS states eye or skin 2A or 2B; CLP has no such sub-category |
-| 0 / 10 | No ingredient has that class in Annex VI (aspiration for base oils and crude oil, carcinogenicity and reproductive toxicity for lead and mercury salts) |
-| 0 / 3 | The ingredient carries the class but below the limit, and the SDS classifies the mixture anyway |
+| 0 / 15 | No ingredient states that class (aspiration for base oils, carcinogenicity and reproductive toxicity for lead and mercury salts, eye and inhalation classes) |
+| 0 / 9 | The ingredient carries the class but below the limit, and the SDS classifies the mixture anyway |
 | 1 / 1 | The ingredient is category 1 below the limit for mixture category 1, so the rule gives category 2 (beryllium nitrate 1 %, STOT RE) |
 | 0 / 2 | Acute toxicity: 10 % methanol does not reach a category by the formula, the SDS keeps the ingredient's own category |
 | 1 / 1 | The SDS's minimum concentrations add up to more than 100 % (SRM 3106) |
+
+Reading the differences one by one found a fault in the classifier: an ingredient
+that states skin category 2 and no eye class was taken as knowing its eye class, so
+four eye results were "not classified" instead of held. That is fixed; only a skin
+corrosive is known to damage the eye. It shows in the table as `chemilva less severe`
+falling from 5 to 1 in `strict`.
 
 The specific concentration limits of Annex VI are applied where the entry states
 them: they decide the skin and eye sub-category of 17 acid solutions and the
@@ -140,21 +179,51 @@ repeated-exposure class of the lead and mercury ones. Where such an ingredient i
 taken out of the summation and nothing else carries the class, the result is held
 rather than classified.
 
-The held results are the point of the exercise: most ingredients of these
-mixtures (metal nitrates, petroleum streams, pesticide standards) have no
-harmonised entry, so a published list alone cannot classify them. `held` is
-never read as "not classified".
+### With a second source of ingredient classes
+
+63 of the 107 ingredients have no entry in Annex VI. The NITE integrated GHS
+classification results (Japanese government classification, retrieved 2026-12-31)
+have a record for 16 of those 63, and for 55 ingredients in all. Adding its classes
+where Annex VI states none gives
+[`validation/results/nist-sds-with-nite.json`](../validation/results/nist-sds-with-nite.json).
+The NITE file is read from a local copy and is **not** stored in this repository;
+only these totals are (how to reproduce: [`validation/nist-sds`](../validation/nist-sds/README.md)).
+
+| | strict | strict + NITE | as listed | as listed + NITE |
+|---|---|---|---|---|
+| Decided, all 1,196 | 139 (11.6 %) | 329 (27.5 %) | 471 (39.4 %) | 526 (44.0 %) |
+| Same, of the decided | 67.6 % | 56.2 % | 87.3 % | 72.2 % |
+| Decided, the 273 where the SDS names a class | 99 (36.3 %) | 144 (52.7 %) | 124 (45.4 %) | 149 (54.6 %) |
+| Same, of the decided | 91.9 % | 90.3 % | 75.8 % | 89.3 % |
+| Same category | 94 | 185 | 411 | 380 |
+| chemilva less severe | 1 | 3 | 27 | 9 |
+| chemilva more severe | 44 | 141 | 33 | 137 |
+| Held | 1,057 | 867 | 725 | 670 |
+
+More ingredient data decides more results without making the classifier lenient:
+`less severe` does not rise in `as listed` (27 to 9) and rises by two in `strict`
+(1 to 3: nitric acid at 1 % and benzene at 1 %, both below the limits the rule
+gives, where the SDS applies a pH rule or its own judgement). The share that equals
+the SDS falls among all results because the extra data adds classes the SDS does not
+name (97 more "chemilva more severe" in `strict`); where the SDS names the class it
+stays about 90 %. Records of 3 CAS numbers conflict and are left out.
 
 ### What this does not show
 
 - No test data, bridging principle or expert judgement is applied, and these are
   the three things a real classification uses first.
-- The ingredient classes come from one list for one jurisdiction. The
-  US classification of the same product may rest on other sources.
+- The ingredient classes come from Annex VI (EU) and, in the last table, the NITE
+  list (Japan). The US classification of the same product may rest on other sources.
 - 220 other SDSs were not used, by the rule written beforehand: 79 state no GHS
   health classification, 59 list fewer than two components with a concentration,
   64 are gases, 7 list constituents of a component as well, 10 have no ingredient
   in Annex VI and 1 is one SDS for several solutions.
+- No difference is attributed to the US and EU rule books themselves: every
+  difference traces to the data or to an SDS judgement. Where the SDS states eye 2A
+  or 2B (CLP has no sub-categories) that is not a difference of its own: the result
+  only differs when the classifier finds no eye class at all.
+- The comparison says nothing about NITE-Gmiccs, whose results need NITE's permission
+  to be used.
 
 ## Reproduce it
 
