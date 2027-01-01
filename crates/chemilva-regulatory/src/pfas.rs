@@ -22,8 +22,9 @@ pub enum PfasOutcome {
 pub struct PfasRule {
     /// The structural unit as the definition writes it.
     pub unit: &'static str,
-    /// Atom indices of each match, numbered as the atoms appear in the SMILES.
-    pub atoms: Vec<Vec<usize>>,
+    /// The carbon atoms the unit starts from, numbered from 0 as the atoms
+    /// appear in the SMILES.
+    pub atoms: Vec<usize>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -63,7 +64,7 @@ const DEFINITIONS: &[Definition] = &[
         title: "OECD 2021",
         units: &[(
             "a fully fluorinated methyl or methylene carbon atom, without any H, Cl, Br or I atom attached to it",
-            "[CX4;H0;!$(C~[Cl,Br,I])](F)F",
+            "[$([CX4;H0;!$(C~[Cl,Br,I])](F)F)]",
         )],
         source: "OECD, Reconciling Terminology of the Universe of PFAS, ENV/CBC/MONO(2021)25, as quoted in PMC10827356",
         source_url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC10827356/",
@@ -75,15 +76,15 @@ const DEFINITIONS: &[Definition] = &[
         units: &[
             (
                 "R-(CF2)-CF(R')R'', both carbons saturated",
-                "[CX4](F)(F)[CX4]F",
+                "[$([CX4](F)(F)[CX4]F)]",
             ),
             (
                 "R-CF2OCF2-R', R and R' being F, O or saturated carbon",
-                "[CX4](F)(F)([F,O,$([CX4])])O[CX4](F)(F)[F,O,$([CX4])]",
+                "[$([CX4](F)(F)([F,O,$([CX4])])O[CX4](F)(F)[F,O,$([CX4])])]",
             ),
             (
                 "CF3C(CF3)R'R'', R' and R'' being F or saturated carbon",
-                "[CX4](F)(F)(F)[CX4]([CX4](F)(F)F)([F,$([CX4])])[F,$([CX4])]",
+                "[$([CX4]([CX4](F)(F)F)([CX4](F)(F)F)([F,$([CX4])])[F,$([CX4])])]",
             ),
         ],
         source: "40 CFR 705.3",
@@ -111,15 +112,10 @@ pub fn pfas_screen(smiles: Option<&str>) -> Result<PfasReport, Error> {
         if let Ok(molecule) = &parsed {
             for &(unit, smarts) in d.units {
                 let query = parse_smarts(smarts).map_err(|e| Error(format!("{smarts}: {e:?}")))?;
-                // The same atoms reached by another order are one match.
-                let atoms: BTreeSet<Vec<usize>> =
+                let atoms: BTreeSet<usize> =
                     find_match_atom_sets_perceived(&query, molecule, &MatchConfig::default())
                         .into_iter()
-                        .map(|set| {
-                            let mut atoms: Vec<usize> = set.into_iter().map(Into::into).collect();
-                            atoms.sort_unstable();
-                            atoms
-                        })
+                        .flatten()
                         .collect();
                 if !atoms.is_empty() {
                     matched.push(PfasRule {
