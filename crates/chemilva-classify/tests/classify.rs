@@ -107,6 +107,41 @@ fn an_irritant_below_one_percent_is_not_added_to_the_weighted_sum() {
 }
 
 #[test]
+fn a_skin_irritant_says_nothing_about_the_eye() {
+    // Only a skin corrosive is known to damage the eye. An ingredient that states
+    // skin category 2 and no eye class leaves the eye class unknown, so a large
+    // share of it must hold the result, not give "not classified".
+    let eye = "serious_eye_damage_irritation";
+    let skin = "skin_corrosion_irritation";
+    let solvent = |skin_class: &str| {
+        mixture(
+            true,
+            vec![
+                comp("solvent", "99", "99", json!({ skin: skin_class })),
+                comp("water", "1", "1", json!({ eye: "not classified" })),
+            ],
+        )
+    };
+    for skin_class in ["Category 2", "not classified"] {
+        let o = run(&solvent(skin_class), eye);
+        assert!(
+            matches!(
+                o.verdict,
+                Verdict::Undetermined {
+                    reason: Reason::UnknownComponents,
+                    ..
+                }
+            ),
+            "skin {skin_class}: {:?}",
+            o.verdict
+        );
+    }
+    // A skin corrosive at 99 % is eye category 1 whatever the eye class says.
+    let o = run(&solvent("Category 1B"), eye);
+    assert_eq!(category(&o), Some("1"));
+}
+
+#[test]
 fn eye_counts_a_skin_corrosive_once() {
     let ep = "serious_eye_damage_irritation";
     let both = comp(
