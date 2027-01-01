@@ -79,14 +79,18 @@ part was not transcribed. Reproduce with `company.py fetch`, then
 One composition page from each of 20 of the documents, rendered at 200 dpi.
 PP-OCRv5 server models for ocrs-cjk, `jpn+eng` or `eng` for Tesseract 5.
 
-| | Tesseract | ocrs-cjk `2f72f76` | ocrs-cjk with [ocrs-cjk#1](https://github.com/kent-tokyo/ocrs-cjk/pull/1) |
-|---|---|---|---|
-| CAS numbers read | 114/121 | 14/121 | 33/121 |
-| Amounts on the CAS line | 75/120 | 4/120 | 11/120 |
-| Seconds for 20 pages, 4 cores | 37 | 1330 | 851 |
+| | Tesseract | ocrs-cjk `2f72f76` | ocrs-cjk `9bfd7a4` | ocrs-cjk `c0cf4e4` |
+|---|---|---|---|---|
+| CAS numbers read | 114/121 | 14/121 | 33/121 | 120/121 |
+| Amounts on the CAS line | 75/120 | 4/120 | 11/120 | 87/120 |
+| Seconds for 20 pages, 4 cores | 38 | 1330 | 851 | 854 |
 
-ocrs-cjk is not yet a replacement for Tesseract on these tables. Reproduce with
-`company_ocr.py`.
+`9bfd7a4` is the head of [ocrs-cjk#1](https://github.com/kent-tokyo/ocrs-cjk/pull/1) (closed);
+`c0cf4e4` is the merge of [ocrs-cjk#3](https://github.com/kent-tokyo/ocrs-cjk/pull/3),
+which recognizes table cells separately. On these pages it reads more CAS
+numbers and amounts than Tesseract, but takes about 23 times as long. Only
+these two figures were scored: names, wrong extra text and table layout were
+not. Reproduce with `company_ocr.py`.
 
 ## Synthetic documents
 
