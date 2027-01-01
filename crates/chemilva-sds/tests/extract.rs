@@ -237,3 +237,94 @@ fn a_range_cut_by_the_line_end() {
         );
     }
 }
+
+/// The block layout of EU SDSs: name and amount, then the identifiers.
+#[test]
+fn cas_number_on_a_line_below_its_name_and_amount() {
+    let text = "SECTION 3: Composition/information on ingredients\n\
+        Product/ingredient name      Identifiers          %        Classification\n\
+        Propan-2-ol                  REACH #:             ≤3       Flam. Liq. 2, H225\n\
+        \x20                           EC: 200-661-7                 Eye Irrit. 2, H319\n\
+        \x20                           CAS: 67-63-0\n\
+        \n\
+        Ethanol                      1.0 - 10 Flam. Liq. 2;H225\n\
+        \x20 CAS Number: 0000064-17-5                          Eye Irrit. 2;H319\n\
+        Acetone                      25- < 50 %           Flam. Liq. 2\n\
+        \x20 67-64-1                                          H225\n\
+        Solvents, C8-C12,            2,5- < 10 %          Aquatic Chronic 2\n\
+        aromatics (2-25%)                                  H411\n\
+        \x20 1174921-69-7\n\
+        SECTION 4: First aid measures\n";
+    let x = run(text);
+    assert_accounted(text, &x);
+    let found: Vec<_> = x
+        .components
+        .iter()
+        .map(|c| {
+            let (min, max, _) = bounds(c);
+            (c.cas.value.as_deref().unwrap(), min, max)
+        })
+        .collect();
+    assert_eq!(
+        found,
+        [
+            ("67-63-0", None, Some("3")),
+            ("64-17-5", Some("1.0"), Some("10")),
+            ("67-64-1", Some("25"), Some("50")),
+            ("1174921-69-7", Some("2.5"), Some("10")),
+        ]
+    );
+    assert!(x.components.iter().all(|c| c.sources.len() == 2));
+}
+
+#[test]
+fn a_cas_number_is_not_moved_across_entries() {
+    // A blank line ends the entry.
+    let text = "3. Composition/information on ingredients\n\
+        Polymer          10 - 20 %\n\
+        \n\
+        CAS: 67-63-0\n\
+        4. First aid measures\n";
+    let x = run(text);
+    assert_eq!(x.components.len(), 2);
+    assert_eq!(x.components[0].cas.state, CasState::NotStated);
+    // Where the number opens an entry, it stays off the entry above.
+    let text = "3. Composition/information on ingredients\n\
+        CAS: 67-63-0\n\
+        Propan-2-ol      10 - 20 %\n\
+        CAS: 64-17-5\n\
+        Ethanol          1 - 5 %\n\
+        4. First aid measures\n";
+    let x = run(text);
+    let propanol = x
+        .components
+        .iter()
+        .find(|c| c.name == "Propan-2-ol")
+        .unwrap();
+    assert_eq!(propanol.cas.state, CasState::NotStated);
+}
+
+#[test]
+fn withheld_words_beside_an_amount_or_in_a_name() {
+    let text = "3. Composition/information on ingredients\n\
+        Component            CAS Number       % by Wt\n\
+        Titanium dioxide     13463-67-7       0.5 - 1.5 Trade Secret *\n\
+        Proprietary silane   ≥10 - ≤15        Proprietary\n\
+        4. First aid measures\n";
+    let x = run(text);
+    assert_eq!(bounds(&x.components[0]).1, Some("1.5"));
+    assert_eq!(x.components[1].name, "Proprietary silane");
+    assert_eq!(x.components[1].cas.state, CasState::Withheld);
+    assert_eq!(bounds(&x.components[1]).1, Some("15"));
+}
+
+#[test]
+fn dated_page_footers_are_not_rows() {
+    let text = "3. Composition/information on ingredients\n\
+        Component          CAS Number       %\n\
+        Ethanol            64-17-5          10\n\
+        Date of issue/Date of revision   : 14/08/2025   Version :1\n\
+        4. First aid measures\n";
+    let x = run(text);
+    assert_eq!(x.components.len(), 1);
+}
