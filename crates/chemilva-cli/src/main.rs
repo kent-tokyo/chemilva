@@ -1,4 +1,4 @@
-use chemilva_cli::{classify, ghs, mixture, regulatory, sds, statement, transport};
+use chemilva_cli::{classify, ghs, mixture, pfas, regulatory, sds, statement, transport};
 use clap::{Parser, Subcommand};
 
 #[derive(Parser, Debug)]
@@ -40,6 +40,8 @@ enum Command {
     },
     /// Screen Japan's chemical regulatory list offline (not a compliance decision).
     Regulatory(regulatory::Options),
+    /// Which structural definitions of PFAS a SMILES meets (not whether it is regulated).
+    Pfas(pfas::Options),
     /// Generate, convert, validate and render MHLW-format SDS documents (from sdsforge).
     #[cfg(feature = "mhlw")]
     Mhlw {
@@ -69,6 +71,7 @@ fn main() {
         #[cfg(feature = "hs")]
         Command::Hs { command } => chemilva_cli::hs::run(command),
         Command::Regulatory(o) => regulatory::run(o),
+        Command::Pfas(o) => pfas::run(o),
         // `sdsforge` exit codes: 1 for failures, not this binary's 2.
         #[cfg(feature = "mhlw")]
         Command::Mhlw { command } => {

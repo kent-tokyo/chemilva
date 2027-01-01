@@ -45,7 +45,7 @@ tracing = { version = "0.1", optional = true }
 tracing-subscriber = { version = "0.3", features = ["env-filter"], optional = true }
 walkdir = { version = "2", optional = true }
 tempfile = { version = "3", optional = true }
-chemilva-regulatory = { path = "../chemilva-regulatory", version = "0.10.0" }
+chemilva-regulatory = { path = "../chemilva-regulatory", version = "0.10.0", features = ["structure"] }
 chemilva-ghs = { path = "../chemilva-ghs", version = "0.10.0" }
 chemilva-classify = { path = "../chemilva-classify", version = "0.10.0" }
 chemilva-transport = { path = "../chemilva-transport", version = "0.10.0" }

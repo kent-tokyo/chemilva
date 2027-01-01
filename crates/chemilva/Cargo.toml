@@ -16,6 +16,8 @@ include = ["src/**", "README.md"]
 [features]
 default = ["sds"]
 regulatory = ["dep:chemilva-regulatory"]
+# Compare a SMILES with structural definitions of PFAS.
+pfas = ["regulatory", "chemilva-regulatory/structure"]
 ghs = ["dep:chemilva-ghs"]
 # Rule-based GHS classification of mixtures from ingredient categories.
 classify = ["dep:chemilva-classify", "ghs"]
@@ -32,7 +34,7 @@ hs-structure = ["hs", "chemilva-hs/structure"]
 # Turn an SDS document into HS input. Nothing flows from HS back to SDS.
 hs-sds = ["hs", "sds", "chemilva-hs/sds"]
 # Every area. Nothing here starts network access by itself.
-full = ["sds", "ghs", "classify", "regulatory", "transport", "sds-transport", "hs", "hs-structure", "hs-sds"]
+full = ["pfas", "sds", "ghs", "classify", "regulatory", "transport", "sds-transport", "hs", "hs-structure", "hs-sds"]
 
 [dependencies]
 chemilva-core = { path = "../chemilva-core", version = "0.10.0" }

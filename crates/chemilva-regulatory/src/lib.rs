@@ -20,6 +20,8 @@ pub mod handled;
 mod labels;
 pub mod mixture;
 mod model;
+#[cfg(feature = "structure")]
+mod pfas;
 pub mod registry;
 mod suggest;
 mod validate;
@@ -27,6 +29,8 @@ use check::Key;
 pub use chemilva_core::{Date, Error, Identifier, Lang, Source};
 pub use labels::label;
 pub use model::*;
+#[cfg(feature = "structure")]
+pub use pfas::*;
 use std::{collections::HashMap, sync::OnceLock};
 pub use suggest::{BundledEdition, BundledLaw, NameCandidate, bundled_laws, suggest_names};
 

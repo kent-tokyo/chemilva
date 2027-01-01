@@ -16,6 +16,7 @@ pub mod hs;
 #[cfg(feature = "mhlw")]
 pub mod mhlw;
 pub mod mixture;
+pub mod pfas;
 pub mod regulatory;
 pub mod sds;
 pub mod statement;

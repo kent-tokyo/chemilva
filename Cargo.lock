@@ -617,7 +617,10 @@ dependencies = [
 name = "chemilva-regulatory"
 version = "0.10.0"
 dependencies = [
+ "chematic-core",
  "chematic-resolver",
+ "chematic-smarts",
+ "chematic-smiles",
  "chemilva-core",
  "serde",
  "serde_json",

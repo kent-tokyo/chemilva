@@ -13,7 +13,7 @@ from typing import Any, Iterable, Literal
 
 from . import _native as _ext
 
-__all__ = ["Catalog", "LookupResult", "LookupError", "lookup", "lookup_many", "Registry", "Screening", "screen", "screen_many", "evaluate_mixture", "label"]
+__all__ = ["Catalog", "LookupResult", "LookupError", "lookup", "lookup_many", "Registry", "Screening", "screen", "screen_many", "evaluate_mixture", "label", "pfas_screen"]
 
 
 @dataclass(frozen=True)
@@ -164,3 +164,11 @@ def label(code: str, lang: str = "ja") -> str | None:
     A translation for reading, not official legal wording. Unknown codes give None.
     """
     return _ext._label(code, lang)
+
+
+def pfas_screen(smiles: str) -> dict[str, Any]:
+    """Which structural definitions of PFAS the structure meets.
+
+    A match does not say that the substance is regulated.
+    """
+    return json.loads(_ext._pfas_screen_json(smiles))

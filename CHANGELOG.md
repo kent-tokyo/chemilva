@@ -4,6 +4,13 @@
 
 ## [Unreleased]
 
+### Added
+
+- `chemilva-regulatory` (feature `structure`): `pfas_screen` compares a SMILES
+  with the OECD 2021 and US TSCA 8(a)(7) structural definitions of PFAS. CLI
+  `pfas`, Python `regulatory.pfas_screen`, WASM `pfas_screen_json`; facade
+  feature `pfas`.
+
 ### Fixed
 
 - `chemilva-classify`: the eye class no longer counts a skin class of any kind as

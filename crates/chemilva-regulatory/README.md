@@ -451,3 +451,17 @@ K-REACH. See the [source/terms/import guide](../../docs/reference/international-
 for supported official formats, real validation evidence, edition bounds and
 incomplete-inventory semantics. No foreign database is redistributed; all
 runtime lookups remain offline. Source absence never provides legal clearance.
+
+## Structural definitions of PFAS (feature `structure`)
+
+`pfas_screen` compares a SMILES with the definition of the OECD (2021) and with
+the three structural units of the United States TSCA section 8(a)(7) rule
+(40 CFR 705.3), and returns the matching atoms, the source and the day it was
+read. The definitions differ: trifluoroacetic acid meets the first only. A match
+does not say that a substance is regulated. A missing or unreadable structure,
+or one with `*`, is `undetermined`. The definition of the EU restriction
+proposal is not included.
+
+```sh
+chemilva pfas --smiles "OC(=O)C(F)(F)F"
+```
