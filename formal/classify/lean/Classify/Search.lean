@@ -20,8 +20,8 @@ of their range, which is why the engine tries only such compositions.
 
 This is a statement about the model. It does **not** prove that the candidate
 compositions the engine builds (corners, edges meeting the 100 % plane or the
-10 % plane, faces meeting both) are all that are needed after this step, nor
-that the Rust code builds them as intended.
+10 % plane, faces meeting both) are all that are needed after this step (see
+`Pin.lean` for that), nor that the Rust code builds them as intended.
 -/
 
 namespace Classify

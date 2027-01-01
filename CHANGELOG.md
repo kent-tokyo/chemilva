@@ -4,6 +4,12 @@
 
 ## [Unreleased]
 
+### Breaking
+
+- `chemilva-classify`: `Resolution` has the new public fields `status`, `partial`,
+  `sets` and `limit_reached`, so Rust code that builds the struct itself no longer
+  compiles. Code that only reads results is not affected.
+
 ### Added
 
 - `chemilva-classify`: `resolution` now has a `status`, `partial` (an ingredient that
@@ -17,6 +23,15 @@
   says whether a page's text layer is too poor to read.
 - Python `classify(..., explain=True)`, JavaScript `classify_mixture_explained_json`
   and the `explain` argument of the MCP tool `classify_ghs_mixture`.
+- Pull requests are compared with their base: fixed workloads may not become more
+  than 1.3 times slower, and the Rust libraries' public API may not break without
+  a new version number.
+- PFAS definitions are checked against the structures of the OECD's 2018 PFAS
+  list, and HS suggestions against 109 further advance rulings (first run:
+  answered 25 of 87, headings 23 of 25 right, none of 22 goods of other chapters
+  answered). No rule changed.
+- Lean: the ingredients a range search leaves free can be moved onto the limits
+  of the sum and of the unknown share.
 
 ### Fixed
 

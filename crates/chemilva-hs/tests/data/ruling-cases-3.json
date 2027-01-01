@@ -1,0 +1,1201 @@
+[
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J2/25/J22500056.htm",
+"expected": "382499",
+"product": {
+"name": "化学調製品",
+"preparation_function": "other",
+"composition": {
+"kind": "preparation"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J1/26/J12600068.htm",
+"expected": "340250",
+"product": {
+"name": "清浄用調製品",
+"preparation_function": "other",
+"composition": {
+"kind": "preparation"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J4/24/J42400425.htm",
+"expected": "290110",
+"product": {
+"name": "直鎖の飽和非環式炭化水素",
+"preparation_function": "other",
+"composition": {
+"kind": "preparation"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J3/24/J32400331.htm",
+"expected": "294000",
+"product": {
+"name": "還元でん粉糖化物",
+"preparation_function": "other",
+"composition": {
+"kind": "preparation"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J2/24/J22400632.htm",
+"expected": "391390",
+"product": {
+"name": "天然の重合体",
+"preparation_function": "other",
+"composition": {
+"kind": "preparation"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J5/24/J52400562.htm",
+"expected": "390799",
+"product": {
+"name": "粉体塗料",
+"preparation_function": "other",
+"composition": {
+"kind": "preparation"
+},
+"intended_use": "colouring"
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J1/24/J12400423.htm",
+"expected": "382219",
+"product": {
+"name": "理化学用の調製試薬",
+"preparation_function": "diagnostic_reagent",
+"composition": {
+"kind": "preparation"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J4/24/J42400094.htm",
+"expected": "390530",
+"product": {
+"name": "ジェル状のクリーナー（ほこりとり）",
+"preparation_function": "other",
+"composition": {
+"kind": "preparation"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J5/25/J52500164.htm",
+"expected": "382499",
+"product": {
+"name": "硫酸苦土肥料",
+"preparation_function": "other",
+"composition": {
+"kind": "preparation"
+},
+"intended_use": "fertiliser"
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J1/25/J12500541.htm",
+"expected": "380894",
+"product": {
+"name": "消毒剤",
+"preparation_function": "disinfectant",
+"composition": {
+"kind": "preparation"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J1/26/J12600889.htm",
+"expected": "293890",
+"product": {
+"name": "グリコシドの誘導体",
+"preparation_function": "other",
+"composition": {
+"kind": "preparation"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J4/24/J42400235.htm",
+"expected": "290110",
+"product": {
+"name": "直鎖の飽和非環式炭化水素",
+"preparation_function": "other",
+"composition": {
+"kind": "preparation"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J5/24/J52400621.htm",
+"expected": "382450",
+"product": {
+"name": "非耐火性のモルタル",
+"preparation_function": "other",
+"composition": {
+"kind": "preparation"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J5/25/J52500312.htm",
+"expected": "340290",
+"product": {
+"name": "洗浄用調製品",
+"preparation_function": "other",
+"composition": {
+"kind": "preparation"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J2/25/J22500262.htm",
+"expected": "294000",
+"product": {
+"name": "ラクチトール",
+"composition": {
+"kind": "substance"
+},
+"smiles": "OCC(O)C(O)C(OC1OC(CO)C(O)C(O)C1O)C(O)CO"
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J4/26/J42600021.htm",
+"expected": "292320",
+"product": {
+"name": "大豆レシチン",
+"preparation_function": "other",
+"composition": {
+"kind": "preparation"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J6/24/J62400061.htm",
+"expected": "382311",
+"product": {
+"name": "脂肪酸混合物",
+"preparation_function": "industrial_fatty_acid_or_alcohol",
+"composition": {
+"kind": "preparation"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J1/26/J12600033.htm",
+"expected": "340399",
+"product": {
+"name": "調製潤滑剤",
+"preparation_function": "other",
+"composition": {
+"kind": "preparation"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J1/25/J12500176.htm",
+"expected": "382499",
+"product": {
+"name": "食品添加物",
+"preparation_function": "other",
+"composition": {
+"kind": "preparation"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J3/25/J32500306.htm",
+"expected": "293890",
+"product": {
+"name": "おたねにんじん果実サポニン",
+"preparation_function": "other",
+"composition": {
+"kind": "preparation"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J4/25/J42500260.htm",
+"expected": "382499",
+"product": {
+"name": "化粧品原料",
+"preparation_function": "other",
+"composition": {
+"kind": "preparation"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J2/24/J22400263.htm",
+"expected": "382499",
+"product": {
+"name": "粗製ビタミンＥ",
+"preparation_function": "other",
+"composition": {
+"kind": "preparation"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J5/25/J52500219.htm",
+"expected": "340242",
+"product": {
+"name": "非イオン系界面活性剤",
+"preparation_function": "other",
+"composition": {
+"kind": "preparation"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J3/25/J32500392.htm",
+"expected": "381400",
+"product": {
+"name": "自動車ブレーキ及びパーツの脱脂洗浄剤",
+"preparation_function": "other",
+"composition": {
+"kind": "preparation"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J1/25/J12500439.htm",
+"expected": "293627",
+"product": {
+"name": "ビタミンＣ",
+"preparation_function": "other",
+"composition": {
+"kind": "preparation"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J2/24/J22400690.htm",
+"expected": "292249",
+"product": {
+"name": "５－アミノイソフタル酸",
+"composition": {
+"kind": "substance"
+},
+"smiles": "Nc1cc(C(=O)O)cc(C(=O)O)c1"
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J4/26/J42600221.htm",
+"expected": "382499",
+"product": {
+"name": "化粧品原料",
+"preparation_function": "other",
+"composition": {
+"kind": "preparation"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J2/26/J22600218.htm",
+"expected": "293621",
+"product": {
+"name": "ビタミンＡ誘導体",
+"preparation_function": "other",
+"composition": {
+"kind": "preparation"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J3/25/J32500216.htm",
+"expected": "381590",
+"product": {
+"name": "調製触媒",
+"preparation_function": "unsupported_catalyst",
+"composition": {
+"kind": "preparation"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J4/25/J42500292.htm",
+"expected": "382499",
+"product": {
+"name": "化粧品原料",
+"preparation_function": "other",
+"composition": {
+"kind": "preparation"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J1/25/J12500035.htm",
+"expected": "381239",
+"product": {
+"name": "プラスチック用老化防止剤",
+"preparation_function": "rubber_or_plastics_additive",
+"composition": {
+"kind": "preparation"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J1/24/J12400658.htm",
+"expected": "293890",
+"product": {
+"name": "大豆イソフラボン",
+"preparation_function": "other",
+"composition": {
+"kind": "preparation"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J5/25/J52500092.htm",
+"expected": "382499",
+"product": {
+"name": "シリコンウエハー（フォトレジストを塗布したもの）",
+"preparation_function": "other",
+"composition": {
+"kind": "preparation"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J3/24/J32400333.htm",
+"expected": "294000",
+"product": {
+"name": "還元でん粉糖化物",
+"preparation_function": "other",
+"composition": {
+"kind": "preparation"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J4/26/J42600151.htm",
+"expected": "382499",
+"product": {
+"name": "冷感ベスト",
+"preparation_function": "other",
+"composition": {
+"kind": "preparation"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J1/23/J12301562.htm",
+"expected": "293499",
+"product": {
+"name": "複素環式化合物（ヘテロ原子として窒素と酸素と硫黄を有する）",
+"composition": {
+"kind": "substance"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J3/26/J32600344.htm",
+"expected": "292700",
+"product": {
+"name": "アゾ化合物",
+"composition": {
+"kind": "stabilized"
+},
+"smiles": "NC(=O)N=NC(N)=O"
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J1/24/J12400654.htm",
+"expected": "382410",
+"product": {
+"name": "鋳型用調製粘結剤",
+"preparation_function": "other",
+"composition": {
+"kind": "preparation"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J4/24/J42400093.htm",
+"expected": "390530",
+"product": {
+"name": "ジェル状のクリーナー（ほこりとり）",
+"preparation_function": "other",
+"composition": {
+"kind": "preparation"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J5/24/J52400064.htm",
+"expected": "382499",
+"product": {
+"name": "精錬用フラックス",
+"preparation_function": "other",
+"composition": {
+"kind": "preparation"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J2/25/J22500438.htm",
+"expected": "382499",
+"product": {
+"name": "化粧品原料",
+"preparation_function": "other",
+"composition": {
+"kind": "preparation"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J1/25/J12500976.htm",
+"expected": "380894",
+"product": {
+"name": "ウェットティッシュ（除菌用）",
+"preparation_function": "other",
+"composition": {
+"kind": "preparation"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J1/26/J12600051.htm",
+"expected": "292320",
+"product": {
+"name": "ホスホアミノリピド",
+"preparation_function": "other",
+"composition": {
+"kind": "preparation"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J1/25/J12500534.htm",
+"expected": "382499",
+"product": {
+"name": "卵殻膜の加水分解物",
+"preparation_function": "other",
+"composition": {
+"kind": "preparation"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J2/23/J22300522.htm",
+"expected": "294000",
+"product": {
+"name": "Ｄ－プシコース",
+"composition": {
+"kind": "substance"
+},
+"smiles": "OCC(=O)C(O)C(O)C(O)CO"
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J4/24/J42400252.htm",
+"expected": "382499",
+"product": {
+"name": "ペットマット",
+"preparation_function": "other",
+"composition": {
+"kind": "preparation"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J5/24/J52400349.htm",
+"expected": "391000",
+"product": {
+"name": "シリコーン",
+"preparation_function": "other",
+"composition": {
+"kind": "preparation"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J5/24/J52400068.htm",
+"expected": "382499",
+"product": {
+"name": "脂肪酸混合物の誘導体",
+"preparation_function": "other",
+"composition": {
+"kind": "preparation"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J1/26/J12600048.htm",
+"expected": "292320",
+"product": {
+"name": "ホスホアミノリピド",
+"preparation_function": "other",
+"composition": {
+"kind": "preparation"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J2/25/J22500158.htm",
+"expected": "340490",
+"product": {
+"name": "人造ろう",
+"preparation_function": "other",
+"composition": {
+"kind": "preparation"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J4/26/J42600268.htm",
+"expected": "382499",
+"product": {
+"name": "化粧品原料",
+"preparation_function": "other",
+"composition": {
+"kind": "preparation"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J4/25/J42500261.htm",
+"expected": "382499",
+"product": {
+"name": "化粧品原料",
+"preparation_function": "other",
+"composition": {
+"kind": "preparation"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J5/24/J52400239.htm",
+"expected": "340239",
+"product": {
+"name": "陰イオン系界面活性剤",
+"preparation_function": "other",
+"composition": {
+"kind": "preparation"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J1/24/J12400493.htm",
+"expected": "292529",
+"product": {
+"name": "クレアチンモノハイドレート",
+"composition": {
+"kind": "substance"
+},
+"smiles": "CN(CC(=O)O)C(=N)N.O"
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J6/26/J62600006.htm",
+"expected": "390769",
+"product": {
+"name": "ポリ（エチレンテレフタレート）",
+"preparation_function": "other",
+"composition": {
+"kind": "preparation"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J4/24/J42400387.htm",
+"expected": "382499",
+"product": {
+"name": "半導体製造用のエッチング液",
+"preparation_function": "other",
+"composition": {
+"kind": "preparation"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J1/25/J12500270.htm",
+"expected": "381239",
+"product": {
+"name": "プラスチック用老化防止剤",
+"preparation_function": "rubber_or_plastics_additive",
+"composition": {
+"kind": "preparation"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J1/25/J12501008.htm",
+"expected": "380893",
+"product": {
+"name": "非農耕地用除草剤",
+"preparation_function": "herbicide",
+"composition": {
+"kind": "preparation"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J1/24/J12400829.htm",
+"expected": "294000",
+"product": {
+"name": "ラクツロース",
+"composition": {
+"kind": "substance"
+},
+"smiles": "OCC1(O)OCC(O)C1OC1OC(CO)C(O)C(O)C1O"
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J4/26/J42600187.htm",
+"expected": "382499",
+"product": {
+"name": "冷感パッド",
+"preparation_function": "other",
+"composition": {
+"kind": "preparation"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J5/24/J52400105.htm",
+"expected": "382499",
+"product": {
+"name": "ブレーキフルードの原料",
+"preparation_function": "other",
+"composition": {
+"kind": "preparation"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J3/25/J32500218.htm",
+"expected": "381590",
+"product": {
+"name": "調製触媒",
+"preparation_function": "unsupported_catalyst",
+"composition": {
+"kind": "preparation"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J1/26/J12600083.htm",
+"expected": "293399",
+"product": {
+"name": "複素環式化合物（ヘテロ原子として窒素のみを有するもの）",
+"composition": {
+"kind": "aqueous_solution"
+},
+"smiles": "[Na+].ClCc1ccc2n[n-]nc2c1"
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J5/26/J52600257.htm",
+"expected": "382499",
+"product": {
+"name": "冷却ジェルシート",
+"preparation_function": "other",
+"composition": {
+"kind": "preparation"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J4/24/J42400314.htm",
+"expected": "290110",
+"product": {
+"name": "直鎖の飽和非環式炭化水素",
+"preparation_function": "other",
+"composition": {
+"kind": "preparation"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J1/26/J12600841.htm",
+"expected": "340319",
+"product": {
+"name": "離型剤",
+"preparation_function": "other",
+"composition": {
+"kind": "preparation"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J5/25/J52500428.htm",
+"expected": "382499",
+"product": {
+"name": "炉の補修材",
+"preparation_function": "refractory_cement",
+"composition": {
+"kind": "preparation"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J2/25/J22500441.htm",
+"expected": "382499",
+"product": {
+"name": "化粧品原料",
+"preparation_function": "other",
+"composition": {
+"kind": "preparation"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J4/26/J42600188.htm",
+"expected": "382499",
+"product": {
+"name": "冷感パッド",
+"preparation_function": "other",
+"composition": {
+"kind": "preparation"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J5/26/J52600260.htm",
+"expected": "340290",
+"product": {
+"name": "洗浄用調製品",
+"preparation_function": "other",
+"composition": {
+"kind": "preparation"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J5/26/J52600067.htm",
+"expected": "381190",
+"product": {
+"name": "調製添加剤",
+"preparation_function": "fuel_or_oil_additive",
+"composition": {
+"kind": "preparation"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J4/24/J42400236.htm",
+"expected": "290110",
+"product": {
+"name": "直鎖の飽和非環式炭化水素",
+"preparation_function": "other",
+"composition": {
+"kind": "preparation"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J4/26/J42600025.htm",
+"expected": "292320",
+"product": {
+"name": "大豆レシチン",
+"preparation_function": "other",
+"composition": {
+"kind": "preparation"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J5/24/J52400296.htm",
+"expected": "291814",
+"product": {
+"name": "くえん酸を不織布に染み込ませたもの",
+"preparation_function": "other",
+"composition": {
+"kind": "preparation"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J5/24/J52400593.htm",
+"expected": "382499",
+"product": {
+"name": "甘味料",
+"preparation_function": "other",
+"composition": {
+"kind": "preparation"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J4/25/J42500011.htm",
+"expected": "390761",
+"product": {
+"name": "ポリ（エチレンテレフタレート）",
+"preparation_function": "other",
+"composition": {
+"kind": "preparation"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J8/25/J82500010.htm",
+"expected": "382499",
+"product": {
+"name": "凍結防止剤",
+"preparation_function": "antifreeze",
+"composition": {
+"kind": "preparation"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J1/24/J12401447.htm",
+"expected": "382499",
+"product": {
+"name": "化学調製品",
+"preparation_function": "other",
+"composition": {
+"kind": "preparation"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J1/24/J12401128.htm",
+"expected": "292529",
+"product": {
+"name": "クレアチンモノハイドレート",
+"composition": {
+"kind": "substance"
+},
+"smiles": "CN(CC(=O)O)C(=N)N.O"
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J5/25/J52500034.htm",
+"expected": "382499",
+"product": {
+"name": "化学調製品",
+"preparation_function": "other",
+"composition": {
+"kind": "preparation"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J5/26/J52600003.htm",
+"expected": "290544",
+"product": {
+"name": "ソルビトール",
+"composition": {
+"kind": "substance"
+},
+"smiles": "OCC(O)C(O)C(O)C(O)CO"
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J3/24/J32400342.htm",
+"expected": "293299",
+"product": {
+"name": "タキシフォリン",
+"composition": {
+"kind": "substance"
+},
+"smiles": "O=C1c2c(O)cc(O)cc2OC(c2ccc(O)c(O)c2)C1O"
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J1/25/J12500359.htm",
+"expected": "293214",
+"product": {
+"name": "スクラロース",
+"composition": {
+"kind": "substance"
+},
+"smiles": "OCC1OC(OC2(CCl)OC(CCl)C(O)C2O)C(O)C(O)C1Cl"
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J4/24/J42400450.htm",
+"expected": "390950",
+"product": {
+"name": "防水用塗布剤",
+"preparation_function": "other",
+"composition": {
+"kind": "preparation"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J4/24/J42400423.htm",
+"expected": "290110",
+"product": {
+"name": "直鎖の飽和非環式炭化水素",
+"preparation_function": "other",
+"composition": {
+"kind": "preparation"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J2/25/J22500440.htm",
+"expected": "382499",
+"product": {
+"name": "化粧品原料",
+"preparation_function": "other",
+"composition": {
+"kind": "preparation"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J1/25/J12500034.htm",
+"expected": "381239",
+"product": {
+"name": "プラスチック用老化防止剤",
+"preparation_function": "rubber_or_plastics_additive",
+"composition": {
+"kind": "preparation"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J1/24/J12401365.htm",
+"expected": "390729",
+"product": {
+"name": "ポリエーテルとシリコーンのポリマーブレンド",
+"preparation_function": "other",
+"composition": {
+"kind": "preparation"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J4/25/J42500275.htm",
+"expected": "382499",
+"product": {
+"name": "化粧品原料",
+"preparation_function": "other",
+"composition": {
+"kind": "preparation"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J3/25/J32500281.htm",
+"expected": "340510",
+"product": {
+"name": "不織布に染み込ませた皮革製品用保護つや出し剤",
+"preparation_function": "other",
+"composition": {
+"kind": "preparation"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J2/26/J22600137.htm",
+"expected": "382499",
+"product": {
+"name": "表面処理をした炭酸カルシウム",
+"preparation_function": "other",
+"composition": {
+"kind": "preparation"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J4/24/J42400064.htm",
+"expected": "340530",
+"product": {
+"name": "自転車用スプレー式ワックス",
+"preparation_function": "other",
+"composition": {
+"kind": "preparation"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J4/26/J42600022.htm",
+"expected": "292320",
+"product": {
+"name": "大豆レシチン",
+"preparation_function": "other",
+"composition": {
+"kind": "preparation"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J3/26/J32600154.htm",
+"expected": "292700",
+"product": {
+"name": "アゾ化合物",
+"composition": {
+"kind": "stabilized"
+},
+"smiles": "NC(=O)N=NC(N)=O"
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J2/24/J22400222.htm",
+"expected": "390729",
+"product": {
+"name": "ポリデキストロース",
+"preparation_function": "other",
+"composition": {
+"kind": "preparation"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J1/26/J12600670.htm",
+"expected": "391190",
+"product": {
+"name": "ポリカルボジイミドの共重合体",
+"preparation_function": "other",
+"composition": {
+"kind": "preparation"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J3/24/J32400428.htm",
+"expected": "382499",
+"product": {
+"name": "リゾレシチン、二酸化けい素、塩等の混合物",
+"preparation_function": "other",
+"composition": {
+"kind": "preparation"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J4/25/J42500231.htm",
+"expected": "293299",
+"product": {
+"name": "セサミン",
+"composition": {
+"kind": "substance"
+},
+"smiles": "c1cc2OCOc2cc1C1OCC2C1COC2c1ccc2OCOc2c1"
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J1/26/J12600331.htm",
+"expected": "382499",
+"product": {
+"name": "牛のストレス軽減用の調製品",
+"preparation_function": "other",
+"composition": {
+"kind": "preparation"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J1/25/J12500687.htm",
+"expected": "382319",
+"product": {
+"name": "脂肪酸混合物",
+"preparation_function": "industrial_fatty_acid_or_alcohol",
+"composition": {
+"kind": "preparation"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J4/26/J42600259.htm",
+"expected": "390190",
+"product": {
+"name": "エチレンの重合体",
+"preparation_function": "other",
+"composition": {
+"kind": "preparation"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J1/26/J12600610.htm",
+"expected": "382499",
+"product": {
+"name": "化粧品原料",
+"preparation_function": "other",
+"composition": {
+"kind": "preparation"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J4/26/J42600185.htm",
+"expected": "382499",
+"product": {
+"name": "冷感パッド",
+"preparation_function": "other",
+"composition": {
+"kind": "preparation"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J1/24/J12400609.htm",
+"expected": "382499",
+"product": {
+"name": "火薬原料",
+"composition": {
+"kind": "stabilized"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J2/24/J22400361.htm",
+"expected": "382319",
+"product": {
+"name": "脂肪酸混合物",
+"preparation_function": "industrial_fatty_acid_or_alcohol",
+"composition": {
+"kind": "preparation"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J3/26/J32600192.htm",
+"expected": "382499",
+"product": {
+"name": "化学調製品",
+"preparation_function": "other",
+"composition": {
+"kind": "preparation"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J1/26/J12600086.htm",
+"expected": "292090",
+"product": {
+"name": "炭酸ジメチル",
+"composition": {
+"kind": "substance"
+},
+"smiles": "COC(=O)OC"
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J3/25/J32500003.htm",
+"expected": "382499",
+"product": {
+"name": "炭化けい素を主体とするブリケット",
+"preparation_function": "other",
+"composition": {
+"kind": "preparation"
+}
+}
+},
+{
+"url": "https://www.customs.go.jp/tetsuzuki_search/bunrui/J1/26/J12600695.htm",
+"expected": "382499",
+"product": {
+"name": "表面処理をしたパミスストーン",
+"preparation_function": "other",
+"composition": {
+"kind": "preparation"
+}
+}
+}
+]

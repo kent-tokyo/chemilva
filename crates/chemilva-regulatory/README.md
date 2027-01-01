@@ -462,6 +462,13 @@ does not say that a substance is regulated. A missing or unreadable structure,
 or one with `*`, is `undetermined`. The definition of the EU restriction
 proposal is not included.
 
+Checked against a list compiled by others, the 3,715 structures of the OECD's
+2018 PFAS list (NORMAN-SLE S25, CC BY 4.0): 3,706 meet the OECD 2021
+definition, 2 do not (perfluorobutadiene and octafluoronaphthalene, which have no
+saturated CF2 or CF3) and 7 are undetermined (structures with `*`, and one the
+SMILES reader rejects). 3,689 meet a TSCA unit, 19 do not. The list has PFAS
+only, so wrong matches are not measured.
+
 ```sh
 chemilva pfas --smiles "OC(=O)C(F)(F)F"
 ```

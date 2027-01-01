@@ -9,3 +9,4 @@ open Classify
 #print axioms reduce_ge
 #print axioms search_reduction
 #print axioms search_reduction_ge
+#print axioms Classify.Pin.pin

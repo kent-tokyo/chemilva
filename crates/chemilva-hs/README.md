@@ -160,6 +160,26 @@ corrections; one of its two wrong answers was a bug in reading nitrate esters,
 since fixed (now heading 8 of 9, one wrong single candidate: a foaming agent
 that customs put in 38.24). Check a candidate before relying on it.
 
+#### 109 further rulings (first run, 2027-01-01)
+
+The 87 set-aside rulings not typed before, and 22 rulings of chapters 34 and 39
+(which the tables do not hold) picked by a hash of their numbers. Inputs were
+typed with the codes hidden after the rules were fixed, by Claude, without a
+second person checking them. The rules were not changed for these cases. Each
+case and its source URL is in `tests/data/ruling-cases-3.json`.
+
+| Measure, 87 cases of chapters 28, 29 and 38 | First candidate | Any of three |
+|---|---|---|
+| Cases answered with a candidate | 25 of 87 | 25 of 87 |
+| Chapter correct | 25 of 25 | 25 of 25 |
+| Heading correct | 23 of 25 | 24 of 25 |
+| Six digits correct, where six were given first | 9 of 11 | 9 of 11 |
+
+None of the 22 goods of other chapters was given a candidate. One single
+candidate was wrong (38.16 for a product customs put in 38.24), and no level
+reported as `agreed` was wrong. Most cases of chapter 38 get no candidate: they
+are preparations whose heading depends on a function the input cannot state.
+
 #### Chapter 28 alone
 
 The remaining 21 rulings of chapter 28 were typed after the rules for inorganic

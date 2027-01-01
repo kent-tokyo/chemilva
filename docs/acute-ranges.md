@@ -77,7 +77,8 @@ endpoints, and grows only with the number of ingredients. With more than 14 rang
 search is not started, so the time says nothing about its cost, and the result is
 held. The limit is a cost bound, not a property of the rule: the Lean model
 (`formal/classify`) shows that a search needs at most one free ingredient per slope
-class (the pinning by the 100 % and 10 % planes is not proved), but the engine does not use that reduction yet.
+class (`Search.lean`), and that the two left free can be moved onto the limits of the
+sum and of the unknown share (`Pin.lean`), but the engine does not use that reduction yet.
 
 Neighbouring corners differ in one component, so the sums (total, unknown share,
 concentration / ATE) are updated by that component instead of being added up
@@ -99,10 +100,10 @@ recorded by the JavaScript test as a diagnostic.
   the search (`Classify/Search.lean`): for any number of ingredients, a
   composition can be replaced by one with the same sum and unknown share, a linear
   score that is not larger (or not smaller), and at most one ingredient of each
-  slope class strictly inside its range. It does **not** prove that the
-  compositions the engine builds from there (corners, edges meeting the 100 % or
-  10 % plane, faces meeting both) are all that is needed, nor that the Rust code
-  builds them.
+  slope class strictly inside its range. The two left can be moved
+  onto corners, or onto the 100 % or 10 % plane, without raising the score
+  (`Classify/Pin.lean`). It does **not** prove that the Rust code builds all of
+  these compositions.
 - A single composition with exactly 10 % unknown uses formula 1. With ranges, a
   composition on the 10 % plane is evaluated with both formulas, which can hold a
   result that no composition above 10 % would change.
