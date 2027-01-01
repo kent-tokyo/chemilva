@@ -74,6 +74,17 @@ part was not transcribed. Reproduce with `company.py fetch`, then
 `company.py score` (build the Studio reader as described in
 `company-studio.mjs`).
 
+### After the concentration fixes
+
+The figures above are the first, independent measurement. The engine rules were
+then changed against these same documents, so the following is development data:
+
+| Engine | before | after |
+|---|---|---|
+| Stated amounts that are wrong | 25/175 | 0/172 |
+| Upper bound equal, ja | 107/154 | 124/154 |
+| Upper bound equal, en | 54/103 | 58/103 |
+
 ### OCR on page images
 
 One composition page from each of 20 of the documents, rendered at 200 dpi.

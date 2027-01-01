@@ -1307,5 +1307,90 @@
    "language": "ja",
    "skipped": "multi-part kit with a composition section per part; not transcribed"
   }
- ]
+ ],
+ "after_fix": {
+  "figures": {
+   "engine/en": {
+    "rows_recall": [
+     103,
+     131
+    ],
+    "cas": [
+     103,
+     103
+    ],
+    "min": [
+     81,
+     103
+    ],
+    "max": [
+     58,
+     103
+    ],
+    "inclusive": [
+     58,
+     103
+    ],
+    "rows_precision": [
+     103,
+     196
+    ],
+    "false_complete": [
+     0,
+     24
+    ],
+    "stated_wrong_amount": [
+     0,
+     58
+    ],
+    "no_rows_found": [
+     0,
+     24
+    ]
+   },
+   "engine/ja": {
+    "rows_recall": [
+     154,
+     162
+    ],
+    "cas": [
+     154,
+     154
+    ],
+    "min": [
+     140,
+     154
+    ],
+    "max": [
+     124,
+     154
+    ],
+    "inclusive": [
+     112,
+     142
+    ],
+    "rows_precision": [
+     157,
+     181
+    ],
+    "false_complete": [
+     0,
+     28
+    ],
+    "stated_wrong_amount": [
+     0,
+     114
+    ],
+    "no_rows_found": [
+     3,
+     28
+    ],
+    "unstated_not_filled": [
+     12,
+     12
+    ]
+   }
+  },
+  "note": "rules written against these documents; development data"
+ }
 }
