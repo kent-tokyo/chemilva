@@ -131,14 +131,11 @@ they are not a random sample.
 | Stated amounts that are wrong | 3/82 | 3/116 |
 | `complete` although something differs | 0/27 | 0/27 |
 
-Still wrong or missing on these, and not fixed here so that the set stays unused:
-
-- The 3 wrong amounts: a range written `2.5 <= x % < 10` is read as `< 10`
-  (2 rows), and `>= 0.25 - <` with `0.5` on the next line is read as `0.25`
-  upwards (1 row).
-- Left without an amount: `1 ≤ x < 1.5`, and tables that give bare numbers
-  under a `%[weight]` column.
-- Ingredients listed in running prose are not found.
+**Later, tuned on these 27, so they are development data now.** Ranges written
+as `2.5 <= x % < 10` and ranges wrapped after `- <` are now read. Stated amounts
+that are wrong: 0/117 (was 3/116); upper bound equal 115/132. Still left
+without an amount: tables that give bare numbers under a `%[weight]` column.
+Ingredients listed in running prose are not found.
 
 ### OCR on page images
 
