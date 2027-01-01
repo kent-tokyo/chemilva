@@ -100,6 +100,81 @@ wrong with the fixes, 1 of 114 before (a version number). Claude made the
 comparison and no one else has checked it. It covers wrong stated amounts only,
 not rows left out, and the documents are mostly clean ruled tables.
 
+### Ingredients whose CAS number is on a later line
+
+Many EU SDSs put the name and amount on one line and the identifiers below.
+The reader now joins them, within one entry. The same 52 documents are
+development data for this change:
+
+| Engine, en (52-document set) | before | after |
+|---|---|---|
+| Rows found | 103/131 | 131/131 |
+| Upper bound equal | 58/103 | 128/131 |
+| Rows reported that are expected | 103/196 | 131/132 |
+| Stated amounts that are wrong | 0/58 | 0/128 |
+
+Japanese on the same set changed little (upper bound 124/154 to 125/154).
+
+**Documents not used for the rules.** 27 further English SDSs (137 rows,
+[`company-holdout.json`](company-holdout.json)), collected after the rules were
+fixed in commit `dd58e9f`. Claude transcribed the expected values from page
+images before running either reader; no one else has checked them. They come
+from the same kinds of sites as the first set, several from the same makers, so
+they are not a random sample.
+
+| Engine, en (27 new documents) | before | after |
+|---|---|---|
+| Rows found | 132/137 | 132/137 |
+| Lower bound equal | 92/132 | 112/132 |
+| Upper bound equal | 86/132 | 113/132 |
+| Rows reported that are expected | 138/196 | 134/149 |
+| Stated amounts that are wrong | 3/82 | 3/116 |
+| `complete` although something differs | 0/27 | 0/27 |
+
+**Later, tuned on these 27, so they are development data now.** Ranges written
+as `2.5 <= x % < 10` and ranges wrapped after `- <` are now read. Stated amounts
+that are wrong: 0/117 (was 3/116); upper bound equal 115/132. Still left
+without an amount: tables that give bare numbers under a `%[weight]` column.
+Ingredients listed in running prose are not found.
+
+### Four languages
+
+29 more SDSs ([`company-languages.json`](company-languages.json)): 9 English,
+8 Japanese, 9 Chinese, 3 Korean. Claude transcribed the expected values from
+page images; no one else has checked them. Most come from a few makers
+(Henkel, AkzoNobel, Fujifilm Wako), and the Korean set is very small, so these
+are not rates for SDSs in a language.
+
+Measured with the rules fixed at `f851f16`:
+
+| | en | ja | zh | ko |
+|---|---|---|---|---|
+| Rows found | 49/49 | 35/37 | 35/36 | 5/5 |
+| Upper bound equal | 49/49 | 26/35 | 13/35 | 4/5 |
+| Rows reported that are expected | 54/59 | 35/36 | 35/59 | 5/6 |
+| Stated amounts that are wrong | 0/54 | 0/26 | 0/12 | 0/4 |
+
+Most Chinese misses were a `CAS 号码:` line that was not joined to its
+ingredient and a range split as `1- <   2.5 %`. Both are fixed, on these
+documents, so the following is development data: Chinese upper bound 35/35,
+rows reported that are expected 35/39, no wrong stated amount in any language.
+
+Japanese misses are mostly reagent tables with bare numbers under
+`重量パーセント` beside a molecular weight column; both numbers are left as
+ambiguous.
+
+### Ingredients without a CAS number
+
+Over the three company sets above (after the fixes):
+
+| Set | found | bounds equal | wrong stated amounts |
+|---|---|---|---|
+| 52 documents (development) | 57/57 | 56/57 | 0 |
+| 27 documents | 1/5 | 1/5 | 0 |
+| 29 documents, four languages | 8/11 | 8/11 | 0 |
+
+The misses on the 27 documents are ingredients listed in running prose.
+
 ### OCR on page images
 
 One composition page from each of 20 of the documents, rendered at 200 dpi.
@@ -154,6 +229,10 @@ when a withheld value gets a number or a wrong result is called `complete`.
 cargo build -p chemilva-cli
 python3 validation/sds-extraction/evaluate.py synthetic target/debug/chemilva
 
+# Company SDSs
+python3 validation/sds-extraction/company.py --list company-holdout.json fetch <dir>
+python3 validation/sds-extraction/company.py --list company-holdout.json score target/debug/chemilva <dir>
+
 # NIST: download the SDSs listed in ../nist-sds/cases.json and convert each with
 # `pdftotext -layout <srm>.pdf <srm>.txt`
 python3 validation/sds-extraction/evaluate.py nist target/debug/chemilva <dir> test
@@ -165,3 +244,25 @@ python3 validation/sds-extraction/mhlw.py target/debug/chemilva <cache> test
 Results: [`../results/sds-extraction.json`](../results/sds-extraction.json)
 holds counts, source URLs, page hashes and the expected values. No SDS text is
 bundled.
+
+## Composition table from page images
+
+`company_pages.py` renders the same 20 pages as `company_ocr.py` at 200 dpi, reads
+them with mojifolia (`local-v6.toml`, PP-OCRv6 small), passes the words, boxes and
+confidences to `chemilva sds --extract`, and scores the rows of the resulting table.
+The text layer of the same page is scored beside it. Expected rows are those whose
+CAS number is on the page; rows without one are left out. 4 pages do not hold the
+section heading and were given one. 2027-01-01; one PDF (en34) had changed since
+the expected values were written. mojifolia took 64 s for the 20 pages.
+
+| | OCR, ja | Text layer, ja | OCR, en | Text layer, en |
+|---|---|---|---|---|
+| Rows found | 68/68 | 68/68 | 53/53 | 53/53 |
+| Rows with the right bounds | 43/67 | 45/67 | 29/53 | 29/53 |
+| Found rows that are expected | 72/81 | 72/81 | 53/72 | 53/79 |
+| Wrong amount among drafted rows | 0/23 | 0/23 | 0/17 | 0/17 |
+
+The limit is now the reading of table layouts, not the recognition: OCR matches the
+text layer except for two rows, where a dash in an empty cell was read as `1` or `一`
+([mojifolia#3](https://github.com/kent-tokyo/mojifolia/issues/3)). These documents are
+development data, so this is not an accuracy figure for new documents.

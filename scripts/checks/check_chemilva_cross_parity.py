@@ -43,6 +43,16 @@ def cases():
                    lambda m=mixture, b=book: classify.classify(m, rule_book=b),
                    ("classify_ghs_mixture", {"mixture": mixture, "rule_book": book}),
                    ("classify_mixture_json", [json.dumps(mixture), book]))
+    held = ranged(3, False)
+    held["components"] = [{"id": "acid", "basis": "mass_percent", "concentration": {"min": "3", "max": "8"},
+                           "classifications": {"skin_corrosion_irritation": "Category 1A"}},
+                          {"id": "water", "basis": "mass_percent", "concentration": {"min": "92", "max": "97"},
+                           "classifications": {"skin_corrosion_irritation": "Not classified"}}]
+    yield ("classify/explained",
+           (["classify", "-", "--explain"], held),
+           lambda: classify.classify(held, explain=True),
+           ("classify_ghs_mixture", {"mixture": held, "explain": True}),
+           ("classify_mixture_explained_json", [json.dumps(held), "clp"]))
     document = load("synthetic-sds.json")
     incomplete = dict(document, sections=document["sections"][:-1])
     for name, value in (("ok", document), ("missing-section", incomplete)):

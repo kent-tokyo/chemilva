@@ -15,11 +15,19 @@ pub fn sds_validate_detailed_json(document_json: &str) -> JsResult {
 }
 
 /// Read the composition section of the text of a supplier's SDS. The input is
-/// `{"text": "..."}` or `{"lines": [{"location": "p.1", "text": "..."}]}`;
+/// `{"text": "..."}`, `{"lines": [{"location": "p.1", "text": "..."}]}` or
+/// `{"pages": [{"words": [{"text": "...", "box": [0, 0, 1, 1], "confidence": 0.9}]}]}`;
 /// `as_of` adds an identity check of each CAS number and name.
 #[wasm_bindgen]
 pub fn sds_extract_json(input_json: &str, as_of: Option<String>) -> JsResult {
     chemilva_sds::extract_json(input_json, as_of.as_deref()).map_err(error)
+}
+
+/// Whether the text layer of a page is too thin or garbled to read, so that it
+/// should be recognised from its image.
+#[wasm_bindgen]
+pub fn sds_needs_ocr(page_text: &str) -> bool {
+    chemilva_sds::needs_ocr(page_text)
 }
 
 /// Read and write back a document without adding missing information.

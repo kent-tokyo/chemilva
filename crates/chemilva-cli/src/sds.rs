@@ -158,7 +158,17 @@ pub fn run(o: Options) -> Result<(), String> {
         return impact(&o.input, previous, current);
     }
     if o.extract {
-        let lines = chemilva_sds::lines_from_text(&read(&o.input)?);
+        let input = read(&o.input)?;
+        // JSON with positioned words or lines; anything else is the SDS text.
+        if input.trim_start().starts_with('{') {
+            let text = chemilva_sds::extract_json(&input, o.as_of.as_deref())
+                .map_err(|e| e.to_string())?;
+            let value: serde_json::Value =
+                serde_json::from_str(&text).map_err(|e| e.to_string())?;
+            let text = serde_json::to_string_pretty(&value).map_err(|e| e.to_string())?;
+            return crate::write_output(None, &text);
+        }
+        let lines = chemilva_sds::lines_from_text(&input);
         let as_of = o
             .as_of
             .as_deref()

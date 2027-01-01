@@ -13,6 +13,11 @@ from . import _native as _ext
 __all__ = ["classify"]
 
 
-def classify(mixture: Mapping[str, Any], *, rule_book: str = "clp") -> dict[str, Any]:
-    """Classify ``mixture`` (percent values are decimal strings) and return the report."""
-    return json.loads(_ext._classify_json(json.dumps(mixture, ensure_ascii=False), rule_book))
+def classify(mixture: Mapping[str, Any], *, rule_book: str = "clp",
+             explain: bool = False) -> dict[str, Any]:
+    """Classify ``mixture`` (percent values are decimal strings) and return the report.
+
+    With ``explain``, each result held because the concentration ranges reach
+    different results also says what would settle it (``resolution``).
+    """
+    return json.loads(_ext._classify_json(json.dumps(mixture, ensure_ascii=False), rule_book, explain))

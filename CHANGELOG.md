@@ -6,6 +6,17 @@
 
 ### Added
 
+- `chemilva-classify`: `resolution` now has a `status`, `partial` (an ingredient that
+  settles a held result in part of its range, with what is missing for the rest),
+  `sets` (two or three ingredients together, marked proven or sampled only) and
+  `limit_reached`.
+- `chemilva-sds` composition extraction takes words with positions (`pages` in
+  JSON, `extract_pages` in Rust and Python), so any OCR engine can feed it. Rows and
+  cells are rebuilt, each line keeps its place on the page, and a component read
+  with confidence below 0.8 stays out of the draft (`low_confidence`). `needs_ocr`
+  says whether a page's text layer is too poor to read.
+- Python `classify(..., explain=True)`, JavaScript `classify_mixture_explained_json`
+  and the `explain` argument of the MCP tool `classify_ghs_mixture`.
 - Pull requests are compared with their base: fixed workloads may not become more
   than 1.3 times slower, and the Rust libraries' public API may not break without
   a new version number.
@@ -15,6 +26,20 @@
   answered). No rule changed.
 - Lean: the ingredients a range search leaves free can be moved onto the limits
   of the sum and of the unknown share.
+
+### Fixed
+
+- `classify --explain` no longer counts compositions that cannot add up to 100 % as
+  open, and no longer drops everything it found when the search reaches its limit. On the
+  121 NIST results held by ranges, one ingredient now settles 34 (14 in 0.12.0).
+- `chemilva-sds` composition extraction gives a CAS number on a later line to the
+  ingredient named above it, the layout of many EU SDSs. It also reads an amount
+  written beside "Trade Secret", keeps proprietary ingredients, drops zero padding
+  from CAS numbers and no longer reads dated page footers as rows. On 27 English
+  SDSs not used for the rules, upper bounds read correctly went from 86/132 to
+  113/132.
+  Ranges written as `2.5 <= x % < 10`, wrapped after `- <` or split as `1- <   2.5 %`
+  are read, as are Chinese `CAS 号码:` lines.
 
 ## [0.12.0] - 2027-01-01
 

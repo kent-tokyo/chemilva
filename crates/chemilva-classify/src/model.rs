@@ -221,15 +221,71 @@ pub struct Pivot {
     pub parts: Vec<Part>,
 }
 
+/// How far the search for what would settle a held result got.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+#[non_exhaustive]
+pub enum ResolutionStatus {
+    /// One ingredient's concentration alone settles it (`pivotal`).
+    OneIngredient,
+    /// Two or three ingredients together settle it (`sets`).
+    SeveralIngredients,
+    /// Only some sub-ranges of one ingredient settle it (`partial`).
+    Partly,
+    /// Something other than a range is missing (for example a classification).
+    MissingData,
+    /// No set of up to three ingredients settles it.
+    MoreThanThree,
+    /// The search ended at its limit before it could tell.
+    SearchLimit,
+}
+
+/// A sub-range in which an ingredient does not settle the result.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct Open {
+    pub min: Percent,
+    pub max: Percent,
+    /// `None` when the search ended at its limit before looking here.
+    pub reason: Option<Reason>,
+    /// Ingredients without a usable classification, for `unknown_components`.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub needs: Vec<String>,
+}
+
+/// An ingredient that settles the result in part of its range only.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct Partial {
+    pub component_id: String,
+    pub stated: Interval,
+    pub parts: Vec<Part>,
+    pub open: Vec<Open>,
+}
+
+/// Two or three ingredients that settle the result together.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct Group {
+    pub component_ids: Vec<String>,
+    /// False when every sampled value decided it but not all values were shown to.
+    pub proven: bool,
+}
+
 /// Why a result straddles and what would settle it (computed by classifying
-/// again with one ingredient's range narrowed; no rule is repeated).
+/// again with ranges narrowed; no rule is repeated).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Resolution {
+    pub status: ResolutionStatus,
     pub ranged_components: usize,
-    /// Ingredients whose own concentration settles the result wherever the others
-    /// stay within their stated ranges. Empty when several would have to be
-    /// narrowed together.
+    /// Ingredients whose own concentration settles the result over every value
+    /// of their range that can exist, the others staying within their ranges.
     pub pivotal: Vec<Pivot>,
+    /// Ingredients that settle it in some of their range only.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub partial: Vec<Partial>,
+    /// Smallest groups (two or three) that settle it together.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub sets: Vec<Group>,
+    /// True when some part of the search ended at its evaluation limit.
+    pub limit_reached: bool,
     pub advice: String,
 }
 
