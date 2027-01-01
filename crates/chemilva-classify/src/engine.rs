@@ -287,6 +287,49 @@ fn per_component_at(
     e
 }
 
+thread_local! {
+    /// While set, only this endpoint is evaluated (see [`classify_endpoint`]).
+    static ONLY: std::cell::RefCell<Option<String>> = const { std::cell::RefCell::new(None) };
+}
+
+fn skipped(key: &str) -> bool {
+    ONLY.with(|o| o.borrow().as_deref().is_some_and(|only| only != key))
+}
+
+/// A placeholder for an endpoint that was not asked for.
+fn skipped_outcome(key: &str, rule: &str) -> Outcome {
+    Outcome {
+        endpoint: key.into(),
+        verdict: Verdict::NotClassified,
+        rule: rule.into(),
+        cutoffs: Vec::new(),
+        contributions: Vec::new(),
+        limitations: BTreeSet::new(),
+        search: None,
+        resolution: None,
+    }
+}
+
+/// The outcome of one endpoint only, for the analysis of a held result that
+/// classifies the same mixture many times. The result is the one `classify`
+/// gives for that endpoint, which a unit test checks.
+pub(crate) fn classify_endpoint(
+    mixture: &Mixture,
+    book: RuleBook,
+    endpoint: &str,
+) -> Result<Option<Outcome>, Error> {
+    struct Reset;
+    impl Drop for Reset {
+        fn drop(&mut self) {
+            ONLY.with(|o| *o.borrow_mut() = None);
+        }
+    }
+    ONLY.with(|o| *o.borrow_mut() = Some(endpoint.to_string()));
+    let _reset = Reset;
+    let report = classify(mixture, book)?;
+    Ok(report.outcomes.into_iter().find(|o| o.endpoint == endpoint))
+}
+
 fn finish(
     key: &str,
     rule: &str,
@@ -294,6 +337,9 @@ fn finish(
     m: &Mixture,
     f: &dyn Fn(Sel) -> Eval,
 ) -> Outcome {
+    if skipped(key) {
+        return skipped_outcome(key, rule);
+    }
     finish_pair(key, rule, cutoffs, m, &|| (f(Sel::Lower), f(Sel::Upper)))
 }
 
@@ -306,6 +352,9 @@ fn finish_pair(
     m: &Mixture,
     f: &dyn Fn() -> (Eval, Eval),
 ) -> Outcome {
+    if skipped(key) {
+        return skipped_outcome(key, rule);
+    }
     let (lo, hi) = f();
     let mut limitations = hi.limitations.clone();
     limitations.insert("no test data on the mixture, bridging or expert judgement applied".into());
@@ -365,6 +414,7 @@ fn finish_pair(
         contributions: hi.contributions,
         limitations,
         search: hi.search,
+        resolution: None,
     }
 }
 
@@ -1582,11 +1632,30 @@ pub fn classify(mixture: &Mixture, book: RuleBook) -> Result<Report, Error> {
     })
 }
 
+/// As [`classify`], and for every result held because the concentration ranges
+/// reach different results, say which ingredient settles it and where the result
+/// changes (`Outcome::resolution`). Costs further classifications, so it is a
+/// separate call.
+pub fn classify_explained(mixture: &Mixture, book: RuleBook) -> Result<Report, Error> {
+    let mut report = classify(mixture, book)?;
+    for o in &mut report.outcomes {
+        o.resolution = crate::resolve::resolve(mixture, book, o);
+    }
+    Ok(report)
+}
+
 /// JSON in, JSON out; the same schema in Rust, Python, the command line and
 /// JavaScript.
 pub fn classify_json(mixture_json: &str, book: RuleBook) -> Result<String, Error> {
     let m: Mixture = serde_json::from_str(mixture_json).map_err(|e| Error(e.to_string()))?;
     let report = classify(&m, book)?;
+    serde_json::to_string(&report).map_err(|e| Error(e.to_string()))
+}
+
+/// [`classify_json`] with the resolution of [`classify_explained`].
+pub fn classify_explained_json(mixture_json: &str, book: RuleBook) -> Result<String, Error> {
+    let m: Mixture = serde_json::from_str(mixture_json).map_err(|e| Error(e.to_string()))?;
+    let report = classify_explained(&m, book)?;
     serde_json::to_string(&report).map_err(|e| Error(e.to_string()))
 }
 
@@ -1630,6 +1699,19 @@ mod tests {
             .collect();
         serde_json::from_value(json!({"id": "m", "complete": complete, "components": components}))
             .unwrap()
+    }
+
+    #[test]
+    fn one_endpoint_alone_gives_the_same_outcome() {
+        for m in (0..200).map(mixture).filter(|m| validate(m).is_ok()) {
+            let full = classify(&m, RuleBook::Clp).unwrap();
+            for o in &full.outcomes {
+                let one = classify_endpoint(&m, RuleBook::Clp, &o.endpoint)
+                    .unwrap()
+                    .unwrap();
+                assert_eq!(one.verdict, o.verdict, "{}", o.endpoint);
+            }
+        }
     }
 
     #[test]

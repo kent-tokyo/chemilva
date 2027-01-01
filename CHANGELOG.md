@@ -4,6 +4,22 @@
 
 ## [Unreleased]
 
+### Added
+
+- `chemilva-classify`: `classify_explained` / `classify_explained_json` and CLI
+  `classify --explain`. For a result held because the concentration ranges reach
+  different results, `Outcome.resolution` names the ingredients whose own
+  concentration settles it and cuts their range where the result changes (to one
+  unit, 10^-9 percent). It is computed by classifying again with one range narrowed;
+  no rule is repeated. `classify` and `classify_json` are unchanged. On the 121 NIST
+  results held by ranges, one ingredient settles 14 (11.6 %); the rest need several
+  ranges narrowed together. Python and WASM do not expose it yet.
+
+### Fixed
+
+- `docs/accuracy.md`: the range comparison is 20,000 compositions and 260,000
+  classification comparisons, not 260,000 compositions.
+
 ## [0.11.0] - 2027-01-01
 
 ### Added

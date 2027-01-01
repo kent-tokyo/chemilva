@@ -69,6 +69,27 @@
      "kinematic viscosity not stated in the SDS": 11,
      "the stated concentration ranges reach different results": 121
     }
+   },
+   "range_holds": {
+    "all": {
+     "held_by_ranges": 163,
+     "settled_by_one_ingredient": 21,
+     "no_single_ingredient": 142,
+     "settled_percent": 12.9,
+     "ingredients_that_settle": {
+      "1": 14,
+      "2": 7
+     }
+    },
+    "sds_names_the_class": {
+     "held_by_ranges": 121,
+     "settled_by_one_ingredient": 14,
+     "no_single_ingredient": 107,
+     "settled_percent": 11.6,
+     "ingredients_that_settle": {
+      "1": 14
+     }
+    }
    }
   },
   "as_listed": {
@@ -131,6 +152,27 @@
      "kinematic viscosity not stated in the SDS": 11,
      "the listed ingredients do not add up to 100 %": 1,
      "the stated concentration ranges reach different results": 120
+    }
+   },
+   "range_holds": {
+    "all": {
+     "held_by_ranges": 157,
+     "settled_by_one_ingredient": 36,
+     "no_single_ingredient": 121,
+     "settled_percent": 22.9,
+     "ingredients_that_settle": {
+      "1": 28,
+      "2": 8
+     }
+    },
+    "sds_names_the_class": {
+     "held_by_ranges": 120,
+     "settled_by_one_ingredient": 28,
+     "no_single_ingredient": 92,
+     "settled_percent": 23.3,
+     "ingredients_that_settle": {
+      "1": 28
+     }
     }
    }
   }

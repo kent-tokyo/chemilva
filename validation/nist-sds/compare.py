@@ -351,6 +351,9 @@ for (_ep, _cat), _v in GENERIC.items():
     RELEVANT[_ep] = min(RELEVANT.get(_ep, 1.0), _v, 1.0)
 
 
+RANGES = "the stated concentration ranges reach different results"
+
+
 def held_cause(case, data, doc, endpoint, verdict, has_entry):
     """Why the result is held, decided from the input and the engine's own reason."""
     reason = verdict.get("reason", "unknown_components")  # no outcome at all: no ingredient states the route
@@ -401,7 +404,7 @@ def compare(binary, data, strict, extra=None, nite_cas=None):
         has_entry = lambda cas: data["substances"][cas]["index"] is not None or cas in (nite_cas or ())
         share = 100.0 - sum(float(c["concentration"]["min"]) for c in doc["components"]
                             if c["classifications"] or c["cas" if False else "id"] == WATER)
-        r = subprocess.run([binary, "classify", "-"], input=json.dumps(doc), capture_output=True, text=True)
+        r = subprocess.run([binary, "classify", "-", "--explain"], input=json.dumps(doc), capture_output=True, text=True)
         if r.returncode:
             rows.append({"srm": case["srm"], "endpoint": "*", "result": "refused", "sds": None,
                          "reason": "concentrations add up to more than 100 %", "detail": r.stderr.strip()[:200]})
@@ -422,12 +425,14 @@ def compare(binary, data, strict, extra=None, nite_cas=None):
                 key = (VAPOUR, DUST)[states.index("undetermined")] if ep == "acute_toxicity_inhalation" else ep
                 result = "held"
                 reason = held_cause(case, data, doc, key, held["verdict"], has_entry)
+                settles = [p["component_id"] for p in (held.get("resolution") or {}).get("pivotal", [])]
             elif severity(mine) == severity(theirs):
                 result, reason = "same", None
             else:
                 result = "more severe" if severity(mine) > severity(theirs) else "less severe"
                 reason = explain(case, data["substances"], ep, mine, theirs, strict, share, extra)
             rows.append({"srm": case["srm"], "endpoint": ep, "result": result, "chemilva": mine, "sds": theirs,
+                         "settled_by": settles if result == "held" and reason == RANGES else None,
                          "reason": reason, "origin": ORIGIN.get(reason) if result != "same" and result != "held" else None,
                          "counted": sorted({c["component_id"] for o in outs for c in o["contributions"]})})
     return rows
@@ -469,10 +474,29 @@ def stats(rows):
     return out
 
 
+def range_holds(rows):
+    """Results held because the ranges reach different results: in how many one
+    ingredient's concentration alone settles it (`chemilva classify --explain`)."""
+    out = {}
+    for label, part in (("all", rows), ("sds_names_the_class", [r for r in rows if r["sds"]])):
+        held = [r for r in part if r["result"] == "held" and r.get("settled_by") is not None]
+        one = [r for r in held if r["settled_by"]]
+        out[label] = {
+            "held_by_ranges": len(held),
+            "settled_by_one_ingredient": len(one),
+            "no_single_ingredient": len(held) - len(one),
+            "settled_percent": rate(len(one), len(held)),
+            "ingredients_that_settle": dict(sorted(collections.Counter(len(r["settled_by"]) for r in one).items())),
+        }
+    return out
+
+
 def summary(data, binary):
     out = {"cases": len(data["cases"]), "skipped": collections.Counter(data["skipped"].values()), "modes": {}}
     for mode in ("strict", "as_listed"):
-        out["modes"][mode] = stats(compare(binary, data, mode == "strict"))
+        rows = compare(binary, data, mode == "strict")
+        out["modes"][mode] = stats(rows)
+        out["modes"][mode]["range_holds"] = range_holds(rows)
     return out
 
 

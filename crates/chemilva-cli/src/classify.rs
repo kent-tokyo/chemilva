@@ -1,4 +1,4 @@
-use chemilva_classify::{RuleBook, classify_json};
+use chemilva_classify::{RuleBook, classify_explained_json, classify_json};
 use clap::{Args, ValueEnum};
 use std::path::PathBuf;
 
@@ -15,6 +15,10 @@ pub struct Options {
     /// Rule set to apply.
     #[arg(long, value_enum, default_value = "clp")]
     rule_book: Book,
+    /// For a result held because the concentration ranges reach different
+    /// results, say which ingredient settles it and where the result changes.
+    #[arg(long)]
+    explain: bool,
 }
 
 pub fn run(o: Options) -> Result<(), String> {
@@ -22,7 +26,13 @@ pub fn run(o: Options) -> Result<(), String> {
         Book::Clp => RuleBook::Clp,
         Book::Jis => RuleBook::Jis,
     };
-    let out = classify_json(&crate::read_argument(&o.input)?, book).map_err(|e| e.to_string())?;
+    let input = crate::read_argument(&o.input)?;
+    let out = if o.explain {
+        classify_explained_json(&input, book)
+    } else {
+        classify_json(&input, book)
+    }
+    .map_err(|e| e.to_string())?;
     let value: serde_json::Value = serde_json::from_str(&out).map_err(|e| e.to_string())?;
     crate::write_output(
         None,
