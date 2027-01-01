@@ -29,6 +29,8 @@
   from CAS numbers and no longer reads dated page footers as rows. On 27 English
   SDSs not used for the rules, upper bounds read correctly went from 86/132 to
   113/132.
+  Ranges written as `2.5 <= x % < 10`, wrapped after `- <` or split as `1- <   2.5 %`
+  are read, as are Chinese `CAS 号码:` lines.
 
 ## [0.12.0] - 2027-01-01
 

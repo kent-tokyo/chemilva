@@ -137,6 +137,44 @@ that are wrong: 0/117 (was 3/116); upper bound equal 115/132. Still left
 without an amount: tables that give bare numbers under a `%[weight]` column.
 Ingredients listed in running prose are not found.
 
+### Four languages
+
+29 more SDSs ([`company-languages.json`](company-languages.json)): 9 English,
+8 Japanese, 9 Chinese, 3 Korean. Claude transcribed the expected values from
+page images; no one else has checked them. Most come from a few makers
+(Henkel, AkzoNobel, Fujifilm Wako), and the Korean set is very small, so these
+are not rates for SDSs in a language.
+
+Measured with the rules fixed at `f851f16`:
+
+| | en | ja | zh | ko |
+|---|---|---|---|---|
+| Rows found | 49/49 | 35/37 | 35/36 | 5/5 |
+| Upper bound equal | 49/49 | 26/35 | 13/35 | 4/5 |
+| Rows reported that are expected | 54/59 | 35/36 | 35/59 | 5/6 |
+| Stated amounts that are wrong | 0/54 | 0/26 | 0/12 | 0/4 |
+
+Most Chinese misses were a `CAS 号码:` line that was not joined to its
+ingredient and a range split as `1- <   2.5 %`. Both are fixed, on these
+documents, so the following is development data: Chinese upper bound 35/35,
+rows reported that are expected 35/39, no wrong stated amount in any language.
+
+Japanese misses are mostly reagent tables with bare numbers under
+`重量パーセント` beside a molecular weight column; both numbers are left as
+ambiguous.
+
+### Ingredients without a CAS number
+
+Over the three company sets above (after the fixes):
+
+| Set | found | bounds equal | wrong stated amounts |
+|---|---|---|---|
+| 52 documents (development) | 57/57 | 56/57 | 0 |
+| 27 documents | 1/5 | 1/5 | 0 |
+| 29 documents, four languages | 8/11 | 8/11 | 0 |
+
+The misses on the 27 documents are ingredients listed in running prose.
+
 ### OCR on page images
 
 One composition page from each of 20 of the documents, rendered at 200 dpi.

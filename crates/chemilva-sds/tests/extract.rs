@@ -361,3 +361,31 @@ fn ranges_around_a_variable_and_wrapped_after_a_comparator() {
         ]
     );
 }
+
+#[test]
+fn chinese_blocks_and_a_comparator_apart_from_its_number() {
+    let text = "3.成分/组成信息\n\
+        成分/化学名称             重量 %       GHS分类\n\
+        二甲苯                    25-50        Flam. Liq. 3;H226\n\
+        \x20 CAS 号码:      0001330-20-7        Acute Tox. 4;H332\n\
+        八甲基环四硅氧烷          1- <   2.5 %          易燃液体 3\n\
+        556-67-2                                 H226\n\
+        4. 急救措施\n";
+    let x = run(text);
+    assert_accounted(text, &x);
+    let found: Vec<_> = x
+        .components
+        .iter()
+        .map(|c| {
+            let (min, max, _) = bounds(c);
+            (c.cas.value.as_deref().unwrap(), min, max)
+        })
+        .collect();
+    assert_eq!(
+        found,
+        [
+            ("1330-20-7", Some("25"), Some("50")),
+            ("556-67-2", Some("1"), Some("2.5")),
+        ]
+    );
+}

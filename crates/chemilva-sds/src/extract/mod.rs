@@ -148,6 +148,21 @@ pub(crate) fn squash(text: &str) -> String {
         .collect()
 }
 
+/// "1- <   2.5 %" is one amount: a comparator is not cut from its number.
+fn push_cell(out: &mut Vec<String>, cell: String) {
+    match out.last_mut() {
+        Some(last)
+            if last.ends_with(['<', '>', '≤', '≥', '≦', '≧'])
+                && last.starts_with(|c: char| c.is_ascii_digit() || "<>≤≥≦≧".contains(c))
+                && cell.starts_with(|c: char| c.is_ascii_digit()) =>
+        {
+            last.push(' ');
+            last.push_str(&cell);
+        }
+        _ => out.push(cell),
+    }
+}
+
 /// Cells of a line, each NFKC-normalised and trimmed.
 fn cells(text: &str) -> Vec<String> {
     let mut out = Vec::new();
@@ -157,7 +172,7 @@ fn cells(text: &str) -> Vec<String> {
         if c == '\t' || c == '|' || (c.is_whitespace() && spaces >= 1) {
             let done: String = cell.nfkc().collect::<String>().trim().into();
             if !done.is_empty() {
-                out.push(done);
+                push_cell(&mut out, done);
             }
             cell.clear();
             spaces += 1;
@@ -438,7 +453,9 @@ fn identifier_line(cells: &[String], number: &str) -> bool {
     let captioned = |cell: &String| {
         squash(cell).strip_prefix("cas").is_some_and(|rest| {
             rest.starts_with(|c: char| !c.is_alphabetic())
-                || ["no", "number", "rn"].iter().any(|w| rest.starts_with(w))
+                || ["no", "number", "rn", "号", "號", "番号", "번호"]
+                    .iter()
+                    .any(|w| rest.starts_with(w))
         })
     };
     // The caption may follow the end of a name that wrapped: "one  CAS: …".

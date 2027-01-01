@@ -163,7 +163,15 @@ pub(super) const WORDS: &[Words] = &[
             "cas",
         ],
         name_label: &["化学品名称", "化学名称", "组分名称", "成分名称"],
-        cas_label: &["cas号", "cas编号", "cas登记号", "cas號", "casno."],
+        cas_label: &[
+            "cas号",
+            "cas号码",
+            "cas號碼",
+            "cas编号",
+            "cas登记号",
+            "cas號",
+            "casno.",
+        ],
         amount_label: &["含量", "浓度", "浓度或浓度范围"],
         other_label: &[
             "物质/混合物",
