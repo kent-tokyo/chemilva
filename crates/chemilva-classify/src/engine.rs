@@ -310,6 +310,19 @@ fn skipped_outcome(key: &str, rule: &str) -> Outcome {
     }
 }
 
+/// Ingredients large enough to matter that have no usable classification for an
+/// endpoint, to name what is missing.
+pub(crate) fn unclassified(m: &Mixture, key: &str) -> Vec<String> {
+    m.components
+        .iter()
+        .filter(|c| {
+            c.concentration.max >= Percent::from_units(100_000_000)
+                && matches!(seen(c, key), Seen::Unknown)
+        })
+        .map(|c| c.id.clone())
+        .collect()
+}
+
 /// The outcome of one endpoint only, for the analysis of a held result that
 /// classifies the same mixture many times. The result is the one `classify`
 /// gives for that endpoint, which a unit test checks.
@@ -1227,7 +1240,7 @@ fn unit_problem(m: &Mixture) -> Option<&'static str> {
     }
 }
 
-fn validate(m: &Mixture) -> Result<(), Error> {
+pub(crate) fn validate(m: &Mixture) -> Result<(), Error> {
     let mut ids = HashSet::new();
     let (mut total, mut total_max) = (0u128, 0u128);
     for c in &m.components {

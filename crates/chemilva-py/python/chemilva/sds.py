@@ -186,3 +186,16 @@ def extract(text: str, as_of: str | None = None) -> dict[str, Any]:
 
 
 __all__.append("extract")
+
+
+def extract_pages(pages: list[dict[str, Any]], as_of: str | None = None) -> dict[str, Any]:
+    """:func:`extract` from words with positions, as an OCR engine reports them.
+
+    Each page is ``{"words": [{"text", "box": [left, top, right, bottom],
+    "confidence"}]}``. ``positions`` in the answer says where each line is.
+    """
+    request = json.dumps({"pages": pages}, ensure_ascii=False)
+    return json.loads(_ext._sds_extract_json(request, as_of))
+
+
+__all__.append("extract_pages")

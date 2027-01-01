@@ -165,3 +165,25 @@ python3 validation/sds-extraction/mhlw.py target/debug/chemilva <cache> test
 Results: [`../results/sds-extraction.json`](../results/sds-extraction.json)
 holds counts, source URLs, page hashes and the expected values. No SDS text is
 bundled.
+
+## Composition table from page images
+
+`company_pages.py` renders the same 20 pages as `company_ocr.py` at 200 dpi, reads
+them with mojifolia (`local-v6.toml`, PP-OCRv6 small), passes the words, boxes and
+confidences to `chemilva sds --extract`, and scores the rows of the resulting table.
+The text layer of the same page is scored beside it. Expected rows are those whose
+CAS number is on the page; rows without one are left out. 4 pages do not hold the
+section heading and were given one. 2027-01-01; one PDF (en34) had changed since
+the expected values were written. mojifolia took 64 s for the 20 pages.
+
+| | OCR, ja | Text layer, ja | OCR, en | Text layer, en |
+|---|---|---|---|---|
+| Rows found | 68/68 | 68/68 | 53/53 | 53/53 |
+| Rows with the right bounds | 43/67 | 45/67 | 29/53 | 29/53 |
+| Found rows that are expected | 72/81 | 72/81 | 53/72 | 53/79 |
+| Wrong amount among drafted rows | 0/23 | 0/23 | 0/17 | 0/17 |
+
+The limit is now the reading of table layouts, not the recognition: OCR matches the
+text layer except for two rows, where a dash in an empty cell was read as `1` or `一`
+([mojifolia#3](https://github.com/kent-tokyo/mojifolia/issues/3)). These documents are
+development data, so this is not an accuracy figure for new documents.

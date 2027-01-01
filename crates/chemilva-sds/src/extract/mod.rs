@@ -8,6 +8,7 @@
 //! when nothing is left for a person to decide.
 mod amount;
 mod draft;
+mod positioned;
 mod words;
 
 use crate::{Error, IdentityStatus};
@@ -15,6 +16,9 @@ pub use amount::{AmountUnit, Bounds};
 use chematic_resolver::is_valid_cas;
 use chemilva_regulatory::Date;
 pub use draft::{Draft, Excluded};
+pub use positioned::{
+    MIN_CONFIDENCE, Page, Position, Word, extract_pages, lines_from_pages, needs_ocr,
+};
 use serde::{Deserialize, Serialize};
 use unicode_normalization::UnicodeNormalization;
 use words::{WORDS, Words};
@@ -887,7 +891,9 @@ pub fn extract(lines: &[Line], as_of: Option<&Date>) -> Result<Extraction, Error
     Ok(result)
 }
 
-/// [`extract`] for JSON: `{"text": "..."}` or `{"lines": [{"location", "text"}]}`.
+/// [`extract`] for JSON: `{"text": "..."}`, `{"lines": [{"location", "text"}]}` or
+/// `{"pages": [{"words": [{"text", "box", "confidence"}]}]}` (then `positions`
+/// says where each input line is).
 /// The answer is the [`Extraction`] with its [`Draft`] under `draft`.
 pub fn extract_json(input: &str, as_of: Option<&str>) -> Result<String, Error> {
     #[derive(Deserialize)]
@@ -895,17 +901,28 @@ pub fn extract_json(input: &str, as_of: Option<&str>) -> Result<String, Error> {
     struct Input {
         text: Option<String>,
         lines: Option<Vec<Line>>,
+        pages: Option<Vec<Page>>,
     }
     let fail = |e: serde_json::Error| Error(e.to_string());
     let input: Input = serde_json::from_str(input).map_err(fail)?;
-    let lines = match (input.text, input.lines) {
-        (Some(text), None) => lines_from_text(&text),
-        (None, Some(lines)) => lines,
-        _ => return Err(Error("give exactly one of `text` and `lines`".into())),
+    let as_of: Option<Date> = as_of.map(str::parse).transpose()?;
+    let (found, positions) = match (input.text, input.lines, input.pages) {
+        (Some(text), None, None) => (extract(&lines_from_text(&text), as_of.as_ref())?, None),
+        (None, Some(lines), None) => (extract(&lines, as_of.as_ref())?, None),
+        (None, None, Some(pages)) => {
+            let (found, positions) = extract_pages(&pages, as_of.as_ref())?;
+            (found, Some(positions))
+        }
+        _ => {
+            return Err(Error(
+                "give exactly one of `text`, `lines` and `pages`".into(),
+            ));
+        }
     };
-    let as_of = as_of.map(str::parse).transpose()?;
-    let found = extract(&lines, as_of.as_ref())?;
     let mut value = serde_json::to_value(&found).map_err(fail)?;
+    if let Some(positions) = positions {
+        value["positions"] = serde_json::to_value(positions).map_err(fail)?;
+    }
     value["draft"] = serde_json::to_value(found.draft()).map_err(fail)?;
     Ok(value.to_string())
 }

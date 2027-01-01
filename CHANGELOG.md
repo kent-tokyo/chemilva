@@ -4,6 +4,26 @@
 
 ## [Unreleased]
 
+### Added
+
+- `chemilva-classify`: `resolution` now has a `status`, `partial` (an ingredient that
+  settles a held result in part of its range, with what is missing for the rest),
+  `sets` (two or three ingredients together, marked proven or sampled only) and
+  `limit_reached`.
+- `chemilva-sds` composition extraction takes words with positions (`pages` in
+  JSON, `extract_pages` in Rust and Python), so any OCR engine can feed it. Rows and
+  cells are rebuilt, each line keeps its place on the page, and a component read
+  with confidence below 0.8 stays out of the draft (`low_confidence`). `needs_ocr`
+  says whether a page's text layer is too poor to read.
+- Python `classify(..., explain=True)`, JavaScript `classify_mixture_explained_json`
+  and the `explain` argument of the MCP tool `classify_ghs_mixture`.
+
+### Fixed
+
+- `classify --explain` no longer counts compositions that cannot add up to 100 % as
+  open, and no longer drops everything it found when the search reaches its limit. On the
+  121 NIST results held by ranges, one ingredient now settles 34 (14 in 0.12.0).
+
 ## [0.12.0] - 2027-01-01
 
 ### Added

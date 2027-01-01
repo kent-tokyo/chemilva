@@ -152,22 +152,37 @@ leaves the same other causes (532 / 17 without an entry).
 
 ### What would settle a result held by ranges
 
-`chemilva classify --explain` (`classify_explained` in Rust) adds a `resolution` to
-each result held by `straddles`: the ingredients whose concentration alone settles it
-wherever the other ranges stay as stated, and the pieces of their range with the result
-of each (the result changes at the start of the next piece, to one unit of 10^-9 percent).
-It classifies again with one range narrowed, so it repeats no rule. The results held by
-ranges in `strict`, counted by `validation/nist-sds/compare.py`:
+`chemilva classify --explain` (`classify_explained` in Rust, `classify(..., explain=True)`
+in Python, `classify_mixture_explained_json` in JavaScript) adds a `resolution` to each
+result held by `straddles`. Its `status` says which of these was found:
+
+- `one_ingredient`: that concentration alone settles it, over every value of its range
+  that can exist beside the others;
+- `several_ingredients`: two or three together settle it (`proven: false` means every
+  sampled value did, but not all values were shown to);
+- `partly`: one ingredient settles it in part of its range; `open` says why not in the rest
+  and which classification is needed;
+- `more_than_three`, `missing_data` or `search_limit`.
+
+It classifies again with ranges narrowed, so it repeats no rule. The results held by ranges
+in `strict`, counted by `validation/nist-sds/compare.py`:
 
 | | all 1,196 | the 273 where the SDS names a class |
 |---|---|---|
 | Held by ranges | 163 | 121 |
-| One ingredient settles it | 21 (12.9 %) | 14 (11.6 %) |
-| No single ingredient settles it | 142 | 107 |
+| One ingredient settles it | 41 | 34 |
+| Two or three settle it, proven | 0 | 0 |
+| Two or three settle it, sampled only | 3 | 1 |
+| Settled in part of a range only | 90 | 59 |
+| Share settled over the whole range | 27.0 % | 28.9 % |
+| Share settled over the whole range or part of it | 82.2 % | 77.7 % |
+| Search ended at its limit somewhere | 40 | 24 |
 
-Most held results therefore need several ranges narrowed together; naming which ones
-is the next step. Reading the ranges as "state the concentration of the one ingredient
-more exactly" settles about one result in nine here.
+The last share is not a share of results that get decided: a `partly` result is decided only
+if the concentration turns out to lie in the settling part. In 0.12.0 one ingredient settled
+14 of the 121 (11.6 %); compositions that cannot add up to 100 % had been counted as open.
+On this machine the median time for one NIST mixture is 2 ms without `--explain` and 8 ms
+with it; the slowest with it took 1.2 s.
 
 ### The differences
 

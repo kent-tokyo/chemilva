@@ -43,6 +43,8 @@ impl Extraction {
                 Some("cas_check_digit")
             } else if c.reasons.contains(&"identity_conflict") {
                 Some("identity_conflict")
+            } else if c.reasons.contains(&"low_confidence") {
+                Some("low_confidence")
             } else if c.concentration.state != ConcentrationState::Stated {
                 Some("no_concentration")
             } else if basis.is_none() {
