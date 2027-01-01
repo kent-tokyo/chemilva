@@ -4,6 +4,14 @@
 
 ## [Unreleased]
 
+### Added
+
+- `chemilva-sds`: `extract` reads the composition section of a supplier's SDS
+  text (Japanese, English, Chinese, Korean) without a model or network, and
+  lists every line it could not assign. CLI `sds --extract`, Python
+  `sds.extract`, WASM `sds_extract_json`. Figures in
+  [validation/sds-extraction](validation/sds-extraction/README.md).
+
 ## [0.10.0] - 2027-01-01
 
 ### Added

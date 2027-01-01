@@ -12,6 +12,7 @@ import html
 import json
 import re
 import sys
+import unicodedata
 import urllib.request
 from pathlib import Path
 
@@ -42,6 +43,7 @@ def expected(table):
         inside = (inside or "組成" in joined) and "応急措置" not in joined
         if not inside or len(cells) < 2:
             continue
+        cells = [unicodedata.normalize("NFKC", c) for c in cells]
         key = cells[0].replace(" ", "")
         if "CAS" in key.upper() or "ＣＡＳ" in key:
             truth["cas"] = re.findall(r"\d{2,7}-\d{2}-\d", cells[1])
