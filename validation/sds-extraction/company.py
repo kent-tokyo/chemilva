@@ -4,6 +4,8 @@
     company.py fetch <pdf directory>
     company.py score <chemilva binary> <pdf directory> [<studio reader bundle>]
 
+Add `--list company-holdout.json` before the command for the second set.
+
 company.json lists the documents and the values read from their page images
 before any reader was run. The PDFs are not kept in this repository.
 """
@@ -18,10 +20,11 @@ from evaluate import Tally, extract, got, number
 from evaluate import pair_up as pair_by_cas
 
 HERE = Path(__file__).resolve().parent
+LIST = "company.json"
 
 
 def documents():
-    return json.loads((HERE / "company.json").read_text())["documents"]
+    return json.loads((HERE / LIST).read_text())["documents"]
 
 
 def fetch(directory):
@@ -144,7 +147,10 @@ def main(binary, directory, bundle=None):
 
 
 if __name__ == "__main__":
-    mode, *rest = sys.argv[1:]
+    args = sys.argv[1:]
+    if args[0] == "--list":
+        LIST, args = args[1], args[2:]
+    mode, *rest = args
     if mode == "fetch":
         fetch(*rest)
     else:

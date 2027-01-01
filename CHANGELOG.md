@@ -23,6 +23,12 @@
 - `classify --explain` no longer counts compositions that cannot add up to 100 % as
   open, and no longer drops everything it found when the search reaches its limit. On the
   121 NIST results held by ranges, one ingredient now settles 34 (14 in 0.12.0).
+- `chemilva-sds` composition extraction gives a CAS number on a later line to the
+  ingredient named above it, the layout of many EU SDSs. It also reads an amount
+  written beside "Trade Secret", keeps proprietary ingredients, drops zero padding
+  from CAS numbers and no longer reads dated page footers as rows. On 27 English
+  SDSs not used for the rules, upper bounds read correctly went from 86/132 to
+  113/132.
 
 ## [0.12.0] - 2027-01-01
 

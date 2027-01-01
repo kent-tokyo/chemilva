@@ -100,6 +100,46 @@ wrong with the fixes, 1 of 114 before (a version number). Claude made the
 comparison and no one else has checked it. It covers wrong stated amounts only,
 not rows left out, and the documents are mostly clean ruled tables.
 
+### Ingredients whose CAS number is on a later line
+
+Many EU SDSs put the name and amount on one line and the identifiers below.
+The reader now joins them, within one entry. The same 52 documents are
+development data for this change:
+
+| Engine, en (52-document set) | before | after |
+|---|---|---|
+| Rows found | 103/131 | 131/131 |
+| Upper bound equal | 58/103 | 128/131 |
+| Rows reported that are expected | 103/196 | 131/132 |
+| Stated amounts that are wrong | 0/58 | 0/128 |
+
+Japanese on the same set changed little (upper bound 124/154 to 125/154).
+
+**Documents not used for the rules.** 27 further English SDSs (137 rows,
+[`company-holdout.json`](company-holdout.json)), collected after the rules were
+fixed in commit `dd58e9f`. Claude transcribed the expected values from page
+images before running either reader; no one else has checked them. They come
+from the same kinds of sites as the first set, several from the same makers, so
+they are not a random sample.
+
+| Engine, en (27 new documents) | before | after |
+|---|---|---|
+| Rows found | 132/137 | 132/137 |
+| Lower bound equal | 92/132 | 112/132 |
+| Upper bound equal | 86/132 | 113/132 |
+| Rows reported that are expected | 138/196 | 134/149 |
+| Stated amounts that are wrong | 3/82 | 3/116 |
+| `complete` although something differs | 0/27 | 0/27 |
+
+Still wrong or missing on these, and not fixed here so that the set stays unused:
+
+- The 3 wrong amounts: a range written `2.5 <= x % < 10` is read as `< 10`
+  (2 rows), and `>= 0.25 - <` with `0.5` on the next line is read as `0.25`
+  upwards (1 row).
+- Left without an amount: `1 ≤ x < 1.5`, and tables that give bare numbers
+  under a `%[weight]` column.
+- Ingredients listed in running prose are not found.
+
 ### OCR on page images
 
 One composition page from each of 20 of the documents, rendered at 200 dpi.
@@ -153,6 +193,10 @@ when a withheld value gets a number or a wrong result is called `complete`.
 ```sh
 cargo build -p chemilva-cli
 python3 validation/sds-extraction/evaluate.py synthetic target/debug/chemilva
+
+# Company SDSs
+python3 validation/sds-extraction/company.py --list company-holdout.json fetch <dir>
+python3 validation/sds-extraction/company.py --list company-holdout.json score target/debug/chemilva <dir>
 
 # NIST: download the SDSs listed in ../nist-sds/cases.json and convert each with
 # `pdftotext -layout <srm>.pdf <srm>.txt`

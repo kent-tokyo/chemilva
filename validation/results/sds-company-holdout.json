@@ -1,0 +1,456 @@
+{
+ "retrieved_on": "2027-01-01",
+ "frozen_commit": "dd58e9f",
+ "list": "../sds-extraction/company-holdout.json",
+ "documents": 27,
+ "rows": 137,
+ "base": {
+  "commit": "b739b11",
+  "figures": {
+   "rows_recall": [
+    132,
+    137
+   ],
+   "cas": [
+    132,
+    132
+   ],
+   "min": [
+    92,
+    132
+   ],
+   "max": [
+    86,
+    132
+   ],
+   "inclusive": [
+    81,
+    127
+   ],
+   "rows_precision": [
+    138,
+    196
+   ],
+   "false_complete": [
+    0,
+    27
+   ],
+   "stated_wrong_amount": [
+    3,
+    82
+   ],
+   "no_rows_found": [
+    1,
+    27
+   ],
+   "unstated_not_filled": [
+    5,
+    5
+   ]
+  }
+ },
+ "fixed": {
+  "figures": {
+   "rows_recall": [
+    132,
+    137
+   ],
+   "cas": [
+    132,
+    132
+   ],
+   "min": [
+    112,
+    132
+   ],
+   "max": [
+    113,
+    132
+   ],
+   "inclusive": [
+    108,
+    127
+   ],
+   "rows_precision": [
+    134,
+    149
+   ],
+   "false_complete": [
+    0,
+    27
+   ],
+   "stated_wrong_amount": [
+    3,
+    116
+   ],
+   "no_rows_found": [
+    1,
+    27
+   ],
+   "unstated_not_filled": [
+    5,
+    5
+   ]
+  },
+  "rows": [
+   {
+    "id": "n01",
+    "language": "en",
+    "sha256_matches": true,
+    "engine": {
+     "status": "needs_review",
+     "rows": 5,
+     "unread": 26,
+     "has_text": true,
+     "differs": []
+    }
+   },
+   {
+    "id": "n02",
+    "language": "en",
+    "sha256_matches": true,
+    "engine": {
+     "status": "needs_review",
+     "rows": 7,
+     "unread": 25,
+     "has_text": true,
+     "differs": []
+    }
+   },
+   {
+    "id": "n03",
+    "language": "en",
+    "sha256_matches": true,
+    "engine": {
+     "status": "needs_review",
+     "rows": 4,
+     "unread": 27,
+     "has_text": true,
+     "differs": [
+      "extra_row"
+     ]
+    }
+   },
+   {
+    "id": "n04",
+    "language": "en",
+    "sha256_matches": true,
+    "engine": {
+     "status": "needs_review",
+     "rows": 6,
+     "unread": 63,
+     "has_text": true,
+     "differs": [
+      "inclusive",
+      "max",
+      "min"
+     ]
+    }
+   },
+   {
+    "id": "n05",
+    "language": "en",
+    "sha256_matches": true,
+    "engine": {
+     "status": "needs_review",
+     "rows": 6,
+     "unread": 36,
+     "has_text": true,
+     "differs": [
+      "inclusive",
+      "max",
+      "min"
+     ]
+    }
+   },
+   {
+    "id": "n06",
+    "language": "en",
+    "sha256_matches": true,
+    "engine": {
+     "status": "needs_review",
+     "rows": 15,
+     "unread": 64,
+     "has_text": true,
+     "differs": []
+    }
+   },
+   {
+    "id": "n07",
+    "language": "en",
+    "sha256_matches": true,
+    "engine": {
+     "status": "needs_review",
+     "rows": 7,
+     "unread": 28,
+     "has_text": true,
+     "differs": [
+      "extra_row"
+     ]
+    }
+   },
+   {
+    "id": "n08",
+    "language": "en",
+    "sha256_matches": true,
+    "engine": {
+     "status": "needs_review",
+     "rows": 4,
+     "unread": 25,
+     "has_text": true,
+     "differs": [
+      "inclusive",
+      "max",
+      "min"
+     ]
+    }
+   },
+   {
+    "id": "n09",
+    "language": "en",
+    "sha256_matches": true,
+    "engine": {
+     "status": "needs_review",
+     "rows": 2,
+     "unread": 15,
+     "has_text": true,
+     "differs": []
+    }
+   },
+   {
+    "id": "n10",
+    "language": "en",
+    "sha256_matches": true,
+    "engine": {
+     "status": "needs_review",
+     "rows": 5,
+     "unread": 27,
+     "has_text": true,
+     "differs": [
+      "inclusive",
+      "max",
+      "min"
+     ]
+    }
+   },
+   {
+    "id": "n11",
+    "language": "en",
+    "sha256_matches": true,
+    "engine": {
+     "status": "needs_review",
+     "rows": 7,
+     "unread": 4,
+     "has_text": true,
+     "differs": []
+    }
+   },
+   {
+    "id": "n12",
+    "language": "en",
+    "sha256_matches": true,
+    "engine": {
+     "status": "needs_review",
+     "rows": 11,
+     "unread": 10,
+     "has_text": true,
+     "differs": []
+    }
+   },
+   {
+    "id": "n13",
+    "language": "en",
+    "sha256_matches": true,
+    "engine": {
+     "status": "needs_review",
+     "rows": 11,
+     "unread": 10,
+     "has_text": true,
+     "differs": []
+    }
+   },
+   {
+    "id": "n14",
+    "language": "en",
+    "sha256_matches": true,
+    "engine": {
+     "status": "needs_review",
+     "rows": 11,
+     "unread": 10,
+     "has_text": true,
+     "differs": [
+      "extra_row"
+     ]
+    }
+   },
+   {
+    "id": "n15",
+    "language": "en",
+    "sha256_matches": true,
+    "engine": {
+     "status": "needs_review",
+     "rows": 7,
+     "unread": 44,
+     "has_text": true,
+     "differs": []
+    }
+   },
+   {
+    "id": "n16",
+    "language": "en",
+    "sha256_matches": true,
+    "engine": {
+     "status": "needs_review",
+     "rows": 3,
+     "unread": 23,
+     "has_text": true,
+     "differs": []
+    }
+   },
+   {
+    "id": "n18",
+    "language": "en",
+    "sha256_matches": true,
+    "engine": {
+     "status": "needs_review",
+     "rows": 5,
+     "unread": 0,
+     "has_text": true,
+     "differs": [
+      "extra_row"
+     ]
+    }
+   },
+   {
+    "id": "n19",
+    "language": "en",
+    "sha256_matches": true,
+    "engine": {
+     "status": "needs_review",
+     "rows": 7,
+     "unread": 3,
+     "has_text": true,
+     "differs": []
+    }
+   },
+   {
+    "id": "n20",
+    "language": "en",
+    "sha256_matches": true,
+    "engine": {
+     "status": "needs_review",
+     "rows": 3,
+     "unread": 1,
+     "has_text": true,
+     "differs": []
+    }
+   },
+   {
+    "id": "n21",
+    "language": "en",
+    "sha256_matches": true,
+    "engine": {
+     "status": "needs_review",
+     "rows": 3,
+     "unread": 21,
+     "has_text": true,
+     "differs": [
+      "inclusive",
+      "max",
+      "min"
+     ]
+    }
+   },
+   {
+    "id": "n22",
+    "language": "en",
+    "sha256_matches": true,
+    "engine": {
+     "status": "needs_review",
+     "rows": 2,
+     "unread": 0,
+     "has_text": true,
+     "differs": []
+    }
+   },
+   {
+    "id": "n23",
+    "language": "en",
+    "sha256_matches": true,
+    "engine": {
+     "status": "no_composition",
+     "rows": 0,
+     "unread": 0,
+     "has_text": true,
+     "differs": [
+      "missing_row"
+     ]
+    }
+   },
+   {
+    "id": "n24",
+    "language": "en",
+    "sha256_matches": true,
+    "engine": {
+     "status": "needs_review",
+     "rows": 4,
+     "unread": 1,
+     "has_text": true,
+     "differs": []
+    }
+   },
+   {
+    "id": "n25",
+    "language": "en",
+    "sha256_matches": true,
+    "engine": {
+     "status": "needs_review",
+     "rows": 5,
+     "unread": 3,
+     "has_text": true,
+     "differs": []
+    }
+   },
+   {
+    "id": "n26",
+    "language": "en",
+    "sha256_matches": true,
+    "engine": {
+     "status": "needs_review",
+     "rows": 6,
+     "unread": 22,
+     "has_text": true,
+     "differs": [
+      "extra_row",
+      "inclusive",
+      "max"
+     ]
+    }
+   },
+   {
+    "id": "n27",
+    "language": "en",
+    "sha256_matches": true,
+    "engine": {
+     "status": "needs_review",
+     "rows": 2,
+     "unread": 14,
+     "has_text": true,
+     "differs": []
+    }
+   },
+   {
+    "id": "n28",
+    "language": "en",
+    "sha256_matches": true,
+    "engine": {
+     "status": "needs_review",
+     "rows": 1,
+     "unread": 1,
+     "has_text": true,
+     "differs": []
+    }
+   }
+  ]
+ }
+}
