@@ -425,7 +425,8 @@ def compare(binary, data, strict, extra=None, nite_cas=None):
                 key = (VAPOUR, DUST)[states.index("undetermined")] if ep == "acute_toxicity_inhalation" else ep
                 result = "held"
                 reason = held_cause(case, data, doc, key, held["verdict"], has_entry)
-                settles = [p["component_id"] for p in (held.get("resolution") or {}).get("pivotal", [])]
+                resolution = held.get("resolution") or {}
+                settles = [p["component_id"] for p in resolution.get("pivotal", [])]
             elif severity(mine) == severity(theirs):
                 result, reason = "same", None
             else:
@@ -433,6 +434,7 @@ def compare(binary, data, strict, extra=None, nite_cas=None):
                 reason = explain(case, data["substances"], ep, mine, theirs, strict, share, extra)
             rows.append({"srm": case["srm"], "endpoint": ep, "result": result, "chemilva": mine, "sds": theirs,
                          "settled_by": settles if result == "held" and reason == RANGES else None,
+                         "resolution": resolution if result == "held" and reason == RANGES else None,
                          "reason": reason, "origin": ORIGIN.get(reason) if result != "same" and result != "held" else None,
                          "counted": sorted({c["component_id"] for o in outs for c in o["contributions"]})})
     return rows
@@ -475,17 +477,28 @@ def stats(rows):
 
 
 def range_holds(rows):
-    """Results held because the ranges reach different results: in how many one
-    ingredient's concentration alone settles it (`chemilva classify --explain`)."""
+    """Results held because the ranges reach different results: what
+    `chemilva classify --explain` says would settle them, by status."""
     out = {}
     for label, part in (("all", rows), ("sds_names_the_class", [r for r in rows if r["sds"]])):
         held = [r for r in part if r["result"] == "held" and r.get("settled_by") is not None]
+        found = [r["resolution"] for r in held]
+        status = collections.Counter(f.get("status", "none") for f in found)
         one = [r for r in held if r["settled_by"]]
+        groups = [f for f in found if f.get("status") == "several_ingredients"]
+        proven = [f for f in groups if any(g["proven"] for g in f["sets"])]
+        whole = len(one) + len(groups)
+        partly = status["partly"]
         out[label] = {
             "held_by_ranges": len(held),
+            "status": dict(sorted(status.items())),
             "settled_by_one_ingredient": len(one),
-            "no_single_ingredient": len(held) - len(one),
-            "settled_percent": rate(len(one), len(held)),
+            "settled_by_a_group_proven": len(proven),
+            "settled_by_a_group_sampled_only": len(groups) - len(proven),
+            "settled_in_part_of_a_range_only": partly,
+            "search_limit_reached": sum(bool(f.get("limit_reached")) for f in found),
+            "whole_range_percent": rate(whole, len(held)),
+            "whole_or_part_percent": rate(whole + partly, len(held)),
             "ingredients_that_settle": dict(sorted(collections.Counter(len(r["settled_by"]) for r in one).items())),
         }
     return out

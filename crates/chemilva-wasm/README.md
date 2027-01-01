@@ -62,6 +62,7 @@ command line versions. Dates are `YYYY-MM-DD`. Errors are thrown as strings. Cal
 | `ghs_statement(code, lang)`, `ghs_signal_word(word, lang)`, `ghs_sds_heading(number, lang)`, `ghs_statement_source(lang)`, `ghs_statement_languages(code)` | official wording in EU languages, `ja`, `ko` and `zh-tw`; `undefined` where the sources give none |
 | `new GhsCatalog(datasets)`: `lookup` | the same with a reusable index |
 | `classify_mixture_json(mixture, "clp" \| "jis")` | rule-based GHS classification of a mixture; missing data give `undetermined` |
+| `classify_mixture_explained_json(mixture, "clp" \| "jis")` | the same, with what would settle results held by concentration ranges (`resolution`) |
 | `sds_check_us49_json(document)` | compare SDS section 14 with the US Hazardous Materials Table |
 | `us49_transport_json(request)` | UN number lookup, packing groups, precedence and highway, vessel or aircraft segregation under US 49 CFR |
 | `jp_air_transport_json(request)` | UN number and name lookup in Japan's air list, with passenger and cargo aircraft limits |

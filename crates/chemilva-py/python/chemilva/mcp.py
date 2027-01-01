@@ -39,7 +39,8 @@ def _check_regulation(a: dict[str, Any]) -> Any:
 
 
 def _classify_mixture(a: dict[str, Any]) -> Any:
-    return classify.classify(a["mixture"], rule_book=a.get("rule_book", "clp"))
+    return classify.classify(a["mixture"], rule_book=a.get("rule_book", "clp"),
+                             explain=a.get("explain", False))
 
 
 def _validate_sds(a: dict[str, Any]) -> Any:
@@ -84,7 +85,9 @@ _TOOLS: dict[str, tuple[str, dict[str, Any], Callable[[dict[str, Any]], Any]]] =
                  '{"id", "complete": bool, "components": [{"id", "basis": "mass_percent", '
                  '"concentration": {"min": "10", "max": "10"}, '
                  '"classifications": {"carcinogenicity": "Category 2"}}]}'},
-                 "rule_book": {"type": "string", "enum": ["clp", "jis"]}},
+                 "rule_book": {"type": "string", "enum": ["clp", "jis"]},
+                 "explain": {"type": "boolean", "description":
+                             "Also say what would settle results held by concentration ranges"}},
                 ["mixture"]),
         _classify_mixture,
     ),

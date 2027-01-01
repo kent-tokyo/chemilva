@@ -32,10 +32,10 @@ compliance.
   ranged components; `search` in the outcome says how many were evaluated. See
   [docs/acute-ranges.md](../../docs/acute-ranges.md).
 - `classify_explained` (CLI `classify --explain`) adds `resolution` to each result held
-  by `straddles`: the ingredients whose concentration alone settles it and the pieces of
-  their range with the result of each. It classifies again with one range narrowed and
-  repeats no rule. Where no single ingredient settles it, `pivotal` is empty and several
-  ranges have to be narrowed together.
+  by `straddles`: one ingredient, or two or three together, whose concentration settles
+  it, or the part of one range where it does (`status`, `pivotal`, `sets`, `partial`).
+  It classifies again with ranges narrowed and repeats no rule. A group marked
+  `proven: false` settled it at every sampled value only.
 - A needed input that is absent (physical state, viscosity, an M-factor) gives
   `undetermined` (`missing_input`).
 - Physical hazards follow from tests; they are listed in `requires_testing`.

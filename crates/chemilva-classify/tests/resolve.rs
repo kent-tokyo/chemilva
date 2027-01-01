@@ -127,7 +127,8 @@ fn two_ranges_that_add_up_are_reported_together() {
 
 #[test]
 fn a_range_that_decides_only_above_a_limit_says_so() {
-    // Corrosive from 5 %, but another ingredient is unclassified below that.
+    // From 1 % the acid alone classifies the mixture; below it another
+    // ingredient without a classification keeps the result open.
     let m = mixture(
         true,
         vec![
@@ -142,7 +143,7 @@ fn a_range_that_decides_only_above_a_limit_says_so() {
         .clone()
         .unwrap();
     let acid = r.partial.iter().find(|p| p.component_id == "acid").unwrap();
-    assert_eq!(acid.parts.first().unwrap().min.to_string(), "5");
+    assert_eq!(acid.parts.first().unwrap().min.to_string(), "1");
     assert_eq!(acid.parts.last().unwrap().max.to_string(), "20");
     assert!(acid.open[0].needs.contains(&"salt".to_string()), "{r:?}");
 }
@@ -196,4 +197,65 @@ fn json_carries_the_resolution() {
         .unwrap();
     assert_eq!(o["resolution"]["pivotal"][0]["component_id"], "acid");
     assert_eq!(o["resolution"]["pivotal"][0]["parts"][1]["min"], "5");
+}
+
+#[test]
+fn every_piece_agrees_with_classifying_a_value_inside_it() {
+    let mut state = 0x9E37_79B9_7F4A_7C15u64;
+    let mut next = |n: u64| {
+        state ^= state << 13;
+        state ^= state >> 7;
+        state ^= state << 17;
+        state % n
+    };
+    let classes = ["Category 1A", "Category 2", "Not classified"];
+    let mut pieces = 0;
+    for _ in 0..200 {
+        let components: Vec<Value> = (0..2 + next(3))
+            .map(|i| {
+                let lo = next(12);
+                let hi = lo + next(30);
+                let mut c = comp(&format!("c{i}"), &lo.to_string(), &hi.to_string(), "x");
+                c["classifications"] = match next(4) {
+                    3 => json!({}),
+                    k => json!({EP: classes[k as usize]}),
+                };
+                c
+            })
+            .collect();
+        let m = mixture(false, components);
+        let Ok(report) = classify_explained(&m, RuleBook::Clp) else {
+            continue;
+        };
+        let Some(r) = report.outcomes.iter().find(|o| o.endpoint == EP) else {
+            continue;
+        };
+        let Some(r) = &r.resolution else { continue };
+        let found = r
+            .pivotal
+            .iter()
+            .map(|p| (&p.component_id, &p.parts))
+            .chain(r.partial.iter().map(|p| (&p.component_id, &p.parts)));
+        for (id, parts) in found {
+            for part in parts {
+                for value in [part.min, part.max] {
+                    let mut pinned = m.clone();
+                    let c = pinned.components.iter_mut().find(|c| &c.id == id).unwrap();
+                    c.concentration.min = value;
+                    c.concentration.max = value;
+                    let Ok(direct) = classify(&pinned, RuleBook::Clp) else {
+                        continue;
+                    };
+                    let got = match &outcome(&direct).verdict {
+                        Verdict::Classified { category } => Some(category.clone()),
+                        Verdict::NotClassified => None,
+                        v => panic!("{id} at {value}: {v:?} for {m:?}"),
+                    };
+                    assert_eq!(got, part.category, "{id} at {value} in {m:?}");
+                    pieces += 1;
+                }
+            }
+        }
+    }
+    assert!(pieces > 100, "{pieces}");
 }

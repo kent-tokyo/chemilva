@@ -61,6 +61,37 @@ fn narrowed(m: &Mixture, ranges: &[(usize, u64, u64)]) -> Mixture {
     copy
 }
 
+/// The part of an ingredient's range that can exist beside the others: the sum
+/// cannot pass 100 %, and reaches it when the mixture is complete.
+fn feasible(m: &Mixture, index: usize) -> (u64, u64) {
+    let range = m.components[index].concentration;
+    let (mut lo, mut hi) = (range.min.units(), range.max.units());
+    let others = || {
+        m.components
+            .iter()
+            .enumerate()
+            .filter(move |(i, _)| *i != index)
+            .map(|(_, c)| c)
+    };
+    let full = u128::from(Percent::FULL_UNITS);
+    let least: u128 = others()
+        .map(|c| u128::from(c.concentration.min.units()))
+        .sum();
+    let most: u128 = others()
+        .map(|c| u128::from(c.concentration.max.units()))
+        .sum();
+    // Volume and mass percentages are not added up, and the engine refuses
+    // nothing for them.
+    let mixed = m.components.windows(2).any(|w| w[0].basis != w[1].basis);
+    if !mixed {
+        hi = hi.min(full.saturating_sub(least) as u64);
+        if m.complete {
+            lo = lo.max(full.saturating_sub(most) as u64);
+        }
+    }
+    (lo, hi.max(lo))
+}
+
 /// What one ingredient alone does.
 struct Single {
     /// Decided pieces, merged where neighbours give the same result.
@@ -78,7 +109,6 @@ fn push_open(open: &mut Vec<(u64, u64, Option<Reason>)>, a: u64, b: u64, why: Op
 }
 
 fn single(m: &Mixture, book: RuleBook, endpoint: &str, index: usize) -> Single {
-    let range = m.components[index].concentration;
     let at = |a: u64, b: u64| seen(&narrowed(m, &[(index, a, b)]), book, endpoint);
     let mut out = Single {
         parts: Vec::new(),
@@ -87,7 +117,7 @@ fn single(m: &Mixture, book: RuleBook, endpoint: &str, index: usize) -> Single {
     };
     let mut spent = 0usize;
     // Depth-first, lower half first, so the pieces come out in order.
-    let mut stack = vec![(range.min.units(), range.max.units())];
+    let mut stack = vec![feasible(m, index)];
     while let Some((a, b)) = stack.pop() {
         if spent >= BUDGET {
             out.limit_reached = true;
@@ -146,13 +176,7 @@ fn settles(
     set: &[usize],
     spent: &mut usize,
 ) -> SetResult {
-    let bounds: Vec<(u64, u64)> = set
-        .iter()
-        .map(|&i| {
-            let r = m.components[i].concentration;
-            (r.min.units(), r.max.units())
-        })
-        .collect();
+    let bounds: Vec<(u64, u64)> = set.iter().map(|&i| feasible(m, i)).collect();
     // Sample first: a counterexample is cheap to find and ends the group.
     let steps: Vec<[u64; 5]> = bounds
         .iter()
