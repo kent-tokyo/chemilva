@@ -148,6 +148,21 @@ pub(crate) fn squash(text: &str) -> String {
         .collect()
 }
 
+/// "1- <   2.5 %" is one amount: a comparator is not cut from its number.
+fn push_cell(out: &mut Vec<String>, cell: String) {
+    match out.last_mut() {
+        Some(last)
+            if last.ends_with(['<', '>', '≤', '≥', '≦', '≧'])
+                && last.starts_with(|c: char| c.is_ascii_digit() || "<>≤≥≦≧".contains(c))
+                && cell.starts_with(|c: char| c.is_ascii_digit()) =>
+        {
+            last.push(' ');
+            last.push_str(&cell);
+        }
+        _ => out.push(cell),
+    }
+}
+
 /// Cells of a line, each NFKC-normalised and trimmed.
 fn cells(text: &str) -> Vec<String> {
     let mut out = Vec::new();
@@ -157,7 +172,7 @@ fn cells(text: &str) -> Vec<String> {
         if c == '\t' || c == '|' || (c.is_whitespace() && spaces >= 1) {
             let done: String = cell.nfkc().collect::<String>().trim().into();
             if !done.is_empty() {
-                out.push(done);
+                push_cell(&mut out, done);
             }
             cell.clear();
             spaces += 1;
@@ -400,6 +415,101 @@ fn amount_cell(cell: &str, unit: Option<AmountUnit>) -> bool {
     s.chars().count() <= squash(written).chars().count() + 8
 }
 
+/// "0007758-23-8" is how some suppliers pad a CAS number.
+fn without_padding(number: &str) -> String {
+    let short = number.trim_start_matches('0');
+    if short.find('-').is_some_and(|at| at >= 2) {
+        short.to_string()
+    } else {
+        number.to_string()
+    }
+}
+
+/// What stands before the words that say something is withheld.
+fn before_withheld(part: &str) -> Option<&str> {
+    let at = part.char_indices().map(|(at, _)| at).find(|&at| {
+        let rest = squash(&part[at..]);
+        WORDS
+            .iter()
+            .any(|w| w.withheld.iter().any(|k| rest.starts_with(k)))
+    })?;
+    let head = part[..at].trim_end_matches(|c: char| c == '*' || c.is_whitespace());
+    (!head.is_empty()).then_some(head)
+}
+
+/// "Solvent naphtha REACH #:" is a name and the caption of the next column.
+fn without_identifier_caption(name: &str) -> &str {
+    ["REACH #", "REACH:", "EC:"]
+        .iter()
+        .filter_map(|caption| name.find(caption))
+        .filter(|&at| at > 0)
+        .min()
+        .map_or(name, |at| &name[..at])
+}
+
+/// A line that gives the identifier of the ingredient named above it: it opens
+/// with "CAS" or with the number itself.
+fn identifier_line(cells: &[String], number: &str) -> bool {
+    let captioned = |cell: &String| {
+        squash(cell).strip_prefix("cas").is_some_and(|rest| {
+            rest.starts_with(|c: char| !c.is_alphabetic())
+                || ["no", "number", "rn", "号", "號", "番号", "번호"]
+                    .iter()
+                    .any(|w| rest.starts_with(w))
+        })
+    };
+    // The caption may follow the end of a name that wrapped: "one  CAS: …".
+    cells.iter().take(2).any(captioned)
+        || cells
+            .first()
+            .is_some_and(|c| without_padding(c.trim()) == number)
+}
+
+/// The range that opens a cell when a hazard class follows it after one space.
+fn range_before_class(part: &str, unit: Option<AmountUnit>) -> Option<&str> {
+    if !has_hazard_code(part) {
+        return None;
+    }
+    let head = part[..part.find(char::is_alphabetic)?].trim();
+    matches!(amount::read(head, unit), amount::Reading::One { bounds, .. }
+        if bounds.min.is_some() && bounds.max.is_some() && bounds.min != bounds.max)
+    .then_some(head)
+}
+
+/// A percentage inside parentheses is part of a name: "aromatics (2-25%)".
+fn percent_in_parentheses(name: &str) -> bool {
+    name.split('(')
+        .skip(1)
+        .any(|part| part.split(')').next().is_some_and(|p| p.contains('%')))
+}
+
+/// "H318", "EUH440".
+fn has_hazard_code(text: &str) -> bool {
+    text.split(|c: char| !c.is_ascii_alphanumeric())
+        .any(|word| {
+            word.strip_prefix("EUH")
+                .or_else(|| word.strip_prefix('H'))
+                .is_some_and(|n| n.len() == 3 && n.bytes().all(|b| b.is_ascii_digit()))
+        })
+}
+
+/// The dates and version a supplier prints at the foot of each page.
+fn dated_footer(text: &str) -> bool {
+    let s = squash(text);
+    [
+        "dateofissue",
+        "dateofrevision",
+        "dateofpreviousissue",
+        "revisiondate:",
+    ]
+    .iter()
+    .any(|k| s.contains(k))
+        && cas_numbers(text).is_empty()
+}
+
+/// Lines between an ingredient and the line with its CAS number.
+const IDENTIFIER_REACH: usize = 8;
+
 /// What one line says about one component.
 struct Row {
     name: String,
@@ -424,12 +534,13 @@ fn row(cells: &[String], unit: Option<AmountUnit>, gazette: bool) -> Row {
     let joined = cells.join("\t");
     let mut cas: Vec<String> = cas_numbers(&joined)
         .iter()
-        .map(|&(a, b)| joined[a..b].to_string())
+        .map(|&(a, b)| without_padding(&joined[a..b]))
         .collect();
     cas.dedup();
     let squashed = squash(&joined);
     let mut names = Vec::new();
     let mut amounts = Vec::new();
+    let mut unnamed = None;
     for cell in cells {
         let mut rest = without_other_numbers(cell);
         for (a, b) in cas_numbers(&rest).into_iter().rev() {
@@ -437,14 +548,25 @@ fn row(cells: &[String], unit: Option<AmountUnit>, gazette: bool) -> Row {
         }
         for part in rest.split('\t').map(str::trim).filter(|p| !p.is_empty()) {
             let s = squash(part);
-            if is_cas_caption(part)
-                || any_word(&s, |w| w.withheld)
-                || any_word(&s, |w| w.not_stated)
-            {
+            if is_cas_caption(part) || any_word(&s, |w| w.not_stated) {
+                continue;
+            }
+            if any_word(&s, |w| w.withheld) {
+                // "0.5 - 1.5 Trade Secret *": the amount is still stated.
+                match before_withheld(part) {
+                    Some(head) if amount_cell(head, unit) => amounts.push(head.to_string()),
+                    // "Proprietary silane" names an ingredient.
+                    _ if unnamed.is_none() && has_letters(part) && part.chars().count() <= 60 => {
+                        unnamed = Some(part.to_string());
+                    }
+                    _ => {}
+                }
                 continue;
             }
             if amount_cell(part, unit) {
                 amounts.push(part.to_string());
+            } else if let Some(head) = range_before_class(part, unit) {
+                amounts.push(head.to_string());
             } else if has_letters(part) {
                 names.push(part.to_string());
             }
@@ -454,7 +576,11 @@ fn row(cells: &[String], unit: Option<AmountUnit>, gazette: bool) -> Row {
     if gazette && amounts.iter().any(|a| !gazette_number(a)) {
         amounts.retain(|a| !gazette_number(a));
     }
-    let mut name = names.first().cloned().unwrap_or_default();
+    let mut name = names
+        .first()
+        .cloned()
+        .or_else(|| unnamed.filter(|_| !amounts.is_empty()))
+        .unwrap_or_default();
     // Single-spaced text: the amount sits in the same cell as the name.
     if amounts.is_empty()
         && let amount::Reading::One { written, .. } = amount::read(&name, None)
@@ -463,7 +589,7 @@ fn row(cells: &[String], unit: Option<AmountUnit>, gazette: bool) -> Row {
         amounts.push(written.clone());
         name = name.replace(&written, " ").trim().to_string();
     }
-    let name = name
+    let name = without_identifier_caption(&name)
         .trim_end_matches(|c: char| ":,;".contains(c) || c.is_whitespace())
         .to_string();
     Row {
@@ -586,6 +712,13 @@ struct Reader {
     gazette: bool,
     /// The amount of the last row when it was cut short: "45% ~".
     open_range: Option<String>,
+    /// The last component, when it has a name and an amount and its CAS number
+    /// may follow on a line below, with the index of its line.
+    awaiting_cas: Option<(usize, usize)>,
+    /// A CAS number came before any such component: in this table it opens an
+    /// entry, so it is not given to the entry above.
+    cas_first: bool,
+    named_first: bool,
 }
 
 impl Reader {
@@ -593,6 +726,31 @@ impl Reader {
         if let Some(line) = self.pending.take() {
             self.unread.push(line);
         }
+    }
+
+    /// Give `number` to the component above that is waiting for one.
+    fn join_cas(&mut self, number: &str, source: &SourceLine) -> bool {
+        let Some((at, from)) = self.awaiting_cas else {
+            return false;
+        };
+        if self.cas_first || source.index - from > IDENTIFIER_REACH {
+            return false;
+        }
+        let Some(component) = self.components.get_mut(at) else {
+            return false;
+        };
+        component.cas = CasField {
+            state: if is_valid_cas(number) {
+                CasState::Stated
+            } else {
+                CasState::Invalid
+            },
+            value: Some(number.to_string()),
+        };
+        component.sources.push(source.clone());
+        self.awaiting_cas = None;
+        self.flush_pending();
+        true
     }
 
     fn line(&mut self, source: SourceLine) {
@@ -605,14 +763,19 @@ impl Reader {
             self.after_row = false;
             return;
         }
-        if page_number(&source.text) {
+        if page_number(&source.text) || dated_footer(&source.text) {
             self.recognised.push(source);
             return;
         }
         // The upper bound of "45% ~" on the next line.
         if let Some(open) = self.open_range.take()
             && cas_numbers(&joined).is_empty()
-            && let Some(first) = cells.first()
+            // After "- <" the bound ends the line, after "~" it opens it.
+            && let Some(first) = if open.ends_with('~') {
+                cells.first()
+            } else {
+                cells.last()
+            }
             && let Some(last) = self.components.last_mut()
             && let amount::Reading::One { bounds, written } =
                 amount::read(&format!("{open} {first}"), self.unit)
@@ -629,10 +792,41 @@ impl Reader {
             return;
         }
         if let Some((label, value)) = labelled(&cells)
-            && !(label == Label::Cas && cells.len() > 2)
+            // A CAS number with an amount beside it is a table row.
+            && !(label == Label::Cas
+                && (cells.len() > 2 || cells[1..].iter().any(|c| amount_cell(c, self.unit))))
         {
+            if label == Label::Cas && self.form.sources.is_empty() {
+                let found = cas_numbers(&value);
+                if let [(a, b)] = found[..]
+                    && self.join_cas(&without_padding(&value[a..b]), &source)
+                {
+                    return;
+                }
+                if found.is_empty() {
+                    let s = squash(&value);
+                    let empty = s == "-" || any_word(&s, |w| w.not_stated);
+                    // "CAS: -" under an ingredient says that it has none.
+                    if empty && self.awaiting_cas.take().is_some() {
+                        self.recognised.push(source);
+                        return;
+                    }
+                    // A caption such as "CAS-No.  REACH-Reg No.".
+                    if !empty && !any_word(&s, |w| w.withheld) && cells.len() > 1 {
+                        self.recognised.push(source);
+                        return;
+                    }
+                } else if !self.named_first {
+                    self.cas_first = true;
+                }
+            }
+            if label == Label::Name && caption_of_columns(&value) {
+                self.recognised.push(source);
+                return;
+            }
             self.flush_pending();
             self.after_row = false;
+            self.awaiting_cas = None;
             let slot = match label {
                 Label::Name => &mut self.form.name,
                 Label::Cas => &mut self.form.cas,
@@ -666,15 +860,42 @@ impl Reader {
         let cut = matches!(&read, amount::Reading::Ambiguous { written } if written.contains('%'));
         // Without a CAS number a line must look like a row, not like prose that
         // mentions a percentage.
+        if !explicit && let [number] = &row.cas[..] {
+            if identifier_line(&cells, number) && self.join_cas(number, &source) {
+                return;
+            }
+            // Any number without an amount before the first such component.
+            self.cas_first |= !self.named_first;
+        }
+        // Inside an entry, a percentage may belong to the rest of the name, and
+        // a line of classification text may state a concentration limit.
+        if row.cas.is_empty()
+            && (self.awaiting_cas.is_some()
+                && percent_in_parentheses(&joined)
+                && !cells.iter().any(|c| amount_cell(c, self.unit))
+                || has_hazard_code(&joined)
+                    && cells.first().is_some_and(|c| amount_cell(c, self.unit)))
+        {
+            self.flush_pending();
+            self.unread.push(source);
+            return;
+        }
         let named = has_letters(&row.name)
             && row.name.chars().count() <= 60
-            && !row.name.ends_with(['.', '。'])
+            && !row.name.ends_with('。')
+            && (!row.name.ends_with('.') || cells.len() >= 3)
             && (cells.len() >= 2 || row.name.split(' ').count() <= 4);
+        // "≤50" in its own column is an amount even where no unit was read.
+        let limit = matches!(&read, amount::Reading::One { bounds, .. }
+            if bounds.min.is_none() || bounds.max.is_none())
+            && cells.len() >= 3;
         let is_row = !row.cas.is_empty()
-            || (named && (explicit || cut || row.balance || (row.withheld && cells.len() >= 2)));
+            || (named
+                && (explicit || limit || cut || row.balance || (row.withheld && cells.len() >= 2)));
         if is_row {
             // A table row ends a one-item-per-line block; other text does not.
             self.form.finish(self.unit, &mut self.components);
+            let index = source.index;
             let mut built = component(&row, self.unit, source);
             if let Some(above) = self.pending.take() {
                 if built.len() == 1 && built[0].name.is_empty() {
@@ -684,14 +905,25 @@ impl Reader {
                     self.unread.push(above);
                 }
             }
-            // "45% ~ name": the upper bound may open the next line.
-            if built.len() == 1
-                && built[0].concentration.state == ConcentrationState::Ambiguous
-                && let Some((head, _)) = cells[0].split_once(['~', '〜', '～'])
-            {
-                self.open_range = Some(format!("{head}~"));
+            // "45% ~ name" or ">= 0.25 - <": the upper bound is on the next line.
+            if built.len() == 1 && built[0].concentration.state == ConcentrationState::Ambiguous {
+                let written = &built[0].concentration.written;
+                if let Some((head, _)) = cells[0].split_once(['~', '〜', '～']) {
+                    self.open_range = Some(format!("{head}~"));
+                } else if row.amount_text.ends_with(['<', '≤', '≦']) {
+                    self.open_range = Some(row.amount_text.clone());
+                } else if written.ends_with(['<', '≤', '≦']) {
+                    self.open_range = Some(written.clone());
+                }
             }
+            let waits = built.len() == 1
+                && built[0].cas.state == CasState::NotStated
+                && built[0].concentration.state == ConcentrationState::Stated
+                && !built[0].name.is_empty()
+                && !row.withheld;
             self.components.extend(built);
+            self.awaiting_cas = waits.then(|| (self.components.len() - 1, index));
+            self.named_first |= waits;
             self.after_row = true;
             return;
         }
@@ -730,6 +962,12 @@ fn squash_spaces(text: &str) -> String {
         .split_whitespace()
         .collect::<Vec<_>>()
         .join(" ")
+}
+
+/// "Identifier  Classification" after "Chemical name" is a table caption.
+fn caption_of_columns(value: &str) -> bool {
+    let s = squash(value);
+    s.contains("identifier") || s.contains("classification")
 }
 
 fn reasons(c: &Extracted) -> Vec<&'static str> {
@@ -835,6 +1073,9 @@ pub fn extract(lines: &[Line], as_of: Option<&Date>) -> Result<Extraction, Error
         pending: None,
         after_row: false,
         open_range: None,
+        awaiting_cas: None,
+        cas_first: false,
+        named_first: false,
         gazette: lines[start..end].iter().any(|l| {
             let s = squash(&l.text);
             ["官報", "化審", "安衛"].iter().any(|w| s.contains(w))
@@ -842,6 +1083,8 @@ pub fn extract(lines: &[Line], as_of: Option<&Date>) -> Result<Extraction, Error
     };
     for (index, line) in lines.iter().enumerate().take(end).skip(start + 1) {
         if line.text.trim().is_empty() {
+            // A blank line ends an entry.
+            reader.awaiting_cas = None;
             continue;
         }
         if starts_section(&line.text).is_some() {

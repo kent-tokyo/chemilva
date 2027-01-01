@@ -295,16 +295,26 @@ fn terms(c: &[char]) -> Vec<Term> {
         let next = skip_spaces(c, end);
         let follows = c.get(skip_spaces(c, next + 1));
         let number_follows = follows.is_some_and(|f| f.is_ascii_digit() || "<>≤≥≦≧=.".contains(*f));
-        let incomplete = match c.get(next) {
-            // "45% ~" with the upper bound on the next line.
-            Some('~' | '〜' | '～') => !number_follows,
-            Some('-' | '–' | '—' | '−') => {
-                (unit.is_some() || mark.is_some()) && matches!(follows, None | Some('\t' | '/'))
+        // ">= 0.25 - <" with the upper bound on the next line.
+        let dangling = matches!(c.get(next), Some('-' | '–' | '—' | '−')) && {
+            let from = skip_spaces(c, next + 1);
+            let mut j = from;
+            while c.get(j).is_some_and(|c| "<>≤≥≦≧=".contains(*c)) {
+                j += 1;
             }
-            // "1≧", "10>": the comparator stands after the number.
-            Some('<' | '>' | '≤' | '≥' | '≦' | '≧') => !number_follows,
-            _ => false,
+            j > from && matches!(c.get(skip_spaces(c, j)), None | Some('\t' | '/'))
         };
+        let incomplete = dangling
+            || match c.get(next) {
+                // "45% ~" with the upper bound on the next line.
+                Some('~' | '〜' | '～') => !number_follows,
+                Some('-' | '–' | '—' | '−') => {
+                    (unit.is_some() || mark.is_some()) && matches!(follows, None | Some('\t' | '/'))
+                }
+                // "1≧", "10>": the comparator stands after the number.
+                Some('<' | '>' | '≤' | '≥' | '≦' | '≧') => !number_follows,
+                _ => false,
+            };
         let mut value: String = c[first..number_end].iter().collect();
         if comma {
             value = value.replace(',', ".");
@@ -352,9 +362,87 @@ fn is_dash(between: &str) -> bool {
     )
 }
 
+/// A comparator that ends just before `end`: where it starts, and whether it
+/// includes the bound. Only "less than" forms stand around a variable.
+fn less_before(c: &[char], end: usize) -> Option<(usize, bool)> {
+    let mut i = end;
+    while i > 0 && c[i - 1] == ' ' {
+        i -= 1;
+    }
+    match (
+        i.checked_sub(2).map(|p| c[p]),
+        i.checked_sub(1).map(|p| c[p]),
+    ) {
+        (Some('<'), Some('=')) => Some((i - 2, true)),
+        (_, Some('≤' | '≦')) => Some((i - 1, true)),
+        (_, Some('<')) => Some((i - 1, false)),
+        _ => None,
+    }
+}
+
+fn less_after(c: &[char], from: usize) -> Option<(usize, bool)> {
+    let i = skip_spaces(c, from);
+    match (c.get(i), c.get(i + 1)) {
+        (Some('<'), Some('=')) => Some((i + 2, true)),
+        (Some('≤' | '≦'), _) => Some((i + 1, true)),
+        (Some('<'), _) => Some((i + 1, false)),
+        _ => None,
+    }
+}
+
+/// "2.5 <= x % < 10": a range written around a variable.
+fn around_variable(c: &[char], caption: Option<AmountUnit>) -> Option<Reading> {
+    let digit = |i: usize| c.get(i).is_some_and(char::is_ascii_digit);
+    let part_of_number =
+        |i: usize| digit(i) || (matches!(c.get(i), Some('.' | ',')) && digit(i + 1));
+    (0..c.len())
+        .filter(|&x| matches!(c[x], 'x' | 'X'))
+        .find_map(|x| {
+            let (left, min_inclusive) = less_before(c, x)?;
+            let mut end = left;
+            while end > 0 && c[end - 1] == ' ' {
+                end -= 1;
+            }
+            let mut start = end;
+            while start > 0 && (c[start - 1].is_ascii_digit() || matches!(c[start - 1], '.' | ','))
+            {
+                start -= 1;
+            }
+            let after = unit_at(c, x + 1);
+            let (right, max_inclusive) = less_after(c, after.map_or(x + 1, |u| u.1))?;
+            let from = skip_spaces(c, right);
+            let mut to = from;
+            while part_of_number(to) {
+                to += 1;
+            }
+            let value = |from: usize, to: usize| {
+                let text = c[from..to].iter().collect::<String>().replace(',', ".");
+                text.parse::<f64>().ok().map(|n| (text, n))
+            };
+            let ((min, low), (max, high)) = (value(start, end)?, value(from, to)?);
+            let trailing = unit_at(c, to);
+            let unit = after.or(trailing).map(|u| u.0);
+            let unit = unit.or(caption).unwrap_or(AmountUnit::Unstated);
+            let limit = if unit == AmountUnit::Ppm { 1e6 } else { 100.0 };
+            (low <= high && high <= limit).then(|| Reading::One {
+                bounds: Bounds {
+                    min: Some(min),
+                    max: Some(max),
+                    min_inclusive,
+                    max_inclusive,
+                    unit,
+                },
+                written: c[start..trailing.map_or(to, |u| u.1)].iter().collect(),
+            })
+        })
+}
+
 /// `caption` is the unit a column caption gives to bare numbers.
 pub(super) fn read(text: &str, caption: Option<AmountUnit>) -> Reading {
     let c: Vec<char> = text.chars().collect();
+    if let Some(reading) = around_variable(&c, caption) {
+        return reading;
+    }
     let found = terms(&c);
     let span = |from: usize, to: usize| c[from..to].iter().collect::<String>().trim().to_string();
     let mut readings: Vec<(u8, usize, usize, Bounds)> = Vec::new();
