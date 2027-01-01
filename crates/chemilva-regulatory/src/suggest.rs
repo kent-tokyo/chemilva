@@ -7,7 +7,7 @@ use crate::{
 };
 use serde::Serialize;
 use std::{collections::HashMap, sync::OnceLock};
-use unicode_normalization::UnicodeNormalization;
+use unicode_normalization::{IsNormalized, UnicodeNormalization, is_nfkc_quick};
 
 /// Largest number of candidates one call returns.
 const MAX_CANDIDATES: usize = 1000;
@@ -48,7 +48,17 @@ pub struct BundledLaw {
 /// Folds width (including half-width kana), case, kana and hyphens, and drops
 /// spaces.
 fn fold(text: &str) -> String {
-    text.nfkc()
+    // Most names are in this form already, and asking costs far less than
+    // normalizing.
+    if text.is_ascii() || is_nfkc_quick(text.chars()) == IsNormalized::Yes {
+        fold_chars(text.chars())
+    } else {
+        fold_chars(text.nfkc())
+    }
+}
+
+fn fold_chars(chars: impl Iterator<Item = char>) -> String {
+    chars
         .filter(|c| !c.is_whitespace() && !matches!(c, '-' | '\u{2010}'..='\u{2015}' | '\u{2212}'))
         .map(|c| match c {
             '\u{30a1}'..='\u{30f6}' => char::from_u32(c as u32 - 0x60).unwrap_or(c),
@@ -61,6 +71,85 @@ fn fold(text: &str) -> String {
 struct Indexed {
     candidate: NameCandidate,
     folded: Vec<String>,
+}
+
+/// Where one folded name lies in [`Index::text`].
+struct Span {
+    start: usize,
+    entry: u32,
+    name: u32,
+    chars: u32,
+}
+
+struct Index {
+    candidates: Vec<NameCandidate>,
+    /// Every folded name, each followed by a NUL, so that one search covers
+    /// them all.
+    text: String,
+    spans: Vec<Span>,
+}
+
+impl Index {
+    fn new(entries: Vec<Indexed>) -> Self {
+        let mut text = String::new();
+        let mut spans = Vec::new();
+        let mut candidates = Vec::with_capacity(entries.len());
+        for (entry, indexed) in entries.into_iter().enumerate() {
+            for (name, folded) in indexed.folded.into_iter().enumerate() {
+                spans.push(Span {
+                    start: text.len(),
+                    entry: entry as u32,
+                    name: name as u32,
+                    chars: folded.chars().count() as u32,
+                });
+                text.push_str(&folded);
+                text.push('\0');
+            }
+            candidates.push(indexed.candidate);
+        }
+        Self {
+            candidates,
+            text,
+            spans,
+        }
+    }
+
+    /// The best matching name of each entry that has one, in entry order: how it
+    /// matches (exact, prefix, inside), its length and its position.
+    fn matches(&self, query: &str) -> Vec<((u8, u32, u32), u32)> {
+        let mut found: Vec<((u8, u32, u32), u32)> = Vec::new();
+        // No name holds a NUL, and one in the query would match across names.
+        if query.contains('\0') {
+            return found;
+        }
+        let mut span = 0;
+        let mut last = usize::MAX;
+        for (at, _) in self.text.match_indices(query) {
+            // Positions only grow, so the search continues from the last one.
+            span += self.spans[span..].partition_point(|s| s.start <= at) - 1;
+            if span == last {
+                continue;
+            }
+            last = span;
+            let s = &self.spans[span];
+            let end = self
+                .spans
+                .get(span + 1)
+                .map_or(self.text.len(), |next| next.start)
+                - 1;
+            let kind = match () {
+                _ if at != s.start => 2,
+                _ if at + query.len() == end => 0,
+                _ => 1,
+            };
+            let best = (kind, s.chars, s.name);
+            match found.last_mut() {
+                Some((old, entry)) if *entry == s.entry => *old = (*old).min(best),
+                _ => found.push((best, s.entry)),
+            }
+        }
+        found
+    }
 }
 
 #[derive(Default)]
@@ -113,8 +202,8 @@ impl Builder {
     }
 }
 
-fn index() -> Result<&'static [Indexed], Error> {
-    static INDEX: OnceLock<Result<Vec<Indexed>, Error>> = OnceLock::new();
+fn index() -> Result<&'static Index, Error> {
+    static INDEX: OnceLock<Result<Index, Error>> = OnceLock::new();
     INDEX
         .get_or_init(|| {
             let mut builder = Builder::default();
@@ -140,10 +229,9 @@ fn index() -> Result<&'static [Indexed], Error> {
                     );
                 }
             }
-            Ok(builder.entries)
+            Ok(Index::new(builder.entries))
         })
         .as_ref()
-        .map(Vec::as_slice)
         .map_err(Clone::clone)
 }
 
@@ -158,31 +246,18 @@ pub fn suggest_names(text: &str, limit: usize) -> Result<Vec<NameCandidate>, Err
     )?;
     let query = fold(text);
     require(!query.is_empty(), "empty text")?;
-    let mut found: Vec<_> = index()?
-        .iter()
-        .filter_map(|entry| {
-            let best = entry
-                .folded
-                .iter()
-                .enumerate()
-                .filter(|(_, name)| name.contains(&query))
-                .map(|(n, name)| {
-                    let kind = match name {
-                        _ if *name == query => 0,
-                        _ if name.starts_with(&query) => 1,
-                        _ => 2,
-                    };
-                    (kind, name.chars().count(), n)
-                })
-                .min()?;
-            Some((best, &entry.candidate))
-        })
+    let index = index()?;
+    let mut found: Vec<_> = index
+        .matches(&query)
+        .into_iter()
+        .map(|(best, entry)| (best, &index.candidates[entry as usize]))
         .collect();
     found.sort_by(|a, b| (a.0, &a.1.cas_numbers).cmp(&(b.0, &b.1.cas_numbers)));
     Ok(found
         .into_iter()
         .take(limit)
         .map(|((_, _, matched), candidate)| {
+            let matched = matched as usize;
             let mut candidate = candidate.clone();
             // The name that matched comes first.
             candidate.names[..=matched].rotate_right(1);

@@ -2,9 +2,13 @@
 //! (`scripts/checks/check_performance.py`). It uses only the JSON entry
 //! points, so the same file also builds against an older revision.
 use std::hint::black_box;
+use std::process::Command;
 use std::time::{Duration, Instant};
 
 use chemilva::classify::{RuleBook, classify_explained_json, classify_json};
+use chemilva::hs::{Composition, Direction, Estimator, Product, Table};
+use chemilva::regulatory::registry::{Law, Registry};
+use chemilva::regulatory::{Catalog, Identifier, suggest_names};
 
 /// Ten ingredients of 10 % each, or a range around it.
 fn mixture(range: bool) -> String {
@@ -67,7 +71,57 @@ fn time(mut work: impl FnMut()) -> u128 {
         .unwrap()
 }
 
+/// Loading a bundled table happens once per process, so each is timed in
+/// processes of its own.
+const COLD: [(&str, fn()); 6] = [
+    ("cold_prtr_lookup", || {
+        black_box(Catalog::japan().unwrap());
+    }),
+    ("cold_registry", || {
+        black_box(Registry::japan().unwrap());
+    }),
+    ("cold_suggest_names", || {
+        black_box(suggest_names("benzene", 10).unwrap());
+    }),
+    ("cold_ghs_statement", || {
+        black_box(chemilva::ghs::statement("H225", "en").unwrap());
+    }),
+    ("cold_us49_lookup", || {
+        black_box(chemilva::transport::us49::answer_json(US49).unwrap());
+    }),
+    ("cold_jp_ship_lookup", || {
+        black_box(chemilva::transport::jp_ship::answer_json(JP_SHIP).unwrap());
+    }),
+];
+
+fn cold(name: &str) -> u128 {
+    let program = std::env::current_exe().unwrap();
+    (0..8)
+        .map(|_| {
+            let out = Command::new(&program).arg(name).output().unwrap();
+            String::from_utf8(out.stdout)
+                .unwrap()
+                .trim()
+                .parse::<u128>()
+                .unwrap()
+        })
+        .min()
+        .unwrap()
+}
+
+const US49: &str = include_str!("../../../tests/chemilva/inputs/synthetic-us49.json");
+const JP_SHIP: &str = include_str!("../../../tests/chemilva/inputs/synthetic-jp-ship.json");
+const SDS: &str = include_str!("../../../tests/chemilva/inputs/synthetic-sds.json");
+const MHLW: &str = include_str!("../../../tests/chemilva/mhlw/docs/populated.json");
+
 fn main() {
+    if let Some(name) = std::env::args().nth(1) {
+        let (_, work) = COLD.iter().find(|(n, _)| *n == name).unwrap();
+        let start = Instant::now();
+        work();
+        println!("{}", start.elapsed().as_nanos());
+        return;
+    }
     let fixed = mixture(false);
     let ranged = mixture(true);
     let sds = sds_text();
@@ -107,4 +161,90 @@ fn main() {
             );
         }),
     );
+    let day: chemilva::core::Date = "2027-01-01".parse().unwrap();
+    let benzene = Identifier::Cas("71-43-2".into());
+    let registry = Registry::japan().unwrap();
+    report(
+        "registry_lookup",
+        time(|| {
+            black_box(registry.lookup(&benzene, Law::JpIshl, &day).unwrap());
+        }),
+    );
+    report(
+        "suggest_names",
+        time(|| {
+            black_box(suggest_names(black_box("benzene"), 10).unwrap());
+        }),
+    );
+    report(
+        "sds_validate",
+        time(|| {
+            black_box(chemilva::sds::validate_json(black_box(SDS)).unwrap());
+        }),
+    );
+    report(
+        "sds_screen",
+        time(|| {
+            black_box(chemilva::sds::screen_json(black_box(SDS), "2027-01-01").unwrap());
+        }),
+    );
+    report(
+        "sds_from_mhlw",
+        time(|| {
+            black_box(chemilva::sds::from_mhlw_json(black_box(MHLW), None).unwrap());
+        }),
+    );
+    report(
+        "sds_check_statements",
+        time(|| {
+            black_box(chemilva::sds::check_statement_texts(black_box(MHLW), "ja").unwrap());
+        }),
+    );
+    report(
+        "hs_table_load",
+        time(|| {
+            black_box(Table::japan(Direction::Import).unwrap());
+        }),
+    );
+    let table = Table::japan(Direction::Import).unwrap();
+    let benzene_code = "2902.20".parse().unwrap();
+    report(
+        "hs_lookup",
+        time(|| {
+            black_box(table.lookup(black_box(&benzene_code), &day));
+        }),
+    );
+    report(
+        "hs_search",
+        time(|| {
+            black_box(table.search(black_box("ベンゼン"), &day, 10).unwrap());
+        }),
+    );
+    // What the JavaScript binding does for every product.
+    let product = Product {
+        name: Some("acetone".into()),
+        cas: Some("67-64-1".into()),
+        smiles: None,
+        composition: Some(Composition::Substance),
+        intended_use: None,
+        preparation_function: None,
+        direction: Direction::Import,
+        as_of: day.clone(),
+    };
+    report(
+        "hs_suggest",
+        time(|| {
+            let estimator = Estimator::new(table.clone()).unwrap();
+            black_box(estimator.suggest(black_box(&product)).unwrap());
+        }),
+    );
+    report(
+        "us49_lookup",
+        time(|| {
+            black_box(chemilva::transport::us49::answer_json(black_box(US49)).unwrap());
+        }),
+    );
+    for (name, _) in COLD {
+        report(name, cold(name));
+    }
 }

@@ -1,4 +1,4 @@
-use super::json::{count, leaves, parse, string, strings, take};
+use super::json::{count, get, leaves, parse, string, strings, take};
 use super::*;
 use crate::{
     Basis, Component, ComponentDetail, Composition, CompositionDetail, Concentration,
@@ -325,7 +325,7 @@ fn concentration(r: &mut Reader, at: &str) -> Concentration {
         max: 100.0,
         basis: Basis::MassPercent,
     };
-    let Some(range) = r.tree.pointer(&format!("/{path}")) else {
+    let Some(range) = get(&r.tree, &path) else {
         r.assume(at, "no concentration is given; recorded as 0 to 100");
         return unknown;
     };
@@ -465,7 +465,7 @@ fn properties(r: &mut Reader) -> Vec<UnclassifiedValue> {
 
 fn property(r: &mut Reader, at: &str, default_name: &str) -> Option<UnclassifiedValue> {
     let path = format!("{at}/NumericRangeWithUnitAndQualifier");
-    let range = r.tree.pointer(&format!("/{path}"))?;
+    let range = get(&r.tree, &path)?;
     let value = written(range)?;
     take(&mut r.tree, &format!("{path}/ExactValue"));
     take(&mut r.tree, &format!("{path}/LowerValue"));
@@ -545,7 +545,7 @@ fn toxicity(r: &mut Reader, single_substance: bool) -> Vec<UnclassifiedValue> {
 
 /// A string left in the tree, so that it is still listed as text only.
 fn text_at(r: &Reader, path: &str) -> Option<String> {
-    let value = r.tree.pointer(&format!("/{path}"))?.as_str()?;
+    let value = get(&r.tree, path)?.as_str()?;
     Some(value.trim().to_string())
 }
 
@@ -571,7 +571,7 @@ fn agreed(r: &mut Reader, entries: &[String], field: &str) -> Option<String> {
     let paths: Vec<String> = entries.iter().map(|e| format!("{e}/{field}")).collect();
     let values: BTreeSet<&str> = paths
         .iter()
-        .filter_map(|p| r.tree.pointer(&format!("/{p}"))?.as_str())
+        .filter_map(|p| get(&r.tree, p)?.as_str())
         .filter(|v| !v.trim().is_empty())
         .collect();
     let [value] = values.into_iter().collect::<Vec<_>>()[..] else {

@@ -38,7 +38,8 @@ pub use suggest::{BundledEdition, BundledLaw, NameCandidate, bundled_laws, sugge
 pub struct Catalog {
     snapshot: Snapshot,
     cas: HashMap<String, Vec<usize>>,
-    names: HashMap<String, Vec<usize>>,
+    /// Built by the first lookup by name, which a CAS lookup does not need.
+    names: OnceLock<HashMap<String, Vec<usize>>>,
 }
 
 impl Catalog {
@@ -47,20 +48,28 @@ impl Catalog {
         let snapshot: Snapshot = serde_json::from_str(json).map_err(|e| Error(e.to_string()))?;
         validate::validate(&snapshot)?;
         let mut cas: HashMap<String, Vec<usize>> = HashMap::new();
-        let mut names: HashMap<String, Vec<usize>> = HashMap::new();
         for (i, row) in snapshot.substances.iter().enumerate() {
             if let Some(c) = &row.cas {
                 cas.entry(c.clone()).or_default().push(i);
-            }
-            let legal_names = row.designations.iter().map(|d| &d.legal_name);
-            for key in check::name_keys(std::iter::once(&row.name).chain(legal_names)) {
-                names.entry(key).or_default().push(i);
             }
         }
         Ok(Self {
             snapshot,
             cas,
-            names,
+            names: OnceLock::new(),
+        })
+    }
+
+    fn names(&self) -> &HashMap<String, Vec<usize>> {
+        self.names.get_or_init(|| {
+            let mut names: HashMap<String, Vec<usize>> = HashMap::new();
+            for (i, row) in self.snapshot.substances.iter().enumerate() {
+                let legal_names = row.designations.iter().map(|d| &d.legal_name);
+                for key in check::name_keys(std::iter::once(&row.name).chain(legal_names)) {
+                    names.entry(key).or_default().push(i);
+                }
+            }
+            names
         })
     }
 
@@ -88,7 +97,7 @@ impl Catalog {
     ) -> Result<LookupResult, Error> {
         let indices = match check::key(query, "empty substance name")? {
             Key::Cas(cas) => self.cas.get(cas),
-            Key::Name(name) => self.names.get(&name),
+            Key::Name(name) => self.names().get(&name),
         };
         let s = &self.snapshot;
         let mut result = LookupResult {

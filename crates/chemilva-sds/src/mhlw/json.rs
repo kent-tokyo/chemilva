@@ -4,6 +4,7 @@ use super::MhlwItem;
 use crate::Error;
 use serde::de::{Deserialize, Deserializer, MapAccess, SeqAccess, Visitor};
 use serde_json::{Map, Value, value::RawValue};
+use std::fmt::Write;
 use std::{collections::BTreeMap, fmt};
 
 pub(super) fn fail(e: impl fmt::Display) -> Error {
@@ -74,7 +75,7 @@ pub(super) fn parse(text: &str) -> Result<(Value, BTreeMap<String, Box<RawValue>
 /// that the others keep their positions.
 pub(super) fn take(v: &mut Value, path: &str) -> Option<Value> {
     let (parent, key) = match path.rsplit_once('/') {
-        Some((parent, key)) => (v.pointer_mut(&format!("/{parent}"))?, key),
+        Some((parent, key)) => (get_mut(v, parent)?, key),
         None => (v, path),
     };
     if let Value::Array(a) = parent {
@@ -86,7 +87,7 @@ pub(super) fn take(v: &mut Value, path: &str) -> Option<Value> {
 
 /// Remove and return a non-blank string; other values stay in place.
 pub(super) fn string(v: &mut Value, path: &str) -> Option<String> {
-    let found = v.pointer(&format!("/{path}"))?.as_str()?;
+    let found = get(v, path)?.as_str()?;
     if found.trim().is_empty() {
         return None;
     }
@@ -95,8 +96,7 @@ pub(super) fn string(v: &mut Value, path: &str) -> Option<String> {
 
 /// Remove and return a list made only of strings.
 pub(super) fn strings(v: &mut Value, path: &str) -> Vec<String> {
-    let all_text = v
-        .pointer(&format!("/{path}"))
+    let all_text = get(v, path)
         .and_then(Value::as_array)
         .is_some_and(|a| a.iter().all(Value::is_string));
     if !all_text {
@@ -109,31 +109,64 @@ pub(super) fn strings(v: &mut Value, path: &str) -> Vec<String> {
 
 /// Number of elements of the list at `path`.
 pub(super) fn count(v: &Value, path: &str) -> usize {
-    v.pointer(&format!("/{path}"))
-        .and_then(Value::as_array)
-        .map_or(0, Vec::len)
+    get(v, path).and_then(Value::as_array).map_or(0, Vec::len)
+}
+
+/// The value at a `/`-separated path. Unlike [`Value::pointer`], nothing is
+/// unescaped, so nothing is allocated; the paths are member names of the format,
+/// none of which holds `~` or `/`.
+pub(super) fn get<'a>(v: &'a Value, path: &str) -> Option<&'a Value> {
+    path.split('/').try_fold(v, |v, key| match v {
+        Value::Object(o) => o.get(key),
+        Value::Array(a) => a.get(index(key)?),
+        _ => None,
+    })
+}
+
+fn get_mut<'a>(v: &'a mut Value, path: &str) -> Option<&'a mut Value> {
+    path.split('/').try_fold(v, |v, key| match v {
+        Value::Object(o) => o.get_mut(key),
+        Value::Array(a) => a.get_mut(index(key)?),
+        _ => None,
+    })
+}
+
+/// A list position as a pointer writes it: digits, without a leading zero.
+fn index(key: &str) -> Option<usize> {
+    let digits = key.bytes().all(|b| b.is_ascii_digit());
+    (digits && !(key.len() > 1 && key.starts_with('0')))
+        .then(|| key.parse().ok())
+        .flatten()
 }
 
 /// Every remaining scalar, by dotted path.
 pub(super) fn leaves(v: &Value, path: &str, out: &mut Vec<MhlwItem>) {
-    let join = |key: &str| match path {
-        "" => key.to_string(),
-        _ => format!("{path}.{key}"),
+    walk(v, &mut path.to_string(), out);
+}
+
+/// `path` is shared by the whole walk and left as it was found.
+fn walk(v: &Value, path: &mut String, out: &mut Vec<MhlwItem>) {
+    let length = path.len();
+    let mut child = |key: &dyn fmt::Display, v: &Value, out: &mut Vec<MhlwItem>| {
+        if length > 0 {
+            path.push('.');
+        }
+        // Writing to a string cannot fail.
+        let _ = write!(path, "{key}");
+        walk(v, path, out);
+        path.truncate(length);
     };
     match v {
-        Value::Object(o) => o.iter().for_each(|(k, v)| leaves(v, &join(k), out)),
-        Value::Array(a) => a
-            .iter()
-            .enumerate()
-            .for_each(|(i, v)| leaves(v, &join(&i.to_string()), out)),
+        Value::Object(o) => o.iter().for_each(|(k, v)| child(k, v, out)),
+        Value::Array(a) => a.iter().enumerate().for_each(|(i, v)| child(&i, v, out)),
         Value::Null => {}
         Value::String(s) if s.trim().is_empty() => {}
         Value::String(s) => out.push(MhlwItem {
-            path: path.into(),
+            path: path.clone(),
             value: s.clone(),
         }),
         other => out.push(MhlwItem {
-            path: path.into(),
+            path: path.clone(),
             value: other.to_string(),
         }),
     }

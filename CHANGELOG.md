@@ -12,6 +12,15 @@
   on one line. Tesseract reads the pages mojifolia cannot, and everything when the
   variable is not set, as before.
 
+### Changed
+
+- Faster, with unchanged results: mixture classification (2.6 to 6 times) and its
+  explanation, HS search and suggestion (20 times or more), name candidates, SDS
+  composition extraction, MHLW reading, and the first load of the Japanese lists
+  and of the sea transport table.
+- The first lookup by name in the Japanese lists now builds the name index, which
+  used to be built when the list was loaded. Lookups by CAS number do not.
+
 ## [0.13.0] - 2027-01-01
 
 ### Breaking

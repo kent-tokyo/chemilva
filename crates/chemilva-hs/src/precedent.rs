@@ -5,6 +5,7 @@ use crate::Code;
 use crate::text::fold;
 use chemilva_core::{Date, Error};
 use serde::{Deserialize, Serialize};
+use std::sync::OnceLock;
 
 const RULINGS: &str = include_str!("../data/jp-rulings.json");
 const SHOWN: usize = 5;
@@ -36,11 +37,19 @@ pub(crate) struct Rulings {
     #[allow(dead_code)]
     attribution: String,
     rulings: Vec<Precedent>,
+    /// The name and summary of each ruling as `about` compares them.
+    #[serde(skip)]
+    folded: OnceLock<Vec<(String, String)>>,
 }
 
 impl Rulings {
-    pub(crate) fn bundled() -> Result<Self, Error> {
-        serde_json::from_str(RULINGS).map_err(|e| Error(e.to_string()))
+    /// Read once per process.
+    pub(crate) fn bundled() -> Result<&'static Self, Error> {
+        static BUNDLED: OnceLock<Result<Rulings, Error>> = OnceLock::new();
+        BUNDLED
+            .get_or_init(|| serde_json::from_str(RULINGS).map_err(|e| Error(e.to_string())))
+            .as_ref()
+            .map_err(Clone::clone)
     }
 
     /// Rulings that mention the product's name, those naming it first, newest
@@ -52,12 +61,19 @@ impl Rulings {
         if !long_enough {
             return Vec::new();
         }
+        let folded = self.folded.get_or_init(|| {
+            self.rulings
+                .iter()
+                .map(|r| (fold(&r.name), fold(&r.summary)))
+                .collect()
+        });
         let mut found: Vec<(bool, &Precedent)> = self
             .rulings
             .iter()
-            .filter_map(|r| {
-                let named = fold(&r.name).contains(&wanted);
-                (named || fold(&r.summary).contains(&wanted)).then_some((named, r))
+            .zip(folded)
+            .filter_map(|(r, (name, summary))| {
+                let named = name.contains(&wanted);
+                (named || summary.contains(&wanted)).then_some((named, r))
             })
             .collect();
         found.sort_by(|a, b| b.0.cmp(&a.0).then_with(|| b.1.date.cmp(&a.1.date)));

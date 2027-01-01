@@ -2,6 +2,7 @@ use crate::Level;
 use crate::{Basis, Code, Dataset, Direction, Entry, Lookup, Match, Node, Search, State, text};
 use chemilva_core::{Date, Error};
 use std::collections::BTreeMap;
+use std::sync::{Arc, OnceLock};
 
 const JP_IMPORT: &str = include_str!("../data/jp-import.json");
 const JP_EXPORT: &str = include_str!("../data/jp-export.json");
@@ -9,17 +10,29 @@ const JP_EXPORT: &str = include_str!("../data/jp-export.json");
 /// A validated tariff table, indexed by code.
 #[derive(Debug, Clone)]
 pub struct Table {
+    /// Shared, so that a clone costs nothing.
+    data: Arc<Data>,
+}
+
+#[derive(Debug)]
+struct Data {
     dataset: Dataset,
     index: BTreeMap<Code, usize>,
+    /// The names of each node in the form a search compares, made by the first
+    /// search.
+    names: OnceLock<Vec<Vec<String>>>,
 }
 
 impl Table {
     /// The bundled Japan Customs table for imports or exports.
     pub fn japan(direction: Direction) -> Result<Self, Error> {
-        Self::from_json(match direction {
-            Direction::Import => JP_IMPORT,
-            Direction::Export => JP_EXPORT,
-        })
+        static IMPORT: OnceLock<Result<Table, Error>> = OnceLock::new();
+        static EXPORT: OnceLock<Result<Table, Error>> = OnceLock::new();
+        let (table, json) = match direction {
+            Direction::Import => (&IMPORT, JP_IMPORT),
+            Direction::Export => (&EXPORT, JP_EXPORT),
+        };
+        table.get_or_init(|| Self::from_json(json)).clone()
     }
 
     pub fn from_json(json: &str) -> Result<Self, Error> {
@@ -62,15 +75,40 @@ impl Table {
                 return Err(Error(format!("code without its parent: {code}")));
             }
         }
-        Ok(Self { dataset, index })
+        Ok(Self {
+            data: Arc::new(Data {
+                dataset,
+                index,
+                names: OnceLock::new(),
+            }),
+        })
     }
 
     pub fn dataset(&self) -> &Dataset {
-        &self.dataset
+        &self.data.dataset
+    }
+
+    fn names(&self) -> &[Vec<String>] {
+        self.data.names.get_or_init(|| {
+            self.data
+                .dataset
+                .nodes
+                .iter()
+                .map(|node| {
+                    // A heading covers more than any one name it lists.
+                    let split = node.code.level() != Level::Heading;
+                    let mut names = text::variants(&node.name, split);
+                    if let Some(en) = node.name_en.as_deref() {
+                        names.extend(text::variants(en, split));
+                    }
+                    names
+                })
+                .collect()
+        })
     }
 
     pub(crate) fn basis(&self, as_of: &Date) -> Basis {
-        let d = &self.dataset;
+        let d = &self.data.dataset;
         Basis {
             table_id: d.id.clone(),
             jurisdiction: d.jurisdiction.clone(),
@@ -84,7 +122,7 @@ impl Table {
     }
 
     pub(crate) fn covers(&self, day: &Date) -> bool {
-        day >= &self.dataset.effective_from && day < &self.dataset.effective_until
+        day >= &self.data.dataset.effective_from && day < &self.data.dataset.effective_until
     }
 
     fn entry(node: &Node) -> Entry {
@@ -98,8 +136,8 @@ impl Table {
         let mut result = Vec::new();
         let mut next = code.parent();
         while let Some(code) = next {
-            if let Some(&i) = self.index.get(&code) {
-                result.push(Self::entry(&self.dataset.nodes[i]));
+            if let Some(&i) = self.data.index.get(&code) {
+                result.push(Self::entry(&self.data.dataset.nodes[i]));
             }
             next = code.parent();
         }
@@ -120,11 +158,12 @@ impl Table {
         if !self.covers(as_of) {
             return result;
         }
-        if let Some(&i) = self.index.get(code) {
+        if let Some(&i) = self.data.index.get(code) {
             result.state = State::Found;
-            result.entry = Some(Self::entry(&self.dataset.nodes[i]));
+            result.entry = Some(Self::entry(&self.data.dataset.nodes[i]));
             result.ancestors = self.ancestors(code);
             result.children = self
+                .data
                 .dataset
                 .nodes
                 .iter()
@@ -132,7 +171,11 @@ impl Table {
                 .map(Self::entry)
                 .collect();
         } else {
-            let chapter_held = self.index.keys().any(|c| c.chapter() == code.chapter());
+            let chapter_held = self
+                .data
+                .index
+                .keys()
+                .any(|c| c.chapter() == code.chapter());
             result.state = if chapter_held {
                 State::NotFound
             } else {
@@ -160,20 +203,12 @@ impl Table {
             return Ok(result);
         }
         let mut hits: Vec<_> = self
+            .data
             .dataset
             .nodes
             .iter()
-            .filter_map(|node| {
-                // A heading covers more than any one name it lists.
-                let split = node.code.level() != Level::Heading;
-                let ja = text::rank(&folded, &node.name, split);
-                let en = node
-                    .name_en
-                    .as_deref()
-                    .and_then(|n| text::rank(&folded, n, split));
-                let kind = ja.into_iter().chain(en).min()?;
-                Some((kind, node))
-            })
+            .zip(self.names())
+            .filter_map(|(node, names)| Some((text::rank(&folded, names)?, node)))
             .collect();
         // Better match first, then the more general code.
         hits.sort_by_key(|(kind, n)| (*kind, n.code.as_str().len(), n.code.clone()));

@@ -65,20 +65,22 @@ struct Amendment {
     entries: Vec<Entry>,
 }
 
-static BEFORE_2027: LazyLock<ShipTable> = LazyLock::new(|| {
+static BEFORE_2027: LazyLock<ShipTable> = LazyLock::new(published);
+
+/// The table as published before the amendment.
+fn published() -> ShipTable {
     serde_json::from_str(include_str!("../../data/jp-ship.json")).expect("bundled table is valid")
-});
+}
 
 static FROM_2027: LazyLock<ShipTable> = LazyLock::new(|| {
     let amendment: Amendment = serde_json::from_str(include_str!("../../data/jp-ship-2027.json"))
         .expect("bundled amendment is valid");
-    let mut entries: Vec<Entry> = BEFORE_2027
-        .entries
-        .iter()
-        .filter(|e| !amendment.replaced.contains(&e.number))
-        .cloned()
-        .chain(amendment.entries)
-        .collect();
+    // Read afresh rather than copied from `BEFORE_2027`: asking about today
+    // needs this table only, and reading one costs less than reading and
+    // copying it.
+    let mut entries = published().entries;
+    entries.retain(|e| !amendment.replaced.contains(&e.number));
+    entries.extend(amendment.entries);
     entries.sort_by(|a, b| a.number.cmp(&b.number));
     ShipTable {
         source: amendment.source,

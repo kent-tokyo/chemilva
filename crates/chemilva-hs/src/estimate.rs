@@ -12,8 +12,8 @@ const NOTE_1: &str = "chapter 29 note 1 / chapter 28 note 1";
 #[derive(Debug, Clone)]
 pub struct Estimator {
     table: Table,
-    substances: Substances,
-    rulings: Rulings,
+    substances: &'static Substances,
+    rulings: &'static Rulings,
 }
 
 fn note(detail: impl Into<String>) -> Evidence {
@@ -27,7 +27,7 @@ impl Estimator {
     pub fn new(table: Table) -> Result<Self, Error> {
         Ok(Self {
             table,
-            substances: Substances::bundled()?,
+            substances: Substances::shared()?,
             rulings: Rulings::bundled()?,
         })
     }

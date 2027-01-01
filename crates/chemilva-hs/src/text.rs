@@ -17,7 +17,7 @@ pub(crate) fn fold(text: &str) -> String {
 
 /// The whole description and, when it is a name followed only by its synonym
 /// ("塩化水素（塩酸）"), each of the two.
-fn variants(description: &str, split_list: bool) -> Vec<String> {
+pub(crate) fn variants(description: &str, split_list: bool) -> Vec<String> {
     // Statistical lines are numbered "1 ...", "2 ...".
     let text = match description.split_once(' ') {
         Some((n, rest)) if !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()) => rest,
@@ -56,10 +56,10 @@ fn listed(folded: &str) -> Vec<&str> {
     folded.split('、').flat_map(|p| p.split("及び")).collect()
 }
 
-/// `query` must already be folded. With `split_list`, each name in a line that
-/// lists several counts as the line's own.
-pub(crate) fn rank(query: &str, description: &str, split_list: bool) -> Option<MatchKind> {
-    let variants = variants(description, split_list);
+/// The best way `query`, which must already be folded, matches one of the
+/// [`variants`] of the descriptions. With their `split_list`, each name in a line
+/// that lists several counts as the line's own.
+pub(crate) fn rank(query: &str, variants: &[String]) -> Option<MatchKind> {
     if variants.iter().any(|v| v == query) {
         Some(MatchKind::Exact)
     } else if variants.iter().any(|v| v.starts_with(query)) {

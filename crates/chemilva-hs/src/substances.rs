@@ -3,6 +3,7 @@
 use crate::text::fold;
 use chemilva_core::Error;
 use serde::Deserialize;
+use std::sync::OnceLock;
 
 const SUBSTANCES: &str = include_str!("../data/substances.json");
 
@@ -32,9 +33,20 @@ pub struct Substances(pub Vec<Substance>);
 
 impl Substances {
     pub fn bundled() -> Result<Self, Error> {
-        serde_json::from_str(SUBSTANCES)
-            .map(Self)
-            .map_err(|e| Error(e.to_string()))
+        Self::shared().cloned()
+    }
+
+    /// The bundled list, read once per process.
+    pub(crate) fn shared() -> Result<&'static Self, Error> {
+        static BUNDLED: OnceLock<Result<Substances, Error>> = OnceLock::new();
+        BUNDLED
+            .get_or_init(|| {
+                serde_json::from_str(SUBSTANCES)
+                    .map(Substances)
+                    .map_err(|e| Error(e.to_string()))
+            })
+            .as_ref()
+            .map_err(Clone::clone)
     }
 
     pub(crate) fn by_cas(&self, cas: &str) -> Option<&Substance> {
