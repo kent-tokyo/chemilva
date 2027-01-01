@@ -98,6 +98,20 @@ have ruled out every other heading.
 | `out_of_scope` | A chapter note or the product form sends it elsewhere. |
 | `unknown` | Nothing here reads it. |
 
+## Agreement and questions
+
+A suggestion also carries `agreement`, one entry for each level (chapter,
+heading, subheading, national line) of the first candidate, and `questions`, the
+missing information as questions in English and Japanese.
+
+The kinds of evidence are the substance list (CAS number and name count once,
+because both come from it), the tariff description and the structure. A level is
+`agreed` when at least two of them give the code, none gives another and no
+candidate competes; `review` with one source or a difference; `insufficient`
+when nothing speaks. No source names national lines: one line under the
+subheading takes its verdict. Agreement changes neither the candidates nor the
+status, rulings of other applicants do not vote, and `agreed` is not a ruling.
+
 ## Measured accuracy
 
 `tests/evaluation.rs` runs the 19 chapter 29 and 38 cases that Japan Customs

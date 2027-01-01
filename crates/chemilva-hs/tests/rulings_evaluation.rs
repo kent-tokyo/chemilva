@@ -5,7 +5,7 @@
 //! The wrong answers of the first run were then read and the rules corrected, so
 //! this set is now a regression test, not an independent measure of accuracy.
 #![cfg(feature = "structure")]
-use chemilva_hs::{Direction, Estimator, Product, Status, Table};
+use chemilva_hs::{Direction, Estimator, Product, Status, Table, Verdict};
 
 #[derive(serde::Deserialize)]
 struct Case {
@@ -29,6 +29,8 @@ fn score(data: &str) -> Score {
     let mut deepest = [0usize; 3];
     let mut answered = 0;
     let mut wrong_single = 0;
+    let mut agreed = [0usize; 3];
+    let mut agreed_wrong = [0usize; 3];
     for case in &cases {
         let mut product = case.product.clone();
         product["direction"] = "import".into();
@@ -40,6 +42,13 @@ fn score(data: &str) -> Score {
         };
         answered += 1;
         let code = first.code.as_str();
+        for (n, level) in result.agreement.iter().take(3).enumerate() {
+            if level.verdict == Verdict::Agreed {
+                agreed[n] += 1;
+                let code = level.code.as_ref().unwrap();
+                agreed_wrong[n] += usize::from(!case.expected.starts_with(code.as_str()));
+            }
+        }
         for (n, digits) in [2, 4, 6].into_iter().enumerate() {
             if code.len() >= digits {
                 deepest[n] += 1;
@@ -64,6 +73,9 @@ fn score(data: &str) -> Score {
         correct[2],
         deepest[2],
     );
+    println!("agreed {agreed:?}, of which wrong {agreed_wrong:?}");
+    // `agreed` must not be said of a code that customs ruled otherwise.
+    assert_eq!(agreed_wrong, [0; 3]);
     Score {
         cases: cases.len(),
         answered,

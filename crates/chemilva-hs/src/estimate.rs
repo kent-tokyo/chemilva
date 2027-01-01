@@ -33,16 +33,23 @@ impl Estimator {
     }
 
     pub fn suggest(&self, product: &Product) -> Result<Suggestion, Error> {
-        let mut result = self.estimate(product)?;
+        let mut structure = None;
+        let mut result = self.estimate(product, &mut structure)?;
         if product.intended_use == Some(IntendedUse::Fertiliser)
             && result.status != Status::OutOfScope
         {
             ask_about_chapter_31(&mut result);
         }
+        result.agreement = crate::agreement::levels(&result, structure.as_deref());
+        result.questions = crate::agreement::questions(&result);
         Ok(result)
     }
 
-    fn estimate(&self, product: &Product) -> Result<Suggestion, Error> {
+    fn estimate(
+        &self,
+        product: &Product,
+        structure: &mut Option<String>,
+    ) -> Result<Suggestion, Error> {
         if product.direction != self.table.dataset().direction {
             return Err(Error("product and table trade directions differ".into()));
         }
@@ -68,6 +75,8 @@ impl Estimator {
             status: Status::Unknown,
             candidates: Vec::new(),
             missing_information: Vec::new(),
+            questions: Vec::new(),
+            agreement: Vec::new(),
             notes: Vec::new(),
             precedents: name.map_or_else(Vec::new, |n| self.rulings.about(n)),
             requires_review: true,
@@ -110,7 +119,7 @@ impl Estimator {
         };
         let aqueous = product.composition == Some(Composition::AqueousSolution);
         let mut candidates = self.named(by_cas, by_name, name, aqueous);
-        self.check_structure(
+        *structure = self.check_structure(
             smiles,
             aqueous,
             &mut candidates,
@@ -341,9 +350,9 @@ impl Estimator {
         candidates: &mut Vec<Candidate>,
         conflict: &mut Option<String>,
         notes: &mut Vec<Evidence>,
-    ) -> Result<(), Error> {
+    ) -> Result<Option<String>, Error> {
         let Some(smiles) = smiles else {
-            return Ok(());
+            return Ok(None);
         };
         let reading = crate::structure::read(smiles, aqueous)?;
         let Some(code) = reading.code else {
@@ -354,7 +363,7 @@ impl Estimator {
                     reading.reason.unwrap_or("unknown")
                 ),
             });
-            return Ok(());
+            return Ok(None);
         };
         // Note 3 decides the heading; a subheading only refines it.
         let heading = &code[..4];
@@ -374,7 +383,7 @@ impl Estimator {
         };
         if candidates.is_empty() {
             candidates.extend(code.parse().ok().and_then(|c| self.candidate(&c, evidence)));
-            return Ok(());
+            return Ok(Some(code.to_string()));
         }
         for c in candidates.iter_mut() {
             // A chapter 28 line may be named without a rule that reads it.
@@ -390,7 +399,7 @@ impl Estimator {
                 ));
             }
         }
-        Ok(())
+        Ok(Some(code.to_string()))
     }
 
     #[cfg(not(feature = "structure"))]
@@ -401,14 +410,14 @@ impl Estimator {
         _: &mut Vec<Candidate>,
         _: &mut Option<String>,
         notes: &mut Vec<Evidence>,
-    ) -> Result<(), Error> {
+    ) -> Result<Option<String>, Error> {
         if smiles.is_some() {
             notes.push(Evidence {
                 kind: EvidenceKind::Structure,
                 detail: "the SMILES was not read: build with the structure feature".into(),
             });
         }
-        Ok(())
+        Ok(None)
     }
 }
 

@@ -67,6 +67,10 @@ pub struct Suggestion {
     pub candidates: Vec<Candidate>,
     /// Field names of [`Product`](crate::Product) that would be needed.
     pub missing_information: Vec<String>,
+    /// The missing fields as questions to put to a person.
+    pub questions: Vec<crate::Question>,
+    /// How far independent evidence agrees on the first candidate, by level.
+    pub agreement: Vec<crate::LevelAgreement>,
     /// Why there is no candidate, or what still has to be checked.
     pub notes: Vec<Evidence>,
     /// Published rulings that mention the product's name. They bind no one
