@@ -4,6 +4,13 @@
 
 ## [Unreleased]
 
+### Added
+
+- `chemilva-regulatory` (feature `structure`): `pfas_screen` compares a SMILES
+  with the OECD 2021 and US TSCA 8(a)(7) structural definitions of PFAS. CLI
+  `pfas`, Python `regulatory.pfas_screen`, WASM `pfas_screen_json`; facade
+  feature `pfas`.
+
 ### Fixed
 
 - `chemilva-classify`: the eye class no longer counts a skin class of any kind as
@@ -21,7 +28,6 @@
 - `chemilva-hs`: `Suggestion.agreement` (how far independent evidence agrees at
   each level) and `Suggestion.questions`. In Rust, code that builds a
   `Suggestion` by hand has to set the two new fields.
-
 - `chemilva-sds`: `extract` reads the composition section of a supplier's SDS
   text (Japanese, English, Chinese, Korean) without a model or network, and
   lists every line it could not assign. CLI `sds --extract`, Python

@@ -266,3 +266,8 @@ test('printed label check', () => {
   assert.equal(result.status, 'incomplete')
   assert.ok(result.issues.some(i => i.code === 'pictogram_missing'))
 })
+
+test('PFAS definitions', () => {
+  const report = JSON.parse(w.pfas_screen_json('OC(=O)C(F)(F)F'));
+  assert.deepEqual(report.definitions.map((d) => d.outcome), ['matched', 'not_matched']);
+});

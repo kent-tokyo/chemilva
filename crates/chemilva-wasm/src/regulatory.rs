@@ -110,3 +110,10 @@ impl RegulatoryRegistry {
         json(&result)
     }
 }
+
+/// Which structural definitions of PFAS a SMILES meets. A match does not say
+/// that the substance is regulated.
+#[wasm_bindgen]
+pub fn pfas_screen_json(smiles: &str) -> JsResult {
+    chemilva_regulatory::pfas_screen_json(smiles).map_err(error)
+}

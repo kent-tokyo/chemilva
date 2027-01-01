@@ -24,7 +24,7 @@ doctest = false
 wasm-opt = false
 
 [dependencies]
-chemilva-regulatory = { path = "../chemilva-regulatory" }
+chemilva-regulatory = { path = "../chemilva-regulatory", features = ["structure"] }
 chemilva-ghs = { path = "../chemilva-ghs" }
 chemilva-classify = { path = "../chemilva-classify" }
 chemilva-transport = { path = "../chemilva-transport" }
