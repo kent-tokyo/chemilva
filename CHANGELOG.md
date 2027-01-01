@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+## [0.13.0] - 2027-01-01
+
 ### Breaking
 
 - `chemilva-classify`: `Resolution` has the new public fields `status`, `partial`,
