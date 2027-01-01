@@ -21,6 +21,7 @@ mod edition;
 pub mod jp_air;
 pub mod jp_road;
 pub mod jp_ship;
+mod rows;
 pub mod us49;
 
 pub use chemilva_core::{Date, Error};

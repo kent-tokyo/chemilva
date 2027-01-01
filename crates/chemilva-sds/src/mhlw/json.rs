@@ -3,7 +3,7 @@
 use super::MhlwItem;
 use crate::Error;
 use serde::de::{Deserialize, Deserializer, MapAccess, SeqAccess, Visitor};
-use serde_json::{Map, Value, value::RawValue};
+use serde_json::{Map, Value, map::Entry, value::RawValue};
 use std::fmt::Write;
 use std::{collections::BTreeMap, fmt};
 
@@ -51,8 +51,14 @@ impl<'de> Deserialize<'de> for Strict {
             fn visit_map<A: MapAccess<'de>>(self, mut map: A) -> Result<Strict, A::Error> {
                 let mut out = Map::new();
                 while let Some((key, Strict(v))) = map.next_entry::<String, Strict>()? {
-                    if out.insert(key.clone(), v).is_some() {
-                        return Err(serde::de::Error::custom(format!("duplicate field {key}")));
+                    match out.entry(key) {
+                        Entry::Vacant(slot) => {
+                            slot.insert(v);
+                        }
+                        Entry::Occupied(slot) => {
+                            let key = slot.key();
+                            return Err(serde::de::Error::custom(format!("duplicate field {key}")));
+                        }
                     }
                 }
                 Ok(Strict(out.into()))
@@ -63,7 +69,7 @@ impl<'de> Deserialize<'de> for Strict {
 }
 
 /// The source tree and the untouched text of each top-level member.
-pub(super) fn parse(text: &str) -> Result<(Value, BTreeMap<String, Box<RawValue>>), Error> {
+pub(super) fn parse(text: &str) -> Result<(Value, BTreeMap<String, &RawValue>), Error> {
     let Strict(tree) = serde_json::from_str(text).map_err(fail)?;
     if !tree.is_object() {
         return Err(Error("MHLW SDS data must be a JSON object".into()));

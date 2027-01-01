@@ -1,4 +1,5 @@
 //! One JSON entry point for the command line and the language bindings.
+use super::table::source;
 use super::*;
 use crate::{Edition, edition::split_as_of, us49::SourceInfo};
 use chemilva_core::{Date, Error};
@@ -39,7 +40,7 @@ pub fn answer(request: &Request) -> Response {
         total,
         truncated: total > MAX_ROWS,
         entries,
-        sources: vec![air_table().source.clone()],
+        sources: vec![source().clone()],
         limitation: LIMITATION,
         as_of: None,
         edition: edition(),

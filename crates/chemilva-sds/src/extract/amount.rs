@@ -230,11 +230,13 @@ fn terms(c: &[char]) -> Vec<Term> {
             } else {
                 number_end
             };
-            let word: String = c[j..].iter().take_while(|c| c.is_alphabetic()).collect();
+            let word = &c[j..j + c[j..].iter().take_while(|c| c.is_alphabetic()).count()];
             let bound = SUFFIX.iter().any(|(w, ..)| eat(c, j, w).is_some());
-            if word.chars().count() >= 2
+            if word.len() >= 2
                 && !bound
-                && !matches!(word.as_str(), "to" | "or" | "から" | "かつ")
+                && !["to", "or", "から", "かつ"]
+                    .iter()
+                    .any(|w| w.chars().eq(word.iter().copied()))
             {
                 continue;
             }
@@ -257,6 +259,11 @@ fn terms(c: &[char]) -> Vec<Term> {
             head -= 1;
         }
         for (word, side, inclusive) in PREFIX {
+            // The word ends at `head`, so its last letter stands before it.
+            let ends_here = head > 0 && word.ends_with(c[head - 1].to_ascii_lowercase());
+            if !ends_here {
+                continue;
+            }
             let letters = word.chars().count();
             // Words such as "less than" may hold one space.
             let from = head.saturating_sub(letters + 1);
@@ -439,6 +446,10 @@ fn around_variable(c: &[char], caption: Option<AmountUnit>) -> Option<Reading> {
 
 /// `caption` is the unit a column caption gives to bare numbers.
 pub(super) fn read(text: &str, caption: Option<AmountUnit>) -> Reading {
+    // Every reading is built from digits, and most cells are names.
+    if !text.bytes().any(|b| b.is_ascii_digit()) {
+        return Reading::None;
+    }
     let c: Vec<char> = text.chars().collect();
     if let Some(reading) = around_variable(&c, caption) {
         return reading;

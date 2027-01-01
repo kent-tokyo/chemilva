@@ -1,4 +1,4 @@
-use crate::{Edition, us49::SourceInfo};
+use crate::{Edition, rows::Rows, us49::SourceInfo};
 use serde::{Deserialize, Serialize};
 use std::sync::LazyLock;
 
@@ -66,20 +66,23 @@ pub fn edition() -> &'static Edition {
     &EDITION
 }
 
+static ROWS: LazyLock<Rows<Entry>> =
+    LazyLock::new(|| Rows::new(include_str!("../../data/jp-air.json")));
+
 /// The bundled table.
 pub fn air_table() -> &'static AirTable {
     &TABLE
 }
 
+/// Where the bundled table came from, without reading its rows.
+pub(super) fn source() -> &'static SourceInfo {
+    &ROWS.source
+}
+
 /// Every row with this UN number (`1090` or `UN1090`). An empty result means
 /// the number is not in this list, not that the goods may be carried.
 pub fn lookup(number: &str) -> Vec<&'static Entry> {
-    let number = crate::us49::normalize(number);
-    TABLE
-        .entries
-        .iter()
-        .filter(|e| !number.is_empty() && e.number == number)
-        .collect()
+    ROWS.lookup(&crate::us49::normalize(number))
 }
 
 /// Rows whose Japanese or English name contains `text`, ignoring ASCII case.
@@ -94,4 +97,20 @@ pub fn search(text: &str) -> Vec<&'static Entry> {
                     || e.name_en.to_ascii_lowercase().contains(&needle))
         })
         .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn rows_read_alone_are_the_rows_of_the_table() {
+        let whole = air_table();
+        assert_eq!(source(), &whole.source);
+        assert_eq!(ROWS.rows.len(), whole.entries.len());
+        for (row, entry) in ROWS.rows.iter().zip(&whole.entries) {
+            assert_eq!(row.number, entry.number);
+            assert_eq!(row.get(), entry);
+        }
+    }
 }

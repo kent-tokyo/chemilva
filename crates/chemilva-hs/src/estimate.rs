@@ -312,13 +312,7 @@ impl Estimator {
         }
         let national = self
             .table
-            .dataset()
-            .nodes
-            .iter()
-            .filter(|n| {
-                n.code.level() == Level::Statistical
-                    && n.code.as_str().starts_with(node.code.as_str())
-            })
+            .statistical(&node.code)
             .map(|n| National {
                 code: n.code.clone(),
                 name: n.name.clone(),

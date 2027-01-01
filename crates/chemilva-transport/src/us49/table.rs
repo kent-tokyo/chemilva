@@ -1,3 +1,4 @@
+use crate::rows::Rows;
 use serde::{Deserialize, Serialize};
 use std::sync::LazyLock;
 
@@ -50,9 +51,17 @@ static TABLE: LazyLock<HazmatTable> = LazyLock::new(|| {
     serde_json::from_str(include_str!("../../data/us-hmt.json")).expect("bundled table is valid")
 });
 
+static ROWS: LazyLock<Rows<Entry>> =
+    LazyLock::new(|| Rows::new(include_str!("../../data/us-hmt.json")));
+
 /// The bundled table.
 pub fn hazmat_table() -> &'static HazmatTable {
     &TABLE
+}
+
+/// Where the bundled table came from, without reading its rows.
+pub fn hazmat_source() -> &'static SourceInfo {
+    &ROWS.source
 }
 
 /// `1090` and `un 1090` mean `UN1090`.
@@ -72,12 +81,7 @@ pub(crate) fn normalize(number: &str) -> String {
 /// Every row with this identification number. An empty result means the number
 /// is not in this table, not that the goods are unregulated.
 pub fn lookup(number: &str) -> Vec<&'static Entry> {
-    let number = normalize(number);
-    TABLE
-        .entries
-        .iter()
-        .filter(|e| !number.is_empty() && e.number == number)
-        .collect()
+    ROWS.lookup(&normalize(number))
 }
 
 /// Rows whose name contains `text`, ignoring ASCII case.
@@ -88,4 +92,20 @@ pub fn search(text: &str) -> Vec<&'static Entry> {
         .iter()
         .filter(|e| !needle.is_empty() && e.name.to_ascii_lowercase().contains(&needle))
         .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn rows_read_alone_are_the_rows_of_the_table() {
+        let whole = hazmat_table();
+        assert_eq!(hazmat_source(), &whole.source);
+        assert_eq!(ROWS.rows.len(), whole.entries.len());
+        for (row, entry) in ROWS.rows.iter().zip(&whole.entries) {
+            assert_eq!(row.number, entry.number);
+            assert_eq!(row.get(), entry);
+        }
+    }
 }

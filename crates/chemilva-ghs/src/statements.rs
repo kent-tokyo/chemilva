@@ -11,8 +11,10 @@
 
 use crate::Error;
 use serde::Deserialize;
+use serde_json::value::RawValue;
+use std::borrow::Cow;
 use std::collections::BTreeMap;
-use std::sync::LazyLock;
+use std::sync::{LazyLock, OnceLock};
 
 /// Languages with statement texts. Irish (`ga`) has no signal words or headings.
 pub const STATEMENT_LANGUAGES: [&str; 27] = [
@@ -63,21 +65,43 @@ struct SourceEntry {
 struct Data {
     retrieved: String,
     sources: Vec<SourceEntry>,
-    statements: BTreeMap<String, BTreeMap<String, String>>,
+    /// By code. A code's texts in the other languages are read when one of them
+    /// is first asked for: all of them together cost far more than one code.
+    #[serde(borrow)]
+    statements: BTreeMap<&'static str, Statement>,
     signal_words: BTreeMap<String, BTreeMap<String, String>>,
     headings: BTreeMap<String, BTreeMap<String, String>>,
     /// Other published spellings of a title, used only to recognise a language.
     heading_aliases: BTreeMap<String, BTreeMap<String, String>>,
 }
 
+/// The texts of one code by language, unread until asked for.
+#[derive(Deserialize)]
+#[serde(transparent)]
+struct Statement {
+    #[serde(borrow)]
+    text: &'static RawValue,
+    #[serde(skip)]
+    read: OnceLock<BTreeMap<String, String>>,
+}
+
+impl Statement {
+    fn texts(&self) -> &BTreeMap<String, String> {
+        self.read
+            .get_or_init(|| serde_json::from_str(self.text.get()).expect("bundled statements"))
+    }
+}
+
 static DATA: LazyLock<Data> = LazyLock::new(|| {
     serde_json::from_str(include_str!("../data/statements.json")).expect("bundled statements")
 });
 
-fn language(lang: &str) -> Result<String, Error> {
-    let lang = lang.to_ascii_lowercase();
-    if STATEMENT_LANGUAGES.contains(&lang.as_str()) {
-        Ok(lang)
+fn language(lang: &str) -> Result<&'static str, Error> {
+    if let Some(known) = STATEMENT_LANGUAGES
+        .into_iter()
+        .find(|known| known.eq_ignore_ascii_case(lang))
+    {
+        Ok(known)
     } else {
         Err(Error(format!(
             "unknown language; use one of {}",
@@ -95,11 +119,15 @@ fn language(lang: &str) -> Result<String, Error> {
 /// An unknown language is an error; a code without a text is `Ok(None)`.
 pub fn statement(code: &str, lang: &str) -> Result<Option<&'static str>, Error> {
     let lang = language(lang)?;
-    let code: String = code.chars().filter(|c| !c.is_whitespace()).collect();
+    let code: Cow<str> = if code.chars().any(char::is_whitespace) {
+        code.chars().filter(|c| !c.is_whitespace()).collect()
+    } else {
+        code.into()
+    };
     Ok(DATA
         .statements
-        .get(&code)
-        .and_then(|texts| texts.get(&lang))
+        .get(code.as_ref())
+        .and_then(|statement| statement.texts().get(lang))
         .map(String::as_str))
 }
 
@@ -111,7 +139,7 @@ pub fn signal_word(signal: Signal, lang: &str) -> Result<Option<&'static str>, E
     };
     Ok(DATA
         .signal_words
-        .get(&language(lang)?)
+        .get(language(lang)?)
         .and_then(|words| words.get(key))
         .map(String::as_str))
 }
@@ -122,7 +150,7 @@ pub fn signal_word(signal: Signal, lang: &str) -> Result<Option<&'static str>, E
 pub fn sds_heading(number: &str, lang: &str) -> Result<Option<&'static str>, Error> {
     Ok(DATA
         .headings
-        .get(&language(lang)?)
+        .get(language(lang)?)
         .and_then(|titles| titles.get(number.trim()))
         .map(String::as_str))
 }
@@ -144,7 +172,7 @@ fn source(file: &str) -> Option<TextSource> {
 /// The document, with its version in the title, that the statement texts of a
 /// language come from. The languages follow different GHS revisions.
 pub fn statement_source(lang: &str) -> Result<TextSource, Error> {
-    let file = match language(lang)?.as_str() {
+    let file = match language(lang)? {
         "ja" => "ja-annex3.pdf",
         "ko" => "ko-annex2.pdf, ko-annex4.pdf",
         "zh-tw" => "zh-tw-annex3.pdf, zh-tw-annex4.pdf",
@@ -156,7 +184,7 @@ pub fn statement_source(lang: &str) -> Result<TextSource, Error> {
 /// The document the SDS section titles of a language come from; `None` for
 /// Irish, which has no titles.
 pub fn heading_source(lang: &str) -> Result<Option<TextSource>, Error> {
-    let file = match language(lang)?.as_str() {
+    let file = match language(lang)? {
         "ga" => return Ok(None),
         "ja" => "ja-sds.pdf",
         "ko" => "ko-annex2.pdf, ko-annex4.pdf",
@@ -169,7 +197,7 @@ pub fn heading_source(lang: &str) -> Result<Option<TextSource>, Error> {
 /// The languages that have a text for a statement code.
 pub fn statement_languages(code: &str) -> Vec<&'static str> {
     let code: String = code.chars().filter(|c| !c.is_whitespace()).collect();
-    let Some(texts) = DATA.statements.get(&code) else {
+    let Some(texts) = DATA.statements.get(code.as_str()).map(Statement::texts) else {
         return Vec::new();
     };
     STATEMENT_LANGUAGES
@@ -179,8 +207,9 @@ pub fn statement_languages(code: &str) -> Vec<&'static str> {
 }
 
 /// Fold full-width ASCII, drop spaces and a final full stop, ignore case.
-fn comparable(text: &str) -> String {
-    let folded: String = text
+fn comparable(text: &str) -> impl Iterator<Item = char> {
+    // A full stop may be written full-width, and spaces may stand around it.
+    text.trim_end_matches(|c: char| c.is_whitespace() || matches!(c, '.' | '。' | '．'))
         .chars()
         .map(|c| match c {
             '\u{FF01}'..='\u{FF5E}' => char::from_u32(c as u32 - 0xFEE0).unwrap_or(c),
@@ -188,14 +217,12 @@ fn comparable(text: &str) -> String {
         })
         .filter(|c| !c.is_whitespace())
         .flat_map(char::to_lowercase)
-        .collect();
-    folded.trim_end_matches(['.', '。']).into()
 }
 
 /// Whether two statement texts differ only in spacing, case, width or the final
 /// full stop.
 pub fn same_statement_text(a: &str, b: &str) -> bool {
-    comparable(a) == comparable(b)
+    a == b || comparable(a).eq(comparable(b))
 }
 
 /// Whether a statement text leaves something for the author to fill in or
@@ -269,12 +296,12 @@ pub(crate) fn fills_blanks(published: &str, printed: &str) -> bool {
         at = at.max(end);
     }
     fixed.push(&published[at..]);
-    let fixed: Vec<String> = fixed.iter().map(|p| comparable(p)).collect();
+    let fixed: Vec<String> = fixed.iter().map(|p| comparable(p).collect()).collect();
     // Too little fixed wording says nothing about what was printed.
     if fixed.iter().map(|p| p.chars().count()).sum::<usize>() < 4 {
         return false;
     }
-    let printed = comparable(printed);
+    let printed: String = comparable(printed).collect();
     let starts_fixed = blank_spans(published).first().is_some_and(|&(s, _)| s > 0);
     if starts_fixed && !printed.starts_with(&fixed[0]) {
         return false;
@@ -338,14 +365,14 @@ pub struct HeadingCheck {
 /// (`ga`) is an error.
 pub fn check_sds_headings(text: &str, lang: &str) -> Result<HeadingCheck, Error> {
     let lang = language(lang)?;
-    if !DATA.headings.contains_key(&lang) {
+    if !DATA.headings.contains_key(lang) {
         return Err(Error(format!("no section titles for {lang}")));
     }
-    let found = sections_found(&folded(text), &lang);
+    let found = sections_found(&folded(text), lang);
     Ok(HeadingCheck {
         missing: (1..=16).filter(|n| !found.contains(n)).collect(),
         found,
-        language: lang,
+        language: lang.to_string(),
     })
 }
 
@@ -477,5 +504,16 @@ mod tests {
             assert!(!TRADITIONAL.contains(s), "{s}");
             assert!(!SIMPLIFIED.contains(t), "{t}");
         }
+    }
+}
+
+#[cfg(test)]
+mod statement_tests {
+    use super::*;
+
+    #[test]
+    fn every_bundled_statement_can_be_read() {
+        assert!(DATA.statements.len() > 200);
+        assert!(DATA.statements.values().all(|s| !s.texts().is_empty()));
     }
 }

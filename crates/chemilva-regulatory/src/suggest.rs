@@ -48,6 +48,46 @@ pub struct BundledLaw {
 /// Folds width (including half-width kana), case, kana and hyphens, and drops
 /// spaces.
 fn fold(text: &str) -> String {
+    fold_plain(text).unwrap_or_else(|| fold_normalized(text))
+}
+
+/// [`fold`] for text made of the characters bundled names mostly hold: ASCII
+/// and its full-width forms, which NFKC maps to it, and kana, kanji, small
+/// Greek letters and punctuation, which NFKC leaves as they are and which have
+/// no lower case. No Unicode table is consulted. `None` for any other character.
+fn fold_plain(text: &str) -> Option<String> {
+    let mut folded = String::with_capacity(text.len());
+    for c in text.chars() {
+        // The full-width forms are the ASCII ones to NFKC.
+        let c = match c {
+            '\u{ff01}'..='\u{ff5e}' => char::from_u32(c as u32 - 0xfee0)?,
+            _ => c,
+        };
+        match c {
+            '-' | '\u{2010}'..='\u{2015}' | '\u{2212}' | '\u{3000}' => {}
+            '\0'..='\x7f' => {
+                if !c.is_whitespace() {
+                    folded.push(c.to_ascii_lowercase());
+                }
+            }
+            '\u{30a1}'..='\u{30f6}' => folded.push(char::from_u32(c as u32 - 0x60)?),
+            // Punctuation, brackets, small Greek letters, kana and kanji.
+            '\u{3001}'
+            | '\u{3002}'
+            | '\u{3008}'..='\u{3011}'
+            | '\u{3014}'
+            | '\u{3015}'
+            | '\u{03b1}'..='\u{03c9}'
+            | '\u{3041}'..='\u{3096}'
+            | '\u{30f7}'..='\u{30fc}'
+            | '\u{4e00}'..='\u{9fff}' => folded.push(c),
+            _ => return None,
+        }
+    }
+    Some(folded)
+}
+
+fn fold_normalized(text: &str) -> String {
     // Most names are in this form already, and asking costs far less than
     // normalizing.
     if text.is_ascii() || is_nfkc_quick(text.chars()) == IsNormalized::Yes {
@@ -124,7 +164,7 @@ impl Index {
         }
         let mut span = 0;
         let mut last = usize::MAX;
-        for (at, _) in self.text.match_indices(query) {
+        for at in memchr::memmem::find_iter(self.text.as_bytes(), query) {
             // Positions only grow, so the search continues from the last one.
             span += self.spans[span..].partition_point(|s| s.start <= at) - 1;
             if span == last {
@@ -207,24 +247,21 @@ fn index() -> Result<&'static Index, Error> {
     INDEX
         .get_or_init(|| {
             let mut builder = Builder::default();
-            for s in &Catalog::japan()?.snapshot().substances {
-                let legal = s.designations.iter().map(|d| d.legal_name.as_str());
+            for s in Catalog::japan()?.rows() {
+                let legal = s.designations().map(|d| d.legal_name);
                 builder.add(
-                    s.cas.iter().cloned().collect(),
-                    &s.name,
-                    std::iter::once(s.name.as_str()).chain(legal),
+                    s.cas().into_iter().map(String::from).collect(),
+                    s.name(),
+                    std::iter::once(s.name()).chain(legal),
                     Law::JpPrtr,
                 );
             }
-            for snapshot in Registry::japan()?.snapshots() {
-                for e in &snapshot.entries {
+            for (snapshot, entries) in Registry::japan()?.lists() {
+                for e in entries {
                     builder.add(
-                        e.cas_numbers.clone(),
-                        &e.legal_name,
-                        e.names
-                            .iter()
-                            .chain(std::iter::once(&e.legal_name))
-                            .map(String::as_str),
+                        e.cas_numbers().map(String::from).collect(),
+                        e.legal_name(),
+                        e.names().chain(std::iter::once(e.legal_name())),
                         snapshot.law,
                     );
                 }
@@ -268,7 +305,7 @@ pub fn suggest_names(text: &str, limit: usize) -> Result<Vec<NameCandidate>, Err
 
 /// The laws that have a bundled list, with the period each edition covers.
 pub fn bundled_laws() -> Result<Vec<BundledLaw>, Error> {
-    let prtr = Catalog::japan()?.snapshot();
+    let prtr = Catalog::japan()?.head();
     let mut list = vec![BundledLaw {
         law: Law::JpPrtr,
         jurisdiction: Law::JpPrtr.jurisdiction(),
@@ -283,7 +320,7 @@ pub fn bundled_laws() -> Result<Vec<BundledLaw>, Error> {
             verified_through: Some(prtr.covered_through.clone()),
         }],
     }];
-    for s in Registry::japan()?.snapshots() {
+    for s in Registry::japan()?.heads() {
         let edition = BundledEdition {
             snapshot_id: s.id.clone(),
             coverage: s.coverage.clone(),
@@ -302,4 +339,27 @@ pub fn bundled_laws() -> Result<Vec<BundledLaw>, Error> {
         }
     }
     Ok(list)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_short_way_folds_as_the_long_way_does() {
+        // Every character the short way takes, alone and between others.
+        let taken = (0..=char::MAX as u32)
+            .filter_map(char::from_u32)
+            .filter(|c| fold_plain(&c.to_string()).is_some());
+        let mut all = String::new();
+        for c in taken {
+            let text = format!("A{c}ア");
+            assert_eq!(fold_plain(&text), Some(fold_normalized(&text)), "{c:?}");
+            all.push(c);
+        }
+        assert_eq!(fold_plain(&all), Some(fold_normalized(&all)));
+        assert!(all.chars().count() > 20_000);
+        assert_eq!(fold_plain("ｱ"), None);
+        assert_eq!(fold_plain("か\u{3099}"), None);
+    }
 }

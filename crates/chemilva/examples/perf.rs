@@ -73,7 +73,7 @@ fn time(mut work: impl FnMut()) -> u128 {
 
 /// Loading a bundled table happens once per process, so each is timed in
 /// processes of its own.
-const COLD: [(&str, fn()); 6] = [
+const COLD: [(&str, fn()); 12] = [
     ("cold_prtr_lookup", || {
         black_box(Catalog::japan().unwrap());
     }),
@@ -86,6 +86,39 @@ const COLD: [(&str, fn()); 6] = [
     ("cold_ghs_statement", || {
         black_box(chemilva::ghs::statement("H225", "en").unwrap());
     }),
+    ("cold_prtr_cas_lookup", || {
+        black_box(
+            Catalog::japan()
+                .unwrap()
+                .lookup(&Identifier::Cas("71-43-2".into()), "JP", &day())
+                .unwrap(),
+        );
+    }),
+    ("cold_registry_cas_lookup", || {
+        black_box(
+            Registry::japan()
+                .unwrap()
+                .lookup(&Identifier::Cas("71-43-2".into()), Law::JpIshl, &day())
+                .unwrap(),
+        );
+    }),
+    ("cold_registry_name_lookup", || {
+        black_box(
+            Registry::japan()
+                .unwrap()
+                .lookup(&Identifier::Name("ベンゼン".into()), Law::JpIshl, &day())
+                .unwrap(),
+        );
+    }),
+    ("cold_prtr_rules", || {
+        black_box(chemilva::regulatory::mixture::RuleSet::japan_prtr().unwrap());
+    }),
+    ("cold_hs_table", || {
+        black_box(Table::japan(Direction::Import).unwrap());
+    }),
+    ("cold_jp_air_lookup", || {
+        black_box(chemilva::transport::jp_air::answer_json(JP_AIR).unwrap());
+    }),
     ("cold_us49_lookup", || {
         black_box(chemilva::transport::us49::answer_json(US49).unwrap());
     }),
@@ -93,6 +126,10 @@ const COLD: [(&str, fn()); 6] = [
         black_box(chemilva::transport::jp_ship::answer_json(JP_SHIP).unwrap());
     }),
 ];
+
+fn day() -> chemilva::core::Date {
+    "2027-01-01".parse().unwrap()
+}
 
 fn cold(name: &str) -> u128 {
     let program = std::env::current_exe().unwrap();
@@ -111,6 +148,7 @@ fn cold(name: &str) -> u128 {
 
 const US49: &str = include_str!("../../../tests/chemilva/inputs/synthetic-us49.json");
 const JP_SHIP: &str = include_str!("../../../tests/chemilva/inputs/synthetic-jp-ship.json");
+const JP_AIR: &str = include_str!("../../../tests/chemilva/inputs/synthetic-jp-air.json");
 const SDS: &str = include_str!("../../../tests/chemilva/inputs/synthetic-sds.json");
 const MHLW: &str = include_str!("../../../tests/chemilva/mhlw/docs/populated.json");
 
