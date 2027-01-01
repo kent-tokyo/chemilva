@@ -568,6 +568,7 @@ dependencies = [
  "base64 0.22.1",
  "chardetng",
  "chemilva-ghs",
+ "chemilva-sds",
  "csv",
  "elixcee",
  "encoding_rs",

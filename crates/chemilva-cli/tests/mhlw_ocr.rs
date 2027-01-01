@@ -1,5 +1,5 @@
-//! Scanned documents go to `pdftotext`, `pdftoppm` and `tesseract`. Shell
-//! scripts stand in for them, so no such program is needed.
+//! Scanned documents go to `pdftotext`, `pdftoppm`, `mojifolia` and `tesseract`.
+//! Shell scripts stand in for them, so no such program is needed.
 #![cfg(unix)]
 use std::fs;
 use std::os::unix::fs::PermissionsExt;
@@ -31,10 +31,22 @@ impl Tools {
         path
     }
 
-    fn extract(&self, input: &Path) -> Output {
-        Command::new(env!("CARGO_BIN_EXE_chemilva"))
+    fn command(&self, input: &Path) -> Command {
+        let mut command = Command::new(env!("CARGO_BIN_EXE_chemilva"));
+        command
             .args(["mhlw", "extract-text", "--input", input.to_str().unwrap()])
             .env("PATH", self.dir.path())
+            .env_remove("CHEMILVA_MOJIFOLIA_MODELS");
+        command
+    }
+
+    fn extract(&self, input: &Path) -> Output {
+        self.command(input).output().expect("run chemilva")
+    }
+
+    fn extract_with_mojifolia(&self, input: &Path) -> Output {
+        self.command(input)
+            .env("CHEMILVA_MOJIFOLIA_MODELS", "models/local-v6.toml")
             .output()
             .expect("run chemilva")
     }
@@ -48,6 +60,17 @@ fn text(out: &Output) -> String {
 const ONE_PAGE: (&str, &str) = ("pdftoppm", r#": > "$5-1.png""#);
 /// `tesseract <input> <stem> -l <langs>`.
 const READS: (&str, &str) = ("tesseract", r#"echo "text read by OCR" > "$2.txt""#);
+
+/// `mojifolia recognize <image> --models <manifest> ...`: a table row of two
+/// boxes, listed right to left, under a heading.
+const MOJIFOLIA: (&str, &str) = (
+    "mojifolia",
+    r#"[ "$1 $3 $4" = "recognize --models models/local-v6.toml" ] || exit 2
+echo '{"status": "ok", "lines": [
+{"text": "99.5", "quad": [{"x":300,"y":52},{"x":340,"y":52},{"x":340,"y":70},{"x":300,"y":70}]},
+{"text": "64-17-5", "quad": [{"x":10,"y":50},{"x":90,"y":50},{"x":90,"y":70},{"x":10,"y":70}]},
+{"text": "組成", "quad": [{"x":10,"y":10},{"x":50,"y":10},{"x":50,"y":30},{"x":10,"y":30}]}]}'"#,
+);
 
 /// Not a PDF, so there is no text layer to read.
 const SCAN: &[u8] = b"%PDF-1.4\nscanned";
@@ -67,6 +90,52 @@ fn a_scan_is_read_by_ocr_page_by_page() {
         let tools = Tools::new(&[("pdftotext", pdftotext), ONE_PAGE, READS]);
         let out = tools.extract(&tools.file("a.pdf", SCAN));
         assert!(text(&out).contains("text read by OCR"), "{}", text(&out));
+    }
+}
+
+#[test]
+fn mojifolia_is_preferred_when_its_models_are_set() {
+    let tools = Tools::new(&[ONE_PAGE, MOJIFOLIA, READS]);
+    for input in [tools.file("a.pdf", SCAN), tools.file("a.png", b"png")] {
+        let out = tools.extract_with_mojifolia(&input);
+        let body = String::from_utf8_lossy(&out.stdout);
+        // The cells of one row end up on one line, left to right.
+        assert!(body.contains("組成\n64-17-5\t99.5\n"), "{}", text(&out));
+        assert!(!body.contains("text read by OCR"), "{body}");
+
+        let out = tools.extract(&input);
+        assert!(text(&out).contains("text read by OCR"), "{}", text(&out));
+    }
+}
+
+#[test]
+fn tesseract_reads_what_mojifolia_cannot() {
+    let broken = [
+        None,
+        Some("exit 4"),
+        Some("echo not json"),
+        Some(r#"echo '{"status": "failed", "lines": []}'"#),
+    ];
+    for body in broken {
+        let mut scripts = vec![ONE_PAGE, READS];
+        scripts.extend(body.map(|b| ("mojifolia", b)));
+        let tools = Tools::new(&scripts);
+        let out = tools.extract_with_mojifolia(&tools.file("a.pdf", SCAN));
+        assert!(
+            text(&out).contains("text read by OCR"),
+            "{body:?}: {}",
+            text(&out)
+        );
+    }
+}
+
+#[test]
+fn an_image_that_neither_engine_reads_names_both_problems() {
+    let tools = Tools::new(&[("mojifolia", "echo no manifest >&2; exit 4")]);
+    let out = tools.extract_with_mojifolia(&tools.file("a.png", b"png"));
+    assert!(!out.status.success());
+    for message in ["no manifest", "tesseract not found"] {
+        assert!(text(&out).contains(message), "{message}: {}", text(&out));
     }
 }
 

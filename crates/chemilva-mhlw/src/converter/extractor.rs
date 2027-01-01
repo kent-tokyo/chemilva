@@ -4,11 +4,13 @@ use std::path::Path;
 use crate::error::SdsError;
 
 mod html;
+mod ocr;
 mod pdf;
 mod web;
 
 pub use html::extract_text_from_html_str;
-use pdf::{extract_pdf_text, ocr_image_with_tesseract};
+use ocr::Ocr;
+use pdf::extract_pdf_text;
 pub use web::{extract_text_from_url, extract_text_from_url_limited};
 
 /// Default maximum characters to send to the LLM — consistent with ConvertConfig::default().
@@ -32,7 +34,7 @@ pub enum InputFormat {
     Rtf,
     Odt,
     Pptx,
-    /// Scanned pages, read with the `tesseract` command.
+    /// Scanned pages, read with the `mojifolia` or `tesseract` command.
     Image,
 }
 
@@ -155,7 +157,7 @@ fn extract_file_text(format: &InputFormat, path: &Path) -> Result<String, SdsErr
         InputFormat::Xlsx => extract_text_from_xlsx(path),
         InputFormat::Odt => super::office::odt_text(path),
         InputFormat::Pptx => super::office::pptx_text(path),
-        InputFormat::Image => ocr_image_with_tesseract(path),
+        InputFormat::Image => Ocr::from_env().read(path),
         InputFormat::Txt | InputFormat::Markdown => read_decoded(path),
         InputFormat::Html => Ok(extract_text_from_html_str(&read_decoded(path)?)),
         InputFormat::Csv => delimited_text(&read_decoded(path)?, b','),
