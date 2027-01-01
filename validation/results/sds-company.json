@@ -1,0 +1,1311 @@
+{
+ "retrieved_on": "2027-01-01",
+ "engine_commit": "cbcd492",
+ "studio_version": "1.11.0",
+ "documents": 53,
+ "figures": {
+  "engine/en": {
+   "rows_recall": [
+    103,
+    131
+   ],
+   "cas": [
+    103,
+    103
+   ],
+   "min": [
+    76,
+    103
+   ],
+   "max": [
+    54,
+    103
+   ],
+   "inclusive": [
+    54,
+    103
+   ],
+   "rows_precision": [
+    103,
+    209
+   ],
+   "false_complete": [
+    0,
+    24
+   ],
+   "stated_wrong_amount": [
+    6,
+    59
+   ],
+   "no_rows_found": [
+    0,
+    24
+   ]
+  },
+  "studio/en": {
+   "rows_recall": [
+    122,
+    131
+   ],
+   "cas": [
+    122,
+    122
+   ],
+   "min": [
+    66,
+    122
+   ],
+   "max": [
+    50,
+    122
+   ],
+   "rows_precision": [
+    113,
+    727
+   ],
+   "silent_wrong_amount": [
+    34,
+    81
+   ],
+   "no_rows_found": [
+    1,
+    24
+   ]
+  },
+  "engine/ja": {
+   "rows_recall": [
+    154,
+    162
+   ],
+   "cas": [
+    154,
+    154
+   ],
+   "min": [
+    126,
+    154
+   ],
+   "max": [
+    107,
+    154
+   ],
+   "inclusive": [
+    111,
+    142
+   ],
+   "rows_precision": [
+    157,
+    182
+   ],
+   "false_complete": [
+    0,
+    28
+   ],
+   "stated_wrong_amount": [
+    19,
+    116
+   ],
+   "no_rows_found": [
+    3,
+    28
+   ],
+   "unstated_not_filled": [
+    11,
+    12
+   ]
+  },
+  "studio/ja": {
+   "rows_recall": [
+    113,
+    162
+   ],
+   "cas": [
+    113,
+    113
+   ],
+   "min": [
+    81,
+    113
+   ],
+   "max": [
+    75,
+    113
+   ],
+   "rows_precision": [
+    113,
+    195
+   ],
+   "silent_wrong_amount": [
+    21,
+    85
+   ],
+   "no_rows_found": [
+    4,
+    28
+   ],
+   "unstated_not_filled": [
+    2,
+    6
+   ]
+  }
+ },
+ "rows": [
+  {
+   "id": "en01",
+   "language": "en",
+   "sha256_matches": true,
+   "engine": {
+    "status": "needs_review",
+    "rows": 13,
+    "unread": 9,
+    "has_text": true,
+    "differs": []
+   },
+   "studio": {
+    "rows": 41,
+    "lines": 287,
+    "differs": [
+     "extra_row"
+    ]
+   }
+  },
+  {
+   "id": "en02",
+   "language": "en",
+   "sha256_matches": true,
+   "engine": {
+    "status": "needs_review",
+    "rows": 27,
+    "unread": 66,
+    "has_text": true,
+    "differs": [
+     "extra_row",
+     "inclusive",
+     "max"
+    ]
+   },
+   "studio": {
+    "rows": 8,
+    "lines": 1703,
+    "differs": [
+     "max",
+     "min",
+     "missing_row"
+    ]
+   }
+  },
+  {
+   "id": "en03",
+   "language": "en",
+   "sha256_matches": true,
+   "engine": {
+    "status": "needs_review",
+    "rows": 22,
+    "unread": 34,
+    "has_text": true,
+    "differs": [
+     "extra_row",
+     "missing_row"
+    ]
+   },
+   "studio": {
+    "rows": 31,
+    "lines": 450,
+    "differs": [
+     "extra_row",
+     "max",
+     "min"
+    ]
+   }
+  },
+  {
+   "id": "en04",
+   "language": "en",
+   "sha256_matches": true,
+   "engine": {
+    "status": "needs_review",
+    "rows": 27,
+    "unread": 51,
+    "has_text": true,
+    "differs": [
+     "extra_row",
+     "missing_row"
+    ]
+   },
+   "studio": {
+    "rows": 96,
+    "lines": 854,
+    "differs": [
+     "extra_row",
+     "max",
+     "min"
+    ]
+   }
+  },
+  {
+   "id": "en05",
+   "language": "en",
+   "sha256_matches": true,
+   "engine": {
+    "status": "needs_review",
+    "rows": 8,
+    "unread": 13,
+    "has_text": true,
+    "differs": [
+     "extra_row",
+     "inclusive",
+     "max",
+     "min"
+    ]
+   },
+   "studio": {
+    "rows": 149,
+    "lines": 1007,
+    "differs": [
+     "extra_row",
+     "max",
+     "min"
+    ]
+   }
+  },
+  {
+   "id": "en06",
+   "language": "en",
+   "sha256_matches": true,
+   "engine": {
+    "status": "needs_review",
+    "rows": 12,
+    "unread": 25,
+    "has_text": true,
+    "differs": [
+     "extra_row",
+     "inclusive",
+     "max",
+     "min"
+    ]
+   },
+   "studio": {
+    "rows": 115,
+    "lines": 758,
+    "differs": [
+     "extra_row",
+     "max",
+     "min"
+    ]
+   }
+  },
+  {
+   "id": "en15",
+   "language": "en",
+   "sha256_matches": true,
+   "engine": {
+    "status": "needs_review",
+    "rows": 4,
+    "unread": 5,
+    "has_text": true,
+    "differs": []
+   },
+   "studio": {
+    "rows": 15,
+    "lines": 529,
+    "differs": [
+     "extra_row"
+    ]
+   }
+  },
+  {
+   "id": "en35",
+   "language": "en",
+   "sha256_matches": true,
+   "engine": {
+    "status": "needs_review",
+    "rows": 3,
+    "unread": 4,
+    "has_text": true,
+    "differs": []
+   },
+   "studio": {
+    "rows": 11,
+    "lines": 437,
+    "differs": [
+     "extra_row"
+    ]
+   }
+  },
+  {
+   "id": "en20",
+   "language": "en",
+   "sha256_matches": true,
+   "engine": {
+    "status": "needs_review",
+    "rows": 5,
+    "unread": 22,
+    "has_text": true,
+    "differs": [
+     "extra_row",
+     "inclusive",
+     "max",
+     "min"
+    ]
+   },
+   "studio": {
+    "rows": 4,
+    "lines": 1227,
+    "differs": [
+     "max",
+     "min"
+    ]
+   }
+  },
+  {
+   "id": "en21",
+   "language": "en",
+   "sha256_matches": true,
+   "engine": {
+    "status": "needs_review",
+    "rows": 6,
+    "unread": 20,
+    "has_text": true,
+    "differs": [
+     "extra_row",
+     "inclusive",
+     "max"
+    ]
+   },
+   "studio": {
+    "rows": 22,
+    "lines": 1063,
+    "differs": [
+     "extra_row",
+     "max",
+     "missing_row"
+    ]
+   }
+  },
+  {
+   "id": "en22",
+   "language": "en",
+   "sha256_matches": true,
+   "engine": {
+    "status": "needs_review",
+    "rows": 2,
+    "unread": 6,
+    "has_text": true,
+    "differs": []
+   },
+   "studio": {
+    "rows": 6,
+    "lines": 671,
+    "differs": [
+     "extra_row"
+    ]
+   }
+  },
+  {
+   "id": "en23",
+   "language": "en",
+   "sha256_matches": true,
+   "engine": {
+    "status": "needs_review",
+    "rows": 2,
+    "unread": 3,
+    "has_text": true,
+    "differs": []
+   },
+   "studio": {
+    "rows": 3,
+    "lines": 410,
+    "differs": [
+     "extra_row",
+     "min"
+    ]
+   }
+  },
+  {
+   "id": "en24",
+   "language": "en",
+   "sha256_matches": true,
+   "engine": {
+    "status": "needs_review",
+    "rows": 3,
+    "unread": 3,
+    "has_text": true,
+    "differs": []
+   },
+   "studio": {
+    "rows": 4,
+    "lines": 425,
+    "differs": [
+     "extra_row"
+    ]
+   }
+  },
+  {
+   "id": "en34",
+   "language": "en",
+   "sha256_matches": true,
+   "engine": {
+    "status": "needs_review",
+    "rows": 3,
+    "unread": 21,
+    "has_text": true,
+    "differs": [
+     "inclusive",
+     "max"
+    ]
+   },
+   "studio": {
+    "rows": 3,
+    "lines": 898,
+    "differs": [
+     "max",
+     "min"
+    ]
+   }
+  },
+  {
+   "id": "en37",
+   "language": "en",
+   "sha256_matches": true,
+   "engine": {
+    "status": "needs_review",
+    "rows": 10,
+    "unread": 1,
+    "has_text": true,
+    "differs": []
+   },
+   "studio": {
+    "rows": 129,
+    "lines": 1351,
+    "differs": [
+     "extra_row"
+    ]
+   }
+  },
+  {
+   "id": "en40",
+   "language": "en",
+   "sha256_matches": true,
+   "engine": {
+    "status": "needs_review",
+    "rows": 3,
+    "unread": 22,
+    "has_text": true,
+    "differs": [
+     "inclusive",
+     "max",
+     "min"
+    ]
+   },
+   "studio": {
+    "rows": 9,
+    "lines": 785,
+    "differs": [
+     "extra_row",
+     "max",
+     "min"
+    ]
+   }
+  },
+  {
+   "id": "en41",
+   "language": "en",
+   "sha256_matches": true,
+   "engine": {
+    "status": "needs_review",
+    "rows": 10,
+    "unread": 31,
+    "has_text": true,
+    "differs": [
+     "extra_row",
+     "inclusive",
+     "max",
+     "min"
+    ]
+   },
+   "studio": {
+    "rows": 5,
+    "lines": 542,
+    "differs": [
+     "max",
+     "min"
+    ]
+   }
+  },
+  {
+   "id": "en42",
+   "language": "en",
+   "sha256_matches": true,
+   "engine": {
+    "status": "needs_review",
+    "rows": 5,
+    "unread": 14,
+    "has_text": true,
+    "differs": [
+     "extra_row",
+     "inclusive",
+     "max",
+     "min"
+    ]
+   },
+   "studio": {
+    "rows": 2,
+    "lines": 512,
+    "differs": [
+     "max",
+     "min",
+     "missing_row"
+    ]
+   }
+  },
+  {
+   "id": "en47",
+   "language": "en",
+   "sha256_matches": true,
+   "engine": {
+    "status": "no_composition",
+    "rows": 0,
+    "unread": 2,
+    "has_text": true,
+    "differs": []
+   },
+   "studio": {
+    "rows": 0,
+    "lines": 338,
+    "differs": []
+   }
+  },
+  {
+   "id": "en48",
+   "language": "en",
+   "sha256_matches": true,
+   "engine": {
+    "status": "needs_review",
+    "rows": 6,
+    "unread": 30,
+    "has_text": true,
+    "differs": [
+     "extra_row",
+     "inclusive",
+     "max",
+     "min"
+    ]
+   },
+   "studio": {
+    "rows": 0,
+    "lines": 432,
+    "differs": [
+     "missing_row"
+    ]
+   }
+  },
+  {
+   "id": "en49",
+   "language": "en",
+   "sha256_matches": true,
+   "engine": {
+    "status": "needs_review",
+    "rows": 13,
+    "unread": 31,
+    "has_text": true,
+    "differs": [
+     "extra_row",
+     "inclusive",
+     "max"
+    ]
+   },
+   "studio": {
+    "rows": 5,
+    "lines": 1869,
+    "differs": [
+     "max",
+     "missing_row"
+    ]
+   }
+  },
+  {
+   "id": "en50",
+   "language": "en",
+   "sha256_matches": true,
+   "engine": {
+    "status": "needs_review",
+    "rows": 13,
+    "unread": 33,
+    "has_text": true,
+    "differs": [
+     "extra_row",
+     "inclusive",
+     "max",
+     "min"
+    ]
+   },
+   "studio": {
+    "rows": 6,
+    "lines": 815,
+    "differs": [
+     "max",
+     "min"
+    ]
+   }
+  },
+  {
+   "id": "en51",
+   "language": "en",
+   "sha256_matches": true,
+   "engine": {
+    "status": "needs_review",
+    "rows": 7,
+    "unread": 2,
+    "has_text": true,
+    "differs": [
+     "inclusive",
+     "max",
+     "min"
+    ]
+   },
+   "studio": {
+    "rows": 52,
+    "lines": 1067,
+    "differs": [
+     "extra_row"
+    ]
+   }
+  },
+  {
+   "id": "en52",
+   "language": "en",
+   "sha256_matches": true,
+   "engine": {
+    "status": "needs_review",
+    "rows": 5,
+    "unread": 9,
+    "has_text": true,
+    "differs": [
+     "missing_row"
+    ]
+   },
+   "studio": {
+    "rows": 11,
+    "lines": 1244,
+    "differs": [
+     "extra_row",
+     "max",
+     "min",
+     "missing_row"
+    ]
+   }
+  },
+  {
+   "id": "ja01",
+   "language": "ja",
+   "sha256_matches": true,
+   "engine": {
+    "status": "needs_review",
+    "rows": 1,
+    "unread": 2,
+    "has_text": true,
+    "differs": []
+   },
+   "studio": {
+    "rows": 1,
+    "lines": 424,
+    "differs": []
+   }
+  },
+  {
+   "id": "ja03",
+   "language": "ja",
+   "sha256_matches": true,
+   "engine": {
+    "status": "needs_review",
+    "rows": 1,
+    "unread": 4,
+    "has_text": true,
+    "differs": [
+     "inclusive",
+     "max",
+     "min"
+    ]
+   },
+   "studio": {
+    "rows": 4,
+    "lines": 315,
+    "differs": [
+     "extra_row",
+     "max",
+     "min"
+    ]
+   }
+  },
+  {
+   "id": "ja05",
+   "language": "ja",
+   "sha256_matches": true,
+   "engine": {
+    "status": "needs_review",
+    "rows": 2,
+    "unread": 6,
+    "has_text": true,
+    "differs": []
+   },
+   "studio": {
+    "rows": 0,
+    "lines": 401,
+    "differs": [
+     "missing_row"
+    ]
+   }
+  },
+  {
+   "id": "ja06",
+   "language": "ja",
+   "sha256_matches": true,
+   "engine": {
+    "status": "needs_review",
+    "rows": 4,
+    "unread": 11,
+    "has_text": true,
+    "differs": [
+     "extra_row"
+    ]
+   },
+   "studio": {
+    "rows": 0,
+    "lines": 412,
+    "differs": [
+     "missing_row"
+    ]
+   }
+  },
+  {
+   "id": "ja08",
+   "language": "ja",
+   "sha256_matches": true,
+   "engine": {
+    "status": "needs_review",
+    "rows": 10,
+    "unread": 0,
+    "has_text": true,
+    "differs": [
+     "extra_row",
+     "inclusive",
+     "max",
+     "min"
+    ]
+   },
+   "studio": {
+    "rows": 8,
+    "lines": 346,
+    "differs": [
+     "max",
+     "min",
+     "missing_row"
+    ]
+   }
+  },
+  {
+   "id": "ja12",
+   "language": "ja",
+   "sha256_matches": true,
+   "engine": {
+    "status": "needs_review",
+    "rows": 13,
+    "unread": 21,
+    "has_text": true,
+    "differs": [
+     "inclusive",
+     "max",
+     "min"
+    ]
+   },
+   "studio": {
+    "rows": 12,
+    "lines": 393,
+    "differs": [
+     "max",
+     "min",
+     "missing_row"
+    ]
+   }
+  },
+  {
+   "id": "ja13",
+   "language": "ja",
+   "sha256_matches": true,
+   "engine": {
+    "status": "needs_review",
+    "rows": 12,
+    "unread": 10,
+    "has_text": true,
+    "differs": []
+   },
+   "studio": {
+    "rows": 14,
+    "lines": 426,
+    "differs": [
+     "extra_row"
+    ]
+   }
+  },
+  {
+   "id": "ja21",
+   "language": "ja",
+   "sha256_matches": true,
+   "engine": {
+    "status": "needs_review",
+    "rows": 16,
+    "unread": 8,
+    "has_text": true,
+    "differs": [
+     "extra_row"
+    ]
+   },
+   "studio": {
+    "rows": 6,
+    "lines": 333,
+    "differs": [
+     "min"
+    ]
+   }
+  },
+  {
+   "id": "ja22",
+   "language": "ja",
+   "sha256_matches": true,
+   "engine": {
+    "status": "needs_review",
+    "rows": 6,
+    "unread": 6,
+    "has_text": true,
+    "differs": []
+   },
+   "studio": {
+    "rows": 0,
+    "lines": 449,
+    "differs": [
+     "missing_row"
+    ]
+   }
+  },
+  {
+   "id": "ja25",
+   "language": "ja",
+   "sha256_matches": true,
+   "engine": {
+    "status": "needs_review",
+    "rows": 7,
+    "unread": 2,
+    "has_text": true,
+    "differs": [
+     "extra_row"
+    ]
+   },
+   "studio": {
+    "rows": 9,
+    "lines": 338,
+    "differs": [
+     "extra_row",
+     "missing_row"
+    ]
+   }
+  },
+  {
+   "id": "ja27",
+   "language": "ja",
+   "sha256_matches": true,
+   "engine": {
+    "status": "needs_review",
+    "rows": 3,
+    "unread": 0,
+    "has_text": true,
+    "differs": []
+   },
+   "studio": {
+    "rows": 19,
+    "lines": 419,
+    "differs": [
+     "extra_row",
+     "missing_row"
+    ]
+   }
+  },
+  {
+   "id": "ja26",
+   "language": "ja",
+   "sha256_matches": true,
+   "engine": {
+    "status": "needs_review",
+    "rows": 1,
+    "unread": 4,
+    "has_text": true,
+    "differs": []
+   },
+   "studio": {
+    "rows": 1,
+    "lines": 375,
+    "differs": [
+     "max"
+    ]
+   }
+  },
+  {
+   "id": "ja28",
+   "language": "ja",
+   "sha256_matches": true,
+   "engine": {
+    "status": "needs_review",
+    "rows": 5,
+    "unread": 23,
+    "has_text": true,
+    "differs": []
+   },
+   "studio": {
+    "rows": 5,
+    "lines": 138,
+    "differs": [
+     "extra_row",
+     "missing_row"
+    ]
+   }
+  },
+  {
+   "id": "ja29",
+   "language": "ja",
+   "sha256_matches": true,
+   "engine": {
+    "status": "needs_review",
+    "rows": 8,
+    "unread": 22,
+    "has_text": true,
+    "differs": [
+     "extra_row"
+    ]
+   },
+   "studio": {
+    "rows": 14,
+    "lines": 416,
+    "differs": [
+     "extra_row",
+     "missing_row"
+    ]
+   }
+  },
+  {
+   "id": "ja31",
+   "language": "ja",
+   "sha256_matches": true,
+   "engine": {
+    "status": "needs_review",
+    "rows": 16,
+    "unread": 21,
+    "has_text": true,
+    "differs": [
+     "extra_row",
+     "inclusive",
+     "max",
+     "min"
+    ]
+   },
+   "studio": {
+    "rows": 14,
+    "lines": 760,
+    "differs": [
+     "extra_row",
+     "max",
+     "min",
+     "missing_row"
+    ]
+   }
+  },
+  {
+   "id": "ja33",
+   "language": "ja",
+   "sha256_matches": true,
+   "engine": {
+    "status": "needs_review",
+    "rows": 20,
+    "unread": 22,
+    "has_text": true,
+    "differs": []
+   },
+   "studio": {
+    "rows": 21,
+    "lines": 602,
+    "differs": [
+     "extra_row"
+    ]
+   }
+  },
+  {
+   "id": "ja34",
+   "language": "ja",
+   "sha256_matches": true,
+   "engine": {
+    "status": "needs_review",
+    "rows": 3,
+    "unread": 30,
+    "has_text": true,
+    "differs": [
+     "extra_row"
+    ]
+   },
+   "studio": {
+    "rows": 3,
+    "lines": 405,
+    "differs": [
+     "extra_row",
+     "missing_row"
+    ]
+   }
+  },
+  {
+   "id": "ja35",
+   "language": "ja",
+   "sha256_matches": true,
+   "engine": {
+    "status": "no_composition",
+    "rows": 0,
+    "unread": 0,
+    "has_text": true,
+    "differs": [
+     "missing_row"
+    ]
+   },
+   "studio": {
+    "rows": 0,
+    "lines": 4,
+    "differs": [
+     "missing_row"
+    ]
+   }
+  },
+  {
+   "id": "ja38",
+   "language": "ja",
+   "sha256_matches": true,
+   "engine": {
+    "status": "needs_review",
+    "rows": 4,
+    "unread": 2,
+    "has_text": true,
+    "differs": [
+     "extra_row",
+     "inclusive",
+     "max",
+     "min"
+    ]
+   },
+   "studio": {
+    "rows": 2,
+    "lines": 188,
+    "differs": [
+     "max",
+     "min"
+    ]
+   }
+  },
+  {
+   "id": "ja39",
+   "language": "ja",
+   "sha256_matches": true,
+   "engine": {
+    "status": "needs_review",
+    "rows": 2,
+    "unread": 10,
+    "has_text": true,
+    "differs": []
+   },
+   "studio": {
+    "rows": 2,
+    "lines": 206,
+    "differs": []
+   }
+  },
+  {
+   "id": "ja40",
+   "language": "ja",
+   "sha256_matches": true,
+   "engine": {
+    "status": "no_composition",
+    "rows": 0,
+    "unread": 0,
+    "has_text": true,
+    "differs": [
+     "missing_row"
+    ]
+   },
+   "studio": {
+    "rows": 1,
+    "lines": 81,
+    "differs": [
+     "max",
+     "min"
+    ]
+   }
+  },
+  {
+   "id": "ja41",
+   "language": "ja",
+   "sha256_matches": true,
+   "engine": {
+    "status": "needs_review",
+    "rows": 3,
+    "unread": 17,
+    "has_text": true,
+    "differs": []
+   },
+   "studio": {
+    "rows": 3,
+    "lines": 303,
+    "differs": [
+     "filled",
+     "max",
+     "min"
+    ]
+   }
+  },
+  {
+   "id": "ja42",
+   "language": "ja",
+   "sha256_matches": true,
+   "engine": {
+    "status": "needs_review",
+    "rows": 2,
+    "unread": 2,
+    "has_text": true,
+    "differs": []
+   },
+   "studio": {
+    "rows": 2,
+    "lines": 215,
+    "differs": []
+   }
+  },
+  {
+   "id": "ja43",
+   "language": "ja",
+   "sha256_matches": true,
+   "engine": {
+    "status": "no_composition",
+    "rows": 0,
+    "unread": 0,
+    "has_text": true,
+    "differs": [
+     "missing_row"
+    ]
+   },
+   "studio": {
+    "rows": 37,
+    "lines": 551,
+    "differs": [
+     "extra_row",
+     "min"
+    ]
+   }
+  },
+  {
+   "id": "ja44",
+   "language": "ja",
+   "sha256_matches": true,
+   "engine": {
+    "status": "needs_review",
+    "rows": 19,
+    "unread": 24,
+    "has_text": true,
+    "differs": [
+     "extra_row",
+     "max",
+     "min"
+    ]
+   },
+   "studio": {
+    "rows": 4,
+    "lines": 356,
+    "differs": [
+     "extra_row",
+     "max",
+     "missing_row"
+    ]
+   }
+  },
+  {
+   "id": "ja45",
+   "language": "ja",
+   "sha256_matches": true,
+   "engine": {
+    "status": "needs_review",
+    "rows": 4,
+    "unread": 3,
+    "has_text": true,
+    "differs": [
+     "extra_row",
+     "filled",
+     "max",
+     "min"
+    ]
+   },
+   "studio": {
+    "rows": 2,
+    "lines": 289,
+    "differs": [
+     "missing_row"
+    ]
+   }
+  },
+  {
+   "id": "ja46",
+   "language": "ja",
+   "sha256_matches": true,
+   "engine": {
+    "status": "needs_review",
+    "rows": 10,
+    "unread": 28,
+    "has_text": true,
+    "differs": [
+     "extra_row",
+     "inclusive",
+     "max",
+     "min"
+    ]
+   },
+   "studio": {
+    "rows": 8,
+    "lines": 466,
+    "differs": [
+     "filled",
+     "max",
+     "min"
+    ]
+   }
+  },
+  {
+   "id": "ja48",
+   "language": "ja",
+   "sha256_matches": true,
+   "engine": {
+    "status": "needs_review",
+    "rows": 10,
+    "unread": 12,
+    "has_text": true,
+    "differs": [
+     "max",
+     "min"
+    ]
+   },
+   "studio": {
+    "rows": 3,
+    "lines": 224,
+    "differs": [
+     "max",
+     "min",
+     "missing_row"
+    ]
+   }
+  },
+  {
+   "id": "ja02",
+   "language": "ja",
+   "skipped": "multi-part kit with a composition section per part; not transcribed"
+  }
+ ]
+}

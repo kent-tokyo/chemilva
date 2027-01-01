@@ -34,6 +34,82 @@ The reader's rules were fixed in commit `8a6f704` before these were run.
 - Only lines from `pdftotext -layout` (NIST) and HTML table rows (MHLW) were
   measured. Scanned pages and other layouts were not.
 
+## SDS PDFs published by companies
+
+52 PDFs from company sites and distributors (28 Japanese, 24 English; 38
+suppliers; 47 mixtures; 297 rows), fetched on 2027-01-01. Rules were not
+changed. The expected values were transcribed from page images by Claude before
+either reader was run, and were not checked by a second person. The documents
+are not a random sample, so these are not rates for SDSs at large.
+
+| | Engine, ja | Engine, en | Studio, ja | Studio, en |
+|---|---|---|---|---|
+| Rows found | 154/162 | 103/131 | 113/162 | 122/131 |
+| Lower bound equal | 126/154 | 76/103 | 81/113 | 66/122 |
+| Upper bound equal | 107/154 | 54/103 | 75/113 | 50/122 |
+| Rows reported that are expected | 157/182 | 103/209 | 113/195 | 113/727 |
+| Documents with no row found | 3/28 | 0/24 | 4/28 | 1/24 |
+| Wrong amount shown as certain | 19/116 | 6/59 | 21/85 | 34/81 |
+| `complete` although something differs | 0/28 | 0/24 | n/a | n/a |
+
+"Engine" is `pdftotext -layout` followed by `chemilva sds --extract` (needs
+`poppler-data` for Japanese fonts). "Studio" is chemilva-studio 1.11.0's own
+PDF reader; it proposes a component for a CAS number anywhere in the file, which
+is why few of its rows are expected. "Certain" means `stated` in the engine and
+not `unsure` in Studio.
+
+No document was called `complete`, but the engine did state wrong amounts:
+16 of the 25 are in one document that wraps `10% ~ 15%` over two lines. Other
+causes seen in the page images:
+
+- A number from another column is taken as the amount (a Japanese register
+  number such as `1-23`, or a specific concentration limit).
+- A decimal comma (`1 - 2,9`) is cut at the comma.
+- Where the name, CAS number and amount sit on different lines of one table
+  cell (common in EU layouts), the amount is attached to a row without a number
+  and the CAS number is left `not_stated` or `invalid`.
+
+Two documents had no usable text layer. One kit with a composition section per
+part was not transcribed. Reproduce with `company.py fetch`, then
+`company.py score` (build the Studio reader as described in
+`company-studio.mjs`).
+
+### OCR on page images
+
+One composition page from each of 20 of the documents, rendered at 200 dpi.
+PP-OCRv5 server models for ocrs-cjk, `jpn+eng` or `eng` for Tesseract 5.
+
+| | Tesseract | ocrs-cjk `2f72f76` | ocrs-cjk `9bfd7a4` | ocrs-cjk `c0cf4e4` |
+|---|---|---|---|---|
+| CAS numbers read | 114/121 | 14/121 | 33/121 | 120/121 |
+| Amounts on the CAS line | 75/120 | 4/120 | 11/120 | 87/120 |
+| Seconds for 20 pages, 4 cores | 38 | 1330 | 851 | 854 |
+
+`9bfd7a4` is the head of [ocrs-cjk#1](https://github.com/kent-tokyo/ocrs-cjk/pull/1) (closed);
+`c0cf4e4` is the merge of [ocrs-cjk#3](https://github.com/kent-tokyo/ocrs-cjk/pull/3),
+which recognizes table cells separately. On these pages it reads more CAS
+numbers and amounts than Tesseract, but takes about 23 times as long. Only
+these two figures were scored: names, wrong extra text and table layout were
+not. Reproduce with `company_ocr.py`.
+
+#### mojifolia
+
+The same pages and scoring with [mojifolia](https://github.com/kent-tokyo/mojifolia)
+`ede1a93`, by model set:
+
+| | PP-OCRv5 mobile | PP-OCRv6 small | PP-OCRv5 server |
+|---|---|---|---|
+| CAS numbers read | 121/121 | 121/121 | 121/121 |
+| Amounts on the CAS line | 86/120 | 86/120 | 84/120 |
+| Seconds for 20 pages, 4 cores | 64 | 50 | 1008 |
+
+The server set is not shipped with mojifolia; it was built from the models used
+for ocrs-cjk. `--tables --format csv` with v6 small kept 107/121 CAS numbers;
+with the fix in [mojifolia#1](https://github.com/kent-tokyo/mojifolia/pull/1),
+119/121. Row structure in the CSV was not scored
+([mojifolia#2](https://github.com/kent-tokyo/mojifolia/issues/2)). Reproduce with
+`company_mojifolia.py` on the images that `company_ocr.py` wrote.
+
 ## Synthetic documents
 
 180 documents in Japanese, English, Chinese and Korean, in nine layouts
