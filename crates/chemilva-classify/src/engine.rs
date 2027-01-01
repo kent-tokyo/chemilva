@@ -2,7 +2,9 @@ use crate::model::*;
 use crate::tables::{self, BOOK, BOOK_JIS};
 use chemilva_core::{Error, Percent};
 use chemilva_ghs::{ClassificationState, canonical, endpoint_key};
-use std::collections::{BTreeSet, HashSet};
+use std::cell::RefCell;
+use std::collections::{BTreeSet, HashMap, HashSet};
+use std::rc::Rc;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Sel {
@@ -28,7 +30,7 @@ fn conc(c: &Component, sel: Sel) -> u128 {
 const FLAG_KEYS: [&str; 5] = ["lactation", "pbt", "vpvb", "pmt", "vpvm"];
 
 enum Seen {
-    Cats(Vec<String>),
+    Cats(Rc<[String]>),
     /// Published as outside the scope of classification: contributes nothing.
     Clear,
     /// Published as "not classified". Contributes nothing, except to the JIS
@@ -38,25 +40,89 @@ enum Seen {
     Unknown,
 }
 
+/// How a published string reads. Reading folds and parses the text, and one
+/// classification asks for the same strings many times.
+#[derive(Default)]
+struct Memo {
+    depth: usize,
+    keys: HashMap<String, Option<&'static str>>,
+    values: HashMap<String, (ClassificationState, Rc<[String]>)>,
+}
+
+thread_local! {
+    static MEMO: RefCell<Memo> = RefCell::default();
+}
+
+/// Keeps what has been read until the outermost holder goes, so that nothing
+/// outlives the call that asked for it.
+pub(crate) struct Reading(());
+
+impl Reading {
+    pub(crate) fn start() -> Self {
+        MEMO.with(|m| m.borrow_mut().depth += 1);
+        Self(())
+    }
+}
+
+impl Drop for Reading {
+    fn drop(&mut self) {
+        MEMO.with(|m| {
+            let mut m = m.borrow_mut();
+            m.depth -= 1;
+            if m.depth == 0 {
+                *m = Memo::default();
+            }
+        });
+    }
+}
+
+fn key_of(name: &str) -> Option<&'static str> {
+    MEMO.with(|m| {
+        let mut m = m.borrow_mut();
+        if let Some(&key) = m.keys.get(name) {
+            return key;
+        }
+        let key = endpoint_key(name);
+        if m.depth > 0 {
+            m.keys.insert(name.into(), key);
+        }
+        key
+    })
+}
+
+fn read(raw: &str) -> (ClassificationState, Rc<[String]>) {
+    MEMO.with(|m| {
+        let mut m = m.borrow_mut();
+        if let Some(value) = m.values.get(raw) {
+            return value.clone();
+        }
+        let read = canonical(raw);
+        let categories: Rc<[String]> = read.categories.into_iter().map(|c| c.token).collect();
+        let value = (read.state, categories);
+        if m.depth > 0 {
+            m.values.insert(raw.into(), value.clone());
+        }
+        value
+    })
+}
+
 fn seen(c: &Component, key: &str) -> Seen {
     let Some((_, raw)) = c
         .classifications
         .iter()
-        .find(|(k, _)| k.as_str() == key || endpoint_key(k) == Some(key))
+        .find(|(k, _)| k.as_str() == key || key_of(k) == Some(key))
     else {
         return Seen::Unknown;
     };
     if FLAG_KEYS.contains(&key) {
         let t = raw.trim().to_lowercase();
         if matches!(t.as_str(), "classified" | "yes" | "lact." | "lactation") {
-            return Seen::Cats(vec!["classified".into()]);
+            return Seen::Cats(Rc::from(["classified".to_string()]));
         }
     }
-    let read = canonical(raw);
-    match read.state {
-        ClassificationState::Classified => {
-            Seen::Cats(read.categories.into_iter().map(|c| c.token).collect())
-        }
+    let (state, categories) = read(raw);
+    match state {
+        ClassificationState::Classified => Seen::Cats(categories),
         ClassificationState::NotClassified => Seen::NotClassified,
         ClassificationState::OutOfScope => Seen::Clear,
         _ => Seen::Unknown,
@@ -128,7 +194,7 @@ fn unknown_possible_at(
 fn specific_limits<'a>(c: &'a Component, key: &str) -> Option<&'a [SpecificLimit]> {
     c.specific_limits
         .iter()
-        .find(|(k, _)| k.as_str() == key || endpoint_key(k) == Some(key))
+        .find(|(k, _)| k.as_str() == key || key_of(k) == Some(key))
         .map(|(_, v)| v.as_slice())
 }
 
@@ -249,15 +315,15 @@ fn per_component_at(
                     }
                 }
             }
-            for t in tokens {
-                if !supported(&t) && x >= relevant {
+            for t in tokens.iter() {
+                if !supported(t) && x >= relevant {
                     e.unsupported = Some(format!("{key}: category {t} is not evaluated"));
                 }
-                for tr in tiers(&t) {
+                for tr in tiers(t) {
                     // A published limit for this category replaces the generic one.
                     let own = published
                         .iter()
-                        .find(|l| l.category == tr.cat || l.category == t)
+                        .find(|l| l.category == tr.cat || l.category == *t)
                         .map(|l| u128::from(l.min.units()));
                     if own.is_some() {
                         e.limitations.insert(format!(
@@ -269,7 +335,7 @@ fn per_component_at(
                         Ok(limit) if x >= limit => {
                             found.push(tr.cat.to_string());
                             if sel == Sel::Upper {
-                                e.contributions.push(contribution(c, &t, None));
+                                e.contributions.push(contribution(c, t, None));
                             }
                         }
                         Ok(_) => {}
@@ -289,7 +355,7 @@ fn per_component_at(
 
 thread_local! {
     /// While set, only this endpoint is evaluated (see [`classify_endpoint`]).
-    static ONLY: std::cell::RefCell<Option<String>> = const { std::cell::RefCell::new(None) };
+    static ONLY: RefCell<Option<String>> = const { RefCell::new(None) };
 }
 
 fn skipped(key: &str) -> bool {
@@ -555,7 +621,7 @@ fn eye(m: &Mixture, sel: Sel) -> Eval {
             Seen::Cats(t) if t.iter().any(|t| matches!(t.as_str(), "1" | "1A" | "1B" | "1C")));
         let eye_tokens = match seen(c, "serious_eye_damage_irritation") {
             Seen::Cats(t) => t,
-            _ => Vec::new(),
+            _ => Rc::default(),
         };
         // An ingredient that is both skin corrosive and eye category 1 counts once.
         let corrosive = skin_corrosive || eye_tokens.iter().any(|t| t == "1");
@@ -652,7 +718,7 @@ fn aquatic_acute(m: &Mixture, sel: Sel, jis: bool) -> Eval {
         let Seen::Cats(tokens) = seen(c, key) else {
             continue;
         };
-        for t in tokens {
+        for t in tokens.iter() {
             // CLP knows only Acute 1; JIS adds Acute 2 and 3.
             let Some(i) = ["1", "2", "3"]
                 .iter()
@@ -670,7 +736,7 @@ fn aquatic_acute(m: &Mixture, sel: Sel, jis: bool) -> Eval {
             s[i] += conc(c, sel) * u128::from(f);
             if sel == Sel::Upper {
                 e.contributions
-                    .push(contribution(c, &t, (i == 0).then_some(f)));
+                    .push(contribution(c, t, (i == 0).then_some(f)));
             }
         }
     }
@@ -705,7 +771,7 @@ fn aquatic_chronic(m: &Mixture, sel: Sel) -> Eval {
         let Seen::Cats(tokens) = seen(c, key) else {
             continue;
         };
-        for t in tokens {
+        for t in tokens.iter() {
             let Some(i) = ["1", "2", "3", "4"].iter().position(|k| *k == t) else {
                 continue;
             };
@@ -718,7 +784,7 @@ fn aquatic_chronic(m: &Mixture, sel: Sel) -> Eval {
             s[i] += conc(c, sel) * u128::from(f);
             if sel == Sel::Upper {
                 e.contributions
-                    .push(contribution(c, &t, (i == 0).then_some(f)));
+                    .push(contribution(c, t, (i == 0).then_some(f)));
             }
         }
     }
@@ -903,7 +969,7 @@ fn acute_pair(m: &Mixture, route: Route, key: &'static str, jis: bool, skip: boo
         let ate = match (c.ate.get(&route), seen(c, key)) {
             (Some(v), _) => Some(*v),
             (None, Seen::Cats(t)) => {
-                let best = severest(t.into_iter());
+                let best = severest(t.iter().cloned());
                 match best.as_deref() {
                     Some(t @ ("1" | "2" | "3" | "4")) => {
                         t.parse::<usize>().ok().map(|n| converted[n - 1])
@@ -1293,6 +1359,7 @@ pub(crate) fn validate(m: &Mixture) -> Result<(), Error> {
 /// Classify a mixture under one rule set.
 pub fn classify(mixture: &Mixture, book: RuleBook) -> Result<Report, Error> {
     validate(mixture)?;
+    let _reading = Reading::start();
     let jis = matches!(book, RuleBook::Jis);
     let m = mixture;
     let state = m.state;
@@ -1650,6 +1717,8 @@ pub fn classify(mixture: &Mixture, book: RuleBook) -> Result<Report, Error> {
 /// changes (`Outcome::resolution`). Costs further classifications, so it is a
 /// separate call.
 pub fn classify_explained(mixture: &Mixture, book: RuleBook) -> Result<Report, Error> {
+    // Held across the re-classifications, which read the same strings.
+    let _reading = Reading::start();
     let mut report = classify(mixture, book)?;
     for o in &mut report.outcomes {
         o.resolution = crate::resolve::resolve(mixture, book, o);
