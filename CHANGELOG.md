@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+## [0.12.0] - 2027-01-01
+
 ### Added
 
 - `chemilva-classify`: `classify_explained` / `classify_explained_json` and CLI

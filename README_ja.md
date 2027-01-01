@@ -44,7 +44,7 @@ from chemilva import regulatory
 assert regulatory.lookup(cas="71-43-2", as_of="2026-12-27").status == "needs_review"
 ```
 
-現在のバージョンは 0.11.0 です。変更点は [CHANGELOG](CHANGELOG.md) にあります。
+現在のバージョンは 0.12.0 です。変更点は [CHANGELOG](CHANGELOG.md) にあります。
 
 ## AIアシスタントから使う
 
