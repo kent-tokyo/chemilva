@@ -1,4 +1,6 @@
-use chemilva_classify::{Mixture, Reason, Report, RuleBook, Verdict, classify, classify_explained};
+use chemilva_classify::{
+    Mixture, Reason, Report, ResolutionStatus, RuleBook, Verdict, classify, classify_explained,
+};
 use serde_json::{Value, json};
 
 const EP: &str = "skin_corrosion_irritation";
@@ -94,7 +96,73 @@ fn two_ranges_that_both_matter_have_no_single_pivot() {
     let r = o.resolution.as_ref().unwrap();
     assert_eq!(r.ranged_components, 2);
     assert!(r.pivotal.is_empty(), "{r:?}");
-    assert!(r.advice.contains("several"));
+    // The rest of the composition is unknown, so no narrowing can decide it.
+    assert_eq!(r.status, ResolutionStatus::MissingData);
+}
+
+#[test]
+fn two_ranges_that_add_up_are_reported_together() {
+    let m = mixture(
+        true,
+        vec![
+            comp("a", "0", "4", "Category 1A"),
+            comp("b", "0", "4", "Category 1A"),
+            comp("water", "90", "100", "Not classified"),
+        ],
+    );
+    let r = outcome(&classify_explained(&m, RuleBook::Clp).unwrap())
+        .resolution
+        .clone()
+        .unwrap();
+    assert!(r.pivotal.is_empty(), "{r:?}");
+    assert_eq!(r.status, ResolutionStatus::SeveralIngredients);
+    assert!(
+        r.sets
+            .iter()
+            .any(|g| g.component_ids == ["a", "b"] && !g.proven),
+        "{r:?}"
+    );
+    assert!(r.advice.contains("not proven"), "{}", r.advice);
+}
+
+#[test]
+fn a_range_that_decides_only_above_a_limit_says_so() {
+    // Corrosive from 5 %, but another ingredient is unclassified below that.
+    let m = mixture(
+        true,
+        vec![
+            comp("acid", "0", "20", "Category 1A"),
+            json!({"id": "salt", "concentration": {"min": "2", "max": "2"},
+                   "basis": "mass_percent", "classifications": {}}),
+            comp("water", "78", "98", "Not classified"),
+        ],
+    );
+    let r = outcome(&classify_explained(&m, RuleBook::Clp).unwrap())
+        .resolution
+        .clone()
+        .unwrap();
+    let acid = r.partial.iter().find(|p| p.component_id == "acid").unwrap();
+    assert_eq!(acid.parts.first().unwrap().min.to_string(), "5");
+    assert_eq!(acid.parts.last().unwrap().max.to_string(), "20");
+    assert!(acid.open[0].needs.contains(&"salt".to_string()), "{r:?}");
+}
+
+#[test]
+fn values_that_cannot_add_up_to_the_mixture_are_left_out() {
+    // A complete mixture: above 40 % "a" the sum would pass 100 %.
+    let m = mixture(
+        true,
+        vec![
+            comp("a", "0", "60", "Category 1A"),
+            comp("water", "60", "100", "Not classified"),
+        ],
+    );
+    let r = outcome(&classify_explained(&m, RuleBook::Clp).unwrap())
+        .resolution
+        .clone()
+        .unwrap();
+    let a = r.pivotal.iter().find(|p| p.component_id == "a").unwrap();
+    assert_eq!(a.parts.last().unwrap().max.to_string(), "40", "{r:?}");
 }
 
 #[test]
