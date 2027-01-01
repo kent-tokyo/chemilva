@@ -153,3 +153,80 @@ fn chapter_28_rulings() {
     assert!(s.correct[2] >= 14);
     assert_eq!(s.wrong_single, 0);
 }
+
+/// 109 rulings used by no earlier sample: the 87 set-aside ones still untyped
+/// and 22 rulings of chapters 34 and 39, which the tables do not hold, picked by
+/// a hash of their numbers. Typed with the codes hidden after the rules were
+/// fixed; the rules have not been changed for them.
+#[test]
+fn third_unused_rulings() {
+    let estimator = Estimator::new(Table::japan(Direction::Import).unwrap()).unwrap();
+    let cases: Vec<Case> = serde_json::from_str(include_str!("data/ruling-cases-3.json")).unwrap();
+    // [in scope, chapters the tables do not hold]
+    let (mut total, mut answered) = ([0usize; 2], [0usize; 2]);
+    // Chapter, heading and subheading of the first and of any of the first three.
+    let (mut top1, mut top3) = ([0usize; 3], [0usize; 3]);
+    let mut given = [0usize; 3];
+    let mut wrong_single = [0usize; 2];
+    let mut agreed_wrong = 0;
+    for case in &cases {
+        let mut product = case.product.clone();
+        product["direction"] = "import".into();
+        product["as_of"] = "2026-12-28".into();
+        let product: Product = serde_json::from_value(product).unwrap();
+        let result = estimator.suggest(&product).unwrap();
+        let out = usize::from(!["28", "29", "38"].contains(&&case.expected[..2]));
+        total[out] += 1;
+        for level in &result.agreement {
+            if level.verdict == Verdict::Agreed {
+                // The last level can carry the nine-digit statistical code.
+                let code = level.code.as_ref().unwrap().as_str();
+                agreed_wrong += usize::from(!case.expected.starts_with(&code[..code.len().min(6)]));
+            }
+        }
+        let Some(first) = result.candidates.first() else {
+            continue;
+        };
+        answered[out] += 1;
+        if result.status == Status::SingleCandidate
+            && !case.expected.starts_with(first.code.as_str())
+        {
+            wrong_single[out] += 1;
+            println!(
+                "{} {}, ruled {}",
+                case.url,
+                first.code.as_str(),
+                case.expected
+            );
+        }
+        if out == 1 {
+            continue;
+        }
+        for (n, digits) in [2, 4, 6].into_iter().enumerate() {
+            let matches =
+                |code: &str| code.len() >= digits && case.expected.starts_with(&code[..digits]);
+            if first.code.as_str().len() >= digits {
+                given[n] += 1;
+                top1[n] += usize::from(matches(first.code.as_str()));
+            }
+            top3[n] += usize::from(
+                result
+                    .candidates
+                    .iter()
+                    .take(3)
+                    .any(|c| matches(c.code.as_str())),
+            );
+        }
+    }
+    println!(
+        "total {total:?}, answered {answered:?}, given {given:?}, top1 {top1:?}, top3 {top3:?}, \
+         wrong single {wrong_single:?}, agreed wrong {agreed_wrong}"
+    );
+    // The first run, measured on 2027-01-01; these are its floors.
+    assert_eq!(total, [87, 22]);
+    assert!(answered[0] >= 25 && top1[0] >= 25 && top1[1] >= 23 && top1[2] >= 9);
+    assert!(top3[1] >= 24);
+    assert_eq!(answered[1], 0);
+    assert!(wrong_single[0] <= 1);
+    assert_eq!(agreed_wrong, 0);
+}

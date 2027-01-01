@@ -5,7 +5,7 @@ required CI check or a shipped package.
 
 | Project | What it covers |
 | --- | --- |
-| [classify](classify/lean) | Lean 4: outward rounding of nested shares (`composition.rs`), and a counterexample showing that two endpoints do not decide the acute toxicity category of an incomplete mixture, and a proof that a range search needs at most one free ingredient per slope class (`Search.lean`; the pinning by the 100 % and 10 % planes is not proved) |
+| [classify](classify/lean) | Lean 4: outward rounding of nested shares (`composition.rs`), and a counterexample showing that two endpoints do not decide the acute toxicity category of an incomplete mixture, and a proof that a range search needs at most one free ingredient per slope class (`Search.lean`), and that the remaining ones can be moved onto the limits of the sum and of the unknown share (`Pin.lean`) |
 | [tla](tla/README.md) | TLA+: publishing a release to crates.io, PyPI and npm |
 
 ## What "proved" means here

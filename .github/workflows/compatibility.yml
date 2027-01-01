@@ -1,0 +1,83 @@
+name: Performance and API compatibility
+
+# Both compare a pull request with its base, so neither is part of CI's jobs on
+# master. They run beside CI and do not make it longer.
+on:
+  pull_request:
+    paths:
+      - crates/**
+      - Cargo.toml
+      - Cargo.lock
+      - scripts/checks/check_performance.py
+      - .github/workflows/compatibility.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: compatibility-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  performance:
+    name: Performance against the base
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: dtolnay/rust-toolchain@4360b52568e2003a75bf9bc1d59f33a8e3fc893c # stable
+        with:
+          toolchain: stable
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: |
+            ~/.cargo/registry
+            target
+          key: perf-${{ runner.os }}-${{ hashFiles('Cargo.lock') }}
+          restore-keys: perf-${{ runner.os }}-
+      - name: Compare fixed workloads
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -o pipefail
+          python3 scripts/checks/check_performance.py "$BASE" | tee -a "$GITHUB_STEP_SUMMARY"
+
+  api:
+    name: Public API against the base
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SEMVER_CHECKS: "0.52.0"
+      SEMVER_CHECKS_SHA256: 3240d156a489369b42e17dddced9cb4bb3e976dc4a84ab1d93e46e47115e0e4b
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: dtolnay/rust-toolchain@4360b52568e2003a75bf9bc1d59f33a8e3fc893c # stable
+        with:
+          toolchain: stable
+      - name: Install cargo-semver-checks (pinned release, checksum verified)
+        run: |
+          archive="cargo-semver-checks-x86_64-unknown-linux-gnu.tar.gz"
+          curl -sSfL -o "$RUNNER_TEMP/$archive" \
+            "https://github.com/obi1kenobi/cargo-semver-checks/releases/download/v${SEMVER_CHECKS}/${archive}"
+          echo "${SEMVER_CHECKS_SHA256}  $RUNNER_TEMP/$archive" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP"
+      # `minor`: additions pass; anything that breaks a caller fails. A pull
+      # request that raises the version is judged by the new number instead, so
+      # an intended break comes with the next 0.x version.
+      - name: No breaking change in the Rust libraries
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          version() { sed -n 's/^version = "\(.*\)"/\1/p' | head -1; }
+          release_type=(--release-type minor)
+          if [ "$(version < crates/chemilva/Cargo.toml)" != "$(git show "$BASE:crates/chemilva/Cargo.toml" | version)" ]; then
+            release_type=()
+          fi
+          "$RUNNER_TEMP/cargo-semver-checks" semver-checks --workspace \
+            --baseline-rev "$BASE" "${release_type[@]}"

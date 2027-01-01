@@ -4,6 +4,18 @@
 
 ## [Unreleased]
 
+### Added
+
+- Pull requests are compared with their base: fixed workloads may not become more
+  than 1.3 times slower, and the Rust libraries' public API may not break without
+  a new version number.
+- PFAS definitions are checked against the structures of the OECD's 2018 PFAS
+  list, and HS suggestions against 109 further advance rulings (first run:
+  answered 25 of 87, headings 23 of 25 right, none of 22 goods of other chapters
+  answered). No rule changed.
+- Lean: the ingredients a range search leaves free can be moved onto the limits
+  of the sum and of the unknown share.
+
 ## [0.12.0] - 2027-01-01
 
 ### Added
