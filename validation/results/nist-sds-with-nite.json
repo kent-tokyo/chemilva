@@ -1,0 +1,355 @@
+{
+ "source": {
+  "name": "NITE integrated GHS classification results",
+  "url": "https://www.chem-info.nite.go.jp/chem/ghs/files/list_nite_all.xlsx",
+  "retrieved_on": "2026-12-31",
+  "sha256": "06be622088e32571021d0d6b0e533075488a49d9126b379a11e1277201607f54",
+  "records_read": 3476,
+  "conflicting_cas_numbers": 3,
+  "ingredients": 107,
+  "ingredients_with_a_record": 55,
+  "ingredients_without_annex_vi_entry": 63,
+  "of_those_with_a_record": 16
+ },
+ "modes": {
+  "strict": {
+   "compared": 1197,
+   "results": {
+    "held": 1057,
+    "less severe": 1,
+    "more severe": 44,
+    "refused": 1,
+    "same": 94
+   },
+   "classes_the_sds_names": {
+    "held": 174,
+    "less severe": 1,
+    "more severe": 7,
+    "same": 91
+   },
+   "differences": {
+    "less severe: below the limit for the more severe category": 1,
+    "more severe: acute toxicity from the categories of the ingredients": 19,
+    "more severe: ingredient class reaches the generic limit": 12,
+    "more severe: unknown share removed from the numerator": 13,
+    "refused: concentrations add up to more than 100 %": 1
+   },
+   "unexplained": [],
+   "determined": {
+    "all": {
+     "decided": 139,
+     "asked": 1196,
+     "decided_percent": 11.6,
+     "same_when_decided_percent": 67.6,
+     "differences_by_origin": {
+      "ingredient_data": 31,
+      "sds_judgement": 1,
+      "unsettled": 13
+     }
+    },
+    "sds_names_the_class": {
+     "decided": 99,
+     "asked": 273,
+     "decided_percent": 36.3,
+     "same_when_decided_percent": 91.9,
+     "differences_by_origin": {
+      "ingredient_data": 7,
+      "sds_judgement": 1
+     }
+    }
+   },
+   "held_causes": {
+    "all": {
+     "an ingredient has an entry but the source states no class for this endpoint": 441,
+     "an ingredient has no entry in any source": 421,
+     "category not evaluated (STOT single category 3)": 21,
+     "kinematic viscosity not stated in the SDS": 11,
+     "the stated concentration ranges reach different results": 163
+    },
+    "sds_names_the_class": {
+     "an ingredient has an entry but the source states no class for this endpoint": 31,
+     "an ingredient has no entry in any source": 11,
+     "kinematic viscosity not stated in the SDS": 11,
+     "the stated concentration ranges reach different results": 121
+    }
+   }
+  },
+  "strict_with_nite": {
+   "compared": 1197,
+   "results": {
+    "held": 867,
+    "less severe": 3,
+    "more severe": 141,
+    "refused": 1,
+    "same": 185
+   },
+   "classes_the_sds_names": {
+    "held": 129,
+    "less severe": 3,
+    "more severe": 11,
+    "same": 130
+   },
+   "differences": {
+    "less severe: below the generic limit": 1,
+    "less severe: specific limit not applied": 2,
+    "more severe: acute toxicity from the categories of the ingredients": 22,
+    "more severe: ingredient class reaches the generic limit": 104,
+    "more severe: unknown share removed from the numerator": 15,
+    "refused: concentrations add up to more than 100 %": 1
+   },
+   "unexplained": [],
+   "determined": {
+    "all": {
+     "decided": 329,
+     "asked": 1196,
+     "decided_percent": 27.5,
+     "same_when_decided_percent": 56.2,
+     "differences_by_origin": {
+      "ingredient_data": 126,
+      "sds_judgement": 1,
+      "unsettled": 17
+     }
+    },
+    "sds_names_the_class": {
+     "decided": 144,
+     "asked": 273,
+     "decided_percent": 52.7,
+     "same_when_decided_percent": 90.3,
+     "differences_by_origin": {
+      "ingredient_data": 11,
+      "sds_judgement": 1,
+      "unsettled": 2
+     }
+    }
+   },
+   "held_causes": {
+    "all": {
+     "an ingredient has an entry but the source states no class for this endpoint": 273,
+     "an ingredient has no entry in any source": 345,
+     "category not evaluated (STOT single category 3)": 15,
+     "kinematic viscosity not stated in the SDS": 12,
+     "the listed ingredients do not add up to 100 %": 2,
+     "the stated concentration ranges reach different results": 220
+    },
+    "sds_names_the_class": {
+     "an ingredient has an entry but the source states no class for this endpoint": 7,
+     "an ingredient has no entry in any source": 10,
+     "kinematic viscosity not stated in the SDS": 12,
+     "the stated concentration ranges reach different results": 100
+    }
+   }
+  },
+  "as_listed": {
+   "compared": 1197,
+   "results": {
+    "held": 725,
+    "less severe": 27,
+    "more severe": 33,
+    "refused": 1,
+    "same": 411
+   },
+   "classes_the_sds_names": {
+    "held": 149,
+    "less severe": 27,
+    "more severe": 3,
+    "same": 94
+   },
+   "differences": {
+    "less severe: below the generic limit": 9,
+    "less severe: below the limit for the more severe category": 1,
+    "less severe: class not stated for any ingredient": 15,
+    "less severe: the additivity formula reaches no category at these concentrations": 2,
+    "more severe: acute toxicity from the categories of the ingredients": 21,
+    "more severe: ingredient class reaches the generic limit": 12,
+    "refused: concentrations add up to more than 100 %": 1
+   },
+   "unexplained": [],
+   "determined": {
+    "all": {
+     "decided": 471,
+     "asked": 1196,
+     "decided_percent": 39.4,
+     "same_when_decided_percent": 87.3,
+     "differences_by_origin": {
+      "ingredient_data": 48,
+      "sds_judgement": 12
+     }
+    },
+    "sds_names_the_class": {
+     "decided": 124,
+     "asked": 273,
+     "decided_percent": 45.4,
+     "same_when_decided_percent": 75.8,
+     "differences_by_origin": {
+      "ingredient_data": 18,
+      "sds_judgement": 12
+     }
+    }
+   },
+   "held_causes": {
+    "all": {
+     "an ingredient has an entry but the source states no class for this endpoint": 111,
+     "an ingredient has no entry in any source": 421,
+     "category not evaluated (STOT single category 3)": 21,
+     "kinematic viscosity not stated in the SDS": 11,
+     "the listed ingredients do not add up to 100 %": 4,
+     "the stated concentration ranges reach different results": 157
+    },
+    "sds_names_the_class": {
+     "an ingredient has an entry but the source states no class for this endpoint": 6,
+     "an ingredient has no entry in any source": 11,
+     "kinematic viscosity not stated in the SDS": 11,
+     "the listed ingredients do not add up to 100 %": 1,
+     "the stated concentration ranges reach different results": 120
+    }
+   }
+  },
+  "as_listed_with_nite": {
+   "compared": 1197,
+   "results": {
+    "held": 670,
+    "less severe": 9,
+    "more severe": 137,
+    "refused": 1,
+    "same": 380
+   },
+   "classes_the_sds_names": {
+    "held": 124,
+    "less severe": 9,
+    "more severe": 7,
+    "same": 133
+   },
+   "differences": {
+    "less severe: below the generic limit": 5,
+    "less severe: specific limit not applied": 2,
+    "less severe: the additivity formula reaches no category at these concentrations": 2,
+    "more severe: acute toxicity from the categories of the ingredients": 33,
+    "more severe: ingredient class reaches the generic limit": 104,
+    "refused: concentrations add up to more than 100 %": 1
+   },
+   "unexplained": [],
+   "determined": {
+    "all": {
+     "decided": 526,
+     "asked": 1196,
+     "decided_percent": 44.0,
+     "same_when_decided_percent": 72.2,
+     "differences_by_origin": {
+      "ingredient_data": 137,
+      "sds_judgement": 7,
+      "unsettled": 2
+     }
+    },
+    "sds_names_the_class": {
+     "decided": 149,
+     "asked": 273,
+     "decided_percent": 54.6,
+     "same_when_decided_percent": 89.3,
+     "differences_by_origin": {
+      "ingredient_data": 7,
+      "sds_judgement": 7,
+      "unsettled": 2
+     }
+    }
+   },
+   "held_causes": {
+    "all": {
+     "an ingredient has an entry but the source states no class for this endpoint": 75,
+     "an ingredient has no entry in any source": 345,
+     "category not evaluated (STOT single category 3)": 15,
+     "kinematic viscosity not stated in the SDS": 12,
+     "the listed ingredients do not add up to 100 %": 4,
+     "the stated concentration ranges reach different results": 219
+    },
+    "sds_names_the_class": {
+     "an ingredient has an entry but the source states no class for this endpoint": 2,
+     "an ingredient has no entry in any source": 10,
+     "kinematic viscosity not stated in the SDS": 12,
+     "the listed ingredients do not add up to 100 %": 1,
+     "the stated concentration ranges reach different results": 99
+    }
+   }
+  }
+ },
+ "changes": {
+  "strict": {
+   "held -> less severe": 3,
+   "held -> more severe": 103,
+   "held -> same": 91,
+   "less severe -> held": 1,
+   "more severe -> held": 5,
+   "more severe -> same": 2,
+   "same -> held": 1,
+   "same -> more severe": 1
+  },
+  "as_listed": {
+   "held -> less severe": 2,
+   "held -> more severe": 49,
+   "held -> same": 35,
+   "less severe -> held": 3,
+   "less severe -> more severe": 1,
+   "less severe -> same": 16,
+   "more severe -> held": 1,
+   "same -> held": 27,
+   "same -> more severe": 55
+  }
+ },
+ "newly_less_severe": {
+  "strict": [
+   [
+    "2778",
+    "skin_corrosion_irritation",
+    "2",
+    null,
+    "below the generic limit",
+    [
+     "Benzene 2 (1 %)"
+    ]
+   ],
+   [
+    "3129a",
+    "serious_eye_damage_irritation",
+    "1",
+    null,
+    "specific limit not applied",
+    [
+     "Nitric acid 1 (1 %)",
+     "Lithium nitrate 2B (9.9 %)"
+    ]
+   ],
+   [
+    "3129a",
+    "skin_corrosion_irritation",
+    "1B",
+    null,
+    "specific limit not applied",
+    [
+     "Nitric acid 1A (1 %)"
+    ]
+   ]
+  ],
+  "as_listed": [
+   [
+    "3129a",
+    "serious_eye_damage_irritation",
+    "1",
+    null,
+    "specific limit not applied",
+    [
+     "Nitric acid 1 (1 %)",
+     "Lithium nitrate 2B (9.9 %)"
+    ]
+   ],
+   [
+    "3129a",
+    "skin_corrosion_irritation",
+    "1B",
+    null,
+    "specific limit not applied",
+    [
+     "Nitric acid 1A (1 %)"
+    ]
+   ]
+  ]
+ }
+}

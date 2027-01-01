@@ -4,6 +4,18 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- `chemilva-classify`: the eye class no longer counts a skin class of any kind as
+  knowledge about the eye. An ingredient that states skin category 2 (or "not
+  classified") and no eye class now leaves the eye class unknown, so the result is
+  held instead of "not classified". Only a skin corrosive is known to damage the eye.
+  Found by reading the NIST comparison one difference at a time (four results).
+- `chemilva-classify`: a skin or eye category 2 ingredient below 1 % is no longer
+  added to the weighted sum 10 x corrosives + irritants (Annex I 3.2.3.3.1,
+  3.3.3.3.1; JIS Z 7252 tables 9 and 11). 10 x 0.99 % + 0.5 % no longer reaches 10 %.
+  Found by the new JIS reference cases.
+
 ### Added
 
 - `chemilva-sds`: `extract` reads the composition section of a supplier's SDS
@@ -11,6 +23,16 @@
   lists every line it could not assign. CLI `sds --extract`, Python
   `sds.extract`, WASM `sds_extract_json`. Figures in
   [validation/sds-extraction](validation/sds-extraction/README.md).
+- Validation: the JIS Z 7252 reference set grows from 50 to 360 cases. The 310 new ones
+  are built by `validation/jis-mixtures/reference.py` from the tables of the Ministry of
+  Health, Labour and Welfare document, without calling the engine.
+- Validation: the NIST comparison gives the cause of each held result, the share of
+  results decided together with the share that equals the SDS, and the origin of each
+  difference; `--nite` adds the NITE integrated GHS classes from a local copy as a second
+  source (totals only are stored). The one-by-one reading is in
+  `validation/nist-sds/less-severe.md`.
+- Benchmarks: the acute toxicity search with 16, 20 and 24 ingredients. Above 14 ranged
+  ingredients the search is not started and the result is held.
 
 ## [0.10.0] - 2027-01-01
 

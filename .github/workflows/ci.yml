@@ -85,6 +85,8 @@ jobs:
           python3 scripts/checks/check_jp_regulatory_data.py
           python3 scripts/checks/check_regulatory_sources.py
           python3 scripts/checks/check_prtr_mixture_data.py
+          python3 validation/jis-mixtures/reference.py --check
+          python3 scripts/checks/check_accuracy_docs.py
           python3 -m unittest scripts.tests.test_import_jp_regulatory scripts.tests.test_regulatory_sources scripts.tests.test_ghs_nite_import scripts.tests.test_prtr_mixture_data scripts.tests.test_international_imports scripts.tests.test_check_npm_published scripts.tests.test_check_pypi_published
       - name: Format and lint
         run: |
