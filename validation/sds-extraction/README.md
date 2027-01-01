@@ -85,6 +85,15 @@ then changed against these same documents, so the following is development data:
 | Upper bound equal, ja | 107/154 | 124/154 |
 | Upper bound equal, en | 54/103 | 58/103 |
 
+**Correction to the Studio figures.** `company-studio.mjs` first ran only Studio's
+line-by-line reading, which the app uses where the engine finds no composition
+section. It now follows the screen: Studio's lines go to the engine, and its own
+reading is the fallback. Read that way, certain amounts that differ were 36/160
+with the old engine and are 25/159 with this one. Of the 25, 18 are one-sided
+limits that Studio writes as a range to 0 or 100 % by design, and 7 are rows
+without a CAS number in one document that the scorer paired out of order (every
+certain amount there is one the document states).
+
 ### OCR on page images
 
 One composition page from each of 20 of the documents, rendered at 200 dpi.
