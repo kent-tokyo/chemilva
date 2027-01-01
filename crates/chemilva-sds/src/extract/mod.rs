@@ -20,7 +20,8 @@ pub use positioned::{
     MIN_CONFIDENCE, Page, Position, Word, extract_pages, lines_from_pages, needs_ocr,
 };
 use serde::{Deserialize, Serialize};
-use unicode_normalization::UnicodeNormalization;
+use std::borrow::Cow;
+use unicode_normalization::{IsNormalized, UnicodeNormalization, is_nfkc_quick};
 use words::{WORDS, Words};
 
 const MAX_LINES: usize = 200_000;
@@ -140,12 +141,31 @@ pub struct Span {
     pub last: usize,
 }
 
+/// NFKC, without work for text that already is in that form, which most
+/// lines of an SDS are.
+fn nfkc(text: &str) -> Cow<'_, str> {
+    if text.is_ascii() || is_nfkc_quick(text.chars()) == IsNormalized::Yes {
+        Cow::Borrowed(text)
+    } else {
+        Cow::Owned(text.nfkc().collect())
+    }
+}
+
 /// NFKC, lowercase, without spaces: the form the word tables are written in.
 pub(crate) fn squash(text: &str) -> String {
-    text.nfkc()
-        .filter(|c| !c.is_whitespace())
-        .flat_map(char::to_lowercase)
-        .collect()
+    let text = nfkc(text);
+    if text.is_ascii() {
+        // The same characters `char::is_whitespace` takes for spaces.
+        text.bytes()
+            .filter(|b| !matches!(b, b'\t'..=b'\r' | b' '))
+            .map(|b| b.to_ascii_lowercase() as char)
+            .collect()
+    } else {
+        text.chars()
+            .filter(|c| !c.is_whitespace())
+            .flat_map(char::to_lowercase)
+            .collect()
+    }
 }
 
 /// "1- <   2.5 %" is one amount: a comparator is not cut from its number.
@@ -170,7 +190,7 @@ fn cells(text: &str) -> Vec<String> {
     let mut spaces = 0;
     for c in text.chars().chain(['\t']) {
         if c == '\t' || c == '|' || (c.is_whitespace() && spaces >= 1) {
-            let done: String = cell.nfkc().collect::<String>().trim().into();
+            let done: String = nfkc(&cell).trim().into();
             if !done.is_empty() {
                 push_cell(&mut out, done);
             }
@@ -957,8 +977,7 @@ impl Reader {
 }
 
 fn squash_spaces(text: &str) -> String {
-    text.nfkc()
-        .collect::<String>()
+    nfkc(text)
         .split_whitespace()
         .collect::<Vec<_>>()
         .join(" ")
@@ -1014,7 +1033,7 @@ fn section(lines: &[Line]) -> Option<(usize, usize, bool, &'static Words)> {
         let found = (start, end.unwrap_or(lines.len()), end.is_some(), words);
         let has_cas = lines[start..found.1]
             .iter()
-            .any(|l| !cas_numbers(&l.text.nfkc().collect::<String>()).is_empty());
+            .any(|l| !cas_numbers(&nfkc(&l.text)).is_empty());
         if has_cas {
             return Some(found);
         }
