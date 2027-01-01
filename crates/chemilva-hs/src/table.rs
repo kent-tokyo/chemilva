@@ -171,7 +171,11 @@ impl Table {
                 .map(Self::entry)
                 .collect();
         } else {
-            let chapter_held = self.data.index.keys().any(|c| c.chapter() == code.chapter());
+            let chapter_held = self
+                .data
+                .index
+                .keys()
+                .any(|c| c.chapter() == code.chapter());
             result.state = if chapter_held {
                 State::NotFound
             } else {

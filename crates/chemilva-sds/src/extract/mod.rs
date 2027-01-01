@@ -977,10 +977,7 @@ impl Reader {
 }
 
 fn squash_spaces(text: &str) -> String {
-    nfkc(text)
-        .split_whitespace()
-        .collect::<Vec<_>>()
-        .join(" ")
+    nfkc(text).split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
 /// "Identifier  Classification" after "Chemical name" is a table caption.

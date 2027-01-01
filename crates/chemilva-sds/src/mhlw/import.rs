@@ -545,7 +545,7 @@ fn toxicity(r: &mut Reader, single_substance: bool) -> Vec<UnclassifiedValue> {
 
 /// A string left in the tree, so that it is still listed as text only.
 fn text_at(r: &Reader, path: &str) -> Option<String> {
-    let value = get(&r.tree, &path)?.as_str()?;
+    let value = get(&r.tree, path)?.as_str()?;
     Some(value.trim().to_string())
 }
 
@@ -571,7 +571,7 @@ fn agreed(r: &mut Reader, entries: &[String], field: &str) -> Option<String> {
     let paths: Vec<String> = entries.iter().map(|e| format!("{e}/{field}")).collect();
     let values: BTreeSet<&str> = paths
         .iter()
-        .filter_map(|p| get(&r.tree, &p)?.as_str())
+        .filter_map(|p| get(&r.tree, p)?.as_str())
         .filter(|v| !v.trim().is_empty())
         .collect();
     let [value] = values.into_iter().collect::<Vec<_>>()[..] else {
