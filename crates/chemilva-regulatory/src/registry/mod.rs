@@ -17,7 +17,8 @@ type Positions = Vec<(usize, usize)>;
 pub struct Registry {
     snapshots: Vec<RegistrySnapshot>,
     cas: HashMap<(Law, String), Positions>,
-    names: HashMap<(Law, String), Positions>,
+    /// Built by the first lookup by name, which a CAS lookup does not need.
+    names: OnceLock<HashMap<(Law, String), Positions>>,
     codes: codes::CodeIndex,
 }
 
@@ -54,7 +55,6 @@ impl Registry {
 
     pub fn new(snapshots: Vec<RegistrySnapshot>) -> Result<Self, Error> {
         let mut cas: HashMap<(Law, String), Positions> = HashMap::new();
-        let mut names: HashMap<(Law, String), Positions> = HashMap::new();
         let mut ids = HashSet::new();
         let mut codes = codes::CodeIndex::new();
         for (si, snapshot) in snapshots.iter().enumerate() {
@@ -69,16 +69,12 @@ impl Registry {
                         .or_default()
                         .push((si, ei));
                 }
-                let names_and_legal = entry.names.iter().chain(std::iter::once(&entry.legal_name));
-                for key in check::name_keys(names_and_legal) {
-                    names.entry((snapshot.law, key)).or_default().push((si, ei));
-                }
             }
         }
         Ok(Self {
             snapshots,
             cas,
-            names,
+            names: OnceLock::new(),
             codes,
         })
     }
@@ -190,7 +186,23 @@ impl Registry {
     fn positions(&self, query: &Identifier, law: Law) -> Result<Option<&Positions>, Error> {
         Ok(match check::key(query, "empty name")? {
             Key::Cas(cas) => self.cas.get(&(law, cas.to_string())),
-            Key::Name(name) => self.names.get(&(law, name)),
+            Key::Name(name) => self.names().get(&(law, name)),
+        })
+    }
+
+    fn names(&self) -> &HashMap<(Law, String), Positions> {
+        self.names.get_or_init(|| {
+            let mut names: HashMap<(Law, String), Positions> = HashMap::new();
+            for (si, snapshot) in self.snapshots.iter().enumerate() {
+                for (ei, entry) in snapshot.entries.iter().enumerate() {
+                    let names_and_legal =
+                        entry.names.iter().chain(std::iter::once(&entry.legal_name));
+                    for key in check::name_keys(names_and_legal) {
+                        names.entry((snapshot.law, key)).or_default().push((si, ei));
+                    }
+                }
+            }
+            names
         })
     }
 }
