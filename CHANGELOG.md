@@ -4,6 +4,12 @@
 
 ## [Unreleased]
 
+### Breaking
+
+- `chemilva-classify`: `Resolution` has the new public fields `status`, `partial`,
+  `sets` and `limit_reached`, so Rust code that builds the struct itself no longer
+  compiles. Code that only reads results is not affected.
+
 ### Added
 
 - `chemilva-classify`: `resolution` now has a `status`, `partial` (an ingredient that
