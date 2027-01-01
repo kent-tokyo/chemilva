@@ -26,17 +26,39 @@ fn mixture(n: usize, complete: bool) -> Mixture {
         .unwrap()
 }
 
+/// `n` ingredients with single concentrations that add up to 100 %: nothing is
+/// searched, the formula is evaluated once.
+fn fixed(n: usize) -> Mixture {
+    let components: Vec<_> = (0..n)
+        .map(|i| {
+            let share = format!("{:.3}", (100.0 / n as f64 * 1000.0).floor() / 1000.0);
+            json!({"id": format!("c{i}"),
+                   "concentration": {"min": share, "max": share},
+                   "basis": "mass_percent", "classifications": {},
+                   "ate": {"oral": 100.0 * (i + 1) as f64}})
+        })
+        .collect();
+    serde_json::from_value(json!({"id": "bench", "complete": false, "components": components}))
+        .unwrap()
+}
+
 fn acute(c: &mut Criterion) {
     let mut group = c.benchmark_group("acute_toxicity_ranges");
     group.sample_size(10);
     for complete in [false, true] {
-        for n in [2usize, 5, 8, 10, 12, 14] {
+        for n in [2usize, 5, 8, 10, 12, 14, 16, 20, 24] {
             let m = mixture(n, complete);
             let name = if complete { "complete" } else { "incomplete" };
             group.bench_with_input(BenchmarkId::new(name, n), &m, |b, m| {
                 b.iter(|| classify(black_box(m), RuleBook::Clp).unwrap())
             });
         }
+    }
+    for n in [16usize, 20, 24] {
+        let m = fixed(n);
+        group.bench_with_input(BenchmarkId::new("single_values", n), &m, |b, m| {
+            b.iter(|| classify(black_box(m), RuleBook::Clp).unwrap())
+        });
     }
     group.finish();
 }
