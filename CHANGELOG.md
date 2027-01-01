@@ -28,7 +28,6 @@
 - `chemilva-hs`: `Suggestion.agreement` (how far independent evidence agrees at
   each level) and `Suggestion.questions`. In Rust, code that builds a
   `Suggestion` by hand has to set the two new fields.
-
 - `chemilva-sds`: `extract` reads the composition section of a supplier's SDS
   text (Japanese, English, Chinese, Korean) without a model or network, and
   lists every line it could not assign. CLI `sds --extract`, Python
