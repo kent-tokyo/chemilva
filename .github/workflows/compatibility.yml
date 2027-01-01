@@ -45,11 +45,22 @@ jobs:
           set -o pipefail
           python3 scripts/checks/check_performance.py "$BASE" | tee -a "$GITHUB_STEP_SUMMARY"
 
+  # Building the documentation of every crate twice is the slow part, and these
+  # two take half of it, so they run in a job of their own.
   api:
-    name: Public API against the base
+    name: Public API against the base (${{ matrix.group }})
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - group: command line and MHLW
+            crates: -p chemilva-cli -p chemilva-mhlw
+          - group: other libraries
+            crates: --workspace --exclude chemilva-cli --exclude chemilva-mhlw
     env:
+      CRATES: ${{ matrix.crates }}
       SEMVER_CHECKS: "0.52.0"
       SEMVER_CHECKS_SHA256: 3240d156a489369b42e17dddced9cb4bb3e976dc4a84ab1d93e46e47115e0e4b
     steps:
@@ -79,5 +90,5 @@ jobs:
           if [ "$(version < crates/chemilva/Cargo.toml)" != "$(git show "$BASE:crates/chemilva/Cargo.toml" | version)" ]; then
             release_type=()
           fi
-          "$RUNNER_TEMP/cargo-semver-checks" semver-checks --workspace \
+          "$RUNNER_TEMP/cargo-semver-checks" semver-checks $CRATES \
             --baseline-rev "$BASE" "${release_type[@]}"
