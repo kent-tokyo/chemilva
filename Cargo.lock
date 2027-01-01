@@ -652,6 +652,7 @@ dependencies = [
  "chemilva-transport",
  "serde",
  "serde_json",
+ "unicode-normalization",
 ]
 
 [[package]]

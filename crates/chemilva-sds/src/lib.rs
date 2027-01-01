@@ -4,6 +4,7 @@
 mod compare;
 mod concentration;
 mod detailed;
+mod extract;
 mod matching;
 mod mhlw;
 mod mixture;
@@ -19,6 +20,7 @@ mod validate;
 pub use chemilva_core::Error;
 pub use compare::{Change, ChangeArea, Diff, Impact, compare};
 pub use detailed::{Area, Check, DetailedReport, Finding, Level, Outcome};
+pub use extract::*;
 pub use matching::*;
 pub use mhlw::*;
 pub use model::*;

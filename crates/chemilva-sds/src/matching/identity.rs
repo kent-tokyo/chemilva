@@ -158,3 +158,18 @@ pub fn check_identity(
         })
         .collect()
 }
+
+/// The same comparison for a name and a CAS number read from a source.
+pub(crate) fn identify(
+    cas: &str,
+    name: &str,
+    as_of: &Date,
+) -> Result<(IdentityStatus, Vec<String>), Error> {
+    let sources = Sources {
+        prtr: Catalog::japan()?,
+        registry: Registry::japan()?,
+        dictionary: None,
+        as_of,
+    };
+    compare(Some(cas), name, None, &sources)
+}

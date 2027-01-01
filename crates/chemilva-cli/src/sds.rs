@@ -17,8 +17,13 @@ pub struct Options {
     /// Check identities and screen the components against the Japanese lists.
     #[arg(long, requires = "as_of", conflicts_with_all = ["roundtrip", "compare", "strict", "impact"])]
     screen: bool,
-    /// Date for --screen, YYYY-MM-DD.
-    #[arg(long, requires = "screen")]
+    /// The input is the text of a supplier's SDS (for example from
+    /// `pdftotext -layout`). Read its composition section; what cannot be
+    /// assigned is listed, not dropped.
+    #[arg(long, conflicts_with_all = ["roundtrip", "compare", "strict", "screen", "impact", "from_mhlw", "to_mhlw", "us49", "check_statements", "fill_statements"])]
+    extract: bool,
+    /// Date for --screen and for the identity check of --extract, YYYY-MM-DD.
+    #[arg(long)]
     as_of: Option<String>,
     /// Add display names of the laws to the --screen report: ja, en, zh-cn,
     /// zh-tw or ko.
@@ -151,6 +156,23 @@ fn add_law_labels(text: &str, lang: chemilva_regulatory::Lang) -> Result<String,
 pub fn run(o: Options) -> Result<(), String> {
     if let Some([previous, current]) = o.impact.as_deref() {
         return impact(&o.input, previous, current);
+    }
+    if o.extract {
+        let lines = chemilva_sds::lines_from_text(&read(&o.input)?);
+        let as_of = o
+            .as_of
+            .as_deref()
+            .map(str::parse)
+            .transpose()
+            .map_err(|e: chemilva_sds::Error| e.to_string())?;
+        let found = chemilva_sds::extract(&lines, as_of.as_ref()).map_err(|e| e.to_string())?;
+        let mut value = serde_json::to_value(&found).map_err(|e| e.to_string())?;
+        value["draft"] = serde_json::to_value(found.draft()).map_err(|e| e.to_string())?;
+        let text = serde_json::to_string_pretty(&value).map_err(|e| e.to_string())?;
+        return crate::write_output(None, &text);
+    }
+    if o.as_of.is_some() && !o.screen {
+        return Err("--as-of needs --screen or --extract".into());
     }
     if o.screen {
         let as_of = o.as_of.as_deref().unwrap_or_default();

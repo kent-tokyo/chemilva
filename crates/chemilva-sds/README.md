@@ -105,6 +105,32 @@ exemptions are not evaluated, and an absent hit is not a clearance.
 hold a changed substance; group changes without a CAS number are listed for
 manual review.
 
+## Reading a supplier's SDS text
+
+`extract` reads section 3 (composition) from lines of text, in Japanese,
+English, Chinese or Korean. It parses no file and uses no network or model: the
+lines come from `pdftotext -layout`, a PDF library or a spreadsheet.
+
+```sh
+pdftotext -layout supplier.pdf - | chemilva sds - --extract --as-of 2027-01-01
+```
+
+Every non-empty line of the section is reported as the source of a component, as
+a recognised heading or label, or in `unread`. The status is `complete` only
+when nothing is left to decide; that says nothing about whether the SDS is right.
+
+- A CAS number with a wrong check digit is kept as `invalid`, never corrected.
+- A trade secret, "not disclosed" or "balance" is reported as such, never as a
+  number. `<` and `≤` stay distinct, and `%` without a stated basis is not
+  taken as mass percent.
+- A line with two CAS numbers gets no concentration.
+- `draft` holds the components that can go into a structured document, and
+  lists the excluded ones.
+
+Limits: layouts other than a table row, a one-item-per-line form or a name
+wrapped onto the line above end up in `unread`. Figures are in
+[`validation/sds-extraction`](../../validation/sds-extraction/README.md).
+
 ## MHLW data exchange format
 
 `from_mhlw` reads the SDS data exchange format published by the Japanese
@@ -131,7 +157,7 @@ not produced or endorsed by MHLW.
 - Writing lists in `not_written` whatever the format has no place for, and
   edits to an imported document that its source text does not carry.
 
-PDF, Word and spreadsheet SDS are not read.
+PDF, Word and spreadsheet files are not opened by this crate.
 
 ## Bindings
 

@@ -25,3 +25,4 @@ chemilva-regulatory = { path = "../chemilva-regulatory", version = "0.10.0" }
 chematic-resolver = "1.3.16"
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["raw_value"] }
+unicode-normalization = "0.1"

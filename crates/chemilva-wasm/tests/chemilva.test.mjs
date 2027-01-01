@@ -155,6 +155,8 @@ test('SDS review, comparison, screening and list changes', () => {
   newer.sections[3].text += ' Revised.';
   assert.notEqual(w.sds_compare_json(text, JSON.stringify(newer)), same);
   assert.equal(typeof JSON.parse(w.sds_screen_json(text, day)), 'object');
+  const page = '3. Composition/information on ingredients\nToluene\t108-88-3\t99 wt%\n4. First aid measures';
+  assert.equal(JSON.parse(w.sds_extract_json(JSON.stringify({ text: page }))).status, 'complete');
   const lists = input('synthetic-international.json');
   assert.equal(typeof JSON.parse(w.sds_assess_changes_json(`[${text}]`, lists, lists)), 'object');
 });

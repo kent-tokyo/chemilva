@@ -173,3 +173,16 @@ def check_statements(mhlw_json: str | dict[str, Any], lang: str = "ja") -> list[
 def with_published_statements(mhlw_json: str | dict[str, Any], lang: str = "ja") -> str:
     """MHLW JSON with the published wording as the text of each H and P code."""
     return _ext._sds_with_published_statements(_text(mhlw_json), lang)
+
+
+def extract(text: str, as_of: str | None = None) -> dict[str, Any]:
+    """Read the composition section of the text of a supplier's SDS.
+
+    ``unread`` lists the lines that could not be assigned; a result is
+    ``complete`` only when nothing is left for a person to decide.
+    """
+    request = json.dumps({"text": text}, ensure_ascii=False)
+    return json.loads(_ext._sds_extract_json(request, as_of))
+
+
+__all__.append("extract")
