@@ -1,0 +1,3114 @@
+{
+ "retrieved_on": "2027-01-01",
+ "documents": [
+  {
+   "id": "en01",
+   "language": "en",
+   "company": "Rust-Oleum",
+   "url": "https://www.rustoleum.com/MSDS/ENGLISH/1740.pdf",
+   "sha256": "69970c38f6aa7c6939db6150349708bb04ab64c437f64b0fe5bb5835409038d8",
+   "components": [
+    {
+     "cas": "13463-67-7",
+     "min": 10.0,
+     "max": 25.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "64742-88-7",
+     "min": 10.0,
+     "max": 25.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "64742-49-0",
+     "min": 10.0,
+     "max": 25.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "64742-47-8",
+     "min": 2.5,
+     "max": 10.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "14807-96-6",
+     "min": 2.5,
+     "max": 10.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "1332-58-7",
+     "min": 2.5,
+     "max": 10.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "7631-86-9",
+     "min": 2.5,
+     "max": 10.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "142-82-5",
+     "min": 0.1,
+     "max": 1.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "111-65-9",
+     "min": 0.1,
+     "max": 1.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "1333-86-4",
+     "min": 0.1,
+     "max": 1.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "96-29-7",
+     "min": 0.1,
+     "max": 1.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "64742-95-6",
+     "min": 0.1,
+     "max": 1.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "100-41-4",
+     "min": 0.1,
+     "max": 1.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    }
+   ]
+  },
+  {
+   "id": "en02",
+   "language": "en",
+   "company": "Teknos",
+   "url": "https://www.teknos.com/document/sds/AQUAFINE%208336-40_2025-08-14_EU_en.pdf",
+   "sha256": "e1e15417079ede42720d01f89f276585d07fb94ad7570b7b63cb893ceb95223b",
+   "components": [
+    {
+     "cas": "34590-94-8",
+     "min": null,
+     "max": 3.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "64742-95-6",
+     "min": null,
+     "max": 3.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "5131-66-8",
+     "min": null,
+     "max": 3.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "111-76-2",
+     "min": null,
+     "max": 1.0,
+     "inclusive": [
+      true,
+      false
+     ]
+    },
+    {
+     "cas": null,
+     "min": null,
+     "max": 0.042,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "2634-33-5",
+     "min": null,
+     "max": 0.01,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "26530-20-1",
+     "min": null,
+     "max": 0.01,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "2682-20-4",
+     "min": null,
+     "max": 0.01,
+     "inclusive": [
+      true,
+      false
+     ]
+    },
+    {
+     "cas": "55965-84-9",
+     "min": null,
+     "max": 0.001,
+     "inclusive": [
+      true,
+      false
+     ]
+    }
+   ]
+  },
+  {
+   "id": "en03",
+   "language": "en",
+   "company": "AkzoNobel",
+   "url": "https://marinecoatings.brand.akzonobel.com/m/418cab7378f2cfff/original/45587__TW_EN_20131020_1.pdf",
+   "sha256": "6075987da298fed3fa9bb33ae785523f3c980cc4d9d57e268e8a200c9e6da289",
+   "components": [
+    {
+     "cas": "7758-23-8",
+     "min": 10.0,
+     "max": 25.0,
+     "inclusive": [
+      true,
+      false
+     ]
+    },
+    {
+     "cas": "64742-95-6",
+     "min": 2.5,
+     "max": 10.0,
+     "inclusive": [
+      true,
+      false
+     ]
+    },
+    {
+     "cas": "95-63-6",
+     "min": 2.5,
+     "max": 10.0,
+     "inclusive": [
+      true,
+      false
+     ]
+    },
+    {
+     "cas": "71-36-3",
+     "min": 2.5,
+     "max": 10.0,
+     "inclusive": [
+      true,
+      false
+     ]
+    },
+    {
+     "cas": "1330-20-7",
+     "min": 2.5,
+     "max": 10.0,
+     "inclusive": [
+      true,
+      false
+     ]
+    },
+    {
+     "cas": "108-67-8",
+     "min": 1.0,
+     "max": 2.5,
+     "inclusive": [
+      true,
+      false
+     ]
+    },
+    {
+     "cas": "100-41-4",
+     "min": 1.0,
+     "max": 2.5,
+     "inclusive": [
+      true,
+      false
+     ]
+    },
+    {
+     "cas": "41556-26-7",
+     "min": null,
+     "max": 1.0,
+     "inclusive": [
+      true,
+      false
+     ]
+    },
+    {
+     "cas": "104810-48-2",
+     "min": null,
+     "max": 1.0,
+     "inclusive": [
+      true,
+      false
+     ]
+    },
+    {
+     "cas": "96-29-7",
+     "min": null,
+     "max": 1.0,
+     "inclusive": [
+      true,
+      false
+     ]
+    },
+    {
+     "cas": "13586-82-8",
+     "min": null,
+     "max": 1.0,
+     "inclusive": [
+      true,
+      false
+     ]
+    }
+   ]
+  },
+  {
+   "id": "en04",
+   "language": "en",
+   "company": "AkzoNobel",
+   "url": "https://marinecoatings.brand.akzonobel.com/m/4a0a58455611afb5/original/45672__CA_EN_20150320_1.pdf",
+   "sha256": "a9e31e01bc84fd65e9b1f21327e41e45e3d829b380cfde9269ea220df1e27824",
+   "components": [
+    {
+     "cas": "14807-96-6",
+     "min": 10.0,
+     "max": 25.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "64742-95-6",
+     "min": 1.0,
+     "max": 10.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "13463-67-7",
+     "min": 1.0,
+     "max": 10.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "95-63-6",
+     "min": 1.0,
+     "max": 10.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "1309-37-1",
+     "min": 1.0,
+     "max": 10.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "71-36-3",
+     "min": 1.0,
+     "max": 10.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "108-38-3",
+     "min": 1.0,
+     "max": 10.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "100-41-4",
+     "min": 1.0,
+     "max": 10.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "1330-20-7",
+     "min": 1.0,
+     "max": 10.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "112926-00-8",
+     "min": 1.0,
+     "max": 10.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "108-67-8",
+     "min": 1.0,
+     "max": 10.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "41556-26-7",
+     "min": 0.1,
+     "max": 1.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "67-56-1",
+     "min": 0.1,
+     "max": 1.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "82919-37-7",
+     "min": 0.1,
+     "max": 1.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "96-29-7",
+     "min": 0.1,
+     "max": 1.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "136-52-7",
+     "min": 0.1,
+     "max": 1.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    }
+   ]
+  },
+  {
+   "id": "en05",
+   "language": "en",
+   "company": "Henkel",
+   "url": "https://www.farnell.com/datasheets/4827148.pdf",
+   "sha256": "b75bcae1165e430770175478ab228c7a9c446085caf241f69cc9ede651ce9210",
+   "components": [
+    {
+     "cas": "4253-34-3",
+     "min": 1.0,
+     "max": 3.0,
+     "inclusive": [
+      true,
+      false
+     ]
+    },
+    {
+     "cas": "556-67-2",
+     "min": 0.1,
+     "max": 1.0,
+     "inclusive": [
+      true,
+      false
+     ]
+    },
+    {
+     "cas": "541-02-6",
+     "min": 0.1,
+     "max": 1.0,
+     "inclusive": [
+      true,
+      false
+     ]
+    },
+    {
+     "cas": "540-97-6",
+     "min": 0.1,
+     "max": 1.0,
+     "inclusive": [
+      true,
+      false
+     ]
+    }
+   ]
+  },
+  {
+   "id": "en06",
+   "language": "en",
+   "company": "Henkel",
+   "url": "https://www.farnell.com/datasheets/3202646.pdf",
+   "sha256": "a8b08324978f8db875adef7a655e13309538d511c33d47280efd9145b555c573",
+   "components": [
+    {
+     "cas": "67-64-1",
+     "min": 25.0,
+     "max": 50.0,
+     "inclusive": [
+      true,
+      false
+     ]
+    },
+    {
+     "cas": "74-98-6",
+     "min": 10.0,
+     "max": 25.0,
+     "inclusive": [
+      true,
+      false
+     ]
+    },
+    {
+     "cas": "78-93-3",
+     "min": 10.0,
+     "max": 25.0,
+     "inclusive": [
+      true,
+      false
+     ]
+    },
+    {
+     "cas": "109-66-0",
+     "min": 2.5,
+     "max": 10.0,
+     "inclusive": [
+      true,
+      false
+     ]
+    },
+    {
+     "cas": "1174921-69-7",
+     "min": 2.5,
+     "max": 10.0,
+     "inclusive": [
+      true,
+      false
+     ]
+    }
+   ]
+  },
+  {
+   "id": "en15",
+   "language": "en",
+   "company": "Ecolab",
+   "url": "https://assets.pim.ecolab.com/media/Original/10087/US-Z8-923535-INDUSTRIAL%20DEGREASER%20%28ECOLAB%20SCIENTIFIC%20CLEAN%29.PDF",
+   "sha256": "e99dfcc807e92d7725aa649c43f3965452c65fa4de414fef457f4a65979fbce4",
+   "components": [
+    {
+     "cas": "25155-30-0",
+     "min": 3.0,
+     "max": 7.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "112-34-5",
+     "min": 1.0,
+     "max": 5.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "64-02-8",
+     "min": 1.0,
+     "max": 5.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "1310-73-2",
+     "min": 0.1,
+     "max": 1.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    }
+   ]
+  },
+  {
+   "id": "en35",
+   "language": "en",
+   "company": "Ecolab",
+   "url": "https://hdsupplysolutions.com/wcsstore/ExtendedSitesCatalogAssetStore/product/fm/additional/41/410443_MSDS-PDF.PDF",
+   "sha256": "2a23cb0c21d0528db96d35ec41796db968f23eef7cb93989b8c305a4992f3a63",
+   "components": [
+    {
+     "cas": "160875-66-1",
+     "min": 10.0,
+     "max": 30.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "111-90-0",
+     "min": 5.0,
+     "max": 10.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "1300-72-7",
+     "min": 1.0,
+     "max": 5.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    }
+   ]
+  },
+  {
+   "id": "en20",
+   "language": "en",
+   "company": "Shell",
+   "url": "https://www.perma-tec.com/_Resources/Lubricants/Shell/Shell_Gadus_1963_MSDS_en.pdf",
+   "sha256": "7a7fc8609cda04ed0986250e3f0437eda111f5c61e53c7743a58b96b05c2a22f",
+   "components": [
+    {
+     "cas": "125643-61-0",
+     "min": 1.0,
+     "max": 3.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "26780-96-1",
+     "min": 1.0,
+     "max": 3.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "12006-96-1",
+     "min": 1.0,
+     "max": 2.9,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "91273-04-0",
+     "min": 0.01,
+     "max": 0.09,
+     "inclusive": [
+      true,
+      true
+     ]
+    }
+   ]
+  },
+  {
+   "id": "en21",
+   "language": "en",
+   "company": "Castrol",
+   "url": "https://www.perma-tec.com/_Resources/Lubricants/Castrol%20BP/Tribol_GR_100_0_PD_MSDS_en.pdf",
+   "sha256": "3112994e307e4ff6b8d9f532dd0baa0bd48fe12317adc9958a087831b4736bd7",
+   "components": [
+    {
+     "cas": null,
+     "min": null,
+     "max": 3.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": null,
+     "min": null,
+     "max": 1.0,
+     "inclusive": [
+      true,
+      false
+     ]
+    },
+    {
+     "cas": "4306-88-1",
+     "min": null,
+     "max": 1.0,
+     "inclusive": [
+      true,
+      false
+     ]
+    }
+   ]
+  },
+  {
+   "id": "en22",
+   "language": "en",
+   "company": "Shell",
+   "url": "https://www.komatsu.com/content/dam/komatsu/photos-images/parts/attachments/SDS-%20Safety%20Data%20Sheet%20(English)/Grease_G2Li_English_2017_US.PDF",
+   "sha256": "7039e18b48eb83e2668b0a42044522623b2efea74e314c91ee99789bc3687301",
+   "components": [
+    {
+     "cas": "12001-85-3",
+     "min": 0.1,
+     "max": 0.24,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "1338-24-5",
+     "min": 0.1,
+     "max": 0.5,
+     "inclusive": [
+      true,
+      true
+     ]
+    }
+   ]
+  },
+  {
+   "id": "en23",
+   "language": "en",
+   "company": "Zep",
+   "url": "https://www.zoro.com/static/cms/enhanced_pdf/fdccddbe-626d-408b-9ee3-072c569f8deb.pdf",
+   "sha256": "ddb9818b0a8426f32aa9001d6211c7ff6e42a95ea07aff5d4ff9151f90e1ae31",
+   "components": [
+    {
+     "cas": "68439-46-3",
+     "min": 1.0,
+     "max": 3.0,
+     "inclusive": [
+      true,
+      false
+     ]
+    },
+    {
+     "cas": "64366-70-7",
+     "min": 1.0,
+     "max": 3.0,
+     "inclusive": [
+      true,
+      false
+     ]
+    }
+   ]
+  },
+  {
+   "id": "en24",
+   "language": "en",
+   "company": "Zep",
+   "url": "https://www.zoro.com/static/cms/enhanced_pdf/ZEP%20SALES%20&%20SERVICE%20DBA%20ZEP%20INC_U49910xxe43095.pdf",
+   "sha256": "d3b65b991eed840b286cd6bc5719add0edf4e48d51e49133ed272d6b9d6d05cd",
+   "components": [
+    {
+     "cas": "497-19-8",
+     "min": 3.0,
+     "max": 5.0,
+     "inclusive": [
+      true,
+      false
+     ]
+    },
+    {
+     "cas": "68439-46-3",
+     "min": 1.0,
+     "max": 3.0,
+     "inclusive": [
+      true,
+      false
+     ]
+    },
+    {
+     "cas": "68515-73-1",
+     "min": 1.0,
+     "max": 3.0,
+     "inclusive": [
+      true,
+      false
+     ]
+    }
+   ]
+  },
+  {
+   "id": "en34",
+   "language": "en",
+   "company": "Jotun",
+   "url": "https://www.jotun.com/api-b2b/v1/datasheets/download/merged?selectedFiles=54775",
+   "sha256": "abde6f148da0d85c4f5823c771fa784df666e40f318d283966c63608b65c0ce1",
+   "components": [
+    {
+     "cas": "67-63-0",
+     "min": null,
+     "max": 50.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "64-17-5",
+     "min": null,
+     "max": 25.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "78-10-4",
+     "min": null,
+     "max": 10.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    }
+   ]
+  },
+  {
+   "id": "en37",
+   "language": "en",
+   "company": "Cardinal",
+   "url": "https://cdn.shopify.com/s/files/1/0263/2440/2247/files/CARDINAL_PAINT_A-2000-Series-sds.pdf",
+   "sha256": "2599ffb8ffa47d4bee36a651cace8e9104c7a8799ebd8d55e418ac44f5b321cf",
+   "components": [
+    {
+     "cas": "67-64-1",
+     "min": 25.0,
+     "max": 30.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "74-98-6",
+     "min": 25.0,
+     "max": 30.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "110-19-0",
+     "min": 10.0,
+     "max": 15.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "64742-89-8",
+     "min": 5.0,
+     "max": 10.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "67-63-0",
+     "min": 1.0,
+     "max": 5.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "111-76-2",
+     "min": 1.0,
+     "max": 5.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "78-93-3",
+     "min": 1.0,
+     "max": 5.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "100-41-4",
+     "min": 0.1,
+     "max": 0.5,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "13463-67-7",
+     "min": 0.0,
+     "max": 60.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "1333-86-4",
+     "min": 0.0,
+     "max": 40.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    }
+   ]
+  },
+  {
+   "id": "en40",
+   "language": "en",
+   "company": "MG-Chemicals",
+   "url": "https://www.farnell.com/datasheets/3203180.pdf",
+   "sha256": "35bc2cb51f9acc672fb05c2ca3fb9d867bcb9399178d90068853655ffc596031",
+   "components": [
+    {
+     "cas": "1333-86-4",
+     "min": 12.0,
+     "max": 12.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "12001-85-3",
+     "min": 2.0,
+     "max": 2.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "112945-52-5",
+     "min": 0.3,
+     "max": 0.3,
+     "inclusive": [
+      true,
+      true
+     ]
+    }
+   ]
+  },
+  {
+   "id": "en41",
+   "language": "en",
+   "company": "Electrolube",
+   "url": "https://www.farnell.com/datasheets/3202310.pdf",
+   "sha256": "c3f62fc24b560b5b1985ea47375e22a71dfe06c8bd608168abe492471d1e8ff4",
+   "components": [
+    {
+     "cas": "110-82-7",
+     "min": 30.0,
+     "max": 60.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "67-63-0",
+     "min": 10.0,
+     "max": 30.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "107-98-2",
+     "min": 10.0,
+     "max": 30.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "64742-49-0",
+     "min": 5.0,
+     "max": 10.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "124-38-9",
+     "min": 1.0,
+     "max": 5.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    }
+   ]
+  },
+  {
+   "id": "en42",
+   "language": "en",
+   "company": "Electrolube",
+   "url": "https://www.farnell.com/datasheets/3110709.pdf",
+   "sha256": "347f052f9db56ab42e2bf2f6745e4085c2ed639ac987b112f58446dbbf5447c8",
+   "components": [
+    {
+     "cas": "123-86-4",
+     "min": 30.0,
+     "max": 60.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "64-17-5",
+     "min": 1.0,
+     "max": 5.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": null,
+     "min": 1.0,
+     "max": 5.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    }
+   ]
+  },
+  {
+   "id": "en47",
+   "language": "en",
+   "company": "Fuchs",
+   "url": "https://www.perma-tec.com/_Resources/Lubricants/Fuchs/CASSIDA_GREASE_RLS_00_MSDS_en.pdf",
+   "sha256": "cfed0a09c2a28316d38ca5a74035ef6c64721d96712ffb7d720b6a7484f022c1",
+   "components": []
+  },
+  {
+   "id": "en48",
+   "language": "en",
+   "company": "Fuchs",
+   "url": "https://www.perma-tec.com/_Resources/Lubricants/Fuchs/RENOLIT_MO_2_MSDS_en.pdf",
+   "sha256": "1484dd24fd4297cc648307d01efbd2185f8c953d9dffcd493dabba80a4f946e6",
+   "components": [
+    {
+     "cas": null,
+     "min": 1.0,
+     "max": 5.0,
+     "inclusive": [
+      true,
+      false
+     ]
+    },
+    {
+     "cas": null,
+     "min": 0.1,
+     "max": 1.0,
+     "inclusive": [
+      true,
+      false
+     ]
+    },
+    {
+     "cas": null,
+     "min": 0.01,
+     "max": 0.25,
+     "inclusive": [
+      true,
+      false
+     ]
+    }
+   ]
+  },
+  {
+   "id": "en49",
+   "language": "en",
+   "company": "TotalEnergies",
+   "url": "https://www.perma-tec.com/_Resources/Lubricants/Total/CERAN_XM_320_MSDS_en.pdf",
+   "sha256": "ceda00009677130041218f4ccb022b28167f5dc9811db25c145465d30c203e6f",
+   "components": [
+    {
+     "cas": "68584-23-6",
+     "min": null,
+     "max": 10.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "70024-69-0",
+     "min": null,
+     "max": 3.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "61789-86-4",
+     "min": null,
+     "max": 3.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "1335202-81-7",
+     "min": null,
+     "max": 3.0,
+     "inclusive": [
+      true,
+      false
+     ]
+    },
+    {
+     "cas": "68411-46-1",
+     "min": null,
+     "max": 1.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": null,
+     "min": null,
+     "max": 0.3,
+     "inclusive": [
+      true,
+      true
+     ]
+    }
+   ]
+  },
+  {
+   "id": "en50",
+   "language": "en",
+   "company": "TotalEnergies",
+   "url": "https://www.perma-tec.com/_Resources/Lubricants/Total/MULTIS_COMPLEX_S_2_A_MSDS_en.pdf",
+   "sha256": "3e7898709047a972181fac3693702ad758e7df14644d98662c4573df05bec189",
+   "components": [
+    {
+     "cas": "38900-29-7",
+     "min": null,
+     "max": 5.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "68457-79-4",
+     "min": null,
+     "max": 2.5,
+     "inclusive": [
+      true,
+      false
+     ]
+    },
+    {
+     "cas": "68411-46-1",
+     "min": null,
+     "max": 3.0,
+     "inclusive": [
+      true,
+      false
+     ]
+    },
+    {
+     "cas": "64743-00-6",
+     "min": null,
+     "max": 3.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "15337-18-5",
+     "min": null,
+     "max": 3.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "8007-24-7",
+     "min": null,
+     "max": 0.3,
+     "inclusive": [
+      true,
+      true
+     ]
+    }
+   ]
+  },
+  {
+   "id": "en51",
+   "language": "en",
+   "company": "3M",
+   "url": "https://cdn11.bigcommerce.com/s-jifykode7m/product_images/uploaded_images/msds/SGP87817.pdf",
+   "sha256": "5cd1d2a5b899740db4895c2a95bf6864882fe48bf244bc42b1e6ac00062a4628",
+   "components": [
+    {
+     "cas": "68611-50-7",
+     "min": 60.0,
+     "max": 70.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "471-34-1",
+     "min": 10.0,
+     "max": 20.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "68441-17-8",
+     "min": 10.0,
+     "max": 15.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "67762-90-7",
+     "min": 0.5,
+     "max": 3.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "13463-67-7",
+     "min": 0.5,
+     "max": 1.5,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "25085-99-8",
+     "min": 0.1,
+     "max": 0.5,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "9003-35-4",
+     "min": 0.1,
+     "max": 0.5,
+     "inclusive": [
+      true,
+      true
+     ]
+    }
+   ]
+  },
+  {
+   "id": "en52",
+   "language": "en",
+   "company": "PPG",
+   "url": "https://cdn11.bigcommerce.com/s-jifykode7m/product_images/uploaded_images/msds/SGP192618.pdf",
+   "sha256": "0259cc0e95308c7e189f882cc120240bd368377c10e9b9daa15720909eaad25e",
+   "components": [
+    {
+     "cas": "780-69-8",
+     "min": 10.0,
+     "max": 20.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": null,
+     "min": 10.0,
+     "max": 15.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "70131-67-8",
+     "min": 5.0,
+     "max": 10.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "14808-60-7",
+     "min": null,
+     "max": 1.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "872-50-4",
+     "min": null,
+     "max": 1.0,
+     "inclusive": [
+      true,
+      false
+     ]
+    },
+    {
+     "cas": "1067-33-0",
+     "min": null,
+     "max": 1.0,
+     "inclusive": [
+      true,
+      false
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ja01",
+   "language": "ja",
+   "company": "花王",
+   "url": "https://chemical.kao.com/content/dam/sites/kao/chemical-kao-com/ja/products/sds_jpja_B0001827.pdf",
+   "sha256": "9ea7c9aab21ad0b3428b736ab100d0da2e1fbabab691838693007abe820ff780",
+   "components": [
+    {
+     "cas": "68585-34-2",
+     "min": 25.0,
+     "max": 30.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ja03",
+   "language": "ja",
+   "company": "富士フイルム和光(AccuStandard)",
+   "url": "https://labchem-wako.fujifilm.com/sds/W01ACSA-031JGHEJP.pdf",
+   "sha256": "b25676bfea3b1c28749269ea7f783369e70407f51000777f824e8ae89c0f3b66",
+   "components": [
+    {
+     "cas": "87-86-5",
+     "min": 100.0,
+     "max": 100.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ja05",
+   "language": "ja",
+   "company": "ENEOS",
+   "url": "https://www.eneos.co.jp/business/sds/pdf/45547_r.pdf",
+   "sha256": "f070a787627cdc24ed44e00abef2ce568aca6a46acd80d32b60404f6fc675749",
+   "components": [
+    {
+     "cas": null,
+     "min": 99.0,
+     "max": 100.0,
+     "inclusive": [
+      true,
+      false
+     ]
+    },
+    {
+     "cas": null,
+     "min": null,
+     "max": 1.0,
+     "inclusive": [
+      true,
+      false
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ja06",
+   "language": "ja",
+   "company": "ENEOS",
+   "url": "https://www.eneos.co.jp/business/sds/pdf/52538_r.pdf",
+   "sha256": "fe039111c18954e3854ac074f2f96842d8ac3976d26d872316774d2b4c445bd1",
+   "components": [
+    {
+     "cas": null,
+     "min": 80.0,
+     "max": 90.0,
+     "inclusive": [
+      true,
+      false
+     ]
+    },
+    {
+     "cas": null,
+     "min": null,
+     "max": 20.0,
+     "inclusive": [
+      true,
+      false
+     ]
+    },
+    {
+     "cas": null,
+     "min": 8.0,
+     "max": 13.0,
+     "inclusive": [
+      true,
+      false
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ja08",
+   "language": "ja",
+   "company": "シーカ",
+   "url": "https://jpn.sika.com/dam/dms/jp01/roofing/sds/Adhesive/SDS_CM%EF%BE%8E%EF%BE%9E%EF%BE%9D%EF%BE%84%EF%BE%9ES.pdf",
+   "sha256": "4c9166c41cbdf42dba0aaba1787857cadbb0526207fb8b1074f8b777011b232a",
+   "components": [
+    {
+     "cas": null,
+     "min": 22.5,
+     "max": 25.5,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "8050-09-7",
+     "min": null,
+     "max": 1.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "128-37-0",
+     "min": null,
+     "max": 0.5,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "1314-13-2",
+     "min": null,
+     "max": 0.5,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "108-88-3",
+     "min": 50.0,
+     "max": 60.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "67-64-1",
+     "min": 5.0,
+     "max": 15.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "1330-20-7",
+     "min": null,
+     "max": 5.0,
+     "inclusive": [
+      true,
+      false
+     ]
+    },
+    {
+     "cas": "100-41-4",
+     "min": null,
+     "max": 5.0,
+     "inclusive": [
+      true,
+      false
+     ]
+    },
+    {
+     "cas": "117-81-7",
+     "min": null,
+     "max": 2.0,
+     "inclusive": [
+      true,
+      false
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ja12",
+   "language": "ja",
+   "company": "内藤塗料",
+   "url": "https://www.fanuc.co.jp/ja/product/sds/pdf/roboshot/A-97155-00246JA_01.pdf",
+   "sha256": "97c3f0f11595002869a5431d12646dc90114fca6f139796b08cbcf4385ccef1c",
+   "components": [
+    {
+     "cas": "50-00-0",
+     "min": 0.31,
+     "max": 0.31,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "100-41-4",
+     "min": 7.7,
+     "max": 7.7,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "1330-20-7",
+     "min": 6.9,
+     "max": 6.9,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "95-63-6",
+     "min": 4.1,
+     "max": 4.1,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "108-67-8",
+     "min": 1.1,
+     "max": 1.1,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "13463-67-7",
+     "min": 20.0,
+     "max": 25.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "78-83-1",
+     "min": 5.0,
+     "max": 10.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "64742-95-6",
+     "min": 5.0,
+     "max": 10.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "7631-86-9",
+     "min": 1.0,
+     "max": 5.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "67-56-1",
+     "min": 1.0,
+     "max": 5.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "71-36-3",
+     "min": 0.1,
+     "max": 1.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "98-82-8",
+     "min": 0.1,
+     "max": 1.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": null,
+     "min": 15.0,
+     "max": 20.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ja13",
+   "language": "ja",
+   "company": "サンデーペイント",
+   "url": "https://www.fanuc.co.jp/ja/product/sds/pdf/roboshot/A-97155-00251JA_02.pdf",
+   "sha256": "a9655acbf7fc1e8186f2cb4574d54cc52d877ee808b20125d802e07ba53e9e68",
+   "components": [
+    {
+     "cas": "123-86-4",
+     "min": 16.0,
+     "max": 16.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "141-78-6",
+     "min": 12.0,
+     "max": 12.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "763-69-9",
+     "min": 1.0,
+     "max": 5.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "9004-70-0",
+     "min": 1.0,
+     "max": 5.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "108-83-8",
+     "min": 1.0,
+     "max": 5.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "108-94-1",
+     "min": 1.3,
+     "max": 1.3,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "78-83-1",
+     "min": 0.3,
+     "max": 0.3,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "13463-67-7",
+     "min": 1.0,
+     "max": 5.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "67-63-0",
+     "min": 1.4,
+     "max": 1.4,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "1333-86-4",
+     "min": 0.1,
+     "max": 1.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "71-23-8",
+     "min": 0.1,
+     "max": 1.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "115-10-6",
+     "min": 40.0,
+     "max": 50.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ja21",
+   "language": "ja",
+   "company": "アトムサポート",
+   "url": "https://aimg.as-1.co.jp/c/65/2515/21/65251521msds.pdf",
+   "sha256": "accac9a666efe7b47664714e9983ed83b9e633fa4709ad88562618bd929d0672",
+   "components": [
+    {
+     "cas": "115-10-6",
+     "min": 40.0,
+     "max": 50.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "1330-20-7",
+     "min": 10.0,
+     "max": 20.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "100-41-4",
+     "min": 10.0,
+     "max": 20.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": null,
+     "min": 10.0,
+     "max": 20.0,
+     "inclusive": [
+      true,
+      true
+     ],
+     "optional": true
+    },
+    {
+     "cas": "111-76-2",
+     "min": null,
+     "max": 5.0,
+     "inclusive": [
+      true,
+      false
+     ]
+    },
+    {
+     "cas": "71-36-3",
+     "min": null,
+     "max": 5.0,
+     "inclusive": [
+      true,
+      false
+     ]
+    },
+    {
+     "cas": "13463-67-7",
+     "min": null,
+     "max": 5.0,
+     "inclusive": [
+      true,
+      false
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ja22",
+   "language": "ja",
+   "company": "花王",
+   "url": "https://aimg.as-1.co.jp/c/62/3785/06/62378506msds.pdf",
+   "sha256": "2021d82441a83c2fb28aeec1e173b0ae27e843b5e42c2c834d0d4588c96a22ae",
+   "components": [
+    {
+     "cas": null,
+     "state": "not_stated",
+     "min": null,
+     "max": null
+    },
+    {
+     "cas": null,
+     "state": "not_stated",
+     "min": null,
+     "max": null
+    },
+    {
+     "cas": null,
+     "state": "not_stated",
+     "min": null,
+     "max": null
+    },
+    {
+     "cas": null,
+     "state": "not_stated",
+     "min": null,
+     "max": null
+    },
+    {
+     "cas": null,
+     "state": "not_stated",
+     "min": null,
+     "max": null
+    },
+    {
+     "cas": null,
+     "state": "not_stated",
+     "min": null,
+     "max": null
+    }
+   ]
+  },
+  {
+   "id": "ja25",
+   "language": "ja",
+   "company": "セメダイン",
+   "url": "https://aimg.as-1.co.jp/c/1/6381/13/01638113msds.pdf",
+   "sha256": "6fa4d6be9a911a91e532befb9cea29e7b751aafa877210fe92f5ce83d3b0c6e3",
+   "components": [
+    {
+     "cas": null,
+     "min": 1.0,
+     "max": 5.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": null,
+     "min": 1.0,
+     "max": 3.0,
+     "inclusive": [
+      true,
+      false
+     ]
+    },
+    {
+     "cas": "1333-86-4",
+     "min": 0.1,
+     "max": 1.0,
+     "inclusive": [
+      true,
+      false
+     ]
+    },
+    {
+     "cas": null,
+     "min": 0.1,
+     "max": 1.0,
+     "inclusive": [
+      true,
+      false
+     ]
+    },
+    {
+     "cas": null,
+     "min": 90.0,
+     "max": 100.0,
+     "inclusive": [
+      true,
+      true
+     ],
+     "optional": true
+    }
+   ]
+  },
+  {
+   "id": "ja27",
+   "language": "ja",
+   "company": "セメダイン",
+   "url": "https://aimg.as-1.co.jp/c/67/5641/13/67564113msds.pdf",
+   "sha256": "e72c5cfe987300d9439142e69178d9d3d899a72c7db7b99ae88f1c66805a03e0",
+   "components": [
+    {
+     "cas": "78-93-3",
+     "min": 60.0,
+     "max": 70.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "108-95-2",
+     "min": 0.1,
+     "max": 1.0,
+     "inclusive": [
+      true,
+      false
+     ]
+    },
+    {
+     "cas": null,
+     "min": 0.1,
+     "max": 1.0,
+     "inclusive": [
+      true,
+      false
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ja26",
+   "language": "ja",
+   "company": "東亞合成",
+   "url": "https://aimg.as-1.co.jp/c/61/2810/23/61281023msdss.pdf",
+   "sha256": "0caf0284b19cb1b0fad902d465a579d35e395fa007262e8e3b6bf633b348b63e",
+   "components": [
+    {
+     "cas": "7085-85-0",
+     "min": 95.0,
+     "max": null,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": null,
+     "state": "not_stated",
+     "min": null,
+     "max": null,
+     "optional": true
+    }
+   ]
+  },
+  {
+   "id": "ja28",
+   "language": "ja",
+   "company": "エンジニア",
+   "url": "https://aimg.as-1.co.jp/c/65/0261/48/65026148msds.pdf",
+   "sha256": "52052ddb9949c60b5497661ec54253dfbdcdb492d148a41aa87a92c613a3771e",
+   "components": [
+    {
+     "cas": null,
+     "min": 40.0,
+     "max": 50.0,
+     "inclusive": [
+      true,
+      false
+     ]
+    },
+    {
+     "cas": null,
+     "min": 5.0,
+     "max": 15.0,
+     "inclusive": [
+      true,
+      false
+     ]
+    },
+    {
+     "cas": "68551-17-7",
+     "min": 10.0,
+     "max": 20.0,
+     "inclusive": [
+      true,
+      false
+     ]
+    },
+    {
+     "cas": "74-98-6",
+     "min": 5.0,
+     "max": 15.0,
+     "inclusive": [
+      true,
+      false
+     ]
+    },
+    {
+     "cas": null,
+     "min": 1.0,
+     "max": 5.0,
+     "inclusive": [
+      true,
+      false
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ja29",
+   "language": "ja",
+   "company": "スリーボンド",
+   "url": "https://aimg.as-1.co.jp/c/69/5777/47/69577747msds.pdf",
+   "sha256": "ae3a58c6b0e0765f22cf18192190063aac3fafefdcc0a19105c355c2a9ba0351",
+   "components": [
+    {
+     "cas": "106-97-8",
+     "min": 35.0,
+     "max": 45.0,
+     "inclusive": [
+      true,
+      false
+     ]
+    },
+    {
+     "cas": "111-76-2",
+     "min": 0.1,
+     "max": 1.0,
+     "inclusive": [
+      true,
+      false
+     ]
+    },
+    {
+     "cas": "74-98-6",
+     "min": 10.0,
+     "max": 20.0,
+     "inclusive": [
+      true,
+      false
+     ]
+    },
+    {
+     "cas": null,
+     "min": 15.0,
+     "max": 25.0,
+     "inclusive": [
+      true,
+      false
+     ]
+    },
+    {
+     "cas": null,
+     "min": 15.0,
+     "max": 25.0,
+     "inclusive": [
+      true,
+      false
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ja31",
+   "language": "ja",
+   "company": "関東化学工業",
+   "url": "https://aimg.as-1.co.jp/c/64/8390/93/64839093msds.pdf",
+   "sha256": "abec659440911ccf5d6ba26db2c716f1c358603c9831f27175d51909afd06972",
+   "components": [
+    {
+     "cas": "2440-22-4",
+     "min": null,
+     "max": 1.0,
+     "inclusive": [
+      true,
+      false
+     ]
+    },
+    {
+     "cas": null,
+     "min": null,
+     "max": 1.0,
+     "inclusive": [
+      true,
+      false
+     ]
+    },
+    {
+     "cas": "1330-20-7",
+     "min": 1.0,
+     "max": 10.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "64-17-5",
+     "min": 1.0,
+     "max": 10.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "67-56-1",
+     "min": null,
+     "max": 1.0,
+     "inclusive": [
+      true,
+      false
+     ]
+    },
+    {
+     "cas": "108-88-3",
+     "min": 10.0,
+     "max": 20.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "100-41-4",
+     "min": 1.0,
+     "max": 10.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "108-87-2",
+     "min": 30.0,
+     "max": 40.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "67-63-0",
+     "min": null,
+     "max": 1.0,
+     "inclusive": [
+      true,
+      false
+     ]
+    },
+    {
+     "cas": "25551-13-7",
+     "min": 1.0,
+     "max": 10.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "88-24-4",
+     "min": null,
+     "max": 1.0,
+     "inclusive": [
+      true,
+      false
+     ]
+    },
+    {
+     "cas": "111-84-2",
+     "min": 1.0,
+     "max": 10.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "98-82-8",
+     "min": null,
+     "max": 1.0,
+     "inclusive": [
+      true,
+      false
+     ]
+    },
+    {
+     "cas": "9003-55-8",
+     "min": 1.0,
+     "max": 10.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ja33",
+   "language": "ja",
+   "company": "P&G",
+   "url": "https://aimg.as-1.co.jp/c/60/3309/94/60330994msds.pdf",
+   "sha256": "7ea69894bf0cc0bf8add06229eb543e94b79c1c7596e052bd738654be3f36e53",
+   "components": [
+    {
+     "cas": "32210-23-4",
+     "min": 40.0,
+     "max": 100.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "1119-40-0",
+     "min": 5.0,
+     "max": 10.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "115-95-7",
+     "min": 5.0,
+     "max": 10.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "54464-57-2",
+     "min": 1.0,
+     "max": 5.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "107-75-5",
+     "min": 1.0,
+     "max": 5.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "58567-11-6",
+     "min": 1.0,
+     "max": 5.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "627-93-0",
+     "min": 1.0,
+     "max": 5.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "5392-40-5",
+     "min": 1.0,
+     "max": 5.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "104-55-2",
+     "min": 1.0,
+     "max": 5.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "23787-90-8",
+     "min": 1.0,
+     "max": 5.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "121-32-4",
+     "min": 1.0,
+     "max": 5.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "24851-98-7",
+     "min": 1.0,
+     "max": 5.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "78-70-6",
+     "min": 1.0,
+     "max": 5.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "20665-85-4",
+     "min": 0.0,
+     "max": 1.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "97-53-0",
+     "min": 0.0,
+     "max": 1.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "11028-42-5",
+     "min": 0.0,
+     "max": 1.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "141-12-8",
+     "min": 0.0,
+     "max": 1.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "84238-29-9",
+     "min": 0.0,
+     "max": 1.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "8050-07-5",
+     "min": 0.0,
+     "max": 1.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "144020-22-4",
+     "min": 0.0,
+     "max": 1.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ja34",
+   "language": "ja",
+   "company": "スリーボンド",
+   "url": "https://aimg.as-1.co.jp/c/69/6859/41/69685941msds1.pdf",
+   "sha256": "41518b424c58220bf3f5008e7af2f48496fa481330ba023d8dc68c2569ebbf1d",
+   "components": [
+    {
+     "cas": "25068-38-6",
+     "min": 40.0,
+     "max": 50.0,
+     "inclusive": [
+      true,
+      false
+     ]
+    },
+    {
+     "cas": null,
+     "min": 50.0,
+     "max": 60.0,
+     "inclusive": [
+      true,
+      false
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ja35",
+   "language": "ja",
+   "company": "アトムサポート",
+   "url": "https://aimg.as-1.co.jp/c/68/5251/60/68525144msds.pdf",
+   "sha256": "6c94665cd5e8ff60187ddb5b23b57ce53303a1e03daff2ede70aabbfb28dd19d",
+   "components": [
+    {
+     "cas": "64742-48-9",
+     "min": 60.0,
+     "max": 70.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ja38",
+   "language": "ja",
+   "company": "和協化学",
+   "url": "https://aimg.as-1.co.jp/c/60/6729/63/60672963msds.pdf",
+   "sha256": "d503caab1c4c5c5a72610a051a36b7861398cc3762d6805fc9c1a3a234963149",
+   "components": [
+    {
+     "cas": "1310-58-3",
+     "min": 70.0,
+     "max": 70.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "1310-73-2",
+     "min": 20.0,
+     "max": 20.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": null,
+     "state": "not_stated",
+     "min": null,
+     "max": null,
+     "optional": true
+    }
+   ]
+  },
+  {
+   "id": "ja39",
+   "language": "ja",
+   "company": "メルク",
+   "url": "https://aimg.as-1.co.jp/c/1/6771/19/1-6771-19_msds.pdf",
+   "sha256": "ed280c06f6b9b44b00935f4f9e86af8bbb556827449d9be3d62d943942a025d4",
+   "components": [
+    {
+     "cas": "68-11-1",
+     "min": 9.0,
+     "max": 9.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "7647-01-0",
+     "min": 30.0,
+     "max": 30.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ja40",
+   "language": "ja",
+   "company": "スマイル・ライフ",
+   "url": "https://aimg.as-1.co.jp/c/63/2576/08/63257606msds.pdf",
+   "sha256": "6b0b4ee403ac19974096ebcb2cacd48ce21ebdba48a11011bce2d863b55a6da1",
+   "components": [
+    {
+     "cas": "10049-04-4",
+     "min": 5.0,
+     "max": 5.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ja41",
+   "language": "ja",
+   "company": "横浜油脂",
+   "url": "https://aimg.as-1.co.jp/c/64/7723/70/64772370msds.pdf",
+   "sha256": "30c193871f5d21ae44ee74736f044d2a2a720ec9f6a6ab3e99f0772ecc7a48c0",
+   "components": [
+    {
+     "cas": "15630-89-4",
+     "state": "not_stated",
+     "min": null,
+     "max": null
+    },
+    {
+     "cas": "497-19-8",
+     "state": "not_stated",
+     "min": null,
+     "max": null
+    },
+    {
+     "cas": "144-55-8",
+     "state": "not_stated",
+     "min": null,
+     "max": null
+    }
+   ]
+  },
+  {
+   "id": "ja42",
+   "language": "ja",
+   "company": "メルク",
+   "url": "https://aimg.as-1.co.jp/c/2/5464/03/6-8814-94_msds.pdf",
+   "sha256": "e9eeaec446e3c46ca96a6274f9f29d5fd045aa9f620935c51013a11c3be057af",
+   "components": [
+    {
+     "cas": "66-81-9",
+     "min": 50.0,
+     "max": 50.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "1310-73-2",
+     "min": 2.9,
+     "max": 2.9,
+     "inclusive": [
+      true,
+      true
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ja43",
+   "language": "ja",
+   "company": "アジレント",
+   "url": "https://aimg.as-1.co.jp/c/63/5731/20/63573120msds.pdf",
+   "sha256": "81bcd908b72dd967777a6d2aa8ebef8124d94a1610539a9bc2e2f32a0b19da68",
+   "components": [
+    {
+     "cas": "7697-37-2",
+     "min": 2.0,
+     "max": 5.0,
+     "inclusive": [
+      false,
+      true
+     ]
+    },
+    {
+     "cas": "7783-00-8",
+     "min": null,
+     "max": 0.1,
+     "inclusive": [
+      true,
+      false
+     ]
+    },
+    {
+     "cas": "7440-38-2",
+     "min": null,
+     "max": 0.1,
+     "inclusive": [
+      true,
+      false
+     ]
+    },
+    {
+     "cas": "10022-31-8",
+     "min": null,
+     "max": 0.1,
+     "inclusive": [
+      true,
+      false
+     ]
+    },
+    {
+     "cas": "7789-02-8",
+     "min": null,
+     "max": 0.1,
+     "inclusive": [
+      true,
+      false
+     ]
+    },
+    {
+     "cas": "17141-63-8",
+     "min": null,
+     "max": 0.1,
+     "inclusive": [
+      true,
+      false
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ja44",
+   "language": "ja",
+   "company": "エプソン",
+   "url": "https://aimg.as-1.co.jp/c/63/1553/92/63155392msds.pdf",
+   "sha256": "76f6c53ff4cfe5a4af6956c1cf5c0741fccd99a31e4dfc0c7588c38d468a222e",
+   "components": [
+    {
+     "cas": null,
+     "min": 45.0,
+     "max": 50.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": null,
+     "min": 25.0,
+     "max": 30.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "1333-86-4",
+     "min": 10.0,
+     "max": 15.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": null,
+     "min": 10.0,
+     "max": 15.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": null,
+     "min": 1.0,
+     "max": 5.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": null,
+     "min": 1.0,
+     "max": 5.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": null,
+     "min": 45.0,
+     "max": 50.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": null,
+     "min": 15.0,
+     "max": 25.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": null,
+     "min": 15.0,
+     "max": 20.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": null,
+     "min": 10.0,
+     "max": 20.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": null,
+     "min": 70.0,
+     "max": 75.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": null,
+     "min": 10.0,
+     "max": 15.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": null,
+     "min": 10.0,
+     "max": 15.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": null,
+     "min": 20.0,
+     "max": 30.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": null,
+     "min": 20.0,
+     "max": 30.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": null,
+     "min": 20.0,
+     "max": 25.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": null,
+     "min": 20.0,
+     "max": 25.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ja45",
+   "language": "ja",
+   "company": "不明(フラックス)",
+   "url": "https://aimg.as-1.co.jp/c/64/5105/11/64510511msds.pdf",
+   "sha256": "bb3c292e9188cad9ae52bc3833e7747cd86403d8011e64c6b15d0fd0ba7cb0ad",
+   "components": [
+    {
+     "cas": "67-63-0",
+     "state": "balance",
+     "min": null,
+     "max": null
+    },
+    {
+     "cas": "8050-09-7",
+     "min": 12.5,
+     "max": 14.5,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": null,
+     "min": 4.0,
+     "max": 5.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ja46",
+   "language": "ja",
+   "company": "イチネンケミカルズ",
+   "url": "https://aimg.as-1.co.jp/c/65/4268/06/65426806msds.pdf",
+   "sha256": "6af3493c358d6d748f35eb115fa78ca0c6f7967b2d3af33ab4d5217d7771be2f",
+   "components": [
+    {
+     "cas": "107-83-5",
+     "state": "ambiguous",
+     "min": null,
+     "max": null
+    },
+    {
+     "cas": "96-14-0",
+     "state": "ambiguous",
+     "min": null,
+     "max": null
+    },
+    {
+     "cas": "110-54-3",
+     "min": null,
+     "max": 1.0,
+     "inclusive": [
+      true,
+      false
+     ]
+    },
+    {
+     "cas": "64-17-5",
+     "min": 5.0,
+     "max": 15.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "74-98-6",
+     "min": 10.0,
+     "max": 20.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "106-97-8",
+     "min": null,
+     "max": 10.0,
+     "inclusive": [
+      true,
+      false
+     ]
+    },
+    {
+     "cas": "75-28-5",
+     "min": null,
+     "max": 5.0,
+     "inclusive": [
+      true,
+      false
+     ]
+    },
+    {
+     "cas": "124-38-9",
+     "min": null,
+     "max": 5.0,
+     "inclusive": [
+      true,
+      false
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ja48",
+   "language": "ja",
+   "company": "リンレイ",
+   "url": "https://aimg.as-1.co.jp/c/64/8884/43/64888443msds.pdf",
+   "sha256": "b30b2b0c453b7cea4deb57deda3885dd028130c2ec2d512d11f6aa4871f7394c",
+   "components": [
+    {
+     "cas": "7732-18-5",
+     "min": 50.0,
+     "max": 55.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": null,
+     "min": 25.0,
+     "max": 30.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "1344-28-1",
+     "min": 15.0,
+     "max": 15.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": null,
+     "min": 1.0,
+     "max": 5.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": null,
+     "min": 1.0,
+     "max": 5.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": null,
+     "min": 1.0,
+     "max": 5.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": "102-71-6",
+     "min": 0.5,
+     "max": 0.5,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": null,
+     "min": null,
+     "max": 1.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": null,
+     "min": null,
+     "max": 1.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    },
+    {
+     "cas": null,
+     "min": null,
+     "max": 1.0,
+     "inclusive": [
+      true,
+      true
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ja02",
+   "language": "ja",
+   "url": "https://labchem-wako.fujifilm.com/sds/W01RNDDTM100JGHEJP.pdf",
+   "company": "富士フイルム和光(R&D Systems)",
+   "skipped": "multi-part kit with a composition section per part; not transcribed"
+  }
+ ]
+}
