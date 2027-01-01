@@ -17,7 +17,7 @@ fn sheet(amount_confidence: f64) -> Vec<Page> {
             word("Composition/information", 25.0, 0.0, 0.99),
             word("on", 260.0, 0.0, 0.99),
             word("ingredients", 285.0, 0.0, 0.99),
-            word("10 - 20 %", 500.0, 41.0, amount_confidence),
+            word("10 - 20 wt%", 500.0, 41.0, amount_confidence),
             word("Component", 0.0, 20.0, 0.99),
             word("CAS No.", 300.0, 20.0, 0.99),
             word("Concentration", 500.0, 21.0, 0.99),
@@ -34,7 +34,7 @@ fn sheet(amount_confidence: f64) -> Vec<Page> {
 #[test]
 fn rows_and_cells_are_rebuilt_from_positions() {
     let (lines, positions) = lines_from_pages(&sheet(0.99)).unwrap();
-    assert_eq!(lines[2].text, "Toluene\t108-88-3\t10 - 20 %");
+    assert_eq!(lines[2].text, "Toluene\t108-88-3\t10 - 20 wt%");
     assert_eq!(positions[2].page, 1);
     assert_eq!(positions[2].r#box[0], 0.0);
 }
