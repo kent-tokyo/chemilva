@@ -131,6 +131,18 @@ Limits: layouts other than a table row, a one-item-per-line form or a name
 wrapped onto the line above end up in `unread`. Figures are in
 [`validation/sds-extraction`](../../validation/sds-extraction/README.md).
 
+### Words with positions (OCR)
+
+For a scanned page, give the words an OCR engine reports instead of lines:
+`{"pages": [{"words": [{"text": "108-88-3", "box": [300, 40, 380, 50], "confidence": 0.97}]}]}`
+(`box` is left, top, right, bottom with y growing downwards). The same JSON can be
+passed to `chemilva sds - --extract`. Rows and cells are rebuilt from the boxes, and
+`positions[i]` says where input line `i` is, so a source line can be highlighted on the
+page. A component read from a line with confidence below 0.8 is marked `low_confidence`
+and stays out of the draft. `needs_ocr` says whether a page's text layer is too thin or
+garbled to read. No OCR engine is included or depended on. Tables that are skewed or
+whose cells wrap over several rows are not rebuilt.
+
 ## MHLW data exchange format
 
 `from_mhlw` reads the SDS data exchange format published by the Japanese
