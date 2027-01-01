@@ -266,3 +266,19 @@ The limit is now the reading of table layouts, not the recognition: OCR matches 
 text layer except for two rows, where a dash in an empty cell was read as `1` or `一`
 ([mojifolia#3](https://github.com/kent-tokyo/mojifolia/issues/3)). These documents are
 development data, so this is not an accuracy figure for new documents.
+
+## Scanned PDFs from end to end
+
+`company_scans.py` turns the same 20 pages into PDFs that hold only an image (200 dpi)
+and scores the text of `chemilva mhlw extract-text`, with mojifolia 0.1.0
+(`local-v6.toml`, `--lang auto`) and with Tesseract 5 (`jpn+eng`). 2027-01-01, 4 cores.
+
+| | mojifolia, ja | Tesseract, ja | mojifolia, en | Tesseract, en |
+|---|---|---|---|---|
+| CAS numbers read | 68/68 | 66/68 | 53/53 | 44/53 |
+| Amounts on the CAS line | 54/67 | 44/67 | 32/53 | 31/53 |
+| Seconds for 10 pages | 41 | 39 | 55 | 28 |
+
+The figures differ from the comparison of the engines above because Chemilva renders
+at 300 dpi and uses Tesseract's plain text. English pages take longer with mojifolia
+because `auto` also tries the Korean model on lines without kana.

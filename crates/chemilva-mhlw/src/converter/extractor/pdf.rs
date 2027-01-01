@@ -1,8 +1,8 @@
-//! PDF text, with `pdftotext` and OCR as fallbacks, and image OCR.
+//! PDF text, with `pdftotext` and OCR as fallbacks.
 
 use std::path::Path;
 
-use super::read_decoded;
+use super::ocr::Ocr;
 use crate::error::SdsError;
 
 /// Character count below which we assume a PDF is image-only and attempt OCR.
@@ -101,31 +101,22 @@ pub(super) async fn extract_pdf_text(path: &Path) -> Result<String, SdsError> {
 
     // ③ Sparse text: likely a scanned PDF — attempt OCR fallback.
     let raw = if raw.trim().chars().count() < OCR_FALLBACK_THRESHOLD {
-        let ocr = tokio::task::spawn_blocking(move || ocr_pdf_with_tesseract(&path_c))
+        let ocr = tokio::task::spawn_blocking(move || ocr_pdf(&path_c))
             .await
             .unwrap_or_else(|e| Err(SdsError::Extract(e.to_string())));
 
         match ocr {
             Ok(text) if !text.trim().is_empty() => text,
             Err(e) => {
-                // Tesseract is unavailable — signal that vision OCR may help.
+                // OCR is unavailable — signal that vision OCR may help.
                 return Err(SdsError::ImageOnlyPdf(e.to_string()));
             }
-            Ok(_) => raw, // tesseract ran but produced nothing; keep sparse text
+            Ok(_) => raw, // OCR ran but produced nothing; keep sparse text
         }
     } else {
         raw
     };
     Ok(raw)
-}
-
-pub(super) fn ocr_image_with_tesseract(path: &Path) -> Result<String, SdsError> {
-    let tmp = tempfile::tempdir().map_err(|e| SdsError::Extract(format!("OCR tmpdir: {e}")))?;
-    let stem = tmp.path().join("ocr");
-    // An absolute path cannot be mistaken for a tesseract option.
-    let path = std::path::absolute(path).map_err(|e| SdsError::Extract(e.to_string()))?;
-    try_tesseract(&path, &stem, "jpn+eng").or_else(|_| try_tesseract(&path, &stem, "eng"))?;
-    read_decoded(&stem.with_extension("txt"))
 }
 
 // ---------------------------------------------------------------------------
@@ -164,14 +155,14 @@ fn pdftotext_fallback(path: &Path) -> Option<String> {
 }
 
 // ---------------------------------------------------------------------------
-// OCR fallback (pdftoppm + tesseract CLI)
+// OCR fallback (pdftoppm + mojifolia or tesseract CLI)
 // ---------------------------------------------------------------------------
 
-/// Convert every page of a PDF to PNG with pdftoppm, then OCR with tesseract.
+/// Convert every page of a PDF to PNG with pdftoppm, then OCR each page.
 ///
-/// Returns `Err` with an install hint if either tool is absent.
-/// Returns `Ok("")` only when tesseract ran but produced no text.
-fn ocr_pdf_with_tesseract(pdf_path: &Path) -> Result<String, SdsError> {
+/// Returns `Err` with an install hint if `pdftoppm` is absent.
+/// Returns `Ok("")` when no page gave any text.
+fn ocr_pdf(pdf_path: &Path) -> Result<String, SdsError> {
     use std::path::PathBuf;
 
     let tmp = tempfile::tempdir().map_err(|e| SdsError::Extract(format!("OCR tmpdir: {e}")))?;
@@ -219,48 +210,18 @@ fn ocr_pdf_with_tesseract(pdf_path: &Path) -> Result<String, SdsError> {
     }
 
     // Step 3 — OCR each page and concatenate.
-    let ocr_stem = tmp.path().join("ocr");
+    let ocr = Ocr::from_env();
     let mut combined = String::new();
-
     for png in &pngs {
-        // Try jpn+eng first (common for Japanese SDS); fall back to eng-only.
-        let ok = try_tesseract(png, &ocr_stem, "jpn+eng")
-            .or_else(|_| try_tesseract(png, &ocr_stem, "eng"))
-            .is_ok();
-
-        if ok {
-            let txt = ocr_stem.with_extension("txt");
-            if let Ok(page_text) = std::fs::read_to_string(&txt) {
-                combined.push_str(&page_text);
+        match ocr.read(png) {
+            Ok(text) => {
+                combined.push_str(&text);
                 combined.push('\n');
             }
+            Err(e) => tracing::warn!("{}: {e}", png.display()),
         }
     }
 
     // tmp dir is cleaned up on drop.
     Ok(combined)
-}
-
-fn try_tesseract(input: &Path, output_stem: &Path, lang: &str) -> Result<(), SdsError> {
-    let status = std::process::Command::new("tesseract")
-        .arg(input.to_str().unwrap_or(""))
-        .arg(output_stem.to_str().unwrap_or(""))
-        .args(["-l", lang])
-        .status()
-        .map_err(|e| {
-            SdsError::Extract(format!(
-                "tesseract not found ({e}). \
-             Install: `brew install tesseract tesseract-lang` / \
-             `apt install tesseract-ocr tesseract-ocr-jpn` / \
-             https://github.com/UB-Mannheim/tesseract/wiki"
-            ))
-        })?;
-
-    if !status.success() {
-        return Err(SdsError::Extract(format!(
-            "tesseract exited with {status} (lang={lang}; \
-             ensure the language pack is installed)"
-        )));
-    }
-    Ok(())
 }
