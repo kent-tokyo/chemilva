@@ -18,6 +18,11 @@
 
 ### Added
 
+- `chemilva-sds`: `extract` reads the composition section of a supplier's SDS
+  text (Japanese, English, Chinese, Korean) without a model or network, and
+  lists every line it could not assign. CLI `sds --extract`, Python
+  `sds.extract`, WASM `sds_extract_json`. Figures in
+  [validation/sds-extraction](validation/sds-extraction/README.md).
 - Validation: the JIS Z 7252 reference set grows from 50 to 360 cases. The 310 new ones
   are built by `validation/jis-mixtures/reference.py` from the tables of the Ministry of
   Health, Labour and Welfare document, without calling the engine.

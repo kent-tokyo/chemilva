@@ -6,6 +6,12 @@ fn _sds_validate_json(document_json: &str) -> PyResult<String> {
 }
 
 #[pyfunction]
+#[pyo3(signature = (input_json, as_of=None))]
+fn _sds_extract_json(input_json: &str, as_of: Option<&str>) -> PyResult<String> {
+    chemilva_sds::extract_json(input_json, as_of).map_err(|e| PyValueError::new_err(e.to_string()))
+}
+
+#[pyfunction]
 fn _sds_roundtrip_json(document_json: &str) -> PyResult<String> {
     chemilva_sds::StructuredDocument::from_json(document_json)
         .and_then(|d| d.to_json())
@@ -72,6 +78,7 @@ fn _sds_with_published_statements(mhlw_json: &str, lang: &str) -> PyResult<Strin
 pub(crate) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(_sds_validate_json, m)?)?;
     m.add_function(wrap_pyfunction!(_sds_roundtrip_json, m)?)?;
+    m.add_function(wrap_pyfunction!(_sds_extract_json, m)?)?;
     m.add_function(wrap_pyfunction!(_sds_validate_detailed_json, m)?)?;
     m.add_function(wrap_pyfunction!(_sds_compare_json, m)?)?;
     m.add_function(wrap_pyfunction!(_sds_check_us49_json, m)?)?;

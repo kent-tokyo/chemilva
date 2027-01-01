@@ -1,0 +1,373 @@
+//! Reads a concentration as a supplier wrote it. Where a line leaves two
+//! readings open, no amount is taken.
+
+/// What unit or basis the source states.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum AmountUnit {
+    MassPercent,
+    VolumePercent,
+    MolePercent,
+    /// A percentage whose basis is not stated.
+    Percent,
+    Ppm,
+    /// A bare number with no unit on the line or in a column caption.
+    Unstated,
+}
+
+/// Bounds are kept as written; nothing is converted or filled in.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
+pub struct Bounds {
+    pub min: Option<String>,
+    pub max: Option<String>,
+    pub min_inclusive: bool,
+    pub max_inclusive: bool,
+    pub unit: AmountUnit,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(super) enum Reading {
+    None,
+    One { bounds: Bounds, written: String },
+    Ambiguous { written: String },
+}
+
+#[derive(Clone, Copy, PartialEq)]
+enum Side {
+    Lower,
+    Upper,
+}
+
+#[derive(Clone, Copy)]
+struct Mark {
+    side: Side,
+    inclusive: bool,
+}
+
+struct Term {
+    value: String,
+    unit: Option<AmountUnit>,
+    mark: Option<Mark>,
+    start: usize,
+    end: usize,
+    alone: bool,
+}
+
+const PREFIX: &[(&str, Side, bool)] = &[
+    ("<=", Side::Upper, true),
+    ("=<", Side::Upper, true),
+    (">=", Side::Lower, true),
+    ("=>", Side::Lower, true),
+    ("≤", Side::Upper, true),
+    ("≦", Side::Upper, true),
+    ("≥", Side::Lower, true),
+    ("≧", Side::Lower, true),
+    ("<", Side::Upper, false),
+    (">", Side::Lower, false),
+    ("lessthan", Side::Upper, false),
+    ("morethan", Side::Lower, false),
+    ("upto", Side::Upper, true),
+    ("小于", Side::Upper, false),
+    ("低于", Side::Upper, false),
+    ("不超过", Side::Upper, true),
+    ("大于", Side::Lower, false),
+];
+const SUFFIX: &[(&str, Side, bool)] = &[
+    ("未満", Side::Upper, false),
+    ("以下", Side::Upper, true),
+    ("以上", Side::Lower, true),
+    ("超過", Side::Lower, false),
+    ("超える", Side::Lower, false),
+    ("超", Side::Lower, false),
+    ("orless", Side::Upper, true),
+    ("ormore", Side::Lower, true),
+    ("미만", Side::Upper, false),
+    ("이하", Side::Upper, true),
+    ("이상", Side::Lower, true),
+    ("초과", Side::Lower, false),
+];
+const BASES: &[(&str, AmountUnit)] = &[
+    ("wt", AmountUnit::MassPercent),
+    ("w/w", AmountUnit::MassPercent),
+    ("mass", AmountUnit::MassPercent),
+    ("weight", AmountUnit::MassPercent),
+    ("質量", AmountUnit::MassPercent),
+    ("重量", AmountUnit::MassPercent),
+    ("质量", AmountUnit::MassPercent),
+    ("vol", AmountUnit::VolumePercent),
+    ("v/v", AmountUnit::VolumePercent),
+    ("容量", AmountUnit::VolumePercent),
+    ("体積", AmountUnit::VolumePercent),
+    ("体积", AmountUnit::VolumePercent),
+    ("mol", AmountUnit::MolePercent),
+];
+
+/// The basis a caption or a unit names, if any.
+pub(super) fn basis_in(text: &str) -> Option<AmountUnit> {
+    let t = super::squash(text);
+    BASES
+        .iter()
+        .find(|(word, _)| t.contains(word))
+        .map(|(_, unit)| *unit)
+}
+
+fn skip_spaces(c: &[char], mut i: usize) -> usize {
+    while c.get(i).is_some_and(|c| c.is_whitespace()) {
+        i += 1;
+    }
+    i
+}
+
+/// Match `word` at `i`, ignoring case and inner spaces.
+fn eat(c: &[char], mut i: usize, word: &str) -> Option<usize> {
+    for (n, w) in word.chars().enumerate() {
+        if n > 0 {
+            i = skip_spaces(c, i);
+        }
+        if c.get(i)?.to_ascii_lowercase() != w {
+            return None;
+        }
+        i += 1;
+    }
+    Some(i)
+}
+
+/// A unit at `i`: an optional basis word, then `%` or `ppm`.
+fn unit_at(c: &[char], i: usize) -> Option<(AmountUnit, usize)> {
+    let mut i = skip_spaces(c, i);
+    let mut basis = None;
+    for (word, unit) in BASES {
+        if let Some(mut j) = eat(c, i, word) {
+            if c.get(j) == Some(&'.') {
+                j += 1;
+            }
+            basis = Some(*unit);
+            i = skip_spaces(c, j);
+            break;
+        }
+    }
+    if let Some(j) = eat(c, i, "%") {
+        // "% w/w", "%(v/v)"
+        let mut k = skip_spaces(c, j);
+        if c.get(k) == Some(&'(') {
+            k += 1;
+        }
+        for (word, unit) in BASES {
+            if let Some(mut end) = eat(c, k, word) {
+                if c.get(end) == Some(&')') {
+                    end += 1;
+                }
+                return Some((*unit, end));
+            }
+        }
+        return Some((basis.unwrap_or(AmountUnit::Percent), j));
+    }
+    eat(c, i, "ppm").map(|j| (AmountUnit::Ppm, j))
+}
+
+fn terms(c: &[char]) -> Vec<Term> {
+    let mut found = Vec::new();
+    let mut i = 0;
+    while i < c.len() {
+        if !c[i].is_ascii_digit() {
+            i += 1;
+            continue;
+        }
+        let first = i;
+        while c.get(i).is_some_and(char::is_ascii_digit) {
+            i += 1;
+        }
+        if c.get(i) == Some(&'.') && c.get(i + 1).is_some_and(char::is_ascii_digit) {
+            i += 1;
+            while c.get(i).is_some_and(char::is_ascii_digit) {
+                i += 1;
+            }
+        }
+        let number_end = i;
+        // Part of a word, a longer number or a chain length such as C12-14.
+        let before = first.checked_sub(1).map(|p| c[p]);
+        if before.is_some_and(|p| p.is_ascii_alphabetic() || p == '.' || p == ',') {
+            continue;
+        }
+        if before == Some('-') {
+            let mut p = first - 1;
+            while p > 0 && c[p - 1].is_ascii_digit() {
+                p -= 1;
+            }
+            if p > 0 && p < first - 1 && c[p - 1].is_ascii_alphabetic() {
+                continue;
+            }
+        }
+        if c.get(number_end) == Some(&',')
+            && c.get(number_end + 1).is_some_and(char::is_ascii_digit)
+        {
+            continue;
+        }
+        let unit = unit_at(c, number_end);
+        if unit.is_none() {
+            let j = if c.get(number_end) == Some(&'-') {
+                number_end + 1
+            } else {
+                number_end
+            };
+            let word: String = c[j..].iter().take_while(|c| c.is_alphabetic()).collect();
+            let bound = SUFFIX.iter().any(|(w, ..)| eat(c, j, w).is_some());
+            if word.chars().count() >= 2
+                && !bound
+                && !matches!(word.as_str(), "to" | "or" | "から" | "かつ")
+            {
+                continue;
+            }
+        }
+        let mut end = unit.map_or(number_end, |u| u.1);
+        let mut unit = unit.map(|u| u.0);
+        let mut mark = None;
+        let after = skip_spaces(c, end);
+        if let Some((side, inclusive, j)) = SUFFIX
+            .iter()
+            .find_map(|(w, s, inc)| eat(c, after, w).map(|j| (*s, *inc, j)))
+        {
+            mark = Some(Mark { side, inclusive });
+            end = j;
+        }
+        // A comparator before the number, allowing spaces.
+        let mut start = first;
+        let mut head = first;
+        while head > 0 && c[head - 1].is_whitespace() {
+            head -= 1;
+        }
+        for (word, side, inclusive) in PREFIX {
+            let letters = word.chars().count();
+            // Words such as "less than" may hold one space.
+            let from = head.saturating_sub(letters + 1);
+            if let Some(p) = (from..head).find(|&p| eat(c, p, word) == Some(head)) {
+                mark = Some(Mark {
+                    side: *side,
+                    inclusive: *inclusive,
+                });
+                start = p;
+                break;
+            }
+        }
+        if unit.is_none() {
+            // "99以上%" is not written; a unit after the suffix is.
+            if let Some((u, j)) = unit_at(c, end) {
+                unit = Some(u);
+                end = j;
+            }
+        }
+        let open = |p: Option<&char>, extra: &str| {
+            p.is_none_or(|p| p.is_whitespace() || extra.contains(*p))
+        };
+        let alone = open(start.checked_sub(1).and_then(|p| c.get(p)), ":(-–—~〜")
+            && open(c.get(end), ",;)-–—~〜");
+        found.push(Term {
+            value: c[first..number_end].iter().collect(),
+            unit,
+            mark,
+            start,
+            end,
+            alone,
+        });
+        i = end.max(number_end);
+    }
+    found
+}
+
+fn is_dash(between: &str) -> bool {
+    matches!(
+        between.trim(),
+        "-" | "–" | "—" | "−" | "~" | "〜" | "to" | "から"
+    )
+}
+
+/// `caption` is the unit a column caption gives to bare numbers.
+pub(super) fn read(text: &str, caption: Option<AmountUnit>) -> Reading {
+    let c: Vec<char> = text.chars().collect();
+    let found = terms(&c);
+    let span = |from: usize, to: usize| c[from..to].iter().collect::<String>().trim().to_string();
+    let mut readings: Vec<(u8, usize, usize, Bounds)> = Vec::new();
+    let mut i = 0;
+    while i < found.len() {
+        let a = &found[i];
+        let b = found.get(i + 1);
+        let between = b.map(|b| span(a.end, b.start)).unwrap_or_default();
+        let pair = b.filter(|b| {
+            is_dash(&between)
+                || (matches!(between.as_str(), "" | "," | "、" | "かつ" | "and")
+                    && matches!((a.mark, b.mark), (Some(x), Some(y)) if x.side != y.side))
+        });
+        i += if pair.is_some() { 2 } else { 1 };
+        let unit = a.unit.or(pair.and_then(|b| b.unit));
+        let marked = unit.is_some() || a.mark.is_some() || pair.is_some_and(|b| b.mark.is_some());
+        if !marked && !(a.alone && pair.is_none_or(|b| b.alone)) {
+            continue;
+        }
+        let mut bounds = Bounds {
+            min: Some(a.value.clone()),
+            max: Some(a.value.clone()),
+            min_inclusive: true,
+            max_inclusive: true,
+            unit: unit.or(caption).unwrap_or(AmountUnit::Unstated),
+        };
+        if let Some(b) = pair {
+            let (low, high) = if a.mark.is_some_and(|m| m.side == Side::Upper) {
+                (b, a)
+            } else {
+                (a, b)
+            };
+            bounds.min = Some(low.value.clone());
+            bounds.max = Some(high.value.clone());
+            bounds.min_inclusive = low.mark.is_none_or(|m| m.inclusive);
+            bounds.max_inclusive = high.mark.is_none_or(|m| m.inclusive);
+        } else if let Some(mark) = a.mark {
+            match mark.side {
+                Side::Upper => {
+                    bounds.min = None;
+                    bounds.max_inclusive = mark.inclusive;
+                }
+                Side::Lower => {
+                    bounds.max = None;
+                    bounds.min_inclusive = mark.inclusive;
+                }
+            }
+        }
+        // Over the whole or running backwards is a number of another kind.
+        let limit = if bounds.unit == AmountUnit::Ppm {
+            1e6
+        } else {
+            100.0
+        };
+        let num = |v: &Option<String>| v.as_deref().and_then(|v| v.parse::<f64>().ok());
+        let (min, max) = (num(&bounds.min), num(&bounds.max));
+        if max.is_some_and(|m| m > limit)
+            || min.is_some_and(|m| m > limit)
+            || min.zip(max).is_some_and(|(a, b)| a > b)
+        {
+            continue;
+        }
+        // A unit or a bound outranks a bare number, a range outranks one value.
+        let rank = u8::from(marked) * 2 + u8::from(pair.is_some());
+        let end = pair.map_or(a.end, |b| b.end);
+        readings.push((rank, a.start, end, bounds));
+    }
+    let best = readings.iter().map(|r| r.0).max();
+    readings.retain(|r| Some(r.0) == best);
+    match readings.len() {
+        0 => Reading::None,
+        1 => {
+            let (_, start, end, bounds) = readings.remove(0);
+            Reading::One {
+                bounds,
+                written: span(start, end),
+            }
+        }
+        _ => Reading::Ambiguous {
+            written: readings
+                .iter()
+                .map(|r| span(r.1, r.2))
+                .collect::<Vec<_>>()
+                .join(" / "),
+        },
+    }
+}
