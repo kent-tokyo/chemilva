@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+## [0.11.0] - 2027-01-01
+
 ### Added
 
 - `chemilva-regulatory` (feature `structure`): `pfas_screen` compares a SMILES
