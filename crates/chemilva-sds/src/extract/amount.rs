@@ -51,6 +51,9 @@ struct Term {
     start: usize,
     end: usize,
     alone: bool,
+    /// The rest of the amount is not on this line, or the comparator follows
+    /// the number: a person has to read it.
+    incomplete: bool,
 }
 
 const PREFIX: &[(&str, Side, bool)] = &[
@@ -183,7 +186,24 @@ fn terms(c: &[char]) -> Vec<Term> {
                 i += 1;
             }
         }
+        // A decimal comma: "2,5" or "0,001". "1,000" and "2,4,4-" are not.
+        let mut comma = false;
+        if number_end_is_plain(c, first, i) {
+            let mut j = i + 1;
+            while c.get(j).is_some_and(char::is_ascii_digit) {
+                j += 1;
+            }
+            let listed = c.get(j) == Some(&',') && c.get(j + 1).is_some_and(char::is_ascii_digit);
+            if !listed && (j - i - 1 <= 2 || c[first..i] == ['0']) {
+                i = j;
+                comma = true;
+            }
+        }
         let number_end = i;
+        // "01-2119…" is part of a registration number.
+        if c[first] == '0' && c.get(first + 1).is_some_and(char::is_ascii_digit) {
+            continue;
+        }
         // Part of a word, a longer number or a chain length such as C12-14.
         let before = first.checked_sub(1).map(|p| c[p]);
         if before.is_some_and(|p| p.is_ascii_alphabetic() || p == '.' || p == ',') {
@@ -249,6 +269,17 @@ fn terms(c: &[char]) -> Vec<Term> {
                 break;
             }
         }
+        // "C ≥ 3 %" is a classification limit, not what the product holds.
+        if mark.is_some() && start < first {
+            let mut p = start;
+            while p > 0 && c[p - 1].is_whitespace() {
+                p -= 1;
+            }
+            if p > 0 && c[p - 1] == 'C' && (p == 1 || !c[p - 2].is_alphanumeric()) {
+                i = end;
+                continue;
+            }
+        }
         if unit.is_none() {
             // "99以上%" is not written; a unit after the suffix is.
             if let Some((u, j)) = unit_at(c, end) {
@@ -261,8 +292,26 @@ fn terms(c: &[char]) -> Vec<Term> {
         };
         let alone = open(start.checked_sub(1).and_then(|p| c.get(p)), ":(-–—~〜")
             && open(c.get(end), ",;)-–—~〜");
+        let next = skip_spaces(c, end);
+        let follows = c.get(skip_spaces(c, next + 1));
+        let number_follows = follows.is_some_and(|f| f.is_ascii_digit() || "<>≤≥≦≧=.".contains(*f));
+        let incomplete = match c.get(next) {
+            // "45% ~" with the upper bound on the next line.
+            Some('~' | '〜' | '～') => !number_follows,
+            Some('-' | '–' | '—' | '−') => {
+                (unit.is_some() || mark.is_some()) && matches!(follows, None | Some('\t' | '/'))
+            }
+            // "1≧", "10>": the comparator stands after the number.
+            Some('<' | '>' | '≤' | '≥' | '≦' | '≧') => !number_follows,
+            _ => false,
+        };
+        let mut value: String = c[first..number_end].iter().collect();
+        if comma {
+            value = value.replace(',', ".");
+        }
         found.push(Term {
-            value: c[first..number_end].iter().collect(),
+            value,
+            incomplete,
             unit,
             mark,
             start,
@@ -272,6 +321,28 @@ fn terms(c: &[char]) -> Vec<Term> {
         i = end.max(number_end);
     }
     found
+}
+
+/// A `,` after the digits that started at `first`, followed by a digit.
+fn number_end_is_plain(c: &[char], first: usize, end: usize) -> bool {
+    !c[first..end].contains(&'.')
+        && c.get(end) == Some(&',')
+        && c.get(end + 1).is_some_and(char::is_ascii_digit)
+}
+
+/// Whether `from..to` is all that its cell says. A bare number beside words is
+/// a hazard category, a footnote or another identifier, not an amount.
+fn fills_cell(c: &[char], from: usize, to: usize) -> bool {
+    let edge = |p: usize| {
+        c[p] == '\t'
+            || (c[p] == '/' && p > 0 && p + 1 < c.len() && c[p - 1] == ' ' && c[p + 1] == ' ')
+    };
+    let left = (0..from).rev().find(|&p| edge(p)).map_or(0, |p| p + 1);
+    let right = (to..c.len()).find(|&p| edge(p)).unwrap_or(c.len());
+    c[left..from]
+        .iter()
+        .chain(&c[to..right])
+        .all(|c| !c.is_alphanumeric() || *c == '約')
 }
 
 fn is_dash(between: &str) -> bool {
@@ -287,6 +358,11 @@ pub(super) fn read(text: &str, caption: Option<AmountUnit>) -> Reading {
     let found = terms(&c);
     let span = |from: usize, to: usize| c[from..to].iter().collect::<String>().trim().to_string();
     let mut readings: Vec<(u8, usize, usize, Bounds)> = Vec::new();
+    if let Some(t) = found.iter().find(|t| t.incomplete) {
+        return Reading::Ambiguous {
+            written: span(t.start, t.end),
+        };
+    }
     let mut i = 0;
     while i < found.len() {
         let a = &found[i];
@@ -301,6 +377,10 @@ pub(super) fn read(text: &str, caption: Option<AmountUnit>) -> Reading {
         let unit = a.unit.or(pair.and_then(|b| b.unit));
         let marked = unit.is_some() || a.mark.is_some() || pair.is_some_and(|b| b.mark.is_some());
         if !marked && !(a.alone && pair.is_none_or(|b| b.alone)) {
+            continue;
+        }
+        let end = pair.map_or(a.end, |b| b.end);
+        if !marked && !fills_cell(&c, a.start, end) {
             continue;
         }
         let mut bounds = Bounds {
@@ -348,7 +428,6 @@ pub(super) fn read(text: &str, caption: Option<AmountUnit>) -> Reading {
         }
         // A unit or a bound outranks a bare number, a range outranks one value.
         let rank = u8::from(marked) * 2 + u8::from(pair.is_some());
-        let end = pair.map_or(a.end, |b| b.end);
         readings.push((rank, a.start, end, bounds));
     }
     let best = readings.iter().map(|r| r.0).max();

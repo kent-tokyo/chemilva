@@ -17,6 +17,14 @@
 
 ### Fixed
 
+- `chemilva-sds` composition extraction no longer states a wrong concentration in
+  the cases found on 52 published SDSs (25 of 175 stated amounts before, 0 of 172
+  after). A bare number counts only when it is all its cell says (not a hazard
+  category or registration number); CLP limits such as `C ≥ 3 %` and Japanese
+  gazette numbers beside an amount are skipped; decimal commas are read; a range
+  split over two lines is joined, and one that stays incomplete, or `1≧`, is left
+  to a person. The rules were written against those documents, so this is not an
+  independent accuracy figure.
 - `docs/accuracy.md`: the range comparison is 20,000 compositions and 260,000
   classification comparisons, not 260,000 compositions.
 

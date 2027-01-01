@@ -231,6 +231,14 @@ fn without_other_numbers(text: &str) -> String {
     for (a, b) in numbers(text, 3..=3, 3).into_iter().rev() {
         out.replace_range(a..b, " ");
     }
+    // "2-(8)-319": the digit before the parenthesis belongs to the number too.
+    let b = out.as_bytes();
+    let drop: Vec<usize> = (1..b.len())
+        .filter(|&i| b[i..].starts_with(b"-(") && b[i - 1].is_ascii_digit())
+        .collect();
+    for i in drop.into_iter().rev() {
+        out.replace_range(i - 1..=i, " ");
+    }
     let mut cleaned = String::new();
     let mut rest = out.as_str();
     while let Some(at) = rest.find('(') {
@@ -398,7 +406,17 @@ struct Row {
     balance: bool,
 }
 
-fn row(cells: &[String], unit: Option<AmountUnit>) -> Row {
+/// "2-4" or "1-23" in a section with a column of Japanese gazette numbers.
+fn gazette_number(text: &str) -> bool {
+    text.split_once('-').is_some_and(|(class, n)| {
+        class.len() == 1
+            && matches!(class.as_bytes()[0], b'1'..=b'9')
+            && (1..=4).contains(&n.len())
+            && n.bytes().all(|b| b.is_ascii_digit())
+    })
+}
+
+fn row(cells: &[String], unit: Option<AmountUnit>, gazette: bool) -> Row {
     let joined = cells.join("\t");
     let mut cas: Vec<String> = cas_numbers(&joined)
         .iter()
@@ -427,6 +445,10 @@ fn row(cells: &[String], unit: Option<AmountUnit>) -> Row {
                 names.push(part.to_string());
             }
         }
+    }
+    // Beside another amount, "2-4" is the gazette number; alone it is a range.
+    if gazette && amounts.iter().any(|a| !gazette_number(a)) {
+        amounts.retain(|a| !gazette_number(a));
     }
     let mut name = names.first().cloned().unwrap_or_default();
     // Single-spaced text: the amount sits in the same cell as the name.
@@ -536,7 +558,7 @@ impl Form {
             .flatten()
             .cloned()
             .collect();
-        let mut row = row(&cells, unit);
+        let mut row = row(&cells, unit, false);
         row.name = form.name.unwrap_or_default();
         row.amount_text = form.amount.unwrap_or_default();
         for mut c in component(&row, unit, form.sources[0].clone()) {
@@ -556,6 +578,10 @@ struct Reader {
     pending: Option<SourceLine>,
     /// Whether the last line read was a component row.
     after_row: bool,
+    /// The section has gazette numbers, which look like ranges.
+    gazette: bool,
+    /// The amount of the last row when it was cut short: "45% ~".
+    open_range: Option<String>,
 }
 
 impl Reader {
@@ -577,6 +603,25 @@ impl Reader {
         }
         if page_number(&source.text) {
             self.recognised.push(source);
+            return;
+        }
+        // The upper bound of "45% ~" on the next line.
+        if let Some(open) = self.open_range.take()
+            && cas_numbers(&joined).is_empty()
+            && let Some(first) = cells.first()
+            && let Some(last) = self.components.last_mut()
+            && let amount::Reading::One { bounds, written } =
+                amount::read(&format!("{open} {first}"), self.unit)
+            && bounds.min.is_some()
+            && bounds.max.is_some()
+            && bounds.min != bounds.max
+        {
+            last.concentration = ConcentrationField {
+                state: ConcentrationState::Stated,
+                bounds: Some(bounds),
+                written,
+            };
+            last.sources.push(source);
             return;
         }
         if let Some((label, value)) = labelled(&cells)
@@ -609,10 +654,12 @@ impl Reader {
             self.form.sources.push(source);
             return;
         }
-        let row = row(&cells, self.unit);
+        let row = row(&cells, self.unit, self.gazette);
         let read = amount::read(&row.amount_text, self.unit);
         let explicit = matches!(&read, amount::Reading::One { bounds, .. }
             if bounds.unit != AmountUnit::Unstated);
+        // An amount that is there but cut short still makes a row.
+        let cut = matches!(&read, amount::Reading::Ambiguous { written } if written.contains('%'));
         // Without a CAS number a line must look like a row, not like prose that
         // mentions a percentage.
         let named = has_letters(&row.name)
@@ -620,7 +667,7 @@ impl Reader {
             && !row.name.ends_with(['.', '。'])
             && (cells.len() >= 2 || row.name.split(' ').count() <= 4);
         let is_row = !row.cas.is_empty()
-            || (named && (explicit || row.balance || (row.withheld && cells.len() >= 2)));
+            || (named && (explicit || cut || row.balance || (row.withheld && cells.len() >= 2)));
         if is_row {
             // A table row ends a one-item-per-line block; other text does not.
             self.form.finish(self.unit, &mut self.components);
@@ -632,6 +679,13 @@ impl Reader {
                 } else {
                     self.unread.push(above);
                 }
+            }
+            // "45% ~ name": the upper bound may open the next line.
+            if built.len() == 1
+                && built[0].concentration.state == ConcentrationState::Ambiguous
+                && let Some((head, _)) = cells[0].split_once(['~', '〜', '～'])
+            {
+                self.open_range = Some(format!("{head}~"));
             }
             self.components.extend(built);
             self.after_row = true;
@@ -776,6 +830,11 @@ pub fn extract(lines: &[Line], as_of: Option<&Date>) -> Result<Extraction, Error
         unread: Vec::new(),
         pending: None,
         after_row: false,
+        open_range: None,
+        gazette: lines[start..end].iter().any(|l| {
+            let s = squash(&l.text);
+            ["官報", "化審", "安衛"].iter().any(|w| s.contains(w))
+        }),
     };
     for (index, line) in lines.iter().enumerate().take(end).skip(start + 1) {
         if line.text.trim().is_empty() {

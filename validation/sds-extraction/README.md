@@ -74,6 +74,32 @@ part was not transcribed. Reproduce with `company.py fetch`, then
 `company.py score` (build the Studio reader as described in
 `company-studio.mjs`).
 
+### After the concentration fixes
+
+The figures above are the first, independent measurement. The engine rules were
+then changed against these same documents, so the following is development data:
+
+| Engine | before | after |
+|---|---|---|
+| Stated amounts that are wrong | 25/175 | 0/172 |
+| Upper bound equal, ja | 107/154 | 124/154 |
+| Upper bound equal, en | 54/103 | 58/103 |
+
+**Correction to the Studio figures.** `company-studio.mjs` first ran only Studio's
+line-by-line reading, which the app uses where the engine finds no composition
+section. It now follows the screen: Studio's lines go to the engine, and its own
+reading is the fallback. Read that way, certain amounts that differ were 36/160
+with the old engine and are 25/159 with this one. Of the 25, 18 are one-sided
+limits that Studio writes as a range to 0 or 100 % by design, and 7 are rows
+without a CAS number in one document that the scorer paired out of order (every
+certain amount there is one the document states).
+
+**Documents not used for the rules.** On 17 other published SDSs (URLs in the
+results file), every stated amount was compared with the page image: 0 of 113
+wrong with the fixes, 1 of 114 before (a version number). Claude made the
+comparison and no one else has checked it. It covers wrong stated amounts only,
+not rows left out, and the documents are mostly clean ruled tables.
+
 ### OCR on page images
 
 One composition page from each of 20 of the documents, rendered at 200 dpi.

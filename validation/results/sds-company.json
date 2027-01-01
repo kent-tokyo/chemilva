@@ -1307,5 +1307,120 @@
    "language": "ja",
    "skipped": "multi-part kit with a composition section per part; not transcribed"
   }
- ]
+ ],
+ "after_fix": {
+  "figures": {
+   "engine/en": {
+    "rows_recall": [
+     103,
+     131
+    ],
+    "cas": [
+     103,
+     103
+    ],
+    "min": [
+     81,
+     103
+    ],
+    "max": [
+     58,
+     103
+    ],
+    "inclusive": [
+     58,
+     103
+    ],
+    "rows_precision": [
+     103,
+     196
+    ],
+    "false_complete": [
+     0,
+     24
+    ],
+    "stated_wrong_amount": [
+     0,
+     58
+    ],
+    "no_rows_found": [
+     0,
+     24
+    ]
+   },
+   "engine/ja": {
+    "rows_recall": [
+     154,
+     162
+    ],
+    "cas": [
+     154,
+     154
+    ],
+    "min": [
+     140,
+     154
+    ],
+    "max": [
+     124,
+     154
+    ],
+    "inclusive": [
+     112,
+     142
+    ],
+    "rows_precision": [
+     157,
+     181
+    ],
+    "false_complete": [
+     0,
+     28
+    ],
+    "stated_wrong_amount": [
+     0,
+     114
+    ],
+    "no_rows_found": [
+     3,
+     28
+    ],
+    "unstated_not_filled": [
+     12,
+     12
+    ]
+   }
+  },
+  "note": "rules written against these documents; development data"
+ },
+ "holdout": {
+  "note": "documents not used for the rules; every stated amount compared with the page image by Claude",
+  "documents": [
+   "https://aimg.as-1.co.jp/c/67/5559/96/67555996msds.pdf",
+   "https://aimg.as-1.co.jp/c/65/8740/61/65874061msds.pdf",
+   "https://labchem-wako.fujifilm.com/sds/W01W0104-2978JGHEJP.pdf",
+   "https://aimg.as-1.co.jp/c/67/4762/75/67476275msds1.pdf",
+   "https://labchem-wako.fujifilm.com/sds/W01W0101-2818JGHEJP.pdf",
+   "https://labchem-wako.fujifilm.com/sds/W01W0116-2727JGHEJP.pdf",
+   "https://aimg.as-1.co.jp/c/64/8675/33/64867533msds.pdf",
+   "https://labchem-wako.fujifilm.com/sds/W01W0113-0609JGHEJP.pdf",
+   "https://cdn11.bigcommerce.com/s-jifykode7m/product_images/uploaded_images/msds/SGP188034.pdf",
+   "https://cdn.shopify.com/s/files/1/0774/3121/0177/files/Bioesque_Mold_Resistant_Coating_Aerosol_BSBAW_SDS_7.26.24.pdf",
+   "https://cdn11.bigcommerce.com/s-jifykode7m/product_images/uploaded_images/msds/SGP207001.pdf",
+   "https://cdn.shopify.com/s/files/1/0555/3707/4488/files/PHOBIC_-_Spray_Coating_SDS.pdf",
+   "https://cdn11.bigcommerce.com/s-jifykode7m/product_images/uploaded_images/msds/SGP186788.pdf",
+   "https://cdn11.bigcommerce.com/s-jifykode7m/product_images/uploaded_images/msds/SGP192484.pdf",
+   "https://cdn11.bigcommerce.com/s-jifykode7m/product_images/uploaded_images/msds/SGP204565.pdf",
+   "https://cdn11.bigcommerce.com/s-jifykode7m/product_images/uploaded_images/msds/SGP76269.pdf",
+   "https://cdn11.bigcommerce.com/s-u8diemhkvb/content/Data%20Sheets/404346%20CRE%20820%20V%20SAFETY%20RED%203%20GAL%20KIT%20KIT_GHS%20English%20SDS.pdf"
+  ],
+  "stated_amounts": {
+   "before": 114,
+   "after": 113
+  },
+  "stated_wrong": {
+   "before": 1,
+   "after": 0
+  }
+ }
 }

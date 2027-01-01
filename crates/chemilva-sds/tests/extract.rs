@@ -179,3 +179,61 @@ fn json_entry_point() {
     );
     assert!(extract_json("{}", None).is_err());
 }
+
+fn section(rows: &str) -> Extraction {
+    run(&format!(
+        "3. Composition/information on ingredients\n{rows}\n4. First aid measures\n"
+    ))
+}
+
+fn stated(c: &Extracted) -> Option<(Option<&str>, Option<&str>)> {
+    (c.concentration.state == ConcentrationState::Stated).then(|| {
+        let b = bounds(c);
+        (b.0, b.1)
+    })
+}
+
+#[test]
+fn a_number_beside_words_is_not_an_amount() {
+    for rows in [
+        "Component  CAS No.  Concentration (%)\nToluene  108-88-3  Asp. Tox. 1",
+        "Component  CAS No.  Concentration (%)\nToluene  108-88-3  01-2119471310-51",
+        "Component  CAS No.  Concentration (%)\nToluene  108-88-3  2-(8)-319",
+        "Toluene  108-88-3  C ≥ 3%",
+    ] {
+        assert_eq!(stated(&section(rows).components[0]), None, "{rows}");
+    }
+}
+
+#[test]
+fn a_gazette_number_is_not_a_range() {
+    let x = section("成分  含有量(%)  CAS番号  化審法番号\nブタン  10  106-97-8  2-4");
+    assert_eq!(stated(&x.components[0]), Some((Some("10"), Some("10"))));
+    // Alone on its row it is the amount.
+    let x = section("成分  含有量(%)  CAS番号  化審法番号\n水  1-5  7732-18-5");
+    assert_eq!(stated(&x.components[0]), Some((Some("1"), Some("5"))));
+}
+
+#[test]
+fn decimal_commas() {
+    let x = section("Toluene  108-88-3  0,1- < 1 %");
+    assert_eq!(stated(&x.components[0]), Some((Some("0.1"), Some("1"))));
+    let x = section("Component  CAS No.  % (w/w)\nToluene  108-88-3  1 - 2,9");
+    assert_eq!(stated(&x.components[0]), Some((Some("1"), Some("2.9"))));
+}
+
+#[test]
+fn a_range_cut_by_the_line_end() {
+    let x = section("10% ~  Carbon black  1333-86-4\n15%  EC: 215-609-9");
+    assert_eq!(x.components.len(), 1);
+    assert_eq!(stated(&x.components[0]), Some((Some("10"), Some("15"))));
+    // Without the other end, a person reads it.
+    for rows in ["10% ~  Carbon black  1333-86-4", "Toluene  108-88-3  1≧"] {
+        let x = section(rows);
+        assert_eq!(
+            x.components[0].concentration.state,
+            ConcentrationState::Ambiguous,
+            "{rows}"
+        );
+    }
+}
