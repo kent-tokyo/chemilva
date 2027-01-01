@@ -328,3 +328,36 @@ fn dated_page_footers_are_not_rows() {
     let x = run(text);
     assert_eq!(x.components.len(), 1);
 }
+
+#[test]
+fn ranges_around_a_variable_and_wrapped_after_a_comparator() {
+    let text = "3. Composition/information on ingredients\n\
+        CAS: 72623-87-1      GHS08      2.5 <= x % < 10\n\
+        CAS: 2768-02-7       1 ≤ x < 1.5 %\n\
+        Isopropyl Alcohol    67-63-0    Flam. Liq. 2    >= 0.25 - <\n\
+        \x20                  200-661-7  Eye Irrit. 2    0.5\n\
+        4. First aid measures\n";
+    let x = run(text);
+    assert_accounted(text, &x);
+    let found: Vec<_> = x
+        .components
+        .iter()
+        .map(|c| {
+            let b = c.concentration.bounds.as_ref().expect("bounds");
+            (
+                b.min.as_deref().unwrap(),
+                b.max.as_deref().unwrap(),
+                b.min_inclusive,
+                b.max_inclusive,
+            )
+        })
+        .collect();
+    assert_eq!(
+        found,
+        [
+            ("2.5", "10", true, false),
+            ("1", "1.5", true, false),
+            ("0.25", "0.5", true, false),
+        ]
+    );
+}

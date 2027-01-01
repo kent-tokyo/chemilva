@@ -753,7 +753,12 @@ impl Reader {
         // The upper bound of "45% ~" on the next line.
         if let Some(open) = self.open_range.take()
             && cas_numbers(&joined).is_empty()
-            && let Some(first) = cells.first()
+            // After "- <" the bound ends the line, after "~" it opens it.
+            && let Some(first) = if open.ends_with('~') {
+                cells.first()
+            } else {
+                cells.last()
+            }
             && let Some(last) = self.components.last_mut()
             && let amount::Reading::One { bounds, written } =
                 amount::read(&format!("{open} {first}"), self.unit)
@@ -770,7 +775,9 @@ impl Reader {
             return;
         }
         if let Some((label, value)) = labelled(&cells)
-            && !(label == Label::Cas && cells.len() > 2)
+            // A CAS number with an amount beside it is a table row.
+            && !(label == Label::Cas
+                && (cells.len() > 2 || cells[1..].iter().any(|c| amount_cell(c, self.unit))))
         {
             if label == Label::Cas && self.form.sources.is_empty() {
                 let found = cas_numbers(&value);
@@ -881,12 +888,16 @@ impl Reader {
                     self.unread.push(above);
                 }
             }
-            // "45% ~ name": the upper bound may open the next line.
-            if built.len() == 1
-                && built[0].concentration.state == ConcentrationState::Ambiguous
-                && let Some((head, _)) = cells[0].split_once(['~', '〜', '～'])
-            {
-                self.open_range = Some(format!("{head}~"));
+            // "45% ~ name" or ">= 0.25 - <": the upper bound is on the next line.
+            if built.len() == 1 && built[0].concentration.state == ConcentrationState::Ambiguous {
+                let written = &built[0].concentration.written;
+                if let Some((head, _)) = cells[0].split_once(['~', '〜', '～']) {
+                    self.open_range = Some(format!("{head}~"));
+                } else if row.amount_text.ends_with(['<', '≤', '≦']) {
+                    self.open_range = Some(row.amount_text.clone());
+                } else if written.ends_with(['<', '≤', '≦']) {
+                    self.open_range = Some(written.clone());
+                }
             }
             let waits = built.len() == 1
                 && built[0].cas.state == CasState::NotStated
