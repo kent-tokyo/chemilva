@@ -19,25 +19,32 @@ It needs Rust 1.95 (the rest of Chemilva needs 1.88).
 
 Text, CSV and HTML files may use UTF-8, UTF-16 with a byte order mark,
 Shift_JIS, EUC-JP, ISO-2022-JP, GBK, Big5 or EUC-KR. The encoding is guessed
-when the file is not UTF-8. Images and scanned PDFs need an OCR command, see
+when the file is not UTF-8. Images and scanned PDFs are read by OCR, see
 [below](#scanned-documents). RTF text is decoded with the document's
 code page; per-font character sets are not read. PPTX speaker notes and legacy
 `.doc` files are not read.
 
 ## Scanned documents
 
-Scanned PDFs need `pdftoppm` (Poppler) and one of these commands:
-
-| Command | Used |
-|---|---|
-| [`mojifolia`](https://github.com/kent-tokyo/mojifolia) | First, when the environment variable `CHEMILVA_MOJIFOLIA_MODELS` is the path of its model manifest. PNG, JPEG and WebP only |
-| `tesseract` with the `jpn` and `eng` data | For pages mojifolia cannot read, and for everything when the variable is not set |
+Scans are read with [mojifolia](https://github.com/kent-tokyo/mojifolia), which is
+built in. Scanned PDFs also need the `pdftoppm` command (Poppler).
 
 ```sh
-cargo install mojifolia   # then download its models, see its README
-export CHEMILVA_MOJIFOLIA_MODELS=/path/to/models/local-v6.toml
 chemilva mhlw extract-text --input scan.pdf
 ```
+
+The first scan downloads the recognition models (about 44 MB, Apache-2.0) from
+Hugging Face, checks them and keeps them in the cache directory of the user. Later
+scans need no network. No part of the document is sent.
+
+If `tesseract` is installed with its `jpn` and `eng` data, it reads TIFF files and
+the pages that mojifolia cannot read, such as when the models cannot be downloaded.
+
+| `CHEMILVA_MOJIFOLIA_MODELS` | Effect |
+|---|---|
+| not set | the downloaded models |
+| path of a mojifolia model manifest | those models, without any download. See the [offline install](https://github.com/kent-tokyo/mojifolia/blob/HEAD/docs/models.md#offline-install) |
+| `off` | only `tesseract`, without any download |
 
 On 20 composition pages of published SDSs turned into scans, 121 of 121 CAS numbers
 came out with mojifolia and 110 with Tesseract
@@ -51,9 +58,10 @@ Check recognised text against the document.
 | LLM conversion and `assist` | the source document's content to the chosen LLM provider |
 | URL input | a request to that URL |
 | CAS enrichment | CAS numbers only, to PubChem |
+| First OCR of a scan | a download request for the models, to Hugging Face |
 
 Validation, generation without enrichment, rendering and text extraction from
-local files run offline.
+local files run offline, apart from that first OCR.
 
 ## Differences from sdsforge-core
 

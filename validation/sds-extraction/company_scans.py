@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Score `chemilva mhlw extract-text` on scans, with mojifolia and with Tesseract.
 
-    company_scans.py <chemilva binary> <pdf directory> <work directory> <manifest.toml> [dpi]
+    company_scans.py <chemilva binary> <pdf directory> <work directory> [dpi]
 
-Needs Pillow, and `mojifolia`, `tesseract` and poppler on PATH. The 20 pages of
+Needs Pillow, and `tesseract` and poppler on PATH. The 20 pages of
 company_ocr.py are made into PDFs that hold only an image (default 200 dpi), so
 the whole path from a scanned PDF to text is measured. Rows are scored as in
 company_ocr.py: the CAS number, and its bounds on the same line.
@@ -23,11 +23,11 @@ from company_ocr import CAS, PAGES, run, score
 VARIABLE = "CHEMILVA_MOJIFOLIA_MODELS"
 
 
-def main(chemilva, pdfs, work, manifest, dpi="200"):
+def main(chemilva, pdfs, work, dpi="200"):
     documents = json.loads((Path(__file__).parent / "company.json").read_text())["documents"]
     documents = {d["id"]: d for d in documents}
     without = {k: v for k, v in os.environ.items() if k != VARIABLE}
-    engines = {"mojifolia": {**without, VARIABLE: manifest}, "tesseract": without}
+    engines = {"mojifolia": without, "tesseract": {**without, VARIABLE: "off"}}
     totals = {(e, l): [0, 0, 0, 0, 0.0] for e in engines for l in ("ja", "en")}
     for name, page in PAGES.items():
         source, image, only = f"{pdfs}/{name}.pdf", Path(work) / f"{name}-{dpi}", Path(work) / f"{name}-{dpi}.pdf"

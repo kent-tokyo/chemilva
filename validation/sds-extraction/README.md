@@ -270,14 +270,14 @@ development data, so this is not an accuracy figure for new documents.
 ## Scanned PDFs from end to end
 
 `company_scans.py` turns the same 20 pages into PDFs that hold only an image (200 dpi)
-and scores the text of `chemilva mhlw extract-text`, with mojifolia 0.1.0
-(`local-v6.toml`, `--lang auto`) and with Tesseract 5 (`jpn+eng`). 2027-01-01, 4 cores.
+and scores the text of `chemilva mhlw extract-text`, with the built-in
+mojifolia 0.2.0 and with Tesseract 5 (`jpn+eng`). 2027-01-02, 4 cores.
 
 | | mojifolia, ja | Tesseract, ja | mojifolia, en | Tesseract, en |
 |---|---|---|---|---|
 | CAS numbers read | 68/68 | 66/68 | 53/53 | 44/53 |
 | Amounts on the CAS line | 54/67 | 44/67 | 32/53 | 31/53 |
-| Seconds for 10 pages | 41 | 39 | 55 | 28 |
+| Seconds for 10 pages | 39 | 44 | 46 | 28 |
 
 The figures differ from the comparison of the engines above because Chemilva renders
 at 300 dpi and uses Tesseract's plain text. English pages take longer with mojifolia

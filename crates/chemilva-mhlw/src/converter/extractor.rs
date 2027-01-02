@@ -34,7 +34,7 @@ pub enum InputFormat {
     Rtf,
     Odt,
     Pptx,
-    /// Scanned pages, read with the `mojifolia` or `tesseract` command.
+    /// Scanned pages, read by OCR.
     Image,
 }
 
@@ -157,7 +157,7 @@ fn extract_file_text(format: &InputFormat, path: &Path) -> Result<String, SdsErr
         InputFormat::Xlsx => extract_text_from_xlsx(path),
         InputFormat::Odt => super::office::odt_text(path),
         InputFormat::Pptx => super::office::pptx_text(path),
-        InputFormat::Image => Ocr::from_env().read(path),
+        InputFormat::Image => Ocr::default().read(path),
         InputFormat::Txt | InputFormat::Markdown => read_decoded(path),
         InputFormat::Html => Ok(extract_text_from_html_str(&read_decoded(path)?)),
         InputFormat::Csv => delimited_text(&read_decoded(path)?, b','),

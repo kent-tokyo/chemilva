@@ -36,6 +36,7 @@ zip = { version = "9", default-features = false, features = ["deflate"] }
 html5ever = "0.39"
 markup5ever_rcdom = "0.39"
 tempfile = "3"
+mojifolia = { version = "0.2", default-features = false, features = ["inference"] }
 
 [dev-dependencies]
 anyhow = "1.0"

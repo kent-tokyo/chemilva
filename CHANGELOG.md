@@ -4,6 +4,15 @@
 
 ## [Unreleased]
 
+### Changed
+
+- `chemilva-mhlw`: scanned PDFs and images are read with mojifolia without any
+  setup. The engine is built in, so the `mojifolia` command is no longer needed.
+  The first scan downloads the models (about 44 MB) into the user's cache
+  directory. `CHEMILVA_MOJIFOLIA_MODELS` may still name another manifest, and `off`
+  keeps the former use of Tesseract only. Tesseract reads TIFF files and the pages
+  mojifolia cannot.
+
 ## [0.14.0] - 2027-01-02
 
 ### Added

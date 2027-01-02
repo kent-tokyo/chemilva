@@ -155,7 +155,7 @@ fn pdftotext_fallback(path: &Path) -> Option<String> {
 }
 
 // ---------------------------------------------------------------------------
-// OCR fallback (pdftoppm + mojifolia or tesseract CLI)
+// OCR fallback (pdftoppm, then mojifolia or the tesseract CLI)
 // ---------------------------------------------------------------------------
 
 /// Convert every page of a PDF to PNG with pdftoppm, then OCR each page.
@@ -210,7 +210,7 @@ fn ocr_pdf(pdf_path: &Path) -> Result<String, SdsError> {
     }
 
     // Step 3 — OCR each page and concatenate.
-    let ocr = Ocr::from_env();
+    let ocr = Ocr::default();
     let mut combined = String::new();
     for png in &pngs {
         match ocr.read(png) {
