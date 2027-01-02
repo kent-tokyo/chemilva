@@ -471,7 +471,7 @@ where
 
 /// HTTP client for LLM requests.
 fn http_client(timeout_secs: u64) -> Client {
-    Client::builder()
+    crate::http_client_builder()
         .timeout(Duration::from_secs(timeout_secs))
         .connect_timeout(Duration::from_secs(10))
         .build()

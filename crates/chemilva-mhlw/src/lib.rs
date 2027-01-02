@@ -51,6 +51,7 @@ pub mod enrichment;
 pub mod error;
 pub mod generation;
 pub mod ghs_codes;
+mod http;
 pub mod language;
 pub mod normalize;
 pub mod schema;
@@ -95,6 +96,7 @@ pub use generation::{
     REPORT_SCHEMA_VERSION,
 };
 pub use ghs_codes::{h_code_description, is_valid_h_code, is_valid_p_code, p_code_description};
+pub use http::http_client_builder;
 pub use language::{detect_language, detect_other_language, Language};
 pub use normalize::{
     CalculatedIdentityProperties, ChemicalNormalizationResult, ChemicalNormalizer,

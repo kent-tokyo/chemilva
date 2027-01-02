@@ -37,7 +37,7 @@ chemilva-mhlw = { path = "../chemilva-mhlw", version = "0.14.0", optional = true
 anyhow = { version = "1.0", optional = true }
 chrono = { version = "0.4", features = ["clock"], optional = true }
 futures = { version = "0.3", optional = true }
-reqwest = { version = "0.12", features = ["json", "rustls-tls"], default-features = false, optional = true }
+reqwest = { version = "0.12", default-features = false, optional = true }
 serde = { version = "1.0", features = ["derive"], optional = true }
 serde_norway = { version = "0.9", optional = true }
 tokio = { version = "1.42", features = ["rt-multi-thread", "macros", "time"], optional = true }

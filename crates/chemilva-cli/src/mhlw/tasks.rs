@@ -463,7 +463,7 @@ pub async fn run_to_json(params: ToJsonParams, log: LogFn) -> anyhow::Result<()>
         log(format!("WARN: {w}"));
     }
     if params.enrich {
-        let client = reqwest::Client::builder()
+        let client = chemilva_mhlw::http_client_builder()
             .timeout(std::time::Duration::from_secs(30))
             .build()?;
         for w in &enrich_composition(&sds, &client).await {
@@ -823,7 +823,7 @@ pub async fn run_generate(params: GenerateParams, log: LogFn) -> anyhow::Result<
             "CAS enrichment enabled: CAS numbers will be queried against PubChem.\n\
              Product name, concentration, supplier, and evidence data are not transmitted."
         );
-        let client = reqwest::Client::builder()
+        let client = chemilva_mhlw::http_client_builder()
             .timeout(std::time::Duration::from_secs(30))
             .build()?;
         generate_with_detailed_enrichment(&product_input, &client, &UnavailableNormalizer).await
