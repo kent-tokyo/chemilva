@@ -1,9 +1,14 @@
+use crate::bundled::Row;
 use crate::check::{self, require};
 use crate::{Error, Snapshot};
 use chematic_resolver::is_valid_cas;
 use std::collections::HashSet;
 
-pub(crate) fn validate(s: &Snapshot) -> Result<(), Error> {
+/// `s` is the header of the list and `rows` its substances.
+pub(crate) fn validate<'a>(
+    s: &Snapshot,
+    rows: impl ExactSizeIterator<Item = Row<'a>>,
+) -> Result<(), Error> {
     require(s.schema_version == 1, "unsupported snapshot schema")?;
     require(!s.id.trim().is_empty(), "empty snapshot id")?;
     require(
@@ -21,23 +26,23 @@ pub(crate) fn validate(s: &Snapshot) -> Result<(), Error> {
         "missing HTTPS source or terms URL",
         "missing source attribution or transformation",
     )?;
-    require(!s.substances.is_empty(), "empty snapshot")?;
-    let mut ids = HashSet::new();
-    for r in &s.substances {
+    require(rows.len() > 0, "empty snapshot")?;
+    let mut ids = HashSet::with_capacity(rows.len());
+    for r in rows {
         require(
-            !r.chrip_id.is_empty() && ids.insert(&r.chrip_id),
+            !r.chrip_id().is_empty() && ids.insert(r.chrip_id()),
             "empty or duplicate CHRIP id",
         )?;
         require(
-            !r.name.trim().is_empty() && r.source_row >= 2,
+            !r.name().trim().is_empty() && r.source_row() >= 2,
             "missing substance name or source row",
         )?;
         require(
-            r.cas.as_deref().is_none_or(is_valid_cas),
+            r.cas().is_none_or(is_valid_cas),
             "invalid source CAS number",
         )?;
-        require(!r.designations.is_empty(), "missing designations")?;
-        for d in &r.designations {
+        require(r.designations().next().is_some(), "missing designations")?;
+        for d in r.designations() {
             require(
                 !d.management_number.is_empty()
                     && d.management_number.bytes().all(|b| b.is_ascii_digit()),

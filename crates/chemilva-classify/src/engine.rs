@@ -391,7 +391,9 @@ pub(crate) fn unclassified(m: &Mixture, key: &str) -> Vec<String> {
 
 /// The outcome of one endpoint only, for the analysis of a held result that
 /// classifies the same mixture many times. The result is the one `classify`
-/// gives for that endpoint, which a unit test checks.
+/// gives for that endpoint, except that the detail of an acute toxicity result
+/// may count fewer compositions: the search leaves out what cannot change the
+/// categories. A unit test checks this.
 pub(crate) fn classify_endpoint(
     mixture: &Mixture,
     book: RuleBook,
@@ -865,22 +867,109 @@ struct Corners {
     bounds: (i64, i64),
     /// The corner: components not in `others` keep the value given here.
     x: Vec<i64>,
+    /// Set where only the span of categories is wanted, not the number of
+    /// points: a branch whose points all lie within the span found so far is
+    /// then left out as a whole.
+    prune: Option<Prune>,
+}
+
+/// Bounds on the toxicity sum and the unknown share of every point below a
+/// node of [`Corners`], which `Scan::covers` can be asked about at once.
+///
+/// A free component fills the sum up to 100 %, so both quantities are written
+/// as a constant plus what each of the other components adds to them: with
+/// `rate` the toxicity per percent of the free component and `share` 1 if it is
+/// unknown, `toxicity = sums.toxicity + rate * (100 - total)` and
+/// `unknown = sums.unknown + share * (full - total)`.
+struct Prune {
+    rate: f64,
+    share: i64,
+    toxicity_base: f64,
+    unknown_base: i64,
+    /// Rounding allowance of the toxicity bounds.
+    slack: f64,
+    /// Least and most that the first `d` of `others` add.
+    toxicity: Vec<(f64, f64)>,
+    unknown: Vec<(i64, i64)>,
+    ten: i64,
+    limits: [f64; 4],
+    margin: f64,
+    /// Whether any concentration is ranged, which decides what a point with
+    /// exactly 10 % unknown is compared with.
+    ranged: bool,
+}
+
+impl Prune {
+    fn bound(&mut self, others: &[Step]) {
+        let scale = Percent::SCALE as f64;
+        let (mut tox, mut unk) = ((0.0f64, 0.0f64), (0i64, 0i64));
+        self.toxicity = vec![tox];
+        self.unknown = vec![unk];
+        for step in others {
+            let adds = step.ends.map(|(_, add)| {
+                (
+                    add.toxicity - self.rate * (add.total as f64 / scale),
+                    add.unknown - self.share * add.total,
+                )
+            });
+            tox.0 += adds[0].0.min(adds[1].0);
+            tox.1 += adds[0].0.max(adds[1].0);
+            unk.0 += adds[0].1.min(adds[1].1);
+            unk.1 += adds[0].1.max(adds[1].1);
+            self.toxicity.push(tox);
+            self.unknown.push(unk);
+        }
+    }
+
+    /// Whether no point below this node can widen the span of `scan`.
+    fn covers(&self, d: usize, sums: &Sums, scan: &Scan) -> bool {
+        let scale = Percent::SCALE as f64;
+        let toxicity = self.toxicity_base + sums.toxicity - self.rate * (sums.total as f64 / scale);
+        let lowest = toxicity + self.toxicity[d].0 - self.slack;
+        let highest = toxicity + self.toxicity[d].1 + self.slack;
+        let unknown = self.unknown_base + sums.unknown - self.share * sums.total;
+        let (least, most) = (unknown + self.unknown[d].0, unknown + self.unknown[d].1);
+        // The numerators of the formula that a point below can be compared with.
+        let numerator = |unknown: i64| 100.0 - unknown as f64 / scale;
+        let on_plane = self.ranged && most >= self.ten;
+        let smallest = if most > self.ten || on_plane {
+            numerator(most.max(self.ten))
+        } else {
+            100.0
+        };
+        let largest = if least <= self.ten {
+            100.0
+        } else {
+            numerator(least)
+        };
+        (scan.severe == 0
+            || highest * self.limits[scan.severe - 1] * (1.0 + self.margin) < smallest)
+            && (scan.mild == 4 || lowest * self.limits[scan.mild] * (1.0 - self.margin) > largest)
+    }
 }
 
 impl Corners {
     /// `sums` covers every component except the first `d` of `others`.
     /// Stops, returning true, when `leaf` does.
-    fn visit<F: FnMut(&mut [i64], Sums) -> bool>(
+    fn visit<F: FnMut(&mut [i64], Sums, &mut Scan) -> bool>(
         &mut self,
         d: usize,
         sums: Sums,
+        scan: &mut Scan,
         leaf: &mut F,
     ) -> bool {
         if sums.total + self.least[d] > self.bounds.1 || sums.total + self.most[d] < self.bounds.0 {
             return false;
         }
         if d == 0 {
-            return leaf(&mut self.x, sums);
+            return leaf(&mut self.x, sums, scan);
+        }
+        // Worth asking only where it saves more than a few points.
+        if d > 2
+            && let Some(prune) = &self.prune
+            && prune.covers(d, &sums, scan)
+        {
+            return false;
         }
         for end in 0..2 {
             let Step { i, ends } = &self.others[d - 1];
@@ -891,7 +980,7 @@ impl Corners {
                 unknown: sums.unknown + add.unknown,
                 toxicity: sums.toxicity + add.toxicity,
             };
-            if self.visit(d - 1, next, leaf) {
+            if self.visit(d - 1, next, scan, leaf) {
                 return true;
             }
         }
@@ -948,7 +1037,18 @@ impl Scan {
 /// found is counted and passed over; the category of any other point comes from
 /// the full formula. With `skip` false every point gets the full formula: the
 /// result is the same, which the unit test below checks.
-fn acute_pair(m: &Mixture, route: Route, key: &'static str, jis: bool, skip: bool) -> (Eval, Eval) {
+///
+/// With `count` false the number of points is not wanted (the analysis of a held
+/// result reads the categories only), and whole branches that cannot widen the
+/// span are left out.
+fn acute_pair(
+    m: &Mixture,
+    route: Route,
+    key: &'static str,
+    jis: bool,
+    skip: bool,
+    count: bool,
+) -> (Eval, Eval) {
     if let Some(msg) = summation_blocked(m, key) {
         let held = || Eval {
             unsupported: Some(msg.clone()),
@@ -1120,13 +1220,57 @@ fn acute_pair(m: &Mixture, route: Route, key: &'static str, jis: bool, skip: boo
             .iter()
             .zip(&base)
             .fold(Sums::default(), |s, (p, x)| s.with(p, *x));
-        fn corners<F: FnMut(&mut [i64], Sums) -> bool>(
+        // The most the toxicity sum can be, which the rounding allowance of a
+        // bound is proportional to.
+        let most_toxicity: f64 = parts
+            .iter()
+            .filter_map(|p| p.ate.map(|v| (p.hi as f64 / scale) / v))
+            .sum();
+        // Bounds for the corners of all ranged components but `free`, which is
+        // left at 0 or, for the 100 % plane, fills the sum up.
+        let prune = |free: Option<usize>| -> Option<Prune> {
+            if count || !skip {
+                return None;
+            }
+            let (rate, share, unknown_base) = match free {
+                Some(f) => {
+                    let share = i64::from(parts[f].unknown);
+                    (parts[f].ate.map_or(0.0, |v| 1.0 / v), share, share * full)
+                }
+                None if m.complete => (0.0, 0, 0),
+                None => (0.0, 1, full),
+            };
+            let toxicity_base = rate * (full as f64 / scale);
+            let total: i64 = parts.iter().map(|p| p.hi).sum();
+            Some(Prune {
+                rate,
+                share,
+                toxicity_base,
+                unknown_base,
+                slack: margin
+                    * 4.0
+                    * (toxicity_base + most_toxicity + rate * (total as f64 / scale)),
+                toxicity: Vec::new(),
+                unknown: Vec::new(),
+                ten,
+                limits,
+                margin,
+                ranged: k > 0,
+            })
+        };
+        #[allow(clippy::too_many_arguments)]
+        fn corners<F: FnMut(&mut [i64], Sums, &mut Scan) -> bool>(
             others: Vec<Step>,
             base: &[i64],
             fixed: Sums,
             bounds: (i64, i64),
+            mut prune: Option<Prune>,
+            scan: &mut Scan,
             mut leaf: F,
         ) -> bool {
+            if let Some(prune) = &mut prune {
+                prune.bound(&others);
+            }
             let (mut least, mut most) = (vec![0], vec![0]);
             for (d, step) in others.iter().enumerate() {
                 least.push(least[d] + step.ends[0].0);
@@ -1139,8 +1283,9 @@ fn acute_pair(m: &Mixture, route: Route, key: &'static str, jis: bool, skip: boo
                 most,
                 bounds,
                 x: base.to_vec(),
+                prune,
             };
-            walk.visit(d, fixed, &mut leaf)
+            walk.visit(d, fixed, scan, &mut leaf)
         }
         let corners_except = |free: &[usize]| -> Vec<Step> {
             ranged
@@ -1153,10 +1298,18 @@ fn acute_pair(m: &Mixture, route: Route, key: &'static str, jis: bool, skip: boo
         let region = (if m.complete { full } else { 0 }, full);
         'search: {
             // Corners of the box.
-            if corners(corners_except(&[]), &base, fixed, region, |x, sums| {
-                visit(x, sums, false, &mut scan);
-                scan.saturated()
-            }) {
+            if corners(
+                corners_except(&[]),
+                &base,
+                fixed,
+                region,
+                prune(None),
+                &mut scan,
+                |x, sums, scan| {
+                    visit(x, sums, false, scan);
+                    scan.saturated()
+                },
+            ) {
                 break 'search;
             }
             // Box edges meeting the 100 % plane.
@@ -1167,13 +1320,21 @@ fn acute_pair(m: &Mixture, route: Route, key: &'static str, jis: bool, skip: boo
                         continue;
                     }
                     let bounds = ((full - hi).max(0), full - lo);
-                    if corners(corners_except(&[*f]), &base, fixed, bounds, |x, sums| {
-                        let v = full - sums.total;
-                        x[*f] = v;
-                        visit(x, sums.with(&parts[*f], v), false, &mut scan);
-                        x[*f] = 0;
-                        scan.saturated()
-                    }) {
+                    if corners(
+                        corners_except(&[*f]),
+                        &base,
+                        fixed,
+                        bounds,
+                        prune(Some(*f)),
+                        &mut scan,
+                        |x, sums, scan| {
+                            let v = full - sums.total;
+                            x[*f] = v;
+                            visit(x, sums.with(&parts[*f], v), false, scan);
+                            x[*f] = 0;
+                            scan.saturated()
+                        },
+                    ) {
                         break 'search;
                     }
                 }
@@ -1191,12 +1352,14 @@ fn acute_pair(m: &Mixture, route: Route, key: &'static str, jis: bool, skip: boo
                     &base,
                     fixed,
                     (least, full - lo),
-                    |x, sums| {
+                    None,
+                    &mut scan,
+                    |x, sums, scan| {
                         // The slope is 1 or -1, so this divides by it.
                         let t = (ten - unknown_of(&sums)) * slope[*f];
                         if t >= lo && t <= hi {
                             x[*f] = t;
-                            visit(x, sums.with(&parts[*f], t), true, &mut scan);
+                            visit(x, sums.with(&parts[*f], t), true, scan);
                             x[*f] = 0;
                         }
                         scan.saturated()
@@ -1221,7 +1384,9 @@ fn acute_pair(m: &Mixture, route: Route, key: &'static str, jis: bool, skip: boo
                             &base,
                             fixed,
                             bounds,
-                            |x, sums| {
+                            None,
+                            &mut scan,
+                            |x, sums, scan| {
                                 let sum_ab = full - sums.total;
                                 let (mut num, mut den) =
                                     (ten - unknown_of(&sums) - slope[*b] * sum_ab, slope_gap);
@@ -1241,7 +1406,7 @@ fn acute_pair(m: &Mixture, route: Route, key: &'static str, jis: bool, skip: boo
                                         x[*a] = *va;
                                         x[*b] = vb;
                                         let sums = sums.with(&parts[*a], *va).with(&parts[*b], vb);
-                                        visit(x, sums, true, &mut scan);
+                                        visit(x, sums, true, scan);
                                         x[*a] = 0;
                                         x[*b] = 0;
                                         if scan.saturated() {
@@ -1386,7 +1551,16 @@ pub fn classify(mixture: &Mixture, book: RuleBook) -> Result<Report, Error> {
                     "relevant ingredient: ≥ 1 %",
                 ],
                 m,
-                &|| acute_pair(m, route, key, jis, true),
+                &|| {
+                    acute_pair(
+                        m,
+                        route,
+                        key,
+                        jis,
+                        true,
+                        ONLY.with(|o| o.borrow().is_none()),
+                    )
+                },
             ));
         }
     }
@@ -1783,6 +1957,14 @@ mod tests {
             .unwrap()
     }
 
+    /// The verdict without the wording, which states the number of points.
+    fn without_count(mut v: Verdict) -> Verdict {
+        if let Verdict::Undetermined { detail, .. } = &mut v {
+            detail.clear();
+        }
+        v
+    }
+
     #[test]
     fn one_endpoint_alone_gives_the_same_outcome() {
         for m in (0..200).map(mixture).filter(|m| validate(m).is_ok()) {
@@ -1791,7 +1973,12 @@ mod tests {
                 let one = classify_endpoint(&m, RuleBook::Clp, &o.endpoint)
                     .unwrap()
                     .unwrap();
-                assert_eq!(one.verdict, o.verdict, "{}", o.endpoint);
+                assert_eq!(
+                    without_count(one.verdict),
+                    without_count(o.verdict.clone()),
+                    "{}",
+                    o.endpoint
+                );
             }
         }
     }
@@ -1802,7 +1989,7 @@ mod tests {
         for m in (0..3000).map(mixture).filter(|m| validate(m).is_ok()) {
             let run = |skip| {
                 let (mild, severe) =
-                    acute_pair(&m, Route::Oral, "acute_toxicity_oral", false, skip);
+                    acute_pair(&m, Route::Oral, "acute_toxicity_oral", false, skip, true);
                 let search = severe.search.as_ref().map(|s| s.points_evaluated);
                 (mild.cat, severe.cat, search)
             };
@@ -1812,5 +1999,47 @@ mod tests {
         }
         // The sample reaches decided and straddling results of many kinds.
         assert!(spans.len() >= 10, "{spans:?}");
+    }
+
+    #[test]
+    fn leaving_out_branches_changes_no_category() {
+        let mixtures = (0..3000).map(mixture).chain((0..600).map(wide));
+        for m in mixtures.filter(|m| validate(m).is_ok()) {
+            let run = |count| {
+                let (mild, severe) =
+                    acute_pair(&m, Route::Oral, "acute_toxicity_oral", false, true, count);
+                (mild.cat, severe.cat)
+            };
+            assert_eq!(run(false), run(true), "{m:?}");
+        }
+    }
+
+    /// Up to twelve narrow ranges, so that many branches can be left out.
+    fn wide(seed: u64) -> Mixture {
+        let mut state = seed.wrapping_mul(0x2545_F491_4F6C_DD1D) | 1;
+        let mut next = |n: u64| {
+            state ^= state << 13;
+            state ^= state >> 7;
+            state ^= state << 17;
+            state % n
+        };
+        let n = 6 + next(7);
+        let complete = next(2) == 0;
+        let components: Vec<Value> = (0..n)
+            .map(|i| {
+                let lo = next(100 / n + 1);
+                let hi = lo + next(12);
+                let any = [5.0, 37.3, 300.0, 1999.0, 2000.0, 2001.0, 9000.0][next(7) as usize];
+                let ate = match next(6) {
+                    0 => json!({}),
+                    _ => json!({"oral": any}),
+                };
+                json!({"id": format!("c{i}"),
+                       "concentration": {"min": lo.to_string(), "max": hi.to_string()},
+                       "basis": "mass_percent", "classifications": {}, "ate": ate})
+            })
+            .collect();
+        serde_json::from_value(json!({"id": "m", "complete": complete, "components": components}))
+            .unwrap()
     }
 }

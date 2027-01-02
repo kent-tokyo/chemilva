@@ -50,15 +50,28 @@ fn seen(m: &Mixture, book: RuleBook, endpoint: &str) -> Seen {
     }
 }
 
-fn narrowed(m: &Mixture, ranges: &[(usize, u64, u64)]) -> Mixture {
-    let mut copy = m.clone();
+/// The mixture with narrower ranges, given to `use_it` and then put back, so
+/// that the thousands of trials of one search share one copy.
+fn narrowed<T>(
+    work: &mut Mixture,
+    ranges: &[(usize, u64, u64)],
+    use_it: impl FnOnce(&Mixture) -> T,
+) -> T {
+    let stated: Vec<Interval> = ranges
+        .iter()
+        .map(|&(index, ..)| work.components[index].concentration)
+        .collect();
     for &(index, min, max) in ranges {
-        copy.components[index].concentration = Interval {
+        work.components[index].concentration = Interval {
             min: Percent::from_units(min),
             max: Percent::from_units(max),
         };
     }
-    copy
+    let result = use_it(work);
+    for (&(index, ..), range) in ranges.iter().zip(stated) {
+        work.components[index].concentration = range;
+    }
+    result
 }
 
 /// The part of an ingredient's range that can exist beside the others: the sum
@@ -108,8 +121,8 @@ fn push_open(open: &mut Vec<(u64, u64, Option<Reason>)>, a: u64, b: u64, why: Op
     }
 }
 
-fn single(m: &Mixture, book: RuleBook, endpoint: &str, index: usize) -> Single {
-    let at = |a: u64, b: u64| seen(&narrowed(m, &[(index, a, b)]), book, endpoint);
+fn single(m: &Mixture, work: &mut Mixture, book: RuleBook, endpoint: &str, index: usize) -> Single {
+    let mut at = |a: u64, b: u64| narrowed(work, &[(index, a, b)], |n| seen(n, book, endpoint));
     let mut out = Single {
         parts: Vec::new(),
         open: Vec::new(),
@@ -161,9 +174,9 @@ enum SetResult {
 }
 
 /// A value of the group, each ingredient at one point.
-fn pinned(m: &Mixture, book: RuleBook, endpoint: &str, set: &[usize], at: &[u64]) -> Seen {
+fn pinned(work: &mut Mixture, book: RuleBook, endpoint: &str, set: &[usize], at: &[u64]) -> Seen {
     let ranges: Vec<_> = set.iter().zip(at).map(|(&i, &v)| (i, v, v)).collect();
-    seen(&narrowed(m, &ranges), book, endpoint)
+    narrowed(work, &ranges, |n| seen(n, book, endpoint))
 }
 
 /// Whether knowing every concentration of `set` exactly decides it. Boundaries
@@ -171,6 +184,7 @@ fn pinned(m: &Mixture, book: RuleBook, endpoint: &str, set: &[usize], at: &[u64]
 /// boxes, so such a group is only reported as sampled.
 fn settles(
     m: &Mixture,
+    work: &mut Mixture,
     book: RuleBook,
     endpoint: &str,
     set: &[usize],
@@ -195,7 +209,7 @@ fn settles(
             .zip(&steps)
             .map(|(&i, s)| s[order[i]])
             .collect();
-        if let Seen::Held(reason, ..) = pinned(m, book, endpoint, set, &at) {
+        if let Seen::Held(reason, ..) = pinned(work, book, endpoint, set, &at) {
             return SetResult::Refuted(reason != Reason::Straddles);
         }
         let mut k = 0;
@@ -224,7 +238,7 @@ fn settles(
         }
         used += 1;
         *spent += 1;
-        match seen(&narrowed(m, &b), book, endpoint) {
+        match narrowed(work, &b, |n| seen(n, book, endpoint)) {
             Seen::Decided(_) | Seen::Impossible => continue,
             Seen::Held(..) => {}
         }
@@ -278,8 +292,9 @@ pub(crate) fn resolve(m: &Mixture, book: RuleBook, outcome: &Outcome) -> Option<
     let mut partial = Vec::new();
     let mut limit_reached = false;
     let mut missing = false;
+    let mut work = m.clone();
     for &i in &ranged {
-        let found = single(m, book, endpoint, i);
+        let found = single(m, &mut work, book, endpoint, i);
         limit_reached |= found.limit_reached;
         missing |= found
             .open
@@ -313,7 +328,9 @@ pub(crate) fn resolve(m: &Mixture, book: RuleBook, outcome: &Outcome) -> Option<
                     max: percent(b),
                     reason,
                     needs: if reason == Some(Reason::UnknownComponents) {
-                        crate::engine::unclassified(&narrowed(m, &[(i, a, b)]), endpoint)
+                        narrowed(&mut work, &[(i, a, b)], |n| {
+                            crate::engine::unclassified(n, endpoint)
+                        })
                     } else {
                         Vec::new()
                     },
@@ -340,7 +357,7 @@ pub(crate) fn resolve(m: &Mixture, book: RuleBook, outcome: &Outcome) -> Option<
                     limit_reached = true;
                     break 'sizes;
                 }
-                let proven = match settles(m, book, endpoint, &set, &mut spent) {
+                let proven = match settles(m, &mut work, book, endpoint, &set, &mut spent) {
                     SetResult::Proven => true,
                     SetResult::Sampled => false,
                     SetResult::Refuted(data) => {

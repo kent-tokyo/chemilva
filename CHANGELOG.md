@@ -6,6 +6,8 @@
 
 ### Added
 
+- `chemilva-transport`: `us49::hazmat_source()` returns where the bundled table
+  came from without reading its rows.
 - `chemilva-mhlw`: scanned PDFs and images are read with
   [mojifolia](https://github.com/kent-tokyo/mojifolia) when
   `CHEMILVA_MOJIFOLIA_MODELS` names its model manifest. Table cells of one row stay
@@ -18,6 +20,10 @@
   explanation, HS search and suggestion (20 times or more), name candidates, SDS
   composition extraction, MHLW reading, and the first load of the Japanese lists
   and of the sea transport table.
+- Faster again, with byte-identical results: warm and cold lookups in the
+  Japanese lists, name candidates, HS lookup, search, suggestion and table load,
+  the first transport lookup, GHS statements, SDS composition extraction and
+  statement checks.
 - The first lookup by name in the Japanese lists now builds the name index, which
   used to be built when the list was loaded. Lookups by CAS number do not.
 

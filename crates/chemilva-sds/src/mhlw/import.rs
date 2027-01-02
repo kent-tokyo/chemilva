@@ -94,7 +94,7 @@ pub fn from_mhlw(json: &str, source: Option<Source>) -> Result<MhlwImport, Error
 }
 
 /// Each section keeps its members as written.
-fn sections(r: &Reader, raw: &BTreeMap<String, Box<RawValue>>) -> Result<Vec<Section>, Error> {
+fn sections(r: &Reader, raw: &BTreeMap<String, &RawValue>) -> Result<Vec<Section>, Error> {
     let mut sections = Vec::new();
     for (i, key) in SECTIONS.iter().enumerate() {
         let number = i as u8 + 1;

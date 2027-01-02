@@ -4,6 +4,7 @@
 mod codes;
 mod model;
 mod validate;
+use crate::bundled::{EntryRow, RawEntry, RawRegistrySnapshot};
 use crate::check::{self, Key};
 use crate::{Date, Error, Identifier, Status};
 pub use model::*;
@@ -15,7 +16,12 @@ type Positions = Vec<(usize, usize)>;
 /// All eligible sources are retained. Overlapping source editions are not
 /// silently replaced with whichever was inserted last.
 pub struct Registry {
+    /// The lists, with no entries where `rows` holds them.
     snapshots: Vec<RegistrySnapshot>,
+    /// The entries of each bundled list; empty for supplied lists.
+    rows: Vec<Vec<RawEntry<'static>>>,
+    /// The bundled lists as the public type, made when first asked for.
+    full: OnceLock<Vec<RegistrySnapshot>>,
     cas: HashMap<(Law, String), Positions>,
     /// Built by the first lookup by name, which a CAS lookup does not need.
     names: OnceLock<HashMap<(Law, String), Positions>>,
@@ -38,11 +44,16 @@ impl Registry {
                 include_str!("../../data/registry/jp-ishl-carcinogens.json"),
                 include_str!("../../data/registry/jp-ishl-skin.json"),
             ];
-            let snapshots = sources
-                .iter()
-                .map(|s| serde_json::from_str(s).map_err(|e| Error(e.to_string())))
-                .collect::<Result<Vec<_>, _>>()?;
-            Self::new(snapshots)
+            let mut snapshots = Vec::with_capacity(sources.len());
+            let mut rows = Vec::with_capacity(sources.len());
+            for source in sources {
+                let raw: RawRegistrySnapshot =
+                    serde_json::from_str(source).map_err(|e| Error(e.to_string()))?;
+                let (head, entries) = raw.split();
+                snapshots.push(head);
+                rows.push(entries);
+            }
+            Self::build(snapshots, rows)
         })
         .as_ref()
         .map_err(Clone::clone)
@@ -54,18 +65,25 @@ impl Registry {
     }
 
     pub fn new(snapshots: Vec<RegistrySnapshot>) -> Result<Self, Error> {
+        Self::build(snapshots, Vec::new())
+    }
+
+    fn build(
+        snapshots: Vec<RegistrySnapshot>,
+        rows: Vec<Vec<RawEntry<'static>>>,
+    ) -> Result<Self, Error> {
         let mut cas: HashMap<(Law, String), Positions> = HashMap::new();
         let mut ids = HashSet::new();
         let mut codes = codes::CodeIndex::new();
         for (si, snapshot) in snapshots.iter().enumerate() {
-            validate::snapshot(snapshot)?;
+            validate::snapshot(snapshot, entries(snapshot, rows.get(si)))?;
             if !ids.insert(&snapshot.id) {
                 return Err(Error("duplicate snapshot id".into()));
             }
-            for (ei, entry) in snapshot.entries.iter().enumerate() {
-                codes::index(&entry.codes, snapshot.law, (si, ei), &mut codes);
-                for value in &entry.cas_numbers {
-                    cas.entry((snapshot.law, value.clone()))
+            for (ei, entry) in entries(snapshot, rows.get(si)).enumerate() {
+                codes::index(entry.codes(), snapshot.law, (si, ei), &mut codes);
+                for value in entry.cas_numbers() {
+                    cas.entry((snapshot.law, value.into()))
                         .or_default()
                         .push((si, ei));
                 }
@@ -73,6 +91,8 @@ impl Registry {
         }
         Ok(Self {
             snapshots,
+            rows,
+            full: OnceLock::new(),
             cas,
             names: OnceLock::new(),
             codes,
@@ -80,7 +100,37 @@ impl Registry {
     }
 
     pub fn snapshots(&self) -> &[RegistrySnapshot] {
+        if self.rows.is_empty() {
+            return &self.snapshots;
+        }
+        self.full.get_or_init(|| {
+            self.lists()
+                .map(|(head, rows)| RegistrySnapshot {
+                    entries: rows.map(EntryRow::to_entry).collect(),
+                    ..head.clone()
+                })
+                .collect()
+        })
+    }
+
+    /// The lists without asking for their entries.
+    pub(crate) fn heads(&self) -> &[RegistrySnapshot] {
         &self.snapshots
+    }
+
+    /// Every list with its entries.
+    pub(crate) fn lists(
+        &self,
+    ) -> impl Iterator<
+        Item = (
+            &RegistrySnapshot,
+            impl ExactSizeIterator<Item = EntryRow<'_>>,
+        ),
+    > {
+        self.snapshots
+            .iter()
+            .enumerate()
+            .map(|(si, head)| (head, entries(head, self.rows.get(si))))
     }
 
     pub fn lookup(&self, query: &Identifier, law: Law, date: &Date) -> Result<Screening, Error> {
@@ -142,12 +192,15 @@ impl Registry {
                 continue;
             }
             let snapshot = &self.snapshots[si];
-            let entry = &snapshot.entries[ei];
+            let entry = match self.rows.get(si) {
+                Some(rows) => EntryRow::Raw(&rows[ei]),
+                None => EntryRow::Owned(&snapshot.entries[ei]),
+            };
             let matched = Match {
                 snapshot_id: snapshot.id.clone(),
-                entry: entry.clone(),
+                entry: entry.to_entry(),
             };
-            if entry.effective.contains(date) {
+            if entry.effective().contains(date) {
                 result.matches.push(matched);
             } else {
                 result.inactive_matches.push(matched);
@@ -193,10 +246,9 @@ impl Registry {
     fn names(&self) -> &HashMap<(Law, String), Positions> {
         self.names.get_or_init(|| {
             let mut names: HashMap<(Law, String), Positions> = HashMap::new();
-            for (si, snapshot) in self.snapshots.iter().enumerate() {
-                for (ei, entry) in snapshot.entries.iter().enumerate() {
-                    let names_and_legal =
-                        entry.names.iter().chain(std::iter::once(&entry.legal_name));
+            for (si, (snapshot, entries)) in self.lists().enumerate() {
+                for (ei, entry) in entries.enumerate() {
+                    let names_and_legal = entry.names().chain(std::iter::once(entry.legal_name()));
                     for key in check::name_keys(names_and_legal) {
                         names.entry((snapshot.law, key)).or_default().push((si, ei));
                     }
@@ -205,6 +257,18 @@ impl Registry {
             names
         })
     }
+}
+
+/// The entries of one list: those read in place if it has them, else its own.
+fn entries<'a>(
+    head: &'a RegistrySnapshot,
+    rows: Option<&'a Vec<RawEntry<'static>>>,
+) -> impl ExactSizeIterator<Item = EntryRow<'a>> {
+    let len = rows.map_or(head.entries.len(), Vec::len);
+    (0..len).map(move |i| match rows {
+        Some(rows) => EntryRow::Raw(&rows[i]),
+        None => EntryRow::Owned(&head.entries[i]),
+    })
 }
 
 fn summarize(r: &mut Screening) {
@@ -231,5 +295,31 @@ fn summarize(r: &mut Screening) {
             r.reasons.push(Reason::ConflictingSources);
             break;
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_bundled_lists_read_in_place_are_the_lists_read_whole() {
+        let registry = Registry::japan().unwrap();
+        let whole: Vec<RegistrySnapshot> = [
+            include_str!("../../data/registry/jp-ishl.json"),
+            include_str!("../../data/registry/jp-cscl.json"),
+            include_str!("../../data/registry/jp-cscl-previous.json"),
+            include_str!("../../data/registry/jp-pdscl-order.json"),
+            include_str!("../../data/registry/jp-pdscl-act.json"),
+            include_str!("../../data/registry/jp-ishl-exposure-limits.json"),
+            include_str!("../../data/registry/jp-ishl-carcinogens.json"),
+            include_str!("../../data/registry/jp-ishl-skin.json"),
+        ]
+        .map(|s| serde_json::from_str(s).unwrap())
+        .into();
+        assert_eq!(
+            serde_json::to_string(registry.snapshots()).unwrap(),
+            serde_json::to_string(&whole).unwrap()
+        );
     }
 }

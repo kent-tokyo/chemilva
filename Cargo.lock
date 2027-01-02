@@ -556,6 +556,7 @@ dependencies = [
  "chematic-smiles",
  "chemilva-core",
  "chemilva-sds",
+ "memchr",
  "serde",
  "serde_json",
 ]
@@ -623,6 +624,7 @@ dependencies = [
  "chematic-smarts",
  "chematic-smiles",
  "chemilva-core",
+ "memchr",
  "serde",
  "serde_json",
  "unicode-normalization",

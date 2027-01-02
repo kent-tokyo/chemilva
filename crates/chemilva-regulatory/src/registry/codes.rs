@@ -12,14 +12,14 @@ pub(super) const NAMESPACES: &[&str] = &[
     "serial_number",
     "entry_number",
 ];
-pub(super) fn index(
-    codes: &std::collections::BTreeMap<String, String>,
+pub(super) fn index<'a>(
+    codes: impl Iterator<Item = (&'a str, &'a str)>,
     law: Law,
     position: (usize, usize),
     out: &mut CodeIndex,
 ) {
     for (key, value) in codes {
-        if !NAMESPACES.contains(&key.as_str()) {
+        if !NAMESPACES.contains(&key) {
             continue;
         }
         let mut values: Vec<_> = value
@@ -30,7 +30,7 @@ pub(super) fn index(
         values.sort_unstable();
         values.dedup();
         for v in values {
-            out.entry((law, key.clone(), v.into()))
+            out.entry((law, key.into(), v.into()))
                 .or_default()
                 .push(position);
         }

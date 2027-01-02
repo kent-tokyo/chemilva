@@ -1,4 +1,5 @@
 //! One JSON entry point for the command line and the language bindings.
+use super::table::{edition_on, newest_source};
 use super::*;
 use crate::{Edition, edition::split_as_of, us49::SourceInfo};
 use chemilva_core::{Date, Error};
@@ -29,14 +30,21 @@ pub struct Response {
 const MAX_ROWS: usize = 200;
 
 pub fn answer(request: &Request) -> Response {
-    let (table, edition) = ship_table_on(None).expect("the newest table");
-    answer_in(request, table, edition)
+    let (newest, edition) = edition_on(None).expect("the newest table");
+    answer_in(request, newest, edition)
 }
 
-fn answer_in(request: &Request, table: &'static ShipTable, edition: &'static Edition) -> Response {
-    let mut entries = match request {
-        Request::Lookup { number } => lookup_in(table, number),
-        Request::Search { name } => search_in(table, name),
+fn answer_in(request: &Request, newest: bool, edition: &'static Edition) -> Response {
+    // A lookup in the newest table reads only the rows it answers with.
+    let table = || {
+        ship_table_on(Some(&edition.effective_from))
+            .expect("its own first day")
+            .0
+    };
+    let (mut entries, source) = match request {
+        Request::Lookup { number } if newest => (lookup(number), newest_source()),
+        Request::Lookup { number } => (lookup_in(table(), number), &table().source),
+        Request::Search { name } => (search_in(table(), name), &table().source),
     };
     let total = entries.len();
     entries.truncate(MAX_ROWS);
@@ -44,7 +52,7 @@ fn answer_in(request: &Request, table: &'static ShipTable, edition: &'static Edi
         total,
         truncated: total > MAX_ROWS,
         entries,
-        sources: vec![table.source.clone()],
+        sources: vec![source.clone()],
         limitation: LIMITATION,
         as_of: None,
         edition,
@@ -60,10 +68,10 @@ pub fn answer_json(request_json: &str) -> Result<String, Error> {
     }
     let (as_of, request) = split_as_of(request_json)?;
     let request: Request = serde_json::from_value(request).map_err(|e| Error(e.to_string()))?;
-    let (table, edition) = ship_table_on(as_of.as_ref())?;
+    let (newest, edition) = edition_on(as_of.as_ref())?;
     let response = Response {
         as_of,
-        ..answer_in(&request, table, edition)
+        ..answer_in(&request, newest, edition)
     };
     serde_json::to_string(&response).map_err(|e| Error(e.to_string()))
 }

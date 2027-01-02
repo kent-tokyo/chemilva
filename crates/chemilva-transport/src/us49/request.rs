@@ -92,7 +92,7 @@ fn value(v: &impl Serialize) -> Result<serde_json::Value, Error> {
 }
 
 pub fn answer(request: &Request) -> Result<Response, Error> {
-    let table = || vec![hazmat_table().source.clone()];
+    let table = || vec![hazmat_source().clone()];
     let rows = |found: Vec<&Entry>| -> Result<serde_json::Value, Error> {
         let total = found.len();
         Ok(serde_json::json!({

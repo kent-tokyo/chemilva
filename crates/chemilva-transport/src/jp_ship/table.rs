@@ -1,4 +1,8 @@
-use crate::{Edition, us49::SourceInfo};
+use crate::{
+    Edition,
+    rows::{Row, Rows, split},
+    us49::SourceInfo,
+};
 use chemilva_core::{Date, Error};
 use serde::{Deserialize, Serialize};
 use std::sync::LazyLock;
@@ -88,6 +92,41 @@ static FROM_2027: LazyLock<ShipTable> = LazyLock::new(|| {
     }
 });
 
+/// The rows of the newest table, unread: those the amendment leaves and those
+/// it brings, in the order of [`FROM_2027`].
+struct Newest {
+    source: SourceInfo,
+    rows: Vec<Row<Entry>>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct UnreadAmendment {
+    source: SourceInfo,
+    replaced: Vec<String>,
+    #[serde(rename = "entries")]
+    _entries: [(); 0],
+}
+
+static NEWEST: LazyLock<Newest> = LazyLock::new(|| {
+    let (header, added) = split(include_str!("../../data/jp-ship-2027.json"));
+    let amendment: UnreadAmendment =
+        serde_json::from_str(&header).expect("bundled amendment is valid");
+    let mut rows = Rows::<Entry>::new(include_str!("../../data/jp-ship.json")).rows;
+    rows.retain(|r| !amendment.replaced.iter().any(|n| n == r.number));
+    rows.extend(added.map(Row::new));
+    rows.sort_by_key(|r| r.number);
+    Newest {
+        source: amendment.source,
+        rows,
+    }
+});
+
+/// Where the newest table came from, without reading its rows.
+pub(super) fn newest_source() -> &'static SourceInfo {
+    &NEWEST.source
+}
+
 static EDITIONS: LazyLock<[Edition; 2]> = LazyLock::new(|| {
     [
         Edition::new("2025-01-01", Some("2026-12-31")),
@@ -106,9 +145,17 @@ pub fn ship_table() -> &'static ShipTable {
 pub fn ship_table_on(
     as_of: Option<&Date>,
 ) -> Result<(&'static ShipTable, &'static Edition), Error> {
+    let (newest, edition) = edition_on(as_of)?;
+    let table: &'static ShipTable = if newest { &FROM_2027 } else { &BEFORE_2027 };
+    Ok((table, edition))
+}
+
+/// Whether the newest table is the one that applies on `as_of`, and the days it
+/// applies on, without reading either table.
+pub(super) fn edition_on(as_of: Option<&Date>) -> Result<(bool, &'static Edition), Error> {
     let [old, new] = &*EDITIONS;
     match as_of {
-        Some(date) if old.applies_on(date) => Ok((&BEFORE_2027, old)),
+        Some(date) if old.applies_on(date) => Ok((false, old)),
         Some(date) => {
             new.require(date).map_err(|_| {
                 Error(format!(
@@ -116,9 +163,9 @@ pub fn ship_table_on(
                     old.effective_from
                 ))
             })?;
-            Ok((&FROM_2027, new))
+            Ok((true, new))
         }
-        None => Ok((&FROM_2027, new)),
+        None => Ok((true, new)),
     }
 }
 
@@ -126,7 +173,13 @@ pub fn ship_table_on(
 /// empty result means the number is not in this list, not that the goods are
 /// unregulated.
 pub fn lookup(number: &str) -> Vec<&'static Entry> {
-    lookup_in(ship_table(), number)
+    let number = crate::us49::normalize(number);
+    NEWEST
+        .rows
+        .iter()
+        .filter(|r| !number.is_empty() && r.number == number)
+        .map(Row::get)
+        .collect()
 }
 
 pub(super) fn lookup_in(table: &'static ShipTable, number: &str) -> Vec<&'static Entry> {
@@ -155,4 +208,20 @@ pub(super) fn search_in(table: &'static ShipTable, text: &str) -> Vec<&'static E
                     || e.name_en.to_ascii_lowercase().contains(&needle))
         })
         .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn rows_read_alone_are_the_rows_of_the_table() {
+        let whole = ship_table();
+        assert_eq!(newest_source(), &whole.source);
+        assert_eq!(NEWEST.rows.len(), whole.entries.len());
+        for (row, entry) in NEWEST.rows.iter().zip(&whole.entries) {
+            assert_eq!(row.number, entry.number);
+            assert_eq!(row.get(), entry);
+        }
+    }
 }

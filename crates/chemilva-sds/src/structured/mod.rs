@@ -56,6 +56,16 @@ fn fail(e: impl fmt::Display) -> Error {
     Error(e.to_string())
 }
 
+/// The top-level members of an object written by `to_string_pretty`, whose keys
+/// hold nothing to escape: each starts a line indented by two spaces, which no
+/// deeper line and no string does.
+fn top_members(pretty: &str) -> Option<BTreeMap<&str, &str>> {
+    let body = pretty.strip_prefix("{\n  \"")?.strip_suffix("\n}")?;
+    body.split(",\n  \"")
+        .map(|member| member.split_once("\": "))
+        .collect()
+}
+
 fn raw(text: &str) -> Result<Box<RawValue>, Error> {
     RawValue::from_string(text.into()).map_err(fail)
 }
@@ -92,13 +102,24 @@ impl StructuredDocument {
         if self.details.is_empty() {
             return self.document.to_json();
         }
-        let Members(mut members) = serde_json::from_str(&self.document.to_json()?).map_err(fail)?;
+        let document = self.document.to_json()?;
+        let mut members = top_members(&document)
+            .ok_or_else(|| Error("the document was not written as an object".into()))?;
         if self.document.schema_version == 1 {
-            members.insert("schema_version".into(), raw("2")?);
+            members.insert("schema_version", "2");
         }
         let details = serde_json::to_string(&self.details).map_err(fail)?;
-        members.insert("details".into(), raw(&details)?);
-        serde_json::to_string_pretty(&members).map_err(fail)
+        members.insert("details", &details);
+        let mut json = String::with_capacity(document.len() + details.len() + 32);
+        json.push('{');
+        for (i, (key, value)) in members.into_iter().enumerate() {
+            json.push_str(if i == 0 { "\n  \"" } else { ",\n  \"" });
+            json.push_str(key);
+            json.push_str("\": ");
+            json.push_str(value);
+        }
+        json.push_str("\n}");
+        Ok(json)
     }
 
     /// Version 1 checks followed by the checks across sections.
@@ -116,5 +137,26 @@ impl StructuredDocument {
     pub fn review(&self) -> Review {
         let unclassified = !self.details.unclassified_values.is_empty();
         crate::review::build(&self.document, self.validate(), unclassified)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn members_are_split_where_the_writer_put_them() {
+        let value = serde_json::json!({
+            "b": {"x": [1, {"y": ",\n  \"not a member\": 1"}]},
+            "a": "}\n}",
+            "c": [],
+        });
+        let pretty = serde_json::to_string_pretty(&value).unwrap();
+        let members = top_members(&pretty).unwrap();
+        assert_eq!(members.keys().copied().collect::<Vec<_>>(), ["a", "b", "c"]);
+        for (key, text) in members {
+            let read: serde_json::Value = serde_json::from_str(text).unwrap();
+            assert_eq!(read, value[key]);
+        }
     }
 }

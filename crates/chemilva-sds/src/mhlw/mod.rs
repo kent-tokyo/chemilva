@@ -298,12 +298,18 @@ fn source(text: Option<&str>) -> Result<Option<Source>, Error> {
 pub fn from_mhlw_json(mhlw: &str, source_json: Option<&str>) -> Result<String, Error> {
     let read = from_mhlw(mhlw, source(source_json)?)?;
     let document = read.document.to_json()?;
-    let report = serde_json::json!({"text_only": read.text_only, "assumed": read.assumed});
+    #[derive(Serialize)]
+    struct Report {
+        assumed: Vec<MhlwItem>,
+        text_only: Vec<MhlwItem>,
+    }
+    let report = serde_json::to_string(&Report {
+        assumed: read.assumed,
+        text_only: read.text_only,
+    })
+    .map_err(|e| Error(e.to_string()))?;
     // The document is spliced as text so that its numbers are not rewritten.
-    Ok(format!(
-        "{{\"document\":{document},{}",
-        &report.to_string()[1..]
-    ))
+    Ok(format!("{{\"document\":{document},{}", &report[1..]))
 }
 
 /// [`to_mhlw`] as JSON: `mhlw` and `not_written`.

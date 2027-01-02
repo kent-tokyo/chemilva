@@ -5,7 +5,7 @@
 //! Japanese rules, whose entries differ from the US ones. The result is
 //! separate from [`crate::ValidationReport`], which it does not change.
 use crate::{Error, StructuredDocument, Transport};
-use chemilva_transport::us49::{Entry, LIMITATION, SourceInfo, hazmat_table, lookup};
+use chemilva_transport::us49::{Entry, LIMITATION, SourceInfo, hazmat_source, lookup};
 use serde::Serialize;
 use std::collections::BTreeSet;
 
@@ -165,7 +165,7 @@ pub fn check_us49(document: &StructuredDocument) -> TransportCheck {
         status,
         findings,
         rows: rows.into_iter().cloned().collect(),
-        source: hazmat_table().source.clone(),
+        source: hazmat_source().clone(),
         limitation: LIMITATION,
     }
 }

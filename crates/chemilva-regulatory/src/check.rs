@@ -62,8 +62,8 @@ pub(crate) fn key<'a>(query: &'a Identifier, empty_name_message: &str) -> Result
 }
 
 /// Normalized index keys for one record's names, without duplicates.
-pub(crate) fn name_keys<'a>(names: impl Iterator<Item = &'a String>) -> Vec<String> {
-    let mut keys: Vec<_> = names.map(|s| normalize_name(s)).collect();
+pub(crate) fn name_keys<'a>(names: impl Iterator<Item = &'a str>) -> Vec<String> {
+    let mut keys: Vec<_> = names.map(normalize_name).collect();
     keys.sort();
     keys.dedup();
     keys

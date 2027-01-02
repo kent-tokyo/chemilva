@@ -56,18 +56,64 @@ fn listed(folded: &str) -> Vec<&str> {
     folded.split('、').flat_map(|p| p.split("及び")).collect()
 }
 
-/// The best way `query`, which must already be folded, matches one of the
-/// [`variants`] of the descriptions. With their `split_list`, each name in a line
-/// that lists several counts as the line's own.
-pub(crate) fn rank(query: &str, variants: &[String]) -> Option<MatchKind> {
-    if variants.iter().any(|v| v == query) {
-        Some(MatchKind::Exact)
-    } else if variants.iter().any(|v| v.starts_with(query)) {
-        Some(MatchKind::Prefix)
-    } else {
-        variants
-            .iter()
-            .any(|v| v.contains(query))
-            .then_some(MatchKind::Contains)
+/// The [`variants`] of many descriptions as one text, so that one search covers
+/// them all.
+#[derive(Debug)]
+pub(crate) struct Names {
+    /// Every variant, each followed by a NUL.
+    text: String,
+    /// Where each variant starts, and which description it is of.
+    spans: Vec<(usize, usize)>,
+}
+
+impl Names {
+    pub(crate) fn new(descriptions: impl Iterator<Item = Vec<String>>) -> Self {
+        let mut text = String::new();
+        let mut spans = Vec::new();
+        for (i, variants) in descriptions.enumerate() {
+            for variant in variants {
+                spans.push((text.len(), i));
+                text.push_str(&variant);
+                text.push('\0');
+            }
+        }
+        Self { text, spans }
+    }
+
+    /// The best way `query`, which must already be folded, matches one of the
+    /// variants of each description that has a match, in the order of the
+    /// descriptions. With their `split_list`, each name in a line that lists
+    /// several counts as the line's own.
+    pub(crate) fn matches(&self, query: &str) -> Vec<(MatchKind, usize)> {
+        let mut found: Vec<(MatchKind, usize)> = Vec::new();
+        // No variant holds a NUL, and one in the query would match across them.
+        if query.is_empty() || query.contains('\0') {
+            return found;
+        }
+        let mut span = 0;
+        for at in memchr::memmem::find_iter(self.text.as_bytes(), query) {
+            // Positions only grow, so the search continues from the last one.
+            span += self.spans[span..].partition_point(|s| s.0 <= at) - 1;
+            let (start, description) = self.spans[span];
+            let end = self
+                .spans
+                .get(span + 1)
+                .map_or(self.text.len(), |next| next.0)
+                - 1;
+            let kind = match () {
+                _ if at != start => MatchKind::Contains,
+                _ if at + query.len() == end => MatchKind::Exact,
+                _ => MatchKind::Prefix,
+            };
+            match found.last_mut() {
+                Some((best, last)) if *last == description => {
+                    if (kind as u8) < (*best as u8) {
+                        *best = kind;
+                    }
+                }
+                _ => found.push((kind, description)),
+            }
+        }
+        found
     }
 }

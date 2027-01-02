@@ -9,6 +9,7 @@
 mod amount;
 mod draft;
 mod positioned;
+mod sorted;
 mod words;
 
 use crate::{Error, IdentityStatus};
@@ -209,7 +210,11 @@ fn cells(text: &str) -> Vec<String> {
 
 /// A heading is short and holds the words, with or without its number.
 fn heading(squashed: &str, words: &[&str]) -> bool {
-    squashed.chars().count() <= 90 && words.iter().any(|w| squashed.contains(w))
+    let ascii = squashed.is_ascii();
+    squashed.chars().count() <= 90
+        && words
+            .iter()
+            .any(|w| (!ascii || w.is_ascii()) && squashed.contains(w))
 }
 
 fn starts_section(text: &str) -> Option<&'static Words> {
@@ -299,9 +304,13 @@ fn without_other_numbers(text: &str) -> String {
 }
 
 fn any_word(squashed: &str, pick: fn(&Words) -> &'static [&'static str]) -> bool {
-    WORDS
-        .iter()
-        .any(|w| pick(w).iter().any(|k| squashed.contains(k)))
+    // An ASCII line holds no word of another script.
+    let ascii = squashed.is_ascii();
+    WORDS.iter().any(|w| {
+        pick(w)
+            .iter()
+            .any(|k| (!ascii || k.is_ascii()) && squashed.contains(k))
+    })
 }
 
 /// A cell that is only a caption for the CAS number.
@@ -1178,10 +1187,40 @@ pub fn extract_json(input: &str, as_of: Option<&str>) -> Result<String, Error> {
             ));
         }
     };
-    let mut value = serde_json::to_value(&found).map_err(fail)?;
-    if let Some(positions) = positions {
-        value["positions"] = serde_json::to_value(positions).map_err(fail)?;
+    let positions = positions
+        .map(serde_json::to_value)
+        .transpose()
+        .map_err(fail)?;
+    let draft = serde_json::to_value(found.draft()).map_err(fail)?;
+    serde_json::to_string(&sorted::Answer::new(&found, positions.as_ref(), &draft)).map_err(fail)
+}
+
+#[cfg(test)]
+mod sorted_tests {
+    use super::*;
+
+    #[test]
+    fn the_answer_is_written_as_its_tree_would_be() {
+        let text = "SECTION 1\nProduct name: Test\nSECTION 3: Composition/information on ingredients\n\
+            Chemical name  CAS No.  Concentration\nToluene  108-88-3  10 - 20 %\n\
+            Secret  proprietary  < 5 %\nWater  7732-18-5  balance\nodd line here\n\
+            Methanol  67-56-1\nSECTION 4: First aid measures\n";
+        for as_of in [None, Some("2027-01-01".parse::<Date>().unwrap())] {
+            let found = extract(&lines_from_text(text), as_of.as_ref()).unwrap();
+            assert!(!found.components.is_empty() && !found.unread.is_empty());
+            let positions = serde_json::json!([{"page": 1}]);
+            for positions in [None, Some(&positions)] {
+                let mut tree = serde_json::to_value(&found).unwrap();
+                if let Some(positions) = positions {
+                    tree["positions"] = positions.clone();
+                }
+                let draft = serde_json::to_value(found.draft()).unwrap();
+                tree["draft"] = draft.clone();
+                assert_eq!(
+                    serde_json::to_string(&sorted::Answer::new(&found, positions, &draft)).unwrap(),
+                    tree.to_string()
+                );
+            }
+        }
     }
-    value["draft"] = serde_json::to_value(found.draft()).map_err(fail)?;
-    Ok(value.to_string())
 }
