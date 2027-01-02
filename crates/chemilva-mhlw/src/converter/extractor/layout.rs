@@ -28,8 +28,10 @@ pub(super) fn page_text(document: &Document, page: u32, ordered: &str) -> Option
         let [x, y] = c.origin;
         if c.text.trim().is_empty()
             || x < -size
-            || x > width + size
-            || y < -size
+            // Along a line, fonts with missing widths run past the edge.
+            || x > 2.0 * width
+            // The same limits as the reading-order text has.
+            || y < -2.0 * size
             || y > height + size
         {
             continue;
