@@ -26,8 +26,9 @@ code page; per-font character sets are not read. PPTX speaker notes and legacy
 
 ## Scanned documents
 
-Scans are read with [mojifolia](https://github.com/kent-tokyo/mojifolia), which is
-built in. Scanned PDFs also need the `pdftoppm` command (Poppler).
+Scanned PDFs, PNG, JPEG and TIFF images are read with
+[mojifolia](https://github.com/kent-tokyo/mojifolia), which is built in. No other
+program is needed. Every page of a TIFF file is read.
 
 ```sh
 chemilva mhlw extract-text --input scan.pdf
@@ -37,17 +38,14 @@ The first scan downloads the recognition models (about 44 MB, Apache-2.0) from
 Hugging Face, checks them and keeps them in the cache directory of the user. Later
 scans need no network. No part of the document is sent.
 
-If `tesseract` is installed with its `jpn` and `eng` data, it reads TIFF files and
-the pages that mojifolia cannot read, such as when the models cannot be downloaded.
-
 | `CHEMILVA_MOJIFOLIA_MODELS` | Effect |
 |---|---|
 | not set | the downloaded models |
 | path of a mojifolia model manifest | those models, without any download. See the [offline install](https://github.com/kent-tokyo/mojifolia/blob/HEAD/docs/models.md#offline-install) |
-| `off` | only `tesseract`, without any download |
+| `off` | no OCR and no download; a scan is an error |
 
 On 20 composition pages of published SDSs turned into scans, 121 of 121 CAS numbers
-came out with mojifolia and 110 with Tesseract
+came out
 ([method](../../validation/sds-extraction/README.md#scanned-pdfs-from-end-to-end)).
 Check recognised text against the document.
 

@@ -70,12 +70,7 @@ Python 包内含 MCP 服务器：`uvx --from chemilva chemilva-mcp`。请参阅[
 
 `chemilva` crate（含全部 feature）、用 `cargo install` 安装的默认命令行和 JavaScript 包不编译任何 C 或 C++ 代码，也不运行外部程序。上述查询和检查（包括化学结构处理）均由 Rust 实现。
 
-独立和可选的部分目前仍有例外：
-
-| 部分 | 非 Rust 的内容 |
-|---|---|
-| 日本厚生劳动省格式 SDS（`mhlw` feature，PyPI 上的 Python 包也包含它） | 扫描版 PDF 需要 `pdftoppm` 命令；如已安装 `pdftotext` 和 `tesseract`，也会使用它们。不编译任何 C 代码 |
-| `chemilva-resolver` | `inchi` feature（默认关闭）会编译 IUPAC 的 InChI C 库 |
+日本厚生劳动省格式 SDS（`mhlw` feature，PyPI 上的 Python 包也包含它）同样如此，包括 HTTPS 和 OCR。唯一的例外是 `chemilva-resolver` 的 `inchi` feature，默认关闭；启用后会编译 IUPAC 的 InChI C 库。
 
 ## 文档
 

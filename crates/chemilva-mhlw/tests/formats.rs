@@ -1,5 +1,4 @@
-//! Text extraction by file format. Image OCR needs `tesseract` and is not
-//! covered here.
+//! Text extraction by file format. Scans are covered by the command line tests.
 
 use std::io::Write as _;
 

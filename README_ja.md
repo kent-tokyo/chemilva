@@ -70,12 +70,7 @@ PythonパッケージにはMCPサーバーが含まれます：`uvx --from chemi
 
 `chemilva` クレート（全 feature を含む）、`cargo install` で入る標準のコマンドライン、JavaScript パッケージは、C や C++ をコンパイルせず、外部プログラムも実行しません。化学構造の処理を含め、上の検索と点検は Rust で書かれています。
 
-独立した部分と選択制の部分には、まだ例外があります。
-
-| 部分 | Rust でないもの |
-|---|---|
-| 厚労省形式の SDS（`mhlw` feature。PyPI の Python パッケージにも含まれます） | スキャンした PDF には `pdftoppm` コマンドが必要で、`pdftotext` と `tesseract` はインストールされていれば使います。C のコンパイルはありません |
-| `chemilva-resolver` | `inchi` feature（標準では無効）は、IUPAC の InChI ライブラリ（C）をコンパイルします |
+厚労省形式の SDS（`mhlw` feature。PyPI の Python パッケージにも含まれます）も、HTTPS 通信と OCR を含めて同じです。例外は `chemilva-resolver` の `inchi` feature だけで、標準では無効です。有効にすると IUPAC の InChI ライブラリ（C）をコンパイルします。
 
 ## ドキュメント
 

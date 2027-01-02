@@ -522,7 +522,7 @@ pub async fn convert_url_to_json<B: LlmBackend + Sync>(
 /// This bypasses text extraction entirely — the raw PDF bytes are base64-encoded and passed
 /// directly to the model as a document content block. Use this as a fallback when
 /// [`convert_to_json`] fails with [`crate::error::SdsError::ImageOnlyPdf`] (i.e. the PDF is
-/// image-only and tesseract is not installed).
+/// image-only and its pages could not be read by OCR).
 ///
 /// Size limit: 32 MB. Requires an Anthropic API key and a `claude-*` model.
 pub async fn convert_pdf_to_json_vision(
