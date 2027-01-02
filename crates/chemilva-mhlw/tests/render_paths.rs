@@ -202,7 +202,6 @@ async fn text_like_files_are_read_and_bad_ones_refused() {
     assert!(extract_text(&dir.path().join("none.txt")).await.is_err());
 }
 
-/// The text layer is read without `pdftotext` or `tesseract` being installed.
 /// Skipped where no CJK font is installed, which PDF rendering needs.
 #[tokio::test]
 async fn a_pdf_with_a_text_layer_is_read() {
@@ -221,13 +220,10 @@ async fn a_pdf_with_a_text_layer_is_read() {
 }
 
 #[tokio::test]
-async fn a_pdf_without_text_is_reported_or_returned_short() {
+async fn a_broken_pdf_is_reported() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("broken.pdf");
     std::fs::write(&path, "%PDF-1.4 not really").unwrap();
-    // Without tesseract this is `ImageOnlyPdf`; with it, OCR also fails here.
-    match extract_text(&path).await {
-        Ok(text) => assert!(text.trim().is_empty(), "{text}"),
-        Err(error) => assert!(matches!(error, SdsError::ImageOnlyPdf(_)), "{error}"),
-    }
+    let error = extract_text(&path).await.unwrap_err();
+    assert!(matches!(error, SdsError::ImageOnlyPdf(_)), "{error}");
 }

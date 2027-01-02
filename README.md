@@ -70,12 +70,7 @@ The Python package includes an MCP server, `uvx --from chemilva chemilva-mcp`. S
 
 The `chemilva` crate with all its features, the command line as `cargo install` builds it and the JavaScript package compile no C or C++ and run no external programs. The lookups and checks above, including the chemistry, are Rust code.
 
-The separate and opt-in parts still have exceptions:
-
-| Part | What is not Rust |
-|---|---|
-| MHLW-format SDS (feature `mhlw`, included in the Python package on PyPI) | Scanned PDFs need the `pdftoppm` command, and `pdftotext` and `tesseract` are used when installed. Nothing in it compiles C |
-| `chemilva-resolver` | The feature `inchi`, off by default, compiles the IUPAC InChI C library |
+The same holds for the MHLW-format SDS part (feature `mhlw`, included in the Python package on PyPI), with its HTTPS and OCR. The only exception is opt-in: the feature `inchi` of `chemilva-resolver`, off by default, compiles the IUPAC InChI C library.
 
 ## Documentation
 

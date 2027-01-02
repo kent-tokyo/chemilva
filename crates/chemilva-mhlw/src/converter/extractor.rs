@@ -9,7 +9,6 @@ mod pdf;
 mod web;
 
 pub use html::extract_text_from_html_str;
-use ocr::Ocr;
 use pdf::extract_pdf_text;
 pub use web::{extract_text_from_url, extract_text_from_url_limited};
 
@@ -157,7 +156,7 @@ fn extract_file_text(format: &InputFormat, path: &Path) -> Result<String, SdsErr
         InputFormat::Xlsx => extract_text_from_xlsx(path),
         InputFormat::Odt => super::office::odt_text(path),
         InputFormat::Pptx => super::office::pptx_text(path),
-        InputFormat::Image => Ocr::default().read(path),
+        InputFormat::Image => ocr::read_image(path),
         InputFormat::Txt | InputFormat::Markdown => read_decoded(path),
         InputFormat::Html => Ok(extract_text_from_html_str(&read_decoded(path)?)),
         InputFormat::Csv => delimited_text(&read_decoded(path)?, b','),

@@ -13,6 +13,9 @@
   uses the crate has to create the client for `lookup_cas` and `enrich_composition`
   with the new `http_client_builder()`, because a plain `reqwest::Client::new()`
   panics unless the program has a cryptography provider of its own.
+- `chemilva-mhlw` no longer calls `pdftotext`, `pdftoppm` (Poppler) or `tesseract`.
+  Nothing has to be installed for scans. `CHEMILVA_MOJIFOLIA_MODELS=off` now turns
+  OCR off.
 - `chemilva mhlw eval-corpus` no longer needs Python: its quality checks are built
   in, with the same 145 rules. `--qc-script` and the use of
   `tools/quality_check.py` are gone. A report in `validation_reports/` is now one
@@ -25,9 +28,8 @@
 - `chemilva-mhlw`: scanned PDFs and images are read with mojifolia without any
   setup. The engine is built in, so the `mojifolia` command is no longer needed.
   The first scan downloads the models (about 44 MB) into the user's cache
-  directory. `CHEMILVA_MOJIFOLIA_MODELS` may still name another manifest, and `off`
-  keeps the former use of Tesseract only. Tesseract reads TIFF files and the pages
-  mojifolia cannot.
+  directory. `CHEMILVA_MOJIFOLIA_MODELS` may still name another manifest.
+- Text of PDFs is read with harumi only. The cells of a table row stay on one line.
 
 ## [0.14.0] - 2027-01-02
 

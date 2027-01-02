@@ -739,7 +739,7 @@ async fn send_pdf_vision_request(
 ///
 /// Unlike [`extract_sds_from_text`], this bypasses text extraction entirely — the PDF is
 /// base64-encoded and passed directly to the model as an Anthropic document content block.
-/// This handles image-only (scanned) PDFs without requiring poppler or tesseract.
+/// This handles image-only (scanned) PDFs without OCR on this machine.
 ///
 /// Size limit: 32 MB. Only works with Anthropic API keys and claude-* models.
 pub async fn extract_sds_from_pdf_vision(

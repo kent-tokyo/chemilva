@@ -282,3 +282,8 @@ mojifolia 0.2.0 and with Tesseract 5 (`jpn+eng`). 2027-01-02, 4 cores.
 The figures differ from the comparison of the engines above because Chemilva renders
 at 300 dpi and uses Tesseract's plain text. English pages take longer with mojifolia
 because `auto` also tries the Korean model on lines without kana.
+
+Chemilva has since stopped using Poppler and Tesseract. With harumi rendering the
+pages at 300 dpi the counts for mojifolia are the same (68/68 and 54/67, 53/53 and
+32/53); 10 pages took 25 s in Japanese and 36 s in English. `company_scans.py` now
+measures that only; the Tesseract figures were made with 01e1178.
