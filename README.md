@@ -8,7 +8,7 @@
 
 **English** | [日本語](README_ja.md) | [中文](README_zh.md)
 
-Chemilva is an open source library and command line tool that checks safety data sheets (SDS), GHS classifications, chemical regulation and mixtures offline, for Rust, Python and JavaScript. Every answer carries its source, its basis date and what is still unconfirmed. It does not certify legal compliance.
+Chemilva is an open source library and command line tool, written in Rust, that checks safety data sheets (SDS), GHS classifications, chemical regulation and mixtures offline, for Rust, Python and JavaScript. Every answer carries its source, its basis date and what is still unconfirmed. It does not certify legal compliance.
 
 ## Quick start
 
@@ -65,6 +65,17 @@ The Python package includes an MCP server, `uvx --from chemilva chemilva-mcp`. S
 | Name resolution | IUPAC, Japanese and Chinese names ↔ SMILES (not on crates.io yet) | [`chemilva-resolver`](crates/chemilva-resolver/README.md) |
 
 `chemilva` re-exports the regulation, GHS, SDS and (features `classify`, `transport`, `hs`) classification, transport and HS crates. `chemilva-mhlw`, `chemilva-resolver`, the [command line](crates/chemilva-cli/README.md), the [Python package](crates/chemilva-py/README.md) and the [JavaScript package](crates/chemilva-wasm/README.md) are separate.
+
+## Pure Rust
+
+The `chemilva` crate with all its features, the command line as `cargo install` builds it and the JavaScript package compile no C or C++ and run no external programs. The lookups and checks above, including the chemistry, are Rust code.
+
+The separate and opt-in parts still have exceptions:
+
+| Part | What is not Rust |
+|---|---|
+| MHLW-format SDS (feature `mhlw`, included in the Python package on PyPI) | [`ring`](https://crates.io/crates/ring) for HTTPS contains C and assembly. Scanned PDFs need the `pdftoppm` command, and `pdftotext` and `tesseract` are used when installed. `chemilva mhlw eval` runs a Python script |
+| `chemilva-resolver` | The default feature `inchi` compiles the IUPAC InChI C library. Without it the crate is pure Rust |
 
 ## Documentation
 

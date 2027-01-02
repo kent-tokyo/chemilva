@@ -23,7 +23,19 @@ confidence-threshold = 0.8
 
 [bans]
 multiple-versions = "warn"
-deny = []
+# Chemilva is pure Rust; `cc` compiles C. Known exceptions ("Pure Rust" in
+# README.md): `ring` and `chematic-inchi`. The others are not in what users run:
+# `alloca` and `minicov` come from criterion and wasm-bindgen-test, and
+# `iana-time-zone-haiku` is built only on Haiku.
+deny = [
+    { crate = "cc", wrappers = [
+        "ring",
+        "chematic-inchi",
+        "alloca",
+        "minicov",
+        "iana-time-zone-haiku",
+    ] },
+]
 
 [sources]
 allow-registry = ["https://github.com/rust-lang/crates.io-index"]
