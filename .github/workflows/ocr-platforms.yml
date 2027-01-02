@@ -1,0 +1,44 @@
+name: Scans on macOS and Windows
+
+# CI runs on Linux. This reads the scan fixtures elsewhere, including the
+# download of the OCR models over HTTPS. It runs when the code for it changes,
+# or by hand.
+on:
+  pull_request:
+    paths:
+      - .github/workflows/ocr-platforms.yml
+      - crates/chemilva-mhlw/src/http.rs
+      - crates/chemilva-mhlw/src/converter/extractor/ocr.rs
+      - crates/chemilva-mhlw/src/converter/extractor/ocr/**
+      - crates/chemilva-mhlw/src/converter/extractor/pdf.rs
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ocr-platforms-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  scans:
+    name: Scans on ${{ matrix.runner }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-latest, macos-15-intel, windows-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@4360b52568e2003a75bf9bc1d59f33a8e3fc893c # stable
+        with:
+          toolchain: stable
+      # Recognition is slow without optimisation; link-time optimisation is not needed.
+      - name: Read the scan fixtures
+        env:
+          CARGO_PROFILE_RELEASE_LTO: 'off'
+          CARGO_PROFILE_RELEASE_CODEGEN_UNITS: '16'
+        run: cargo test --release --locked -p chemilva-cli --features mhlw --test mhlw_ocr -- --include-ignored
