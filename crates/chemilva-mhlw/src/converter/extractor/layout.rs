@@ -16,9 +16,19 @@ const OVERPRINT_EM: f32 = 0.12;
 const CELL_GAP_EM: f32 = 1.0;
 
 /// Text of one page with a tab between cells, or `None` when the page cannot be
-/// read this way (rotated or vertical text, or text that glyphs do not carry,
-/// such as form fields).
+/// read this way (see [`page_words`]).
 pub(super) fn page_text(document: &Document, page: u32, ordered: &str) -> Option<String> {
+    let (lines, _) = lines_from_pages(&[Page {
+        words: page_words(document, page, ordered)?,
+    }])
+    .ok()?;
+    Some(lines.into_iter().map(|l| l.text + "\n").collect())
+}
+
+/// The words of one page with their places, or `None` when they cannot be told
+/// from its glyphs: rotated or vertical text, or text that glyphs do not carry,
+/// such as form fields.
+pub(super) fn page_words(document: &Document, page: u32, ordered: &str) -> Option<Vec<Word>> {
     let (width, height) = document.page_size(page).ok()?;
     let chars = document.extract_text_chars(page).ok()?;
     let mut seen = HashSet::new();
@@ -55,11 +65,7 @@ pub(super) fn page_text(document: &Document, page: u32, ordered: &str) -> Option
     if read * 10 < all * 9 {
         return None;
     }
-    let (lines, _) = lines_from_pages(&[Page {
-        words: words(glyphs),
-    }])
-    .ok()?;
-    Some(lines.into_iter().map(|l| l.text + "\n").collect())
+    Some(words(glyphs))
 }
 
 /// Words with y growing downwards. All words of a line get the same box height,

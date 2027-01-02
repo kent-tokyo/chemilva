@@ -9,8 +9,9 @@ mod ocr;
 mod pdf;
 mod web;
 
+pub use chemilva_sds::{Page, Word};
 pub use html::extract_text_from_html_str;
-use pdf::extract_pdf_text;
+use pdf::{extract_pdf_text, pdf_words};
 pub use web::{extract_text_from_url, extract_text_from_url_limited};
 
 /// Default maximum characters to send to the LLM — consistent with ConvertConfig::default().
@@ -148,6 +149,25 @@ pub async fn extract_text_limited(path: &Path, max_chars: usize) -> Result<Strin
         }
     };
     Ok(clean_extracted_text(&raw, max_chars))
+}
+
+/// The words of a PDF or an image with their places, in the form that
+/// [`chemilva_sds::extract_pages`] reads. Words that OCR read carry its
+/// confidence, so that a doubtful amount stays out of a draft.
+pub async fn extract_words(path: &Path) -> Result<Vec<Page>, SdsError> {
+    let format = detect_format(path)?;
+    if !matches!(format, InputFormat::Pdf | InputFormat::Image) {
+        return Err(SdsError::UnsupportedFormat(
+            "places are known for PDF and image files only".into(),
+        ));
+    }
+    let path = path.to_path_buf();
+    tokio::task::spawn_blocking(move || match format {
+        InputFormat::Pdf => pdf_words(&path),
+        _ => ocr::image_words(&path),
+    })
+    .await
+    .unwrap_or_else(|e| Err(SdsError::Extract(e.to_string())))
 }
 
 /// Every format that is read from a file without further tools, and images.

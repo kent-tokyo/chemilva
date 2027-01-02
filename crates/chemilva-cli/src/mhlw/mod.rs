@@ -340,6 +340,10 @@ pub enum Commands {
         input: String,
         #[arg(short, long)]
         output: Option<PathBuf>,
+        /// For a PDF or an image: write the words with their places and, for
+        /// scans, the OCR confidence, as JSON that `chemilva sds --extract` reads
+        #[arg(long)]
+        words: bool,
     },
 
     /// Detect the language of an SDS document or URL
@@ -484,7 +488,11 @@ async fn execute(command: Commands) -> anyhow::Result<()> {
             strict_mhlw,
         } => exec_validate(input, json, strict_mhlw).await?,
 
-        Commands::ExtractText { input, output } => exec_extract_text(input, output).await?,
+        Commands::ExtractText {
+            input,
+            output,
+            words,
+        } => exec_extract_text(input, output, words).await?,
 
         Commands::DetectLang { input } => {
             use chemilva_mhlw::{
@@ -564,11 +572,19 @@ async fn exec_assist(
     Ok(())
 }
 
-async fn exec_extract_text(input: String, output: Option<PathBuf>) -> anyhow::Result<()> {
+async fn exec_extract_text(
+    input: String,
+    output: Option<PathBuf>,
+    words: bool,
+) -> anyhow::Result<()> {
     use anyhow::Context as _;
-    use chemilva_mhlw::{extract_text, extract_text_from_url};
+    use chemilva_mhlw::{extract_text, extract_text_from_url, extract_words};
     let is_url = input.starts_with("http://") || input.starts_with("https://");
-    let text = if is_url {
+    let text = if words {
+        anyhow::ensure!(!is_url, "--words reads a file, not a URL");
+        let pages = extract_words(Path::new(&input)).await?;
+        serde_json::to_string(&serde_json::json!({ "pages": pages }))? + "\n"
+    } else if is_url {
         extract_text_from_url(&input).await?
     } else {
         extract_text(Path::new(&input)).await?

@@ -1,6 +1,6 @@
 //! A table of a PDF text layer keeps its cells apart.
 
-use chemilva_mhlw::converter::extractor::extract_text;
+use chemilva_mhlw::converter::extractor::{extract_text, extract_words};
 
 /// One page in Courier with each string at its own place.
 fn pdf(texts: &[(f32, f32, &str)]) -> Vec<u8> {
@@ -73,4 +73,21 @@ async fn columns_are_cells_and_overprinted_text_is_read_once() {
     let text = extract_text(&path).await.unwrap();
     assert!(text.contains("Toluene\t108-88-3\t< 5 %"), "{text}");
     assert!(text.contains("Xylene\t1330-20-7\t10 - 20 %"), "{text}");
+}
+
+#[tokio::test]
+async fn words_carry_their_places() {
+    let filler = "Filler so that the text layer is long enough to be used without OCR.";
+    let mut texts = vec![(50.0, 740.0, "Toluene"), (250.0, 740.0, "108-88-3")];
+    for y in [600.0, 580.0, 560.0] {
+        texts.push((50.0, y, filler));
+    }
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("table.pdf");
+    std::fs::write(&path, pdf(&texts)).unwrap();
+    let pages = extract_words(&path).await.unwrap();
+    let find = |text: &str| pages[0].words.iter().find(|w| w.text == text).unwrap();
+    let (name, cas) = (find("Toluene"), find("108-88-3"));
+    assert!(name.r#box[2] < cas.r#box[0]);
+    assert_eq!(cas.confidence, None);
 }

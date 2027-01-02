@@ -4,6 +4,15 @@
 
 ## [Unreleased]
 
+### Added
+
+- `chemilva mhlw extract-text --words` and `chemilva_mhlw::extract_words` give the
+  words of a PDF or an image with their places and, for scans, the OCR confidence,
+  as JSON that `chemilva sds --extract` reads. An amount that OCR was not sure of
+  then stays out of the draft. On 20 scanned pages of the validation set, 4 of 48
+  Japanese amounts that would have been drafted were held back (none of the 48 was
+  wrong), and no English ones.
+
 ### Changed
 
 - `chemilva-sds`: a comparator that ends its cell, as in `1≧`, `10>` and `5≦`, is

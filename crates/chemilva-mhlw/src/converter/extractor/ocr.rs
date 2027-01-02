@@ -4,7 +4,7 @@ use std::io::Cursor;
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::path::{Path, PathBuf};
 
-use chemilva_sds::{lines_from_pages, Word};
+use chemilva_sds::{lines_from_pages, Page, Word};
 use mojifolia::{Engine, Options, PageStatus};
 
 use crate::error::SdsError;
@@ -26,11 +26,22 @@ impl Ocr {
 
     /// Text of one page of 8-bit RGB pixels. Blank when no line was found.
     pub(super) fn read_rgb(&self, width: u32, height: u32, rgb: &[u8]) -> Result<String, SdsError> {
+        text_of(self.words_rgb(width, height, rgb)?)
+    }
+
+    /// The lines of one page with their places and how sure the engine is of
+    /// each. Empty when no line was found.
+    pub(super) fn words_rgb(
+        &self,
+        width: u32,
+        height: u32,
+        rgb: &[u8],
+    ) -> Result<Vec<Word>, SdsError> {
         guarded(|| {
             let page = self
                 .0
                 .recognize_rgb(width, height, rgb, &Options::default());
-            rows(page.map_err(|e| e.to_string())?)
+            Ok(words(page.map_err(|e| e.to_string())?))
         })
     }
 }
@@ -40,6 +51,20 @@ fn guarded<T>(work: impl FnOnce() -> Result<T, String>) -> Result<T, SdsError> {
     catch_unwind(AssertUnwindSafe(work))
         .unwrap_or_else(|_| Err("the engine panicked".into()))
         .map_err(|e| SdsError::Extract(format!("OCR: {e}")))
+}
+
+/// [`Ocr::words_rgb`] for each page of an image file.
+pub(super) fn image_words(path: &Path) -> Result<Vec<Page>, SdsError> {
+    let bytes = super::read_bytes(path)?;
+    let pages = decode(bytes).map_err(|e| SdsError::Extract(format!("image: {e}")))?;
+    let ocr = Ocr::new()?;
+    pages
+        .into_iter()
+        .map(|page| {
+            let words = ocr.words_rgb(page.width(), page.height(), &page)?;
+            Ok(Page { words })
+        })
+        .collect()
 }
 
 /// Text of an image file (PNG, JPEG or TIFF, each page of it).
@@ -124,25 +149,28 @@ fn load() -> Result<Engine, String> {
     Engine::from_manifest(&manifest).map_err(|e| format!("{}: {e}", manifest.display()))
 }
 
-/// Boxes that stand side by side, such as the cells of a table row, as one line.
-fn rows(page: mojifolia::Page) -> Result<String, String> {
+/// Each recognised line as a word at its place.
+fn words(page: mojifolia::Page) -> Vec<Word> {
     if page.status == PageStatus::Failed {
-        return Ok(String::new());
+        return Vec::new();
     }
-    let words = page
-        .lines
+    page.lines
         .into_iter()
         .map(|line| {
             let (left, top, right, bottom) = line.quad.bounds();
             Word {
+                confidence: line.score.map(|s| f64::from(s.value).clamp(0.0, 1.0)),
                 text: line.text,
                 r#box: [left, top, right, bottom],
-                confidence: None,
             }
         })
-        .collect();
+        .collect()
+}
+
+/// Boxes that stand side by side, such as the cells of a table row, as one line.
+fn text_of(words: Vec<Word>) -> Result<String, SdsError> {
     let (lines, _) =
-        lines_from_pages(&[chemilva_sds::Page { words }]).map_err(|e| e.to_string())?;
+        lines_from_pages(&[Page { words }]).map_err(|e| SdsError::Extract(e.to_string()))?;
     Ok(lines.into_iter().map(|line| line.text + "\n").collect())
 }
 
@@ -217,6 +245,6 @@ mod tests {
             ],
             tables: vec![],
         };
-        assert_eq!(rows(page).unwrap(), "組成\n64-17-5\t99.5\n");
+        assert_eq!(text_of(words(page)).unwrap(), "組成\n64-17-5\t99.5\n");
     }
 }
