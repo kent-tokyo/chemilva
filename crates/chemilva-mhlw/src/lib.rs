@@ -64,7 +64,8 @@ pub use assist::{
 pub use converter::extractor::{
     detect_format_str, detect_language_from_file, detect_language_from_url,
     detect_other_language_from_file, detect_other_language_from_url, extract_text,
-    extract_text_from_url, extract_text_limited, extract_words, Page, Word, SUPPORTED_EXTENSIONS,
+    extract_text_from_url, extract_text_limited, extract_words, fetch_ocr_models, ocr_model_files,
+    OcrModelFile, OcrModelState, Page, Word, SUPPORTED_EXTENSIONS,
 };
 pub use converter::validator::{validate, validate_typed, Finding};
 pub use converter::{

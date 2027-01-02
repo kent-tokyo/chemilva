@@ -10,6 +10,7 @@ use mojifolia::{Engine, Options, PageStatus};
 use crate::error::SdsError;
 
 mod models;
+pub use models::{fetch_ocr_models, ocr_model_files, OcrModelFile, OcrModelState};
 
 /// Environment variable with the path of a mojifolia model manifest to use in
 /// place of the downloaded models, or `off` for no OCR and no download.

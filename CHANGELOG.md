@@ -6,6 +6,9 @@
 
 ### Added
 
+- `chemilva mhlw ocr-models fetch` and `status` download the OCR models ahead of the
+  first scan and check each file against its checksum. `fetch` also replaces a file
+  whose content differs.
 - `chemilva mhlw extract-text --words` and `chemilva_mhlw::extract_words` give the
   words of a PDF or an image with their places and, for scans, the OCR confidence,
   as JSON that `chemilva sds --extract` reads. An amount that OCR was not sure of

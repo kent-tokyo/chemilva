@@ -11,6 +11,7 @@ mod web;
 
 pub use chemilva_sds::{Page, Word};
 pub use html::extract_text_from_html_str;
+pub use ocr::{fetch_ocr_models, ocr_model_files, OcrModelFile, OcrModelState};
 use pdf::{extract_pdf_text, pdf_words};
 pub use web::{extract_text_from_url, extract_text_from_url_limited};
 
