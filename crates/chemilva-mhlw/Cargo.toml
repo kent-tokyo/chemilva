@@ -38,7 +38,7 @@ encoding_rs = "0.8"
 chardetng = "1.0"
 zip = { version = "9", default-features = false, features = ["deflate"] }
 html5ever = "0.39"
-markup5ever_rcdom = "0.39"
+markup5ever_rcdom = "0.40"
 tempfile = "3"
 image = { version = "0.25", default-features = false, features = ["jpeg", "png", "tiff"] }
 mojifolia = { version = "0.2", default-features = false, features = ["inference"] }
