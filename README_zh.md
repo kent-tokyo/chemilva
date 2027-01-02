@@ -8,7 +8,7 @@
 
 [English](README.md) | [日本語](README_ja.md) | **中文**
 
-Chemilva 是一个开源的库和命令行工具，离线检查化学品法规、安全数据表（SDS）、GHS 分类和混合物信息，可在 Rust、Python 和 JavaScript 中使用。每个结果都附带来源、基准日期和尚未确认的事项。它不保证法规符合性。
+Chemilva 是一个用 Rust 编写的开源库和命令行工具，离线检查化学品法规、安全数据表（SDS）、GHS 分类和混合物信息，可在 Rust、Python 和 JavaScript 中使用。每个结果都附带来源、基准日期和尚未确认的事项。它不保证法规符合性。
 
 ## 快速开始
 
@@ -65,6 +65,17 @@ Python 包内含 MCP 服务器：`uvx --from chemilva chemilva-mcp`。请参阅[
 | 化学名称解析 | IUPAC、日文、中文名称 ↔ SMILES（尚未发布到 crates.io） | [`chemilva-resolver`](crates/chemilva-resolver/README_zh.md) |
 
 `chemilva` 统一再导出法规、GHS、SDS 以及（`classify`、`transport`、`hs` feature）分类、运输和 HS 各 crate。`chemilva-mhlw`、`chemilva-resolver`、[命令行](crates/chemilva-cli/README.md)、[Python 包](crates/chemilva-py/README.md)和 [JavaScript 包](crates/chemilva-wasm/README.md)是独立的。
+
+## 纯 Rust
+
+`chemilva` crate（含全部 feature）、用 `cargo install` 安装的默认命令行和 JavaScript 包不编译任何 C 或 C++ 代码，也不运行外部程序。上述查询和检查（包括化学结构处理）均由 Rust 实现。
+
+独立和可选的部分目前仍有例外：
+
+| 部分 | 非 Rust 的内容 |
+|---|---|
+| 日本厚生劳动省格式 SDS（`mhlw` feature，PyPI 上的 Python 包也包含它） | 扫描版 PDF 需要 `pdftoppm` 命令；如已安装 `pdftotext` 和 `tesseract`，也会使用它们。不编译任何 C 代码 |
+| `chemilva-resolver` | `inchi` feature（默认关闭）会编译 IUPAC 的 InChI C 库 |
 
 ## 文档
 

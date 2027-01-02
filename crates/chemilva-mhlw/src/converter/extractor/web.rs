@@ -132,7 +132,7 @@ fn shared_http_client() -> &'static reqwest::Client {
     use std::sync::OnceLock;
     static CLIENT: OnceLock<reqwest::Client> = OnceLock::new();
     CLIENT.get_or_init(|| {
-        reqwest::Client::builder()
+        crate::http_client_builder()
             .timeout(std::time::Duration::from_secs(60))
             // Disable automatic redirect following to prevent SSRF via redirect chains.
             .redirect(reqwest::redirect::Policy::none())

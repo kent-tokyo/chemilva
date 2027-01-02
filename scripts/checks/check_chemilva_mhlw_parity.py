@@ -33,7 +33,6 @@ ROOT = Path(__file__).resolve().parents[2]
 INPUTS = ROOT / "tests/chemilva/mhlw"
 BASELINE = ROOT / "tests/chemilva/mhlw-baseline.json"
 INTENDED = BASELINE.with_name("mhlw-intended.json")
-QC_SCRIPT = BASELINE.parents[2] / "crates/chemilva-cli/tools/quality_check.py"
 
 
 def cases(pdf: bool):
@@ -69,10 +68,9 @@ def cases(pdf: bool):
             "to-json", "-i", f"docs/{name}", "-o", "{out}/r.json", "--lang", "ja", *extra, *stub,
         ]
     for name, extra in (("plain", []), ("jp strict", ["--country", "jp", "--strict-mhlw"])):
-        script = str(QC_SCRIPT)
         yield f"eval-corpus {name}", [
             "eval-corpus", "--input-dir", "corpus", "--output-dir", "{out}", "--jobs", "1",
-            "--lang", "ja", "--qc-script", script, *extra, *stub,
+            "--lang", "ja", *extra, *stub,
         ]
     yield "assist", [
         "assist", "--source", "docs/latin.pdf", "--source-kind", "supplier-sds",
@@ -127,9 +125,6 @@ def untimed(path: Path) -> bytes:
         text = re.sub(r"(?m)^((?:[^,\n]*,){4})\d+,", r"\1,", text)
     elif path.name == "failures_by_rule.csv":
         text = "\n".join(sorted(text.splitlines()))
-    elif path.name.endswith("_qc.jsonl"):
-        # The script echoes the temporary path of the file it read.
-        text = re.sub(r'"file": "[^"]*/generated_json/', '"file": "', text)
     return text.encode()
 
 
@@ -139,7 +134,7 @@ def digest(path: Path) -> str:
             "manifest.jsonl",
             "causasv_features.csv",
             "failures_by_rule.csv",
-        ) or path.name.endswith("_qc.jsonl")
+        )
         data = untimed(path) if timed else path.read_bytes()
         return hashlib.sha256(data).hexdigest()
     total = hashlib.sha256()
@@ -153,21 +148,14 @@ def run(binary: str, prefix: list[str], args: list[str], stub: str) -> dict:
     with tempfile.TemporaryDirectory() as out:
         argv = [binary, *prefix, *(a.replace("{out}", out).replace("{stub}", stub) for a in args)]
         env = {k: v for k, v in os.environ.items() if not k.endswith("_API_KEY")}
-        # No pdftotext/OCR: the external fallbacks would hide library differences.
+        # Nothing may call an external command.
         env["PATH"] = "/nonexistent"
         env["NO_PROXY"] = "*"
-        if args[0] == "eval-corpus":
-            # quality_check.py needs python3, and nothing else.
-            tools = Path(out, ".tools")
-            tools.mkdir()
-            (tools / "python3").symlink_to(sys.executable)
-            env["PATH"] = str(tools)
-            env["PYTHONHASHSEED"] = "0"
         done = subprocess.run(argv, cwd=INPUTS, env=env, capture_output=True, text=True)
         files = {
             str(p.relative_to(out)): digest(p)
             for p in sorted(Path(out).rglob("*"))
-            if p.is_file() and ".tools" not in p.parts
+            if p.is_file()
         }
         if args[0] == "eval-corpus":
             # Only the reports are compared: progress output replaced the progress bar.

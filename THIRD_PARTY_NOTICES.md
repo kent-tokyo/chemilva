@@ -110,7 +110,7 @@ the [crate README](crates/chemilva-mhlw/README.md).
 
 ## IUPAC InChI library
 
-Builds of `chemilva-resolver` with its default `inchi` feature link the IUPAC
+Builds of `chemilva-resolver` with the opt-in `inchi` feature link the IUPAC
 InChI library 1.07.5 (MIT License, Copyright (c) 2024 InChI Project),
 compiled from the sources in the `chematic-inchi` crate. The other packages do
 not contain it.

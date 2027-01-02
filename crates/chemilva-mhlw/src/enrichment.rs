@@ -581,7 +581,7 @@ mod tests {
             .mount(&server)
             .await;
         answer(&server, "64-17-5", properties("ethanol")).await;
-        let client = reqwest::Client::new();
+        let client = crate::http::test_client();
 
         let found = lookup_cas_at("64-17-5", &client, &server.uri())
             .await
@@ -597,7 +597,7 @@ mod tests {
         answer(&server, "64-17-5", ResponseTemplate::new(404)).await;
         answer(&server, "7732-18-5", ResponseTemplate::new(500)).await;
         answer(&server, "67-56-1", ResponseTemplate::new(200)).await;
-        let client = reqwest::Client::new();
+        let client = crate::http::test_client();
         let url = server.uri();
 
         assert!(lookup_cas_at("64-17-5", &client, &url)
@@ -628,7 +628,8 @@ mod tests {
         }))
         .unwrap();
 
-        let warnings = enrich_composition_at(&sds, &reqwest::Client::new(), &server.uri()).await;
+        let warnings =
+            enrich_composition_at(&sds, &crate::http::test_client(), &server.uri()).await;
 
         let text: Vec<String> = warnings.iter().map(ToString::to_string).collect();
         assert_eq!(
@@ -677,7 +678,7 @@ mod tests {
             ResponseTemplate::new(200),
         )
         .await;
-        let client = reqwest::Client::new();
+        let client = crate::http::test_client();
         let url = server.uri();
         for (cas, expected) in [
             ("64-17-5", "bad request"),
@@ -899,7 +900,7 @@ mod tests {
             .mount(&server)
             .await;
 
-        let client = reqwest::Client::new();
+        let client = crate::http::test_client();
         let result = lookup_cas_detailed_at("64-17-5", &client, &server.uri()).await;
         assert!(matches!(result, Ok(CasResolution::Resolved(_))));
         // wiremock's .expect(1) on each Mock asserts on drop that exactly
@@ -929,7 +930,7 @@ mod tests {
         // of NotFound-via-empty-CID-list, but the real assertion is the
         // request count captured below.
 
-        let client = reqwest::Client::new();
+        let client = crate::http::test_client();
         let result = lookup_cas_detailed_at("50-78-2", &client, &server.uri()).await;
         assert!(matches!(result, Ok(CasResolution::NotFound)));
         assert_eq!(server.received_requests().await.unwrap().len(), 1);
@@ -954,7 +955,7 @@ mod tests {
             .mount(&server)
             .await;
 
-        let client = reqwest::Client::new();
+        let client = crate::http::test_client();
         let result = lookup_cas_detailed_at("64-17-5", &client, &server.uri()).await;
         assert!(matches!(result, Ok(CasResolution::Resolved(_))));
     }
@@ -980,7 +981,7 @@ mod tests {
             .mount(&server)
             .await;
 
-        let client = reqwest::Client::new();
+        let client = crate::http::test_client();
         let result = lookup_cas_detailed_at("64-17-5", &client, &server.uri()).await;
         match result {
             Ok(CasResolution::Ambiguous(candidates)) => assert_eq!(candidates.len(), 2),
@@ -1000,7 +1001,7 @@ mod tests {
             .mount(&server)
             .await;
 
-        let client = reqwest::Client::new();
+        let client = crate::http::test_client();
         let result = lookup_cas_detailed_at("64-17-5", &client, &server.uri()).await;
         let err = result.unwrap_err().to_string();
         assert!(err.contains("Invalid property"));
@@ -1025,7 +1026,7 @@ mod tests {
             .mount(&server)
             .await;
 
-        let client = reqwest::Client::new();
+        let client = crate::http::test_client();
         let result = lookup_cas_detailed_at("64-17-5", &client, &server.uri()).await;
         assert!(matches!(result, Ok(CasResolution::NotFound)));
         assert_eq!(server.received_requests().await.unwrap().len(), 2);
@@ -1048,7 +1049,7 @@ mod tests {
             .mount(&server)
             .await;
 
-        let client = reqwest::Client::new();
+        let client = crate::http::test_client();
         let result = lookup_cas_detailed_at("64-17-5", &client, &server.uri()).await;
         assert!(matches!(result, Ok(CasResolution::NotFound)));
         assert_eq!(server.received_requests().await.unwrap().len(), 2);
@@ -1063,7 +1064,7 @@ mod tests {
             .mount(&server)
             .await;
 
-        let client = reqwest::Client::new();
+        let client = crate::http::test_client();
         let result = lookup_cas_detailed_at("64-17-5", &client, &server.uri()).await;
         assert!(result.is_err());
         // Initial attempt + MAX_RETRIES retries, never more.
@@ -1076,7 +1077,7 @@ mod tests {
     #[tokio::test]
     async fn malformed_cas_is_rejected_by_the_format_guard_before_any_request() {
         let server = MockServer::start().await;
-        let client = reqwest::Client::new();
+        let client = crate::http::test_client();
         // "bad-cas" isn't a valid CAS format, so validate_cas_format rejects
         // it before lookup_cas_detailed_at ever issues a request -- no mock
         // is registered, so a stray request would fail the test outright.
@@ -1110,7 +1111,7 @@ mod tests {
             .mount(&server)
             .await;
 
-        let client = reqwest::Client::new();
+        let client = crate::http::test_client();
         // "50-78-2" is a well-formed CAS (aspirin's) that the mock server
         // answers with a real HTTP 400 -- this exercises the network-error
         // path, not the format guard, and proves it doesn't corrupt or

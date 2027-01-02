@@ -30,11 +30,11 @@
 
 ## 特性
 
-- **无需 RDKit/Boost** — 只有 `inchi` feature 会编译 C 代码（内置的 IUPAC InChI 库）；关闭后即为纯 Rust
+- **纯 Rust** — 无需 RDKit 和 Boost。只有可选的 `inchi` feature 会编译 C 代码（内置的 IUPAC InChI 库）
 - **WASM 支持** — 可编译为 `wasm32-unknown-unknown` 目标
 - **CJK 支持** — 支持片假名化学名称（メタン、エタノール 等）及汉字（甲烷、乙醇 等）的规范化与解析
 - **双向转换**：IUPAC→SMILES (`resolve`) **及** SMILES→IUPAC (`smiles_to_iupac`)
-- **标准 InChI/InChIKey** — 由化学名称和 SMILES 生成，可用于查询 PubChem、ChEMBL 等数据库
+- **标准 InChI/InChIKey** — 由化学名称和 SMILES 生成（`inchi` feature），可用于查询 PubChem、ChEMBL 等数据库
 - **置信度评分** — 每个结果附带 `0.0～1.0` 的质量信号
 - **零拷贝规范化** — 输入已规范化时返回 `Cow::Borrowed`，零内存分配
 - **JSON 输出** — `ResolveResult` 实现 `serde::Serialize`
@@ -50,7 +50,7 @@ assert_eq!(r.smiles, "CC(=O)C");
 assert_eq!(r.molecular_formula.as_deref(), Some("C3H6O"));
 assert!((r.molecular_weight.unwrap() - 58.08).abs() < 0.01);
 assert_eq!(r.confidence, 0.85);              // 由 IUPAC 引擎解析
-assert_eq!(r.inchi.as_deref(), Some("InChI=1S/C3H6O/c1-3(2)4/h1-2H3"));
+assert_eq!(r.inchi.as_deref(), Some("InChI=1S/C3H6O/c1-3(2)4/h1-2H3")); // feature `inchi`
 assert_eq!(r.inchi_key.as_deref(), Some("CSCPPACGZOOCGX-UHFFFAOYSA-N"));
 
 // 俗名（词典）
@@ -67,7 +67,7 @@ assert_eq!(r.confidence, 0.90);             // CJK 输入 → 规范化 → 词�
 assert_eq!(smiles_to_iupac("CCCCO").unwrap(), "butan-1-ol");
 assert_eq!(smiles_to_iupac("CC=CC").unwrap(), "but-2-ene");
 
-// 从 SMILES 生成 InChI / InChIKey
+// 从 SMILES 生成 InChI / InChIKey（`inchi` feature）
 let inchi = smiles_to_inchi("CCO").unwrap();
 assert!(inchi.starts_with("InChI=1S/C2H6O/"));
 let key = smiles_to_inchikey("CCO").unwrap();
@@ -165,7 +165,7 @@ smiles_to_inchikey("CCO") // → "LFQSCWFLJHTTHZ-UHFFFAOYSA-N"
 
 这些值是 IUPAC 标准值，由 [`chematic-inchi`](https://crates.io/crates/chematic-inchi) 内置的 InChI 1.07.5 库生成。支持 SMILES 中的环、芳香原子、电荷和立体化学。
 
-该功能由默认启用的 `inchi` feature 提供，需要 C 编译器（`wasm32-unknown-unknown` 需要 clang）。设置 `default-features = false` 后不编译 C 代码，`resolve` 的这两个字段为 `None`，且这两个函数不可用。
+该功能需要 `inchi` feature。由于它会编译 C 代码，默认关闭，启用时需要 C 编译器（`wasm32-unknown-unknown` 需要 clang）。未启用时，`resolve` 的这两个字段为 `None`，且这两个函数不可用。
 
 ### 输出字段
 
@@ -200,6 +200,8 @@ pub struct ResolveResult {
 ```toml
 [dependencies]
 chemilva-resolver = { git = "https://github.com/kent-tokyo/chemilva" }
+# With standard InChI, which needs a C compiler:
+# chemilva-resolver = { git = "https://github.com/kent-tokyo/chemilva", features = ["inchi"] }
 
 # 需要 JSON 输出时
 serde_json = "1"
@@ -241,7 +243,7 @@ const json = resolve_full("ethanol");
 ## CLI 使用示例
 
 ```bash
-cargo install --git https://github.com/kent-tokyo/chemilva
+cargo install --git https://github.com/kent-tokyo/chemilva chemilva-resolver --features inchi
 
 chem resolve ethanol
 # {

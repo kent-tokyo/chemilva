@@ -100,7 +100,8 @@ jobs:
             cargo test --locked -p chemilva --no-default-features --features "$features"
           done
           cargo test --locked -p chemilva-hs --all-features
-          cargo test --locked -p chemilva-resolver --no-default-features
+          cargo test --locked -p chemilva-resolver
+          cargo test --locked -p chemilva-resolver --features inchi
       - name: Command line matches the frozen results
         run: |
           cargo build --locked -p chemilva-cli

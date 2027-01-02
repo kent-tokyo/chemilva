@@ -21,7 +21,7 @@ const SMOKE_TEST_CAS: &[(&str, &str)] = &[
 #[tokio::test]
 #[ignore = "requires live network access to pubchem.ncbi.nlm.nih.gov"]
 async fn live_pubchem_contract_smoke_test() {
-    let client = reqwest::Client::new();
+    let client = chemilva_mhlw::http_client_builder().build().unwrap();
 
     for (cas, label) in SMOKE_TEST_CAS {
         let result = lookup_cas_detailed(cas, &client).await.unwrap_or_else(|e| {

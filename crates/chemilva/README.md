@@ -24,6 +24,11 @@ adds GHS classification of mixtures, `transport` dangerous goods checks and `hs`
 HS code tables; `full` enables everything. Mixtures live in
 `chemilva::regulatory::mixture`. Shared types are in `chemilva::core`.
 
+## Pure Rust
+
+With any of these features, the crate and its dependencies compile no C or C++
+and run no external programs.
+
 ## Guides
 
 - [Look up Japanese chemical regulations by CAS number](https://github.com/kent-tokyo/chemilva/blob/master/docs/guides/japan-chemical-regulation-by-cas.md)

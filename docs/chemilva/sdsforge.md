@@ -42,8 +42,9 @@ the draft lacks most sections.
   and `pdf-extract`.
 - DOCX is read and written by local code instead of `docx-rust` and `docx-rs`;
   HTML is read with `html5ever` instead of `scraper`.
-- `eval-corpus` falls back to a bundled copy of the quality-check script (it
-  needs `python3`); sdsforge graded every file A when the script was missing.
+- `eval-corpus` has the quality checks of `quality_check.py` built in, so it needs
+  no `python3` and has no `--qc-script`; sdsforge graded every file A when the
+  script was missing.
   Ties in `failures_by_rule.csv` are sorted by rule name.
 - Fixed while porting: an unparseable LLM response is no longer written to
   `/tmp`; private IPv6 URL hosts are blocked; deleting two invalid H/P codes in

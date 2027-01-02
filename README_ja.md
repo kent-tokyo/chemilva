@@ -8,7 +8,7 @@
 
 [English](README.md) | **日本語** | [中文](README_zh.md)
 
-Chemilva（ケミルヴァ）は、化学物質の法規制（化管法・安衛法など）、SDS（安全データシート）、GHS分類、混合物の情報をオフラインで点検するオープンソースのライブラリ・コマンドラインツールです。Rust、Python、JavaScript から使えます。結果には必ず、出典、判定の基準日、未確認の事項が付きます。法令適合を保証するものではありません。
+Chemilva（ケミルヴァ）は、化学物質の法規制（化管法・安衛法など）、SDS（安全データシート）、GHS分類、混合物の情報をオフラインで点検する、Rust 製のオープンソースのライブラリ・コマンドラインツールです。Rust、Python、JavaScript から使えます。結果には必ず、出典、判定の基準日、未確認の事項が付きます。法令適合を保証するものではありません。
 
 ## はじめに
 
@@ -65,6 +65,17 @@ PythonパッケージにはMCPサーバーが含まれます：`uvx --from chemi
 | 化学名の解決 | IUPAC 名、日本語名、中国語名 ↔ SMILES（crates.io には未公開） | [`chemilva-resolver`](crates/chemilva-resolver/README_ja.md) |
 
 `chemilva` は、法規制、GHS、SDS と、`classify`・`transport`・`hs` feature による分類、運搬、HS のクレートをまとめて再公開します。`chemilva-mhlw`、`chemilva-resolver`、[コマンドライン](crates/chemilva-cli/README.md)、[Python パッケージ](crates/chemilva-py/README.md)、[JavaScript パッケージ](crates/chemilva-wasm/README.md)は独立しています。
+
+## Pure Rust
+
+`chemilva` クレート（全 feature を含む）、`cargo install` で入る標準のコマンドライン、JavaScript パッケージは、C や C++ をコンパイルせず、外部プログラムも実行しません。化学構造の処理を含め、上の検索と点検は Rust で書かれています。
+
+独立した部分と選択制の部分には、まだ例外があります。
+
+| 部分 | Rust でないもの |
+|---|---|
+| 厚労省形式の SDS（`mhlw` feature。PyPI の Python パッケージにも含まれます） | スキャンした PDF には `pdftoppm` コマンドが必要で、`pdftotext` と `tesseract` はインストールされていれば使います。C のコンパイルはありません |
+| `chemilva-resolver` | `inchi` feature（標準では無効）は、IUPAC の InChI ライブラリ（C）をコンパイルします |
 
 ## ドキュメント
 

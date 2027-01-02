@@ -146,7 +146,7 @@ fn to_json_with_report(
                 .map_err(runtime_err)?;
 
             let enrichment_warnings = if enrich {
-                let client = reqwest::Client::builder()
+                let client = chemilva_mhlw::http_client_builder()
                     .timeout(std::time::Duration::from_secs(30))
                     .build()
                     .map_err(runtime_err)?;

@@ -60,7 +60,7 @@ fn input(cas: serde_json::Value) -> ProductInput {
 
 #[tokio::test]
 async fn a_malformed_cas_number_is_never_sent_out() {
-    let client = reqwest::Client::new();
+    let client = chemilva_mhlw::http_client_builder().build().unwrap();
     // The malformed number is refused before any request is made.
     let basic = generate_with_enrichment(&input(json!("bad")), &client).await;
     assert!(!basic.unresolved.is_empty());

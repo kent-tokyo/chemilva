@@ -88,7 +88,7 @@ async fn fetch(dir: &Path, host: &str) -> Result<PathBuf, String> {
                     dir.display()
                 );
                 client.insert(
-                    reqwest::Client::builder()
+                    crate::http_client_builder()
                         .connect_timeout(Duration::from_secs(10))
                         .read_timeout(Duration::from_secs(30))
                         .build()
@@ -240,7 +240,7 @@ mod tests {
             .respond_with(ResponseTemplate::new(200).set_body_string("model"))
             .mount(&server)
             .await;
-        let client = reqwest::Client::new();
+        let client = crate::http::test_client();
         assert_eq!(get(&client, &server.uri()).await.unwrap(), b"model");
     }
 

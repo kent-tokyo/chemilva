@@ -23,8 +23,9 @@
 //!
 //! ## Features
 //!
-//! - `inchi` (default) — standard InChI and InChIKey. It compiles the IUPAC InChI C
-//!   library, so it needs a C compiler (clang for `wasm32-unknown-unknown`).
+//! - `inchi` — standard InChI and InChIKey. Off by default: it compiles the IUPAC
+//!   InChI C library, so it needs a C compiler (clang for `wasm32-unknown-unknown`).
+//!   Without it the crate is pure Rust.
 
 pub mod dict;
 mod error;

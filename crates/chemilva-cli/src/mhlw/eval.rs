@@ -9,13 +9,12 @@ use std::sync::{Arc, Mutex};
 
 use chemilva_mhlw::converter::ConversionReport;
 use chemilva_mhlw::{Language, SourceCountry, extract_text_limited};
+use chrono::Datelike as _;
 use futures::stream::{self, StreamExt};
 
 use super::evidence::{Evidence, EvidenceCoverage, extract_evidence, match_evidence};
+use super::qc;
 use super::tasks::{self, LogFn, Provider, Quality, ToJsonParams, collect_documents};
-
-/// Used when neither `--qc-script` nor `tools/quality_check.py` exists.
-const BUNDLED_QC_SCRIPT: &str = include_str!("../../tools/quality_check.py");
 
 pub struct EvalCorpusParams {
     pub input_dir: PathBuf,
@@ -32,7 +31,6 @@ pub struct EvalCorpusParams {
     pub enrich: bool,
     pub strict_mhlw: bool,
     pub max_files: Option<usize>,
-    pub qc_script: Option<PathBuf>,
 }
 
 /// One row written to manifest.jsonl and causasv_features.csv.
@@ -64,9 +62,17 @@ struct EvalRecord {
     error: String,
 }
 
+/// The line of a validation report.
+#[derive(serde::Serialize)]
+struct QcLine<'a> {
+    file: String,
+    lang: &'a str,
+    #[serde(flatten)]
+    report: qc::Report,
+}
+
 struct Run {
     params: EvalCorpusParams,
-    qc_script: PathBuf,
     log: LogFn,
 }
 
@@ -97,12 +103,10 @@ pub async fn run_eval_corpus(params: EvalCorpusParams, log: LogFn) -> anyhow::Re
     ));
 
     let manifest = Mutex::new(File::create(out.join("manifest.jsonl"))?);
-    let qc_script = resolve_qc_script(params.qc_script.as_deref(), &out)?;
     let jobs = params.jobs.max(1);
     let strict = params.strict_mhlw;
     let run = Arc::new(Run {
         params,
-        qc_script,
         log: Arc::clone(&log),
     });
 
@@ -147,19 +151,6 @@ pub async fn run_eval_corpus(params: EvalCorpusParams, log: LogFn) -> anyhow::Re
         anyhow::bail!("strict-mhlw: HIGH/CRIT findings present in corpus");
     }
     Ok(())
-}
-
-fn resolve_qc_script(given: Option<&Path>, out: &Path) -> anyhow::Result<PathBuf> {
-    if let Some(path) = given {
-        return Ok(path.to_path_buf());
-    }
-    let local = PathBuf::from("tools/quality_check.py");
-    if local.exists() {
-        return Ok(local);
-    }
-    let bundled = out.join("quality_check.py");
-    std::fs::write(&bundled, BUNDLED_QC_SCRIPT)?;
-    Ok(bundled)
 }
 
 /// The record of one file, and whether it could be evaluated at all.
@@ -236,7 +227,7 @@ async fn convert_and_score(run: &Run, path: &Path, stem: &str) -> anyhow::Result
     };
     add_report(&mut record, out, stem);
     add_evidence(&mut record, &text, &json_path, out, stem);
-    add_findings(&mut record, run, &json_path, stem).await;
+    add_findings(&mut record, run, &json_path, stem);
     Ok(record)
 }
 
@@ -282,36 +273,36 @@ fn add_evidence(record: &mut EvalRecord, text: &str, json: &Path, out: &Path, st
     );
 }
 
-/// Findings of `quality_check.py`, and the score they give.
-async fn add_findings(record: &mut EvalRecord, run: &Run, json: &Path, stem: &str) {
-    // The script takes ja / en / zh-cn / zh-tw.
+/// Findings of the quality checks, and the score they give.
+fn add_findings(record: &mut EvalRecord, run: &Run, json: &Path, stem: &str) {
     let lang = match record.source_language.as_str() {
         "zh-CN" => "zh-cn",
         "zh-TW" => "zh-tw",
         "en" => "en",
         _ => "ja",
     };
-    let lines = run_qc_script(&run.qc_script, json, lang, &run.log).await;
+    let root = std::fs::read_to_string(json)
+        .ok()
+        .and_then(|s| serde_json::from_str(&s).ok());
+    let mut line = String::new();
+    if let Some(root) = root {
+        let report = qc::check(&root, lang, chrono::Local::now().year());
+        record.critical_count = report.crit;
+        record.high_count = report.high;
+        record.medium_count = report.med;
+        line = serde_json::to_string(&QcLine {
+            file: format!("{stem}.json"),
+            lang,
+            report,
+        })
+        .unwrap_or_default();
+    }
     let _ = std::fs::write(
         run.params
             .output_dir
             .join(format!("validation_reports/{stem}_qc.jsonl")),
-        lines.join("\n"),
+        line,
     );
-    // The script ends with one summary line: {"crit": N, "high": N, "med": N, ...}.
-    let summary = lines
-        .iter()
-        .rev()
-        .find_map(|line| serde_json::from_str::<serde_json::Value>(line).ok());
-    let count = |key: &str| {
-        summary
-            .as_ref()
-            .and_then(|v| v.get(key)?.as_u64())
-            .unwrap_or(0) as usize
-    };
-    record.critical_count = count("crit");
-    record.high_count = count("high");
-    record.medium_count = count("med");
     // Flat penalty: CRIT=-40, HIGH=-5, MED=-1, not below 0.
     let penalty = record.critical_count * 40 + record.high_count * 5 + record.medium_count;
     record.overall_score = (100.0 - penalty as f32).max(0.0);
@@ -330,29 +321,6 @@ fn grade(score: f32, crit: usize, high: usize) -> String {
         _ => "D",
     };
     grade.into()
-}
-
-async fn run_qc_script(script: &Path, json: &Path, lang: &str, log: &LogFn) -> Vec<String> {
-    if !json.exists() {
-        return Vec::new();
-    }
-    let mut command = std::process::Command::new("python3");
-    command.arg(script).arg(json).arg(lang).arg("--jsonl");
-    match tokio::task::spawn_blocking(move || command.output()).await {
-        Ok(Ok(output)) => String::from_utf8_lossy(&output.stdout)
-            .lines()
-            .map(|l| l.trim().to_string())
-            .filter(|l| !l.is_empty())
-            .collect(),
-        Ok(Err(e)) => {
-            log(format!("WARN: quality_check.py spawn failed: {e}"));
-            Vec::new()
-        }
-        Err(e) => {
-            log(format!("WARN: quality_check.py task panicked: {e}"));
-            Vec::new()
-        }
-    }
 }
 
 fn write_summary(out_dir: &Path, recs: &[EvalRecord]) -> anyhow::Result<()> {
@@ -504,7 +472,7 @@ fn write_causasv_features(out_dir: &Path, recs: &[EvalRecord]) -> anyhow::Result
     Ok(())
 }
 
-/// (level, findings, files) per rule of all `quality_check.py` reports.
+/// (level, findings, files) per rule of all validation reports.
 fn count_rules(out_dir: &Path) -> HashMap<String, (String, usize, HashSet<String>)> {
     let qc_dir = out_dir.join("validation_reports");
     let mut rule_map: HashMap<String, (String, usize, HashSet<String>)> = Default::default();
@@ -521,12 +489,7 @@ fn count_rules(out_dir: &Path) -> HashMap<String, (String, usize, HashSet<String
             .to_string();
         let file_stem = stem.trim_end_matches("_qc").to_string();
         if let Ok(content) = std::fs::read_to_string(&path) {
-            // quality_check.py --jsonl: the summary JSON is the last JSON-parseable line
-            // It contains an "issues" array: [{"level": "HIGH", "rule": "...", "message": "..."}]
-            let summary: Option<serde_json::Value> = content
-                .lines()
-                .filter_map(|l| serde_json::from_str(l).ok())
-                .next_back();
+            let summary: Option<serde_json::Value> = serde_json::from_str(&content).ok();
             if let Some(v) = summary
                 && let Some(issues) = v.get("issues").and_then(|i| i.as_array())
             {

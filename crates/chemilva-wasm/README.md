@@ -10,6 +10,8 @@ compliance.
 npm install @kent-tokyo/chemilva
 ```
 
+The WebAssembly is built from pure Rust: no C or C++ is compiled.
+
 To build it from the repository instead (needs
 [wasm-pack](https://github.com/wasm-bindgen/wasm-pack) except on x86_64 Linux):
 
