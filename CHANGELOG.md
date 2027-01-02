@@ -4,6 +4,33 @@
 
 ## [Unreleased]
 
+### Added
+
+- `chemilva-hs`: vitamins, lecithin and rutin are found by CAS number or name
+  (29.36, 2923.20, 2938.10).
+- `chemilva mhlw ocr-models fetch` and `status` download the OCR models ahead of the
+  first scan and check each file against its checksum. `fetch` also replaces a file
+  whose content differs.
+- `chemilva mhlw extract-text --words` and `chemilva_mhlw::extract_words` give the
+  words of a PDF or an image with their places and, for scans, the OCR confidence,
+  as JSON that `chemilva sds --extract` reads. An amount that OCR was not sure of
+  then stays out of the draft. On 20 scanned pages of the validation set, 4 of 48
+  Japanese amounts that would have been drafted were held back (none of the 48 was
+  wrong), and no English ones.
+
+- `chemilva-hs`: `PreparationFunction` takes foundry binders (3824.10) and mortar or
+  concrete (3824.50), and names the heading or chapter to look at for cleaning
+  preparations, lubricants, waxes, polishes and polymers, which the tables do not
+  hold.
+
+### Changed
+
+- `chemilva-hs`: `PreparationFunction` is `non_exhaustive`, so a Rust `match` on it
+  needs a wildcard arm.
+- `chemilva-sds`: a comparator that ends its cell, as in `1≧`, `10>` and `5≦`, is
+  read as a limit of the amount, the way Japanese composition tables write it. These
+  amounts were left as ambiguous before.
+
 ## [0.15.1] - 2027-01-02
 
 ### Fixed

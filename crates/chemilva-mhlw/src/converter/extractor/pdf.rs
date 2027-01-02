@@ -2,6 +2,8 @@
 
 use std::path::Path;
 
+use chemilva_sds::{Page, Word};
+
 use super::ocr::Ocr;
 use crate::error::SdsError;
 
@@ -61,6 +63,54 @@ pub(super) async fn extract_pdf_text(path: &Path) -> Result<String, SdsError> {
     .unwrap_or_else(|e| Err(SdsError::Extract(e.to_string())))
 }
 
+/// The words of every page with their places: from the text layer, or from OCR
+/// when the PDF has none to speak of.
+pub(super) fn pdf_words(path: &Path) -> Result<Vec<Page>, SdsError> {
+    let path = path.to_path_buf();
+    let text = std::panic::catch_unwind(|| pdf_text(&path))
+        .unwrap_or_else(|_| Ok(String::new()))
+        .unwrap_or_default();
+    let document =
+        harumi::Document::from_file(&path).map_err(|e| SdsError::Extract(format!("PDF: {e}")))?;
+    if text.trim().chars().count() >= OCR_FALLBACK_THRESHOLD {
+        return (1..=document.page_count())
+            .map(|page| text_words(&document, page))
+            .collect();
+    }
+    let ocr = Ocr::new()?;
+    (1..=document.page_count())
+        .map(|page| {
+            let (width, height, rgb) = page_image(&document, page)?;
+            Ok(Page {
+                words: ocr.words_rgb(width, height, &rgb)?,
+            })
+        })
+        .collect()
+}
+
+/// A page of the text layer. Where glyphs do not give the places, each line in
+/// reading order stands on its own.
+fn text_words(document: &harumi::Document, page: u32) -> Result<Page, SdsError> {
+    let ordered = document
+        .extract_text_ordered(page)
+        .map_err(|e| SdsError::Extract(format!("PDF: {e}")))?;
+    let words = super::layout::page_words(document, page, &ordered).unwrap_or_else(|| {
+        ordered
+            .lines()
+            .enumerate()
+            .map(|(n, line)| {
+                let top = (n * 2) as f64;
+                Word {
+                    text: line.into(),
+                    r#box: [0.0, top, 1.0, top + 1.0],
+                    confidence: None,
+                }
+            })
+            .collect()
+    });
+    Ok(Page { words })
+}
+
 /// OCR of every page. An error when no page could be processed at all.
 fn ocr_pdf(path: &Path) -> Result<String, SdsError> {
     let document =
@@ -89,6 +139,12 @@ fn ocr_pdf(path: &Path) -> Result<String, SdsError> {
 }
 
 fn ocr_page(document: &harumi::Document, page: u32, ocr: &Ocr) -> Result<String, SdsError> {
+    let (width, height, rgb) = page_image(document, page)?;
+    ocr.read_rgb(width, height, &rgb)
+}
+
+/// A page as 8-bit RGB pixels for OCR.
+fn page_image(document: &harumi::Document, page: u32) -> Result<(u32, u32, Vec<u8>), SdsError> {
     let error = |e: harumi::Error| SdsError::Extract(format!("cannot render: {e}"));
     let points = harumi::RenderOptions::new();
     let (width, height) = document.render_size(page, &points).map_err(error)?;
@@ -107,5 +163,5 @@ fn ocr_page(document: &harumi::Document, page: u32, ocr: &Ocr) -> Result<String,
         .iter()
         .flat_map(|pixel| [pixel[0], pixel[1], pixel[2]])
         .collect();
-    ocr.read_rgb(image.width, image.height, &rgb)
+    Ok((image.width, image.height, rgb))
 }

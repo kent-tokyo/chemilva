@@ -467,7 +467,10 @@ Checked against a list compiled by others, the 3,715 structures of the OECD's
 definition, 2 do not (perfluorobutadiene and octafluoronaphthalene, which have no
 saturated CF2 or CF3) and 7 are undetermined (structures with `*`, and one the
 SMILES reader rejects). 3,689 meet a TSCA unit, 19 do not. The list has PFAS
-only, so wrong matches are not measured.
+only, so wrong matches are not measured. A list of fluorinated substances that
+someone else judged not to be PFAS is still needed for precision and specificity;
+no such list has been obtained (the EPA CompTox site was not reachable from the
+build environment), so none is claimed.
 
 ```sh
 chemilva pfas --smiles "OC(=O)C(F)(F)F"

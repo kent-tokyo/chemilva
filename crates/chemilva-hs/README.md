@@ -88,7 +88,9 @@ to read: it never adds, removes or ranks a candidate.
 `preparation_function` also reaches chapter 38 headings such as
 `culture_medium` or `biodiesel`, and six digits for `insecticide`, `herbicide`,
 `fungicide`, `disinfectant` and the catalyst kinds. `residual` (38.24) means you
-have ruled out every other heading.
+have ruled out every other heading. `foundry_binder` and `mortar_or_concrete` are
+3824.10 and 3824.50. `surface_active_or_cleaning`, `lubricant`, `wax`, `polish` and
+`polymer` are `out_of_scope` with the heading or chapter to look at.
 
 | Status | Meaning |
 |---|---|
@@ -179,6 +181,16 @@ None of the 22 goods of other chapters was given a candidate. One single
 candidate was wrong (38.16 for a product customs put in 38.24), and no level
 reported as `agreed` was wrong. Most cases of chapter 38 get no candidate: they
 are preparations whose heading depends on a function the input cannot state.
+
+The 62 cases of chapters 28, 29 and 38 without a candidate, by what customs ruled:
+
+| Ruled | Cases | What was missing |
+|---|---|---|
+| 38.24, other lines | 35 | Residual heading: given only once every other heading is ruled out |
+| 29.01 (paraffin blends), 29.23, 29.36, 29.38, 29.40 sugar syrups and one impregnated cloth | 18 | Typed as a preparation from the name alone, so chapter 29 was not tried |
+| 29.40 sugars and one 29.34, with a structure | 4 | No rule reads sugars or that ring |
+| 38.24 named lines, 38.08, 38.14 | 4 | The function was not among those the input could state |
+| 38.24 with no function asked | 1 | Composition typed as stabilized |
 
 #### Chapter 28 alone
 

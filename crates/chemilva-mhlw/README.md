@@ -44,6 +44,13 @@ scans need no network. No part of the document is sent.
 | path of a mojifolia model manifest | those models, without any download. See the [offline install](https://github.com/kent-tokyo/mojifolia/blob/HEAD/docs/models.md#offline-install) |
 | `off` | no OCR and no download; a scan is an error |
 
+To prepare a machine without a network, run `chemilva mhlw ocr-models fetch` on a
+machine that has one, copy the directory it prints, and set
+`CHEMILVA_MOJIFOLIA_MODELS` to the `models.toml` in the copy.
+`chemilva mhlw ocr-models status` lists each file with its revision and checksum,
+and fails unless all are ready. It checks the downloaded directory, not the one
+the variable points to.
+
 On 20 composition pages of published SDSs turned into scans, 121 of 121 CAS numbers
 came out
 ([method](../../validation/sds-extraction/README.md#scanned-pdfs-from-end-to-end)).

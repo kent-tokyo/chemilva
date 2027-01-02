@@ -311,6 +311,32 @@ fn terms(c: &[char]) -> Vec<Term> {
             }
             j > from && matches!(c.get(skip_spaces(c, j)), None | Some('\t' | '/'))
         };
+        // Japanese tables write "1≧" for "1 ≧ x" and "10>" for "10 > x". Only
+        // a comparator that sticks to the number and ends its cell is read.
+        let mut after_number = false;
+        if mark.is_none()
+            && next == end
+            && start == first
+            && matches!(follows, None | Some('\t'))
+            && let Some(&sign) = c.get(next)
+        {
+            let read = match sign {
+                '≧' => Some((Side::Upper, true)),
+                '>' => Some((Side::Upper, false)),
+                '≦' => Some((Side::Lower, true)),
+                _ => None,
+            };
+            if let Some((side, inclusive)) = read {
+                mark = Some(Mark { side, inclusive });
+                end = next + 1;
+                after_number = true;
+            }
+        }
+        let next = if after_number {
+            skip_spaces(c, end)
+        } else {
+            next
+        };
         let incomplete = dangling
             || match c.get(next) {
                 // "45% ~" with the upper bound on the next line.
@@ -547,5 +573,30 @@ pub(super) fn read(text: &str, caption: Option<AmountUnit>) -> Reading {
                 .collect::<Vec<_>>()
                 .join(" / "),
         },
+    }
+}
+
+#[cfg(test)]
+mod postfix_tests {
+    use super::*;
+
+    fn bounds(text: &str) -> Option<(Option<String>, Option<String>, bool, bool)> {
+        match read(text, Some(AmountUnit::Percent)) {
+            Reading::One { bounds: b, .. } => {
+                Some((b.min, b.max, b.min_inclusive, b.max_inclusive))
+            }
+            _ => None,
+        }
+    }
+
+    #[test]
+    fn a_comparator_after_the_number_bounds_the_variable() {
+        let some = |s: &str| Some(s.to_string());
+        assert_eq!(bounds("1≧"), Some((None, some("1"), true, true)));
+        assert_eq!(bounds("10>"), Some((None, some("10"), true, false)));
+        assert_eq!(bounds("5≦"), Some((some("5"), None, true, true)));
+        // Cut short or part of something longer: a person reads it.
+        assert_eq!(bounds("10 <"), None);
+        assert_eq!(bounds("10 >"), None);
     }
 }

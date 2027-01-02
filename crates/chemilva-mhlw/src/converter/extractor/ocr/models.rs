@@ -45,13 +45,88 @@ const MODELS: [Model; 3] = [
 /// Path of the manifest, after fetching the files that are not there yet.
 /// Blocks, so it needs a thread of `spawn_blocking`.
 pub(super) fn manifest() -> Result<PathBuf, String> {
-    let dir = cache_dir()
-        .ok_or("no cache directory for the OCR models")?
-        .join("chemilva/ocr-v6-small");
+    let dir = model_dir().ok_or("no cache directory for the OCR models")?;
     let runtime = tokio::runtime::Handle::try_current().map_err(|e| e.to_string())?;
     runtime
         .block_on(fetch(&dir, HOST))
         .map_err(|e| format!("OCR models: {e}"))
+}
+
+/// One file of the downloaded OCR models.
+#[derive(Debug, Clone)]
+pub struct OcrModelFile {
+    pub path: PathBuf,
+    /// Published revision of the model the file comes from.
+    pub revision: &'static str,
+    pub sha256: &'static str,
+    pub state: OcrModelState,
+}
+
+/// What is at the place of a model file.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum OcrModelState {
+    Ready,
+    Missing,
+    /// A file is there with another content.
+    Different,
+}
+
+/// The directory of the downloaded models, and each file in it with its state.
+/// Nothing is downloaded. `None` where there is no cache directory.
+pub fn ocr_model_files() -> Option<(PathBuf, Vec<OcrModelFile>)> {
+    let dir = model_dir()?;
+    let files = files_in(&dir);
+    Some((dir, files))
+}
+
+/// Downloads every model file that is missing or has another content, and gives
+/// the path of the model manifest. Call it from a Tokio runtime.
+pub async fn fetch_ocr_models() -> Result<PathBuf, String> {
+    let dir = model_dir().ok_or("no cache directory for the OCR models")?;
+    for file in files_in(&dir) {
+        if file.state == OcrModelState::Different {
+            std::fs::remove_file(&file.path)
+                .map_err(|e| format!("{}: {e}", file.path.display()))?;
+        }
+    }
+    fetch(&dir, HOST).await
+}
+
+fn model_dir() -> Option<PathBuf> {
+    Some(cache_dir()?.join("chemilva/ocr-v6-small"))
+}
+
+fn files_in(dir: &Path) -> Vec<OcrModelFile> {
+    let mut out = Vec::new();
+    for model in &MODELS {
+        let sums = [
+            ("inference.onnx", Some(model.model_sha256)),
+            ("dict.txt", model.dict_sha256),
+        ];
+        for (name, sha256) in sums {
+            let Some(sha256) = sha256 else { continue };
+            let path = dir.join(model.name).join(name);
+            let state = match std::fs::read(&path) {
+                Ok(bytes) if digest(&bytes) == sha256 => OcrModelState::Ready,
+                Ok(_) => OcrModelState::Different,
+                Err(_) => OcrModelState::Missing,
+            };
+            out.push(OcrModelFile {
+                path,
+                revision: model.revision,
+                sha256,
+                state,
+            });
+        }
+    }
+    out
+}
+
+fn digest(bytes: &[u8]) -> String {
+    Sha256::digest(bytes)
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect()
 }
 
 fn cache_dir() -> Option<PathBuf> {
@@ -138,11 +213,7 @@ async fn get(client: &reqwest::Client, url: &str) -> Result<Vec<u8>, String> {
 }
 
 fn store(path: &Path, bytes: &[u8], sha256: &str) -> Result<(), String> {
-    let found: String = Sha256::digest(bytes)
-        .iter()
-        .map(|b| format!("{b:02x}"))
-        .collect();
-    if found != sha256 {
+    if digest(bytes) != sha256 {
         return Err(format!("{}: checksum does not match", path.display()));
     }
     write(path, bytes)
@@ -202,6 +273,23 @@ mod tests {
             }
         }
         assert_eq!(MANIFEST.matches("sha256 = ").count(), 5);
+    }
+
+    #[test]
+    fn each_file_is_told_missing_or_different() {
+        let dir = tempfile::tempdir().unwrap();
+        let onnx = dir.path().join(MODELS[0].name).join("inference.onnx");
+        write(&onnx, b"x").unwrap();
+        let files = files_in(dir.path());
+        assert_eq!(files.len(), 5);
+        for file in files {
+            let expected = if file.path == onnx {
+                OcrModelState::Different
+            } else {
+                OcrModelState::Missing
+            };
+            assert_eq!(file.state, expected, "{}", file.path.display());
+        }
     }
 
     #[test]
