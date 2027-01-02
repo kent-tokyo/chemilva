@@ -218,6 +218,8 @@ fn each_stated_function_of_a_preparation_names_its_line() {
         ("precious_metal_catalyst", "381512"),
         ("supported_catalyst", "381519"),
         ("unsupported_catalyst", "381590"),
+        ("foundry_binder", "382410"),
+        ("mortar_or_concrete", "382450"),
         ("residual", "3824"),
     ] {
         let result = suggest(
@@ -259,5 +261,28 @@ fn further_acids_and_amines_take_their_line() {
         );
         let codes: Vec<_> = r.candidates.iter().map(|c| c.code.to_string()).collect();
         assert_eq!(codes, [expected], "{smiles}");
+    }
+}
+
+#[test]
+fn a_function_of_another_chapter_says_where_to_look() {
+    let e = estimator();
+    for (function, to) in [
+        ("surface_active_or_cleaning", "34.02"),
+        ("lubricant", "34.03"),
+        ("wax", "34.04"),
+        ("polish", "34.05"),
+        ("polymer", "chapter 39"),
+    ] {
+        let result = suggest(
+            &e,
+            json!({"name": "product X", "composition": {"kind": "preparation"},
+                   "preparation_function": function}),
+        );
+        assert!(result.candidates.is_empty(), "{function}");
+        assert!(
+            result.notes.iter().any(|n| n.detail.contains(to)),
+            "{function}"
+        );
     }
 }

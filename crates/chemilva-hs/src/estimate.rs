@@ -1,4 +1,5 @@
 use crate::precedent::Rulings;
+use crate::preparation::PreparationFunction;
 use crate::substances::{Substance, Substances, is_valid_cas};
 use crate::{
     Candidate, Code, Composition, Evidence, EvidenceKind, IntendedUse, Level, MatchKind, National,
@@ -163,6 +164,13 @@ impl Estimator {
         };
         if let Some(chapter) = by_use {
             return Some(format!("check {chapter}"));
+        }
+        if let Some(to) = product
+            .preparation_function
+            .filter(|_| is_preparation(product.composition.as_ref()))
+            .and_then(PreparationFunction::elsewhere)
+        {
+            return Some(format!("check {to}"));
         }
         None
     }

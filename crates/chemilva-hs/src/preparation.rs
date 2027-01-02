@@ -4,6 +4,7 @@
 /// names.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "snake_case")]
+#[non_exhaustive]
 pub enum PreparationFunction {
     /// Organic composite solvent, thinner or paint remover.
     Solvent,
@@ -41,6 +42,20 @@ pub enum PreparationFunction {
     SupportedCatalyst,
     /// Catalyst or reaction initiator without a support.
     UnsupportedCatalyst,
+    /// Prepared binder for foundry moulds or cores.
+    FoundryBinder,
+    /// Mortar or concrete that is not refractory.
+    MortarOrConcrete,
+    /// Surface-active agent, washing or cleaning preparation (34.02).
+    SurfaceActiveOrCleaning,
+    /// Lubricant, cutting oil, anti-rust or mould release preparation (34.03).
+    Lubricant,
+    /// Artificial or prepared wax (34.04).
+    Wax,
+    /// Polish or cream for leather, furniture, floors, cars or metal (34.05).
+    Polish,
+    /// Polymer, resin or silicone in primary form (chapter 39).
+    Polymer,
     /// Every other heading, in any chapter, has been ruled out.
     Residual,
     /// None of the above. Many chapters have to be ruled out first.
@@ -76,8 +91,28 @@ impl PreparationFunction {
             Self::PreciousMetalCatalyst => "381512",
             Self::SupportedCatalyst => "381519",
             Self::UnsupportedCatalyst => "381590",
+            Self::FoundryBinder => "382410",
+            Self::MortarOrConcrete => "382450",
             Self::Residual => "3824",
-            Self::Other => return None,
+            Self::SurfaceActiveOrCleaning
+            | Self::Lubricant
+            | Self::Wax
+            | Self::Polish
+            | Self::Polymer
+            | Self::Other => return None,
+        })
+    }
+
+    /// Where goods with this function belong, when that is a chapter the tables
+    /// do not hold.
+    pub(crate) fn elsewhere(self) -> Option<&'static str> {
+        Some(match self {
+            Self::SurfaceActiveOrCleaning => "heading 34.02 (soap is 34.01)",
+            Self::Lubricant => "heading 34.03 (petroleum oils of 70 % or more are 27.10)",
+            Self::Wax => "heading 34.04",
+            Self::Polish => "heading 34.05",
+            Self::Polymer => "chapter 39",
+            _ => return None,
         })
     }
 

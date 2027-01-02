@@ -13,8 +13,15 @@
   Japanese amounts that would have been drafted were held back (none of the 48 was
   wrong), and no English ones.
 
+- `chemilva-hs`: `PreparationFunction` takes foundry binders (3824.10) and mortar or
+  concrete (3824.50), and names the heading or chapter to look at for cleaning
+  preparations, lubricants, waxes, polishes and polymers, which the tables do not
+  hold.
+
 ### Changed
 
+- `chemilva-hs`: `PreparationFunction` is `non_exhaustive`, so a Rust `match` on it
+  needs a wildcard arm.
 - `chemilva-sds`: a comparator that ends its cell, as in `1≧`, `10>` and `5≦`, is
   read as a limit of the amount, the way Japanese composition tables write it. These
   amounts were left as ambiguous before.
