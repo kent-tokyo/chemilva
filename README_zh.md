@@ -74,7 +74,7 @@ Python 包内含 MCP 服务器：`uvx --from chemilva chemilva-mcp`。请参阅[
 
 | 部分 | 非 Rust 的内容 |
 |---|---|
-| 日本厚生劳动省格式 SDS（`mhlw` feature，PyPI 上的 Python 包也包含它） | 用于 HTTPS 的 [`ring`](https://crates.io/crates/ring) 含有 C 和汇编代码。扫描版 PDF 需要 `pdftoppm` 命令；如已安装 `pdftotext` 和 `tesseract`，也会使用它们。`chemilva mhlw eval` 会运行 Python 脚本 |
+| 日本厚生劳动省格式 SDS（`mhlw` feature，PyPI 上的 Python 包也包含它） | 用于 HTTPS 的 [`ring`](https://crates.io/crates/ring) 含有 C 和汇编代码。扫描版 PDF 需要 `pdftoppm` 命令；如已安装 `pdftotext` 和 `tesseract`，也会使用它们。`chemilva mhlw eval-corpus` 会运行 Python 脚本 |
 | `chemilva-resolver` | 默认启用的 `inchi` feature 会编译 IUPAC 的 InChI C 库。关闭后即为纯 Rust |
 
 ## 文档
