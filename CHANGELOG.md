@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+## [0.14.0] - 2027-01-02
+
 ### Added
 
 - `chemilva-transport`: `us49::hazmat_source()` returns where the bundled table

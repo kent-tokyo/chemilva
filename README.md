@@ -44,7 +44,7 @@ from chemilva import regulatory
 assert regulatory.lookup(cas="71-43-2", as_of="2026-12-27").status == "needs_review"
 ```
 
-The current version is 0.13.0. Changes are listed in the [changelog](CHANGELOG.md).
+The current version is 0.14.0. Changes are listed in the [changelog](CHANGELOG.md).
 
 ## Use it from an AI assistant
 
