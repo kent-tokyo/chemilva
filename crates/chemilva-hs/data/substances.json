@@ -71,5 +71,18 @@
 {"cas":"74-82-8","excluded":"27.11 (chapter 29 note 2(c): methane)","names":["メタン","methane"]},
 {"cas":"74-98-6","excluded":"27.11 (chapter 29 note 2(c): propane)","names":["プロパン","propane"]},
 {"cas":"57-13-6","excluded":"31.02 or 31.05 (chapter 29 note 2(f): urea)","names":["尿素","urea"]},
-{"cas":"7647-14-5","excluded":"25.01 (chapter 28 note 3(a): sodium chloride)","names":["塩化ナトリウム","sodium chloride","食塩"]}
+{"cas":"7647-14-5","excluded":"25.01 (chapter 28 note 3(a): sodium chloride)","names":["塩化ナトリウム","sodium chloride","食塩"]},
+{"cas":"68-26-8","code":"293621","names":["レチノール","retinol","ビタミンA","vitamin A"]},
+{"cas":"59-43-8","code":"293622","names":["チアミン","thiamine","ビタミンB1","vitamin B1"]},
+{"cas":"83-88-5","code":"293623","names":["リボフラビン","riboflavin","ビタミンB2","vitamin B2"]},
+{"cas":"79-83-4","code":"293624","names":["パントテン酸","pantothenic acid"]},
+{"cas":"65-23-6","code":"293625","names":["ピリドキシン","pyridoxine","ビタミンB6","vitamin B6"]},
+{"cas":"68-19-9","code":"293626","names":["シアノコバラミン","cyanocobalamin","ビタミンB12","vitamin B12"]},
+{"cas":"50-81-7","code":"293627","names":["アスコルビン酸","ascorbic acid","L-アスコルビン酸","L-ascorbic acid","ビタミンC","vitamin C"]},
+{"cas":"59-02-9","code":"293628","names":["α-トコフェロール","alpha-tocopherol","ビタミンE","vitamin E"]},
+{"cas":"59-30-3","code":"293629","names":["葉酸","folic acid"],"covered_by":"other vitamins"},
+{"cas":"59-67-6","code":"293629","names":["ニコチン酸","nicotinic acid","niacin"],"covered_by":"other vitamins"},
+{"cas":"58-85-5","code":"293629","names":["ビオチン","biotin"],"covered_by":"other vitamins"},
+{"cas":"8002-43-5","code":"292320","names":["レシチン","lecithin","大豆レシチン","soya lecithin"]},
+{"cas":"153-18-4","code":"293810","names":["ルチン","rutin","rutoside"]}
 ]

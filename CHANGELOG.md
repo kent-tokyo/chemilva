@@ -6,6 +6,8 @@
 
 ### Added
 
+- `chemilva-hs`: vitamins, lecithin and rutin are found by CAS number or name
+  (29.36, 2923.20, 2938.10).
 - `chemilva mhlw ocr-models fetch` and `status` download the OCR models ahead of the
   first scan and check each file against its checksum. `fetch` also replaces a file
   whose content differs.

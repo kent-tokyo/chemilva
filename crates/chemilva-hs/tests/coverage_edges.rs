@@ -286,3 +286,24 @@ fn a_function_of_another_chapter_says_where_to_look() {
         );
     }
 }
+
+#[test]
+fn a_compound_that_a_line_of_chapter_29_names_is_found_by_name() {
+    let e = estimator();
+    for (name, code) in [
+        ("ascorbic acid", "293627"),
+        ("ビタミンE", "293628"),
+        ("大豆レシチン", "292320"),
+        ("rutin", "293810"),
+    ] {
+        let result = suggest(
+            &e,
+            json!({"name": name, "composition": {"kind": "substance"}}),
+        );
+        let first = result.candidates.first().map(|c| c.code.to_string());
+        assert!(
+            first.as_deref().is_some_and(|c| c.starts_with(code)),
+            "{name}: {first:?}"
+        );
+    }
+}
