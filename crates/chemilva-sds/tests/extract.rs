@@ -228,7 +228,7 @@ fn a_range_cut_by_the_line_end() {
     assert_eq!(x.components.len(), 1);
     assert_eq!(stated(&x.components[0]), Some((Some("10"), Some("15"))));
     // Without the other end, a person reads it.
-    for rows in ["10% ~  Carbon black  1333-86-4", "Toluene  108-88-3  1≧"] {
+    for rows in ["10% ~  Carbon black  1333-86-4", "Toluene  108-88-3  10 <"] {
         let x = section(rows);
         assert_eq!(
             x.components[0].concentration.state,
@@ -236,6 +236,13 @@ fn a_range_cut_by_the_line_end() {
             "{rows}"
         );
     }
+}
+
+#[test]
+fn a_comparator_that_ends_its_cell_bounds_the_amount() {
+    // "1 ≧ x", as Japanese tables write an upper limit.
+    let x = section("成分名  含有量(%)  CAS番号\nロジン  1≧  8050-09-7");
+    assert_eq!(stated(&x.components[0]), Some((None, Some("1"))));
 }
 
 /// The block layout of EU SDSs: name and amount, then the identifiers.

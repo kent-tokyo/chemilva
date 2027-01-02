@@ -4,6 +4,12 @@
 
 ## [Unreleased]
 
+### Changed
+
+- `chemilva-sds`: a comparator that ends its cell, as in `1≧`, `10>` and `5≦`, is
+  read as a limit of the amount, the way Japanese composition tables write it. These
+  amounts were left as ambiguous before.
+
 ## [0.15.1] - 2027-01-02
 
 ### Fixed
