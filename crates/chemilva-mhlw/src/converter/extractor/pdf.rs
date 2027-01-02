@@ -14,12 +14,18 @@ const OCR_DPI: f32 = 300.0;
 /// Longest side of a page image in pixels; larger sheets get a lower resolution.
 const OCR_MAX_SIDE: f32 = 6000.0;
 
-/// Text of every page, in reading order. Blank when the PDF has no text layer.
+/// Text of every page, line by line with a tab between table cells. A page that
+/// cannot be read that way is given in reading order. Blank when the PDF has no
+/// text layer.
 fn pdf_text(path: &Path) -> harumi::Result<String> {
     let document = harumi::Document::from_file(path)?;
     let mut out = String::new();
     for page in 1..=document.page_count() {
-        out.push_str(&document.extract_text_ordered(page)?);
+        let ordered = document.extract_text_ordered(page)?;
+        match super::layout::page_text(&document, page, &ordered) {
+            Some(laid_out) => out.push_str(&laid_out),
+            None => out.push_str(&ordered),
+        }
         out.push('\n');
     }
     Ok(out)
