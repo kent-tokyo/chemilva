@@ -4,6 +4,7 @@ use std::path::Path;
 use crate::error::SdsError;
 
 mod html;
+mod layout;
 mod ocr;
 mod pdf;
 mod web;

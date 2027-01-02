@@ -4,6 +4,18 @@
 
 ## [Unreleased]
 
+## [0.15.1] - 2027-01-02
+
+### Fixed
+
+- `chemilva-mhlw`: the text of a PDF keeps table cells apart again, with a tab
+  between them. In 0.15.0 the columns of a table ran together, so that
+  concentrations were often not read, or read wrongly, from PDFs that 0.14.0 read
+  well. Text drawn twice for a bold look is read once. A page with rotated or
+  vertical text is read as before.
+- `chemilva-mhlw`: harumi 1.39.2, so that Japanese PDFs whose font maps hold a
+  legacy-encoded name no longer come out as unrelated characters.
+
 ## [0.15.0] - 2027-01-02
 
 ### Breaking
