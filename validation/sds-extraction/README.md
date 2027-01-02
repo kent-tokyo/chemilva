@@ -217,18 +217,18 @@ The tables above take the text of `pdftotext -layout`. Chemilva 0.15.0 reads PDF
 itself, and its text lost the columns of tables. Both paths on the same documents,
 rows with both bounds right (2027-01-02, development data):
 
-| Documents | Rows | `pdftotext -layout` | 0.15.0 | with the cells kept apart |
+| Documents | Rows | `pdftotext -layout` | 0.15.0 | 0.15.1 |
 |---|---|---|---|---|
 | 52, English | 131 | 128 | 45 | 127 |
-| 52, Japanese | 162 | 120 | 40 | 113 |
+| 52, Japanese | 162 | 120 | 40 | 120 |
 | 27, English | 137 | 115 | 47 | 116 |
-| 29, four languages | 127 | 99 | 48 | 109 |
+| 29, four languages | 127 | 99 | 48 | 114 |
 
-The Japanese shortfall on the 52 documents comes from a defect of the PDF library,
-which garbles documents whose `/ToUnicode` map holds a legacy-encoded name
-([harumi#270](https://github.com/kent-tokyo/harumi/issues/270)). The rows of the
-Chinese documents on the `pdftotext` path depend on `poppler-data`, which was not
-installed for this run.
+0.15.1 builds lines from the position of each glyph and uses harumi 1.39.2,
+which also reads the documents whose `/ToUnicode` map holds a legacy-encoded
+name ([harumi#270](https://github.com/kent-tokyo/harumi/issues/270)). The rows
+of the Chinese documents on the `pdftotext` path depend on `poppler-data`, which
+was not installed for this run.
 
 ## Synthetic documents
 

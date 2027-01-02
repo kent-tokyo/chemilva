@@ -498,7 +498,7 @@ dependencies = [
 
 [[package]]
 name = "chemilva"
-version = "0.15.0"
+version = "0.15.1"
 dependencies = [
  "chemilva-classify",
  "chemilva-core",
@@ -511,7 +511,7 @@ dependencies = [
 
 [[package]]
 name = "chemilva-classify"
-version = "0.15.0"
+version = "0.15.1"
 dependencies = [
  "chemilva-core",
  "chemilva-ghs",
@@ -522,7 +522,7 @@ dependencies = [
 
 [[package]]
 name = "chemilva-cli"
-version = "0.15.0"
+version = "0.15.1"
 dependencies = [
  "anyhow",
  "chemilva-classify",
@@ -551,14 +551,14 @@ dependencies = [
 
 [[package]]
 name = "chemilva-core"
-version = "0.15.0"
+version = "0.15.1"
 dependencies = [
  "serde",
 ]
 
 [[package]]
 name = "chemilva-ghs"
-version = "0.15.0"
+version = "0.15.1"
 dependencies = [
  "chematic-resolver",
  "chemilva-core",
@@ -568,7 +568,7 @@ dependencies = [
 
 [[package]]
 name = "chemilva-hs"
-version = "0.15.0"
+version = "0.15.1"
 dependencies = [
  "chematic-core",
  "chematic-perception",
@@ -583,7 +583,7 @@ dependencies = [
 
 [[package]]
 name = "chemilva-mhlw"
-version = "0.15.0"
+version = "0.15.1"
 dependencies = [
  "anyhow",
  "base64 0.22.1",
@@ -617,7 +617,7 @@ dependencies = [
 
 [[package]]
 name = "chemilva-py"
-version = "0.15.0"
+version = "0.15.1"
 dependencies = [
  "chemilva-hs",
  "chemilva-mhlw",
@@ -630,7 +630,7 @@ dependencies = [
 
 [[package]]
 name = "chemilva-pybind"
-version = "0.15.0"
+version = "0.15.1"
 dependencies = [
  "chemilva-classify",
  "chemilva-ghs",
@@ -643,7 +643,7 @@ dependencies = [
 
 [[package]]
 name = "chemilva-regulatory"
-version = "0.15.0"
+version = "0.15.1"
 dependencies = [
  "chematic-core",
  "chematic-resolver",
@@ -675,7 +675,7 @@ dependencies = [
 
 [[package]]
 name = "chemilva-sds"
-version = "0.15.0"
+version = "0.15.1"
 dependencies = [
  "chematic-resolver",
  "chemilva-core",
@@ -689,7 +689,7 @@ dependencies = [
 
 [[package]]
 name = "chemilva-transport"
-version = "0.15.0"
+version = "0.15.1"
 dependencies = [
  "chemilva-core",
  "serde",
@@ -698,7 +698,7 @@ dependencies = [
 
 [[package]]
 name = "chemilva-wasm"
-version = "0.15.0"
+version = "0.15.1"
 dependencies = [
  "chemilva-classify",
  "chemilva-ghs",
@@ -1351,9 +1351,9 @@ dependencies = [
 
 [[package]]
 name = "harumi"
-version = "1.39.1"
+version = "1.39.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "971ed993e99a856d4c066ec66fcbe423c0c474b6c237d006557833364023e439"
+checksum = "7a59c393e06ae30b03bf4eedd3ef4d6ee20ed764cc669dbb18fdaa8923e77164"
 dependencies = [
  "aes",
  "encoding_rs",
