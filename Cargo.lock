@@ -523,6 +523,7 @@ dependencies = [
  "chrono",
  "clap",
  "futures",
+ "regex",
  "reqwest",
  "serde",
  "serde_json",
@@ -531,6 +532,7 @@ dependencies = [
  "tokio",
  "tracing",
  "tracing-subscriber",
+ "unicode-normalization",
  "walkdir",
  "wiremock",
 ]
@@ -1767,7 +1769,6 @@ dependencies = [
  "bitflags 2.13.1",
  "brotli-decompressor",
  "cbc",
- "chrono",
  "ecb",
  "encoding_rs",
  "flate2",

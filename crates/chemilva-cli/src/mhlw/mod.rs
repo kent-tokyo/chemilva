@@ -4,6 +4,7 @@
 
 mod eval;
 mod evidence;
+mod qc;
 mod tasks;
 
 use std::path::{Path, PathBuf};
@@ -204,9 +205,6 @@ pub struct EvalCorpusArgs {
     /// Evaluate only the first N files
     #[arg(long)]
     max_files: Option<usize>,
-    /// Path to quality_check.py (default: tools/quality_check.py, else the bundled copy)
-    #[arg(long)]
-    qc_script: Option<PathBuf>,
 }
 
 #[derive(Subcommand, Debug)]
@@ -350,7 +348,7 @@ pub enum Commands {
         input: String,
     },
 
-    /// Convert a folder of SDS files and score the results (needs `python3`)
+    /// Convert a folder of SDS files and score the results
     EvalCorpus(EvalCorpusArgs),
 }
 
@@ -864,7 +862,6 @@ async fn exec_eval_corpus(args: EvalCorpusArgs) -> anyhow::Result<()> {
             enrich: args.enrich,
             strict_mhlw: args.strict_mhlw,
             max_files: args.max_files,
-            qc_script: args.qc_script,
         },
         tasks::stdout_log(),
     )

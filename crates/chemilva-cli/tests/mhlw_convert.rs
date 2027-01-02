@@ -222,14 +222,6 @@ async fn eval_corpus_scores_each_file_and_writes_summaries() {
     std::fs::create_dir(&input).unwrap();
     std::fs::write(input.join("good.txt"), SOURCE).unwrap();
     std::fs::write(input.join("broken.docx"), "not a zip").unwrap();
-    // Stands in for quality_check.py: one finding line, then the counts.
-    let script = dir.path().join("qc.py");
-    std::fs::write(
-        &script,
-        "print('{\"rule\": \"R1\", \"severity\": \"HIGH\"}')\n\
-         print('{\"crit\": 0, \"high\": 1, \"med\": 2}')\n",
-    )
-    .unwrap();
     let url = server.uri();
     let mut args = vec![
         "eval-corpus",
@@ -239,8 +231,6 @@ async fn eval_corpus_scores_each_file_and_writes_summaries() {
         path(&out),
         "--jobs",
         "2",
-        "--qc-script",
-        path(&script),
     ];
     args.extend(llm_args(&url));
 
@@ -251,9 +241,15 @@ async fn eval_corpus_scores_each_file_and_writes_summaries() {
     let summary: serde_json::Value =
         serde_json::from_str(&std::fs::read_to_string(out.join("summary.json")).unwrap()).unwrap();
     assert_eq!(summary["total_files"], 1);
-    assert_eq!(summary["total_high"], 1);
-    assert_eq!(summary["total_medium"], 2);
-    assert_eq!(summary["grade_distribution"]["B"], 1);
+    let report = std::fs::read_to_string(out.join("validation_reports/good_qc.jsonl")).unwrap();
+    let report: serde_json::Value = serde_json::from_str(&report).unwrap();
+    assert_eq!(report["file"], "good.json");
+    assert_eq!(report["lang"], "en");
+    assert_eq!(report["high"], 6);
+    assert_eq!(summary["total_high"], 6);
+    assert_eq!(summary["total_medium"], report["med"]);
+    let by_rule = std::fs::read_to_string(out.join("failures_by_rule.csv")).unwrap();
+    assert!(by_rule.contains("S5-EMPTY,HIGH,1,1"), "{by_rule}");
     assert_eq!(summary["avg_cas_coverage"], 1.0);
     let manifest = std::fs::read_to_string(out.join("manifest.jsonl")).unwrap();
     assert_eq!(manifest.lines().count(), 2);
@@ -273,7 +269,7 @@ async fn eval_corpus_scores_each_file_and_writes_summaries() {
 }
 
 #[tokio::test]
-async fn eval_corpus_runs_the_bundled_check_and_limits_files() {
+async fn eval_corpus_limits_files() {
     let server = llm_server(SDS_JSON).await;
     let dir = tempfile::tempdir().unwrap();
     let out = dir.path().join("eval");
