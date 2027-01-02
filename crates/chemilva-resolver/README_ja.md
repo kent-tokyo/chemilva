@@ -30,11 +30,11 @@ IUPAC 化学名 → SMILES 変換の Rust ライブラリ。Java の [OPSIN](htt
 
 ## 特徴
 
-- **RDKit/Boost 不要** — C をコンパイルするのは `inchi` feature（同梱の IUPAC InChI ライブラリ）だけです。外せば Pure Rust になります
+- **Pure Rust** — RDKit も Boost も不要です。C をコンパイルするのは、選択制の `inchi` feature（同梱の IUPAC InChI ライブラリ）だけです
 - **WASM 対応** — `wasm32-unknown-unknown` ターゲットでコンパイル可能
 - **CJK 対応** — カタカナ化学名 (メタン, エタノール 等) および漢字 (甲烷, 乙醇 等) の正規化・解決
 - **双方向変換**: IUPAC→SMILES (`resolve`) **および** SMILES→IUPAC (`smiles_to_iupac`)
-- **標準 InChI/InChIKey** — 化学名と SMILES から生成。PubChem や ChEMBL などとの照合に使えます
+- **標準 InChI/InChIKey** — 化学名と SMILES から生成（`inchi` feature）。PubChem や ChEMBL などとの照合に使えます
 - **信頼度スコア** — 全結果に `0.0〜1.0` の品質シグナルを付与
 - **ゼロコピー正規化** — 既に正規化済みの入力では `Cow::Borrowed` を返却
 - **JSON 出力** — `ResolveResult` は `serde::Serialize` を実装
@@ -50,7 +50,7 @@ assert_eq!(r.smiles, "CC(=O)C");
 assert_eq!(r.molecular_formula.as_deref(), Some("C3H6O"));
 assert!((r.molecular_weight.unwrap() - 58.08).abs() < 0.01);
 assert_eq!(r.confidence, 0.85);              // IUPAC エンジンで解析
-assert_eq!(r.inchi.as_deref(), Some("InChI=1S/C3H6O/c1-3(2)4/h1-2H3"));
+assert_eq!(r.inchi.as_deref(), Some("InChI=1S/C3H6O/c1-3(2)4/h1-2H3")); // feature `inchi`
 assert_eq!(r.inchi_key.as_deref(), Some("CSCPPACGZOOCGX-UHFFFAOYSA-N"));
 
 // 慣用名 (辞書)
@@ -67,7 +67,7 @@ assert_eq!(r.confidence, 0.90);             // CJK 入力 → 正規化 → 辞�
 assert_eq!(smiles_to_iupac("CCCCO").unwrap(), "butan-1-ol");
 assert_eq!(smiles_to_iupac("CC=CC").unwrap(), "but-2-ene");
 
-// SMILES から InChI / InChIKey
+// SMILES から InChI / InChIKey（`inchi` feature）
 let inchi = smiles_to_inchi("CCO").unwrap();
 assert!(inchi.starts_with("InChI=1S/C2H6O/"));
 let key = smiles_to_inchikey("CCO").unwrap();
@@ -165,7 +165,7 @@ smiles_to_inchikey("CCO") // → "LFQSCWFLJHTTHZ-UHFFFAOYSA-N"
 
 値は IUPAC 標準のものです。[`chematic-inchi`](https://crates.io/crates/chematic-inchi) が同梱する InChI 1.07.5 ライブラリで生成します。SMILES の環、芳香族、電荷、立体化学に対応します。
 
-この機能は標準で有効な `inchi` feature です。C コンパイラが必要です（`wasm32-unknown-unknown` では clang）。`default-features = false` にすると C はコンパイルされず、`resolve` の両フィールドは `None` になり、この 2 つの関数は使えません。
+`inchi` feature が必要です。C をコンパイルするため標準では無効で、C コンパイラが必要です（`wasm32-unknown-unknown` では clang）。無効のときは、`resolve` の両フィールドは `None` になり、この 2 つの関数は使えません。
 
 ### 出力フィールド
 
@@ -200,6 +200,8 @@ pub struct ResolveResult {
 ```toml
 [dependencies]
 chemilva-resolver = { git = "https://github.com/kent-tokyo/chemilva" }
+# With standard InChI, which needs a C compiler:
+# chemilva-resolver = { git = "https://github.com/kent-tokyo/chemilva", features = ["inchi"] }
 
 # JSON 出力が必要な場合
 serde_json = "1"
@@ -241,7 +243,7 @@ const json = resolve_full("ethanol");
 ## CLI 使用例
 
 ```bash
-cargo install --git https://github.com/kent-tokyo/chemilva
+cargo install --git https://github.com/kent-tokyo/chemilva chemilva-resolver --features inchi
 
 chem resolve ethanol
 # {

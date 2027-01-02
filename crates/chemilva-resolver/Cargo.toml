@@ -15,9 +15,10 @@ readme = "README.md"
 crate-type = ["cdylib", "rlib"]
 
 [features]
-default = ["inchi"]
-# Standard InChI and InChIKey. Compiles the IUPAC InChI C library, so it needs a
-# C compiler (clang for wasm32). Without it, `resolve` returns no InChI.
+default = []
+# Standard InChI and InChIKey. Off by default, as it compiles the IUPAC InChI C
+# library and needs a C compiler (clang for wasm32). Without it, `resolve`
+# returns no InChI.
 inchi = ["dep:chematic-inchi", "dep:chematic-smiles"]
 wasm = ["dep:wasm-bindgen"]
 python = ["dep:pyo3"]
