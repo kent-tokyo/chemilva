@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+## [0.15.0] - 2027-01-02
+
 ### Breaking
 
 - `chemilva-mhlw`: HTTPS no longer uses `ring`, which contains C and assembly, but
