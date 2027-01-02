@@ -30,7 +30,7 @@ thiserror = "2.0"
 tracing = "0.1"
 sha2 = "0.10"
 harumi = { version = "1.39.2", default-features = false, features = ["html", "render-full"] }
-base64 = "0.22"
+base64 = "0.23"
 roxmltree = "0.21"
 elixcee = "1.6"
 csv = "1.4"
