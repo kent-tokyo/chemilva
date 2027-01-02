@@ -74,8 +74,8 @@ The separate and opt-in parts still have exceptions:
 
 | Part | What is not Rust |
 |---|---|
-| MHLW-format SDS (feature `mhlw`, included in the Python package on PyPI) | [`ring`](https://crates.io/crates/ring) for HTTPS contains C and assembly. Scanned PDFs need the `pdftoppm` command, and `pdftotext` and `tesseract` are used when installed. `chemilva mhlw eval-corpus` runs a Python script |
-| `chemilva-resolver` | The default feature `inchi` compiles the IUPAC InChI C library. Without it the crate is pure Rust |
+| MHLW-format SDS (feature `mhlw`, included in the Python package on PyPI) | Scanned PDFs need the `pdftoppm` command, and `pdftotext` and `tesseract` are used when installed. Nothing in it compiles C |
+| `chemilva-resolver` | The feature `inchi`, off by default, compiles the IUPAC InChI C library |
 
 ## Documentation
 

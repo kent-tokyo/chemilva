@@ -74,8 +74,8 @@ PythonパッケージにはMCPサーバーが含まれます：`uvx --from chemi
 
 | 部分 | Rust でないもの |
 |---|---|
-| 厚労省形式の SDS（`mhlw` feature。PyPI の Python パッケージにも含まれます） | HTTPS 通信の [`ring`](https://crates.io/crates/ring) は C とアセンブリを含みます。スキャンした PDF には `pdftoppm` コマンドが必要で、`pdftotext` と `tesseract` はインストールされていれば使います。`chemilva mhlw eval-corpus` は Python スクリプトを実行します |
-| `chemilva-resolver` | 標準で有効な `inchi` feature は、IUPAC の InChI ライブラリ（C）をコンパイルします。無効にすれば pure Rust です |
+| 厚労省形式の SDS（`mhlw` feature。PyPI の Python パッケージにも含まれます） | スキャンした PDF には `pdftoppm` コマンドが必要で、`pdftotext` と `tesseract` はインストールされていれば使います。C のコンパイルはありません |
+| `chemilva-resolver` | `inchi` feature（標準では無効）は、IUPAC の InChI ライブラリ（C）をコンパイルします |
 
 ## ドキュメント
 

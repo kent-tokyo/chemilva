@@ -4,6 +4,22 @@
 
 ## [Unreleased]
 
+### Breaking
+
+- `chemilva-mhlw`: HTTPS no longer uses `ring`, which contains C and assembly, but
+  [graviola](https://crates.io/crates/graviola). It runs on 64-bit x86 (most
+  processors since about 2014) and 64-bit ARM with the cryptography extensions; the
+  feature `mhlw` no longer builds for other processors. A program that
+  uses the crate has to create the client for `lookup_cas` and `enrich_composition`
+  with the new `http_client_builder()`, because a plain `reqwest::Client::new()`
+  panics unless the program has a cryptography provider of its own.
+- `chemilva mhlw eval-corpus` no longer needs Python: its quality checks are built
+  in, with the same 145 rules. `--qc-script` and the use of
+  `tools/quality_check.py` are gone. A report in `validation_reports/` is now one
+  JSON line, without the `QC-` text lines before it. Full-width digits in CAS numbers and dates
+  compare as equal to half-width ones.
+- `chemilva-resolver`: the feature `inchi` is off by default; see its changelog.
+
 ### Changed
 
 - `chemilva-mhlw`: scanned PDFs and images are read with mojifolia without any

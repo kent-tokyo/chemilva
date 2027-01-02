@@ -23,13 +23,12 @@ confidence-threshold = 0.8
 
 [bans]
 multiple-versions = "warn"
-# Chemilva is pure Rust; `cc` compiles C. Known exceptions ("Pure Rust" in
-# README.md): `ring` and `chematic-inchi`. The others are not in what users run:
+# Chemilva is pure Rust; `cc` compiles C. The exception ("Pure Rust" in
+# README.md) is `chematic-inchi`, which is opt-in. The others are not in what users run:
 # `alloca` and `minicov` come from criterion and wasm-bindgen-test, and
 # `iana-time-zone-haiku` is built only on Haiku.
 deny = [
     { crate = "cc", wrappers = [
-        "ring",
         "chematic-inchi",
         "alloca",
         "minicov",

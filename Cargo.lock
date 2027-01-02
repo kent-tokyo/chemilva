@@ -1769,6 +1769,7 @@ dependencies = [
  "bitflags 2.13.1",
  "brotli-decompressor",
  "cbc",
+ "chrono",
  "ecb",
  "encoding_rs",
  "flate2",
